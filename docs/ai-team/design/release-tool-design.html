@@ -516,7 +516,7 @@ const ENV_TPL = [["CN Farm1","https://jenkins-01.example.local/","TCG LGS Weblog
 ["OTHER FarmH1","H1 jenkins ap url","F1A LGS Weblogic","F1A LGS VN Weblogic","F1A LGS Weblogic","F1A LGS VN Weblogic",[[67,"CBS.FarmH1","PROD - CBS Frontend Deployment","","","",22,"","",0],[68,"CBS.FarmH1","PROD - CBS Server Deployment","","","",21,"","",0],[69,"","ICS Server Deployment","","","",1,"","",0],[70,"","ICS Live Frontend Deployment","","","",1,"","",0],[71,"USS-AE.FarmH1","TCG Old Core USS-AE01-A Deploy","","","",1,"","",0],[71,"USS-AE.FarmH1","TCG Old Core USS-AE01-B Deploy","","","",1,"","",0],[71,"USS-AE.FarmH1","TCG Old Core USS-AE01-C Deploy","","","",1,"","",0],[71,"USS-AE.FarmH1","TCG Old Core USS-AE01-D Deploy","","","",1,"","",0],[72,"USS-SE.FarmH1","Prod - 10 TCG Old Core USS-SE01-A Deploy","","","",1,"","",0],[72,"USS-SE.FarmH1","Prod - 10 TCG Old Core USS-SE01-B Deploy","","","",1,"","",0],[72,"USS-SE.FarmH1","Prod - 10 TCG Old Core USS-SE01-C Deploy","","","",1,"","",0],[72,"USS-SE.FarmH1","Prod - 10 TCG Old Core USS-SE01-D Deploy","","","",1,"","",0],[73,"USSDB.FarmH1","USS DB Patch","","","H1 db url",10,"","",0],[60,"","","","","",1,"","",0],[75,"ACSV2.FarmH1","TCG ACSv2-01 Deploy","","H1-ACSv2-01","",1,"","",0],[75,"ACSV2.FarmH1","TCG ACSv2-02 Deploy","","H1-ACSv2-02","",1,"Same 01","",0],[90,"Assets.FarmH1","TCG Lotto Assets - FlvPlayer Deploy","","","Upload/ Release",1,"","",0],[91,"USS-REPORT.FarmH1","Prod - 10 TCG USS Report 11 Deploy","","","Upload/ Release",1,"","",0],[93,"CBS.FarmH1","Prod - 01 TCG CBS Patch MySQL DB","","","H1 db url",20,"X","",1]]],
 ["Lotto PCSO","PCSO url","weblogic name","weblogic vn name","weblogic name","weblogic vn name",[[7,"Lotto.PCSO","[Target] PT-IMS01","PL-IMS01","","",10,"","",0],[7,"Lotto.PCSO","[Target] PT-IMS02","PL-IMS02","","same TCG IMS UPLOAD",10,"","",0],[51,"Lotto.PCSO","LOTT_PL_LGS-v1.7.0.lst,LOTT_PL_LGS-v1.7.1.lst,LOTT_PL_LGS-v1.7.2.lst,LOTT_PL_LGS-v1.7.3.lst,LOTT_PL_LGS-v1.7.4.lst,LOTT_PL_LGS-v1.7.5.lst,LOTT_PL_LGS-v1.7.6.lst,LOTT_PL_LGS-v1.7.7.lst","","","",1,"","https://jenkins-15.example.local/",0],[52,"GRD Admin.DB","TCG_ADMIN-v2.26.6.lst","","","",1,"","https://jenkins-15.example.local/",0],[53,"Lotto.PCSO","","","","",1,"","",0],[53,"Lotto.PCSO","","","","",1,"","",0],[53,"Lotto.PCSO","","","","",1,"","skip this",0],[53,"Lotto.PCSO","","","","",1,"","skip this",0],[54,"Lotto.PCSO","","PL-LOTT-01-A","","",1,"","",0],[54,"Lotto.PCSO","","PL-LOTT-01-B","","",1,"","",0],[54,"Lotto.PCSO","","PL-LOTT-01-C","","",1,"","skip this",0],[54,"Lotto.PCSO","","PL-LOTT-01-D","","",1,"","skip this",0],[55,"Lotto.PCSO","","PL-LOTT-LDS01-A","","",1,"","",0],[56,"Lotto.PCSO","","","","",1,"","",0],[56,"Lotto.PCSO","","","","",1,"","",0],[56,"Lotto.PCSO","","","","",1,"","skip this",0],[56,"Lotto.PCSO","","","","",1,"","skip this",0],[57,"Lotto.PCSO","","PL-LOTT-BO01-A","","",1,"","",0],[58,"Lotto.PCSO","","","","",1,"","",0],[34,"Front.PCSO","","","","",1,"","",0],[65,"Front.PCSO","","","","",1,"","",0],[66,"Front.PCSO","","","","",1,"","",0],[71,"USS-AE.PCSO","","","","",1,"","",0],[71,"USS-AE.PCSO","","","","",1,"","",0],[72,"USS-SE.PCSO","","","","",1,"","",0],[72,"USS-SE.PCSO","","","","",1,"","",0],[73,"USSDB.PCSO","TCG_CORE_USS-v2.36.24.lst","","","",1,"","",0],[60,"","","","","",1,"","",0],[75,"Lotto.PCSO","","","","",1,"","",0],[85,"Lotto.PCSO","","","","",1,"","",0]]]];
 
-const suFromTpl = () => SU_TPL.map(a => ({alias:a[0],sit:a[1],uat:a[2],wl:!!a[3],p:null,scriptEnvs:[]}));
+const suFromTpl = () => SU_TPL.map(a => ({alias:a[0],sit:a[1],uat:a[2],wl:!!a[3],p:null,scriptEnvs:{}}));
 const envsFromTpl = () => ENV_TPL.map(x => ({name:x[0],url:x[1],wlL:x[2],vnL:x[3],wlS:x[4],vnS:x[5],
   rows:x[6].map(r => ({bind:r[0],group:r[1],prod:r[2],wl:r[3],vn:r[4],remark:r[5],sort:r[6],upload:r[7],manual:r[8],noRb:!!r[9]}))}));
 const R = (bind,group,prod,wl,vn,remark,sort,upload='') => ({bind,group,prod,wl,vn,remark,sort,upload,manual:'',noRb:false});
@@ -530,8 +530,8 @@ const suIdx = sit => su.findIndex(x => x.sit === sit);
   set('TCG SIT - 10 LGS Deployment', {p:{uat:27,rb:26,date:'20261118'}});
   set('TCG SIT - 10 LOTT-BO-CN Deployment', {p:{uat:16,rb:15,date:'20261118'}});
   set('TCG SIT - 36 LMGS Deployment', {p:{uat:15,rb:14,date:'20261118'}});
-  set('TCG SIT - 01 LGS Patch DB', {scriptEnvs:['Farm1','FarmH1']});
-  set('SIT - CBS Patch MySQL DB', {p:{uat:10,rb:'X',date:'20261118'}, scriptEnvs:['Farm1']});
+  set('TCG SIT - 01 LGS Patch DB', {scriptEnvs:{Farm1:'TCG_LOTT_LGS-v2.60.0.lst,TCG_LOTT_LGS-v2.60.1.lst', FarmH1:'TCG_LOTT_LGS-v2.60.1.lst'}});
+  set('SIT - CBS Patch MySQL DB', {p:{uat:10,rb:'X',date:'20261118'}, scriptEnvs:{Farm1:'20261109.lst'}});
 })();
 const last = {};   // 觸發前 UAT job 的最新建置（模擬 Jenkins lastBuild）
 su.forEach((r, i) => { last[r.uat] = {n: 8 + (i * 7) % 40, r: /Mini-Game Frontend SEA/.test(r.sit) ? 'FAILURE' : 'SUCCESS'}; });
@@ -651,7 +651,7 @@ function renderSu(){
     const tr = document.createElement('tr'); tr.dataset.i = i; tr.className = d.has ? '' : 'dim';
     tr.innerHTML = `<td class="rn">${i+2}</td>
       <td><span class="badge ${s.cls}">${s.t}</span> ${d.has?`<button class="btn sm ${s.k==='done'?'':'primary'}" data-push="${i}">${s.k==='done'?'再次推送…':'推送到 UAT…'}</button>`:''}</td>
-      <td>${d.script ? `<button class="btn sm" data-scr="${i}">${(() => { const c = FARMS_FOR(i), n = row.scriptEnvs.filter(f => c.includes(f)).length; return c.length ? (n ? '☑ ' + n + ' / ' + c.length + ' 個環境' : '⚠ 尚未選擇（可選 ' + c.length + ' 個）') : '⚠ 環境表無對應機器'; })()}</button>` : '<span class="legend">（無腳本）</span>'}</td>
+      <td>${d.script ? `<button class="btn sm" data-scr="${i}">${(() => { const c = FARMS_FOR(i), sel = Object.keys(row.scriptEnvs).filter(f => c.includes(f)), n = sel.length, ed = sel.filter(f => row.scriptEnvs[f].trim() !== d.script).length; return c.length ? (n ? '☑ ' + n + ' / ' + c.length + ' 個環境' + (ed ? '（✎ ' + ed + ' 個已改）' : '') : '⚠ 尚未選擇（可選 ' + c.length + ' 個）') : '⚠ 環境表無對應機器'; })()}</button>` : '<span class="legend">（無腳本）</span>'}</td>
       <td style="text-align:center"><input type="checkbox" data-f="wl" ${row.wl?'checked':''} aria-label="weblogic"></td>
       <td><input type="text" data-f="alias" value="${esc(row.alias)}" style="min-width:150px"></td><td><input type="text" data-f="sit" value="${esc(row.sit)}" style="min-width:250px"></td>
       <td class="ro mono">${d.ver||'—'}</td><td><input type="text" data-f="uat" value="${esc(row.uat)}" style="min-width:220px"></td>
@@ -669,32 +669,52 @@ function renderSu(){
   if (needEnv.length) html += `<div class="callout warn" data-requirement="D17"><span>⚠</span><span><b>${needEnv.length} 份腳本尚未選擇要上的環境（${needEnv.map(x => esc(x.r.alias)).join('、')}）。</b>未選擇的腳本不會出現在任何環境的輸出。請按該列「腳本要上的環境」（只會列出環境表中有對應機器的環境）。</span></div>`;
   if (pend) html += `<div class="callout warn" data-requirement="US-04"><span>⚠</span><span><b>${pend} 列有版號但尚未推送到 UAT。</b>推送到 UAT 後才能輸出。</span></div>`;
   $('#suCallouts').innerHTML = html;
-  const b = $('#btnAddUnmatched'); if (b) b.addEventListener('click', () => { unmatched.forEach(u => su.push({alias:'(待填)',sit:u.d,uat:'(待填 UAT job)',wl:false,p:null,scriptEnvs:[]})); last['(待填 UAT job)']={n:0,r:'SUCCESS'}; renderSu(); dirtyMark(); toast('已新增 ' + unmatched.length + ' 列，請補上別稱與 UAT job'); });
+  const b = $('#btnAddUnmatched'); if (b) b.addEventListener('click', () => { unmatched.forEach(u => su.push({alias:'(待填)',sit:u.d,uat:'(待填 UAT job)',wl:false,p:null,scriptEnvs:{}})); last['(待填 UAT job)']={n:0,r:'SUCCESS'}; renderSu(); dirtyMark(); toast('已新增 ' + unmatched.length + ' 列，請補上別稱與 UAT job'); });
 }
 $('#onlyThis').addEventListener('change', renderSu);
-$('#btnAddSu').addEventListener('click', () => { su.push({alias:'',sit:'',uat:'',wl:false,p:null,scriptEnvs:[]}); renderSu(); dirtyMark(); });
+$('#btnAddSu').addEventListener('click', () => { su.push({alias:'',sit:'',uat:'',wl:false,p:null,scriptEnvs:{}}); renderSu(); dirtyMark(); });
 $('#suGrid').addEventListener('change', e => { const el = e.target.closest('[data-f]'); if (!el) return; const i = +el.closest('tr').dataset.i, f = el.dataset.f; su[i][f] = el.type === 'checkbox' ? el.checked : el.value; if (f==='date' && su[i].p) su[i].p.date = el.value; dirtyMark(); renderSu(); });
 $('#suGrid').addEventListener('click', e => { const b = e.target.closest('[data-push]'); if (b) pushDialog(+b.dataset.push); const s = e.target.closest('[data-scr]'); if (s) scriptEnvDialog(+s.dataset.scr); });
-const scriptRowsNeedingEnv = () => su.map((r, i) => ({r, i, d: derive(i), cand: FARMS_FOR(i)})).filter(x => x.d.has && x.d.script && !x.r.scriptEnvs.some(f => x.cand.includes(f)));
+const scriptRowsNeedingEnv = () => su.map((r, i) => ({r, i, d: derive(i), cand: FARMS_FOR(i)})).filter(x => x.d.has && x.d.script && !Object.keys(x.r.scriptEnvs).some(f => x.cand.includes(f) && x.r.scriptEnvs[f].trim()));
 /* 腳本要上的環境（D17）：以 Farm 為單位勾選；預設全不勾（D17） */
+const scriptTokens = s => s.split(',').map(x => x.trim()).filter(Boolean);
 function scriptEnvDialog(i){
-  const row = su[i], d = derive(i), cur = new Set(row.scriptEnvs), cand = envTargetsOf(i);
-  const items = cand.map(o => `<label style="display:grid;grid-template-columns:20px 120px 1fr;gap:10px;align-items:start;padding:8px 12px;border-bottom:1px solid var(--stroke-soft);cursor:pointer">
-      <input type="checkbox" data-se="${esc(o.farm)}" ${cur.has(o.farm)?'checked':''} style="margin-top:3px">
-      <span><b>${esc(o.farm)}</b><br><span class="legend">${o.tabs.map(esc).join('、')}</span></span>
-      <span class="legend" title="${esc(o.machines.join('、'))}"><b style="color:var(--fg1)">${o.machines.length} 台機器列</b>：${o.machines.slice(0,4).map(esc).join('、')}${o.machines.length>4?'…':''}</span></label>`).join('');
+  const row = su[i], d = derive(i), cur = row.scriptEnvs, cand = envTargetsOf(i), full = d.script;
+  const items = cand.map(o => { const on = o.farm in cur;
+    return `<div data-farm="${esc(o.farm)}" style="padding:8px 12px;border-bottom:1px solid var(--stroke-soft)">
+      <label style="display:grid;grid-template-columns:20px 120px 1fr;gap:10px;align-items:start;cursor:pointer">
+        <input type="checkbox" data-se="${esc(o.farm)}" ${on?'checked':''} style="margin-top:3px">
+        <span><b>${esc(o.farm)}</b><br><span class="legend">${o.tabs.map(esc).join('、')}</span></span>
+        <span class="legend" title="${esc(o.machines.join('、'))}"><b style="color:var(--fg1)">${o.machines.length} 台機器列</b>：${o.machines.slice(0,4).map(esc).join('、')}${o.machines.length>4?'…':''}</span></label>
+      <div data-tx style="margin:6px 0 0 30px;${on?'':'display:none'}">
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center"><input type="text" class="mono" data-st="${esc(o.farm)}" value="${esc(on ? cur[o.farm] : full)}" aria-label="${esc(o.farm)} 要上的腳本" style="width:100%;height:28px;border:1px solid var(--stroke);border-radius:3px;padding:0 6px;background:#fff">
+          <button class="btn sm" data-reset="${esc(o.farm)}" title="還原為 ReleaseTRM 的完整腳本">還原完整</button></div>
+        <div class="legend" data-hint style="margin-top:3px"></div></div></div>`; }).join('');
   modal('腳本要上的環境：' + row.alias,
-   `<div data-screen="S12-script-envs" data-requirement="D17,D20">
-    <dl class="kv"><dt>腳本</dt><dd class="mono">${esc(d.script)}</dd><dt>SIT job</dt><dd>${esc(row.sit)}</dd></dl>
-    ${cand.length ? `<div class="callout info"><span>ⓘ</span><span>只列出「環境表裡有機器列指向這一列」的環境。只有勾選的環境，輸出時才會帶出這份腳本；預設全部不勾。</span></div>
-    <div class="toolbar"><button class="btn sm" id="seAll">全選</button><button class="btn sm" id="seNone">全不選</button><span class="spacer"></span><span id="seCount" class="badge b-mute"></span></div>
-    <div class="list" style="max-height:320px">${items}</div>`
+   `<div data-screen="S12-script-envs" data-requirement="D17,D20,D22">
+    <dl class="kv"><dt>腳本（ReleaseTRM）</dt><dd class="mono">${esc(full)}</dd><dt>SIT job</dt><dd>${esc(row.sit)}</dd></dl>
+    ${cand.length ? `<div class="callout info"><span>ⓘ</span><span>只列出「環境表裡有機器列指向這一列」的環境。勾選後可<b>直接編輯該環境要上的腳本文字</b>（例如只上其中一部分，多個檔名以逗號分隔）；預設帶入完整腳本，未勾選的環境不輸出。推送到 UAT 仍使用 ReleaseTRM 的完整腳本。</span></div>
+    <div class="toolbar"><button class="btn sm" id="seAll">全選</button><button class="btn sm" id="seNone">全不選</button><button class="btn sm" id="seFull">全部還原為完整腳本</button><span class="spacer"></span><span id="seCount" class="badge b-mute"></span></div>
+    <div id="seErr" class="callout err" style="display:none"></div>
+    <div class="list" style="max-height:340px">${items}</div>`
     : `<div class="callout warn"><span>⚠</span><span><b>沒有任何環境表的機器列指向這一列。</b>這份腳本目前不會輸出到任何環境。請先到「環境表」新增機器列並指向「${esc(row.alias)}」。</span></div>`}</div>`,
-   cand.length ? [{label:'取消'},{label:'確定',cls:'primary',fn:() => { row.scriptEnvs = $$('#mBody [data-se]:checked').map(c => c.dataset.se); dirtyMark(); renderSu(); renderEnv(); toast('腳本將上到 ' + row.scriptEnvs.length + ' 個環境'); }}] : [{label:'關閉'}],
-   () => { if (!cand.length) return; const upd = () => $('#seCount').textContent = '已選 ' + $$('#mBody [data-se]:checked').length + ' / ' + cand.length;  upd();
-     $$('#mBody [data-se]').forEach(c => c.addEventListener('change', upd));
-     $('#seAll').addEventListener('click', () => { $$('#mBody [data-se]').forEach(c => c.checked = true); upd(); });
-     $('#seNone').addEventListener('click', () => { $$('#mBody [data-se]').forEach(c => c.checked = false); upd(); }); });
+   cand.length ? [{label:'取消'},{label:'確定',cls:'primary',keep:true,fn:() => {
+      const sel = $$('#mBody [data-se]:checked').map(c => c.dataset.se), bad = sel.filter(f => !$(`#mBody [data-st="${CSS.escape(f)}"]`).value.trim());
+      if (bad.length) { const m = $('#seErr'); m.style.display = 'flex'; m.innerHTML = '<span>✖</span><span><b>' + bad.map(esc).join('、') + ' 的腳本文字是空白。</b>請填入要上的腳本，或取消勾選該環境。</span>'; return; }
+      row.scriptEnvs = {}; sel.forEach(f => row.scriptEnvs[f] = $(`#mBody [data-st="${CSS.escape(f)}"]`).value.trim());
+      closeModal(); dirtyMark(); renderSu(); renderEnv(); toast('腳本將上到 ' + sel.length + ' 個環境'); }}] : [{label:'關閉'}],
+   () => { if (!cand.length) return; const fullSet = new Set(scriptTokens(full));
+     const hint = f => { const r = $(`#mBody [data-farm="${CSS.escape(f)}"]`), v = $('[data-st]', r).value, h = $('[data-hint]', r), tk = scriptTokens(v);
+       const extra = tk.filter(x => !fullSet.has(x)), miss = scriptTokens(full).filter(x => !tk.includes(x));
+       h.innerHTML = !v.trim() ? '<span style="color:var(--err)">✖ 腳本文字是空白</span>' : v.trim() === full ? '<span class="badge b-ok">✔ 完整腳本</span>' : `<span class="badge b-info">✎ 已修改：上 ${tk.length} / ${fullSet.size} 個</span>${miss.length ? ' 不上：<span class="mono">' + miss.map(esc).join('、') + '</span>' : ''}${extra.length ? ' <span class="badge b-warn">⚠ ReleaseTRM 沒有：' + extra.map(esc).join('、') + '</span>' : ''}`; };
+     const upd = () => { $('#seCount').textContent = '已選 ' + $$('#mBody [data-se]:checked').length + ' / ' + cand.length; };
+     $$('#mBody [data-farm]').forEach(r => { const f = r.dataset.farm; hint(f); upd();
+       $('[data-se]', r).addEventListener('change', e => { $('[data-tx]', r).style.display = e.target.checked ? '' : 'none'; upd(); });
+       $('[data-st]', r).addEventListener('input', () => { hint(f); $('#seErr').style.display = 'none'; });
+       $('[data-reset]', r).addEventListener('click', () => { $('[data-st]', r).value = full; hint(f); }); });
+     $('#seAll').addEventListener('click', () => { $$('#mBody [data-farm]').forEach(r => { $('[data-se]', r).checked = true; $('[data-tx]', r).style.display = ''; }); upd(); });
+     $('#seNone').addEventListener('click', () => { $$('#mBody [data-farm]').forEach(r => { $('[data-se]', r).checked = false; $('[data-tx]', r).style.display = 'none'; }); upd(); });
+     $('#seFull').addEventListener('click', () => { $$('#mBody [data-st]').forEach(x => x.value = full); $$('#mBody [data-farm]').forEach(r => hint(r.dataset.farm)); }); });
 }
 
 /* S09 推送確認 */
@@ -753,7 +773,7 @@ function renderEnv(){
       <td><input type="text" data-ef="prod" value="${esc(r.prod)}" style="min-width:200px"></td>
       <td style="text-align:center"><input type="checkbox" data-ef="rbOk" ${r.noRb?'':'checked'} aria-label="支援退版"></td>
       <td class="ro mono">${d.has?d.ver:'—'}</td><td class="ro mono">${r.noRb?'X':(p?p.rb:'—')}</td><td class="ro mono">${p?p.uat:'—'}</td>
-      <td>${scr ? (row.scriptEnvs.includes(farmOf(e.name)) ? `<span class="mono" title="${esc(scr)}" style="display:inline-block;max-width:230px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle">${esc(scr)}</span> <span class="badge b-info">來自腳本</span>` : `<span class="mono" style="color:var(--fg3);display:inline-block;max-width:150px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle" title="${esc(scr)}">${esc(scr)}</span> <span class="badge b-warn">⚠ 此環境未勾選，不輸出</span>`) : `<input type="text" data-ef="manual" value="${esc(r.manual)}" placeholder="（備註）">`}</td>
+      <td>${scr ? (farmOf(e.name) in row.scriptEnvs ? `<span class="mono" title="${esc(row.scriptEnvs[farmOf(e.name)])}" style="display:inline-block;max-width:200px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle">${esc(row.scriptEnvs[farmOf(e.name)])}</span> ${row.scriptEnvs[farmOf(e.name)].trim() === scr ? '<span class="badge b-info">來自腳本</span>' : '<span class="badge b-info">✎ 已修改</span>'}` : `<span class="mono" style="color:var(--fg3);display:inline-block;max-width:150px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle" title="${esc(scr)}">${esc(scr)}</span> <span class="badge b-warn">⚠ 此環境未勾選，不輸出</span>`) : `<input type="text" data-ef="manual" value="${esc(r.manual)}" placeholder="（備註）">`}</td>
       <td><input type="text" data-ef="upload" value="${esc(r.upload)}" style="width:50px"></td><td><input type="text" data-ef="remark" value="${esc(r.remark)}"></td>
       <td><input type="text" data-ef="sort" value="${esc(r.sort)}" style="width:44px"></td>`;
     tb.appendChild(tr);
@@ -781,8 +801,9 @@ function rowsOfFarm(farm){
   const out = [];
   envs.filter(e => farmOf(e.name) === farm).forEach(e => e.rows.forEach(r => {
     const d = derive(r.bind), row = su[r.bind]; if (!d.has) return;
-    if (d.script && !row.scriptEnvs.includes(farm)) return;   // D17：腳本只輸出到有勾選的 Farm
-    out.push({tab:e.name, e, r, sit:d.ver, rb: r.noRb ? 'X' : (row.p ? row.p.rb : '?'), uat: row.p ? row.p.uat : '?', comment: d.script || r.manual, db: /DB/.test(r.prod) && !r.wl && !r.vn});
+    const st = (row.scriptEnvs[farm] || '').trim();
+    if (d.script && !st) return;   // D17：腳本只輸出到有勾選的 Farm
+    out.push({tab:e.name, e, r, sit:d.ver, rb: r.noRb ? 'X' : (row.p ? row.p.rb : '?'), uat: row.p ? row.p.uat : '?', comment: d.script ? st : r.manual, db: /DB/.test(r.prod) && !r.wl && !r.vn});
   }));
   return out;
 }

@@ -141,7 +141,7 @@ h2. 本次不上版與上版日期
 h2. 其他旗標
 * weblogic 勾選決定輸出時是否帶出環境表的 Weblogic 名稱與 VN Weblogic 名稱。
 * SIT_UAT 沒有「不退版」欄位；是否支援退版由環境表每個機器列的「支援退版」勾選決定，不支援者退版號顯示 X（D20）。
-* 含腳本的列有「腳本要上的環境」：只列出環境表中有機器列指向該列的 Farm，顯示所屬環境表與機器名稱；預設全不勾（D17、D20）。
+* 含腳本的列有「腳本要上的環境」：只列出環境表中有機器列指向該列的 Farm，顯示所屬環境表與機器名稱；預設全不勾（D17、D20）。勾選的環境可編輯該環境要上的腳本文字（例如只上其中一部分），預設帶入完整腳本（D22）。
 
 ----
 
@@ -165,6 +165,11 @@ h1. Acceptance Criteria
 *Scenario 5：腳本環境只列有對應機器的 Farm*
 * LGS Patch DB 的腳本要選上版環境，環境表只有 Farm1、B2B 的機器列指向此列
 * 對話框只列 Farm1、B2B，並顯示各自的環境表與機器名稱，預設都不勾；沒有任何機器列指向時顯示提示
+
+*Scenario 6：某環境只上一部分腳本*
+* LGS Patch DB 的腳本為 a.lst,b.lst；Farm1 要上完整腳本，FarmH1 只上 b.lst
+* 勾選 Farm1 保留預設文字，勾選 FarmH1 並把文字改為 b.lst
+* 輸出的 Farm1 Comment 為 a.lst,b.lst，FarmH1 Comment 為 b.lst；推送 UAT 仍傳完整腳本
 
 h1. Questions
 * Q1（BA）：已決議（D6）：依 ReleaseTRM 同名 SIT job 的 SIT Latest # 才上版。
