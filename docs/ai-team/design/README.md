@@ -1,11 +1,11 @@
-# HTML 設計稿交接紀錄
+﻿# HTML 設計稿交接紀錄
 
 | 項目 | 內容 |
 | --- | --- |
 | 設計檔 | [`release-tool-design.html`](release-tool-design.html)（單一檔案，無外部資源，可直接用瀏覽器開啟） |
-| 版本 | v0.2（內容雜湊 SHA-256 前 16 碼：`D29BEB30CF86F155`，若之後修改此檔，需重新計算並記錄）。v0.2 變更：ReleaseTRM 預設模板與貼上取代整區（D18）、腳本依 Farm 勾選環境（D17）、SIT_UAT 96 列與 36 個環境表 1,001 列改用指定 Sheet 的真實內容（D19，主機網址已遮罩、不含帳密） |
+| 版本 | v0.3（內容雜湊 SHA-256 前 16 碼：`B22162EF164781D0`，若之後修改此檔，需重新計算並記錄）。v0.3 變更：移除 SIT_UAT「不退版」「本次不上版」欄，環境表每列新增「支援退版」，腳本環境選項改為只列環境表有對應機器的 Farm（D20、D21）。v0.2 變更：ReleaseTRM 預設模板與貼上取代整區（D18）、腳本依 Farm 勾選環境（D17）、SIT_UAT 96 列與 36 個環境表 1,001 列改用指定 Sheet 的真實內容（D19，主機網址已遮罩、不含帳密） |
 | 風格 | Fluent 2 主風格；表格區資料密集、推送區防誤觸（見 `../ui-ux-spec.md`） |
-| 需求版本 | `request-prompt.md` v0.5、`functional-requirements.md` v0.2、`user-stories.md` |
+| 需求版本 | `request-prompt.md` v0.6、`functional-requirements.md` v0.2、`user-stories.md` |
 | 狀態 | **`awaiting-user-confirmation`**（PM 覆蓋檢查已完成，見下方；使用者尚未確認視覺版本） |
 | 渲染環境 | Microsoft Edge（Chromium）1440×900；畫面截圖在 `screenshots/` |
 | 目標框架 | 純 HTML／CSS／TypeScript（本機服務＋瀏覽器介面）；設計稿以 vanilla JS 模擬行為 |
@@ -39,9 +39,9 @@
 | US-01 貼上 ReleaseTRM（A2、F 自動、N/A、多腳本、`302.0`→`302`、區段標題） | 從 A2 貼上、保留換行、F 自動算出 | S02：`#rtGrid`、`貼上範例資料`、真實貼上事件已用 Edge 驗證；狀態欄顯示「已對應／SIT_UAT 無此列／區段標題／A 欄非 Dev／E 欄含非數字」 | 已覆蓋 | — |
 | US-02 腳本欄（FR-2） | `N/A`＝不傳；多腳本照文字 | S02 C 欄、S03 J 欄、S09 對話框「不傳 LIST_FILE」 | 已覆蓋 | — |
 | US-03 SIT_UAT 本次清單（D6） | 同名 SIT job 才上版；灰色列；未對應清單與一鍵新增 | S03 狀態欄、灰字列、頂部警示＋`新增對應列`；`只看本次上版` | 已覆蓋 | — |
-| US-03/04 本次不上版、有版號未推 UAT（D14） | 勾選後不能推送；未推列警示 | S03 `本次不上版` 欄（斜紋）、⚠ 警示、S05 阻擋訊息 | 已覆蓋 | — |
+| US-03/04 有版號未推 UAT（D14 警示、D21 移除勾選） | 沒有「本次不上版」；有版號就上版；未推列警示並阻擋輸出 | S03 ⚠ 警示、S05 阻擋訊息（已移除「本次不上版」欄） | 已覆蓋 | — |
 | US-04 推送 UAT（D4、D5、D11） | 參數 `BUILD_NUMBER`／`LIST_FILE`、觸發前最新建置、非 SUCCESS 警示、重複觸發二次確認、dry-run | S09：`#modal`（請求、參數、`#31 ✖ FAILURE` 警示、再次推送勾選確認） | 已覆蓋；失敗（401）只以 toast 顯示 | 失敗畫面細節在實作時補（HTTP 狀態、訊息摘要） |
-| US-05 UAT 版號、退版號 | 顯示 G／H、`X` 不退版、可手動覆寫 | S03 G／H 欄、`不退版` 欄 | **部分**：退版號欄是唯讀，手動覆寫與原值記錄未畫 | 見差異 PM-1 |
+| US-05 UAT 版號、退版號 | 顯示 G／H、`X` 不退版、可手動覆寫 | S03 G／H 欄（已移除「不退版」欄）、S04 每列「支援退版」勾選與退版欄顯示 X（D20） | **部分**：退版號欄是唯讀，手動覆寫與原值記錄未畫 | 見差異 PM-1 |
 | US-06 環境表維護（D16） | 指向 SIT_UAT 列、群組、Weblogic、Comment 自動帶入腳本、Farm 合併、名稱規則 | S04：清單（CN／VN／OTHER／其他）、`新增環境表`／`複製`對話框驗證名稱、Comment 欄「來自腳本」 | 已覆蓋；環境表沒有刪除或排序控制 | 見差異 PM-2 |
 | US-07 輸出環境選擇與排序 | 勾選、排序數字、有內容標示、輸出前檢查 | S05 `#outEnvs`、阻擋與警告訊息 | 已覆蓋；拖曳排序用數字輸入代替 | 實作時加拖曳 |
 | US-08 Jira Wiki 輸出與模板 | 一般／獨立 Weblogic、預覽、字元數、依環境複製、審批訊息模板 | S05 預覽、`依環境分別複製…`、`模板與審批訊息`頁 | 已覆蓋；其餘模板編輯延後 | 見差異 PM-3 |
@@ -49,7 +49,7 @@
 | US-10 Lark | 第一版不做（D12） | 設定頁灰色說明卡 | 符合延後決議 | — |
 | US-11 匯入 | 一次性、唯讀、報告、略過憑證 | S07 匯入報告 | 已覆蓋；「檢視 3 列」的明細畫面未畫 | 見差異 PM-4 |
 | ReleaseTRM 預設模板（D18） | 起始內容＝Sheet 模板（77 列：分區標題、表頭列、DEV／SIT job、Script）；貼在 A2 取代整區；載入／存為預設模板；表頭列與區段標題不當 job | S02：`載入預設模板`、`存為預設模板…`、狀態徽章「使用預設模板／已修改」、表頭列與區段列樣式；貼上測試：貼在第一格後由 77 列變為貼入的 2 列 | 已覆蓋；取代前「已有版號需確認」只在載入模板時示範 | 貼上取代前確認在實作時補 |
-| 腳本依 Farm 勾選環境（D17） | 每份腳本可勾 14 個 Farm、預設不勾、未勾不輸出、未勾提示 | S03 新欄「腳本要上的環境」、S12 對話框（全選／全不選／只選已設定機器列）、S04 未勾選 Farm 的列顯示「此環境未勾選，不輸出」、S05 警示 | 已覆蓋 | — |
+| 腳本依 Farm 勾選環境（D17） | 每份腳本可勾「環境表有對應機器」的 Farm、預設不勾、未勾不輸出、未勾提示 | S03 新欄「腳本要上的環境」、S12 對話框（只列環境表有對應機器的 Farm，顯示所屬環境表與機器名稱，全選／全不選；無對應時顯示提示）、S04 未勾選 Farm 的列顯示「此環境未勾選，不輸出」、S05 警示 | 已覆蓋 | — |
 | SIT_UAT／環境表預設內容（D19） | 新檔案起始資料＝指定 Sheet；不含帳密 | S03 共 96 列、S04 左側 36 個環境表（CN 11、VN 11、OTHER 11、DCS、DCS PCSO、Lotto PCSO，各列數見徽章） | 已覆蓋；「載入／存為預設內容」按鈕未畫（同 ReleaseTRM 做法） | 實作時補 |
 | 設定／憑證（D10） | 帳號與 Token 輸入、保存本機、清除 | S06 | 已覆蓋 | — |
 
@@ -92,7 +92,8 @@
 | S07 匯入報告 | `screenshots/S07-import-report.png` |
 | S02 預設模板／貼上取代整區 | `screenshots/S02-releasetrm-template.png`、`screenshots/S02-after-replace-paste.png` |
 | S03 SIT_UAT 腳本環境欄 | `screenshots/S03-situat-script-envs.png` |
-| S12 腳本要上的環境（14 個 Farm 勾選） | `screenshots/S12-script-envs-dialog.png` |
+| S04 每列「支援退版」勾選 | `screenshots/S04-env-rollback-support.png` |
+| S12 腳本要上的環境（只列有對應機器的 Farm） | `screenshots/S12-script-envs-dialog.png` |
 | S04 未勾選 Farm 的腳本列 | `screenshots/S04-env-script-farm-badge.png` |
 | S05 腳本未選環境警示 | `screenshots/S05-output-script-warning.png` |
 | S10 畫面流程 | `screenshots/S10-flow.png` |

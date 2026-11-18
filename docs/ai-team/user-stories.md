@@ -136,11 +136,12 @@ h2. 別稱
 * 同別稱代表正式環境需要同一個版號，可有多台正式機器對應。
 * 每一列各自依自己的 SIT job 名稱，取 ReleaseTRM 同名 SIT job 的 SIT Latest #；同名才上版（D6）。同別稱的多列取得不同版號時只顯示提示，不阻擋輸出。
 h2. 本次不上版與上版日期
-* 每列有「本次不上版」勾選（預設未勾選）；有版號但未推送 UAT 的列顯示「有版號但未推 UAT」警示（U11 待確認）。
+* 沒有「本次不上版」勾選；ReleaseTRM 有填 SIT Latest # 的列原則上都會上版（D21）。有版號但未推送 UAT 的列顯示「有版號但未推 UAT」警示，推送前輸出頁會阻擋複製。
 * 第一次真實推送成功時寫入上版日期（YYYYMMDD），可手動修改。
 h2. 其他旗標
 * weblogic 勾選決定輸出時是否帶出環境表的 Weblogic 名稱與 VN Weblogic 名稱。
-* 「不退版」旗標列的退版號顯示 X。
+* SIT_UAT 沒有「不退版」欄位；是否支援退版由環境表每個機器列的「支援退版」勾選決定，不支援者退版號顯示 X（D20）。
+* 含腳本的列有「腳本要上的環境」：只列出環境表中有機器列指向該列的 Farm，顯示所屬環境表與機器名稱；預設全不勾（D17、D20）。
 
 ----
 
@@ -157,9 +158,13 @@ h1. Acceptance Criteria
 * 兩列別稱都是 DOS，但其 SIT job 名稱不同；ReleaseTRM 只有其中一個 SIT job 有 SIT Latest #（20）
 * 只有該 SIT job 對應的列顯示 SIT No.=20 並可推送；另一列為灰色，不進入輸出
 
-*Scenario 4：有版號但本次不上版*
-* ReleaseTRM 的 LGS Patch DB 有 F=192，但使用者勾選「本次不上版」
-* 該列不能推送、不進入輸出；若未勾選且尚未推送，顯示「有版號但未推 UAT」警示
+*Scenario 4：有版號但尚未推送*
+* ReleaseTRM 的 LGS Patch DB 有 F=192，使用者尚未推送到 UAT
+* 該列顯示「有版號但未推 UAT」警示，輸出頁阻擋複製，直到推送完成
+
+*Scenario 5：腳本環境只列有對應機器的 Farm*
+* LGS Patch DB 的腳本要選上版環境，環境表只有 Farm1、B2B 的機器列指向此列
+* 對話框只列 Farm1、B2B，並顯示各自的環境表與機器名稱，預設都不勾；沒有任何機器列指向時顯示提示
 
 h1. Questions
 * Q1（BA）：已決議（D6）：依 ReleaseTRM 同名 SIT job 的 SIT Latest # 才上版。
@@ -240,7 +245,7 @@ h1. User Story
 h1. Criteria
 * UAT No. 顯示最近一次成功觸發後取得的建置號。
 * UAT Rollback # 顯示觸發前的最新成功建置號；沒有觸發紀錄時為空白。
-* 標為「不退版」的列顯示 X，且不提供退版號。
+* SIT_UAT 一律記錄觸發前的實際最新建置號；環境表中「支援退版」未勾選的機器列，退版號顯示 X（D20）。
 * 退版號可手動覆寫，覆寫後有標記，並記錄原值。
 * 可按「重新讀取 UAT 版號」更新單列，不會觸發建置。
 * 退版號採「觸發前實際最新建置號」（Jenkins lastBuild.number），而非 UAT 號減 1（D5）；該建置結果非 SUCCESS 時在確認視窗顯示警示，不阻擋。
@@ -253,8 +258,8 @@ h1. Acceptance Criteria
 * UAT No.=503；UAT Rollback #=500
 
 *Scenario 2：DB Patch*
-* 「不退版」旗標列觸發成功
-* 退版號顯示 X
+* LGS Patch DB 觸發成功，環境表中對應的機器列「支援退版」未勾選
+* SIT_UAT 記錄實際退版號，環境表與輸出的退版號顯示 X
 
 *Scenario 3：手動覆寫*
 * 使用者把退版號改為 498
