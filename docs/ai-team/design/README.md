@@ -3,7 +3,7 @@
 | 項目 | 內容 |
 | --- | --- |
 | 設計檔 | [`release-tool-design.html`](release-tool-design.html)（單一檔案，無外部資源，可直接用瀏覽器開啟） |
-| 版本 | v0.1（內容雜湊 SHA-256 前 16 碼：`82F832E86AC999F4`，若之後修改此檔，需重新計算並記錄） |
+| 版本 | v0.2（內容雜湊 SHA-256 前 16 碼：`D29BEB30CF86F155`，若之後修改此檔，需重新計算並記錄）。v0.2 變更：ReleaseTRM 預設模板與貼上取代整區（D18）、腳本依 Farm 勾選環境（D17）、SIT_UAT 96 列與 36 個環境表 1,001 列改用指定 Sheet 的真實內容（D19，主機網址已遮罩、不含帳密） |
 | 風格 | Fluent 2 主風格；表格區資料密集、推送區防誤觸（見 `../ui-ux-spec.md`） |
 | 需求版本 | `request-prompt.md` v0.4、`functional-requirements.md` v0.2、`user-stories.md` |
 | 狀態 | **`awaiting-user-confirmation`**（PM 覆蓋檢查已完成，見下方；使用者尚未確認視覺版本） |
@@ -48,6 +48,9 @@
 | US-09 儲存／另存／開啟 | 狀態指示、覆蓋確認、`.bak`、不含憑證、未存變更警示 | S08：標題列、各對話框 | 已覆蓋 | 自動暫存延後 |
 | US-10 Lark | 第一版不做（D12） | 設定頁灰色說明卡 | 符合延後決議 | — |
 | US-11 匯入 | 一次性、唯讀、報告、略過憑證 | S07 匯入報告 | 已覆蓋；「檢視 3 列」的明細畫面未畫 | 見差異 PM-4 |
+| ReleaseTRM 預設模板（D18） | 起始內容＝Sheet 模板（77 列：分區標題、表頭列、DEV／SIT job、Script）；貼在 A2 取代整區；載入／存為預設模板；表頭列與區段標題不當 job | S02：`載入預設模板`、`存為預設模板…`、狀態徽章「使用預設模板／已修改」、表頭列與區段列樣式；貼上測試：貼在第一格後由 77 列變為貼入的 2 列 | 已覆蓋；取代前「已有版號需確認」只在載入模板時示範 | 貼上取代前確認在實作時補 |
+| 腳本依 Farm 勾選環境（D17） | 每份腳本可勾 14 個 Farm、預設不勾、未勾不輸出、未勾提示 | S03 新欄「腳本要上的環境」、S12 對話框（全選／全不選／只選已設定機器列）、S04 未勾選 Farm 的列顯示「此環境未勾選，不輸出」、S05 警示 | 已覆蓋 | — |
+| SIT_UAT／環境表預設內容（D19） | 新檔案起始資料＝指定 Sheet；不含帳密 | S03 共 96 列、S04 左側 36 個環境表（CN 11、VN 11、OTHER 11、DCS、DCS PCSO、Lotto PCSO，各列數見徽章） | 已覆蓋；「載入／存為預設內容」按鈕未畫（同 ReleaseTRM 做法） | 實作時補 |
 | 設定／憑證（D10） | 帳號與 Token 輸入、保存本機、清除 | S06 | 已覆蓋 | — |
 
 ### 差異與處理
@@ -87,6 +90,11 @@
 | S05 輸出（一般／獨立 Weblogic／被阻擋） | `screenshots/S05-output-general.png`、`screenshots/S05-output-separate-weblogic.png`、`screenshots/S05-output-blocked-by-unpushed.png` |
 | S06 設定 | `screenshots/S06-settings.png` |
 | S07 匯入報告 | `screenshots/S07-import-report.png` |
+| S02 預設模板／貼上取代整區 | `screenshots/S02-releasetrm-template.png`、`screenshots/S02-after-replace-paste.png` |
+| S03 SIT_UAT 腳本環境欄 | `screenshots/S03-situat-script-envs.png` |
+| S12 腳本要上的環境（14 個 Farm 勾選） | `screenshots/S12-script-envs-dialog.png` |
+| S04 未勾選 Farm 的腳本列 | `screenshots/S04-env-script-farm-badge.png` |
+| S05 腳本未選環境警示 | `screenshots/S05-output-script-warning.png` |
 | S10 畫面流程 | `screenshots/S10-flow.png` |
 | S11 新增環境表（名稱驗證） | `screenshots/S11-env-name-valid-default.png`、`screenshots/S11-env-name-error.png` |
 
