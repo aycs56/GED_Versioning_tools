@@ -135,9 +135,9 @@ h2. 網址
 h2. 別稱
 * 同別稱代表正式環境需要同一個版號，可有多台正式機器對應。
 * 每一列各自依自己的 SIT job 名稱，取 ReleaseTRM 同名 SIT job 的 SIT Latest #；同名才上版（D6）。同別稱的多列取得不同版號時只顯示提示，不阻擋輸出。
-h2. 本次不上版與上版日期
-* 沒有「本次不上版」勾選；ReleaseTRM 有填 SIT Latest # 的列原則上都會上版（D21）。有版號但未推送 UAT 的列顯示「有版號但未推 UAT」警示，推送前輸出頁會阻擋複製。
-* 第一次真實推送成功時寫入上版日期（YYYYMMDD），可手動修改。
+h2. 此次需上版與 DB 腳本警示
+* 每列有核取方塊「此次需上版」，預設勾選（取代原本的上版日期欄）；取消勾選的列不能推送、不進入輸出、不計入未推送警示（D24）。ReleaseTRM 有填 SIT Latest # 的列原則上都會上版（D21）。有版號、已勾選但未推送 UAT 的列顯示「有版號但未推 UAT」警示，推送前輸出頁會阻擋複製。
+* 名稱帶有 DB 的列，若本次要上版但 ReleaseTRM 的 Script List 為空白或 N/A，在該列、頁面頂端與輸出頁顯示警示（不阻擋）（D23）。
 h2. 其他旗標
 * weblogic 勾選決定輸出時是否帶出環境表的 Weblogic 名稱與 VN Weblogic 名稱。
 * SIT_UAT 沒有「不退版」欄位；是否支援退版由環境表每個機器列的「支援退版」勾選決定，不支援者退版號顯示 X（D20）。
@@ -161,6 +161,14 @@ h1. Acceptance Criteria
 *Scenario 4：有版號但尚未推送*
 * ReleaseTRM 的 LGS Patch DB 有 F=192，使用者尚未推送到 UAT
 * 該列顯示「有版號但未推 UAT」警示，輸出頁阻擋複製，直到推送完成
+
+*Scenario 4b：DB 類沒有腳本*
+* ReleaseTRM 的 DCS V2 - DB Patch 有 SIT Latest #，但 Script List 空白
+* SIT_UAT 該列顯示「DB 類但無腳本」，頁面頂端與輸出頁各有一則警示；不阻擋
+
+*Scenario 4c：此次不上版*
+* 使用者取消勾選 LGS Patch DB 的「此次需上版」
+* 該列不能推送、不進入輸出，也不再出現未推送警示
 
 *Scenario 5：腳本環境只列有對應機器的 Farm*
 * LGS Patch DB 的腳本要選上版環境，環境表只有 Farm1、B2B 的機器列指向此列
