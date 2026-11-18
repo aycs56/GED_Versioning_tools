@@ -3,9 +3,9 @@
 | 項目 | 內容 |
 | --- | --- |
 | 設計檔 | [`release-tool-design.html`](release-tool-design.html)（單一檔案，無外部資源，可直接用瀏覽器開啟） |
-| 版本 | v0.5（內容雜湊 SHA-256 前 16 碼：`B5543ECE9668EB37`，若之後修改此檔，需重新計算並記錄）。v0.5 變更：DB 類列沒有腳本時警示（D23）；「上版日期」改為核取方塊「此次需上版」，預設勾選（D24）。v0.4 變更：勾選的環境可編輯該環境要上的腳本文字，只上一部分（D22）。v0.3 變更：移除 SIT_UAT「不退版」「本次不上版」欄，環境表每列新增「支援退版」，腳本環境選項改為只列環境表有對應機器的 Farm（D20、D21）。v0.2 變更：ReleaseTRM 預設模板與貼上取代整區（D18）、腳本依 Farm 勾選環境（D17）、SIT_UAT 96 列與 36 個環境表 1,001 列改用指定 Sheet 的真實內容（D19，主機網址已遮罩、不含帳密） |
+| 版本 | v0.6（內容雜湊 SHA-256 前 16 碼：`643807D1221F6904`，若之後修改此檔，需重新計算並記錄）。v0.6 變更：ReleaseTRM「複製為 Jira 格式」（D25）、模板清單、儲存可覆蓋或另存（D26）。v0.5 變更：DB 類列沒有腳本時警示（D23）；「上版日期」改為核取方塊「此次需上版」，預設勾選（D24）。v0.4 變更：勾選的環境可編輯該環境要上的腳本文字，只上一部分（D22）。v0.3 變更：移除 SIT_UAT「不退版」「本次不上版」欄，環境表每列新增「支援退版」，腳本環境選項改為只列環境表有對應機器的 Farm（D20、D21）。v0.2 變更：ReleaseTRM 預設模板與貼上取代整區（D18）、腳本依 Farm 勾選環境（D17）、SIT_UAT 96 列與 36 個環境表 1,001 列改用指定 Sheet 的真實內容（D19，主機網址已遮罩、不含帳密） |
 | 風格 | Fluent 2 主風格；表格區資料密集、推送區防誤觸（見 `../ui-ux-spec.md`） |
-| 需求版本 | `request-prompt.md` v0.8、`functional-requirements.md` v0.2、`user-stories.md` |
+| 需求版本 | `request-prompt.md` v0.9、`functional-requirements.md` v0.2、`user-stories.md` |
 | 狀態 | **`awaiting-user-confirmation`**（PM 覆蓋檢查已完成，見下方；使用者尚未確認視覺版本） |
 | 渲染環境 | Microsoft Edge（Chromium）1440×900；畫面截圖在 `screenshots/` |
 | 目標框架 | 純 HTML／CSS／TypeScript（本機服務＋瀏覽器介面）；設計稿以 vanilla JS 模擬行為 |
@@ -52,6 +52,8 @@
 | 腳本依 Farm 勾選環境（D17） | 每份腳本可勾「環境表有對應機器」的 Farm、預設不勾、未勾不輸出、未勾提示 | S03 新欄「腳本要上的環境」、S12 對話框（只列環境表有對應機器的 Farm，顯示所屬環境表與機器名稱，全選／全不選；無對應時顯示提示）、S04 未勾選 Farm 的列顯示「此環境未勾選，不輸出」、S05 警示 | 已覆蓋 | — |
 | SIT_UAT／環境表預設內容（D19） | 新檔案起始資料＝指定 Sheet；不含帳密 | S03 共 96 列、S04 左側 36 個環境表（CN 11、VN 11、OTHER 11、DCS、DCS PCSO、Lotto PCSO，各列數見徽章） | 已覆蓋；「載入／存為預設內容」按鈕未畫（同 ReleaseTRM 做法） | 實作時補 |
 | 每個環境可編輯腳本文字（D22） | 勾選後可改成部分腳本、還原完整、空白不可存、ReleaseTRM 沒有的檔名警示、輸出與環境表同步 | S12 對話框、S04 Comment 欄「已修改」、S03 按鈕「✎ N 個已改」 | 已覆蓋 | — |
+| 複製為 Jira 格式（D25） | 從 A1 起轉成 Jira Wiki 表格複製；表頭列用 `\|\|`；空格、`\|` 跳脫、換行 | S02 工具列「複製為 Jira 格式」，複製後 toast 顯示列數與字元數；已用瀏覽器剪貼簿驗證內容 | 已覆蓋；格式細節為假設 | 實作時以真實 Jira 貼回驗證 |
+| 模板清單、儲存覆蓋或另存（D26） | 選擇模板載入、覆蓋或另存、設為新檔預設、刪除 | S02b 模板清單、S02c 儲存對話框（覆蓋警示、同名錯誤） | 已覆蓋 | — |
 | DB 類無腳本警示（D23） | 名稱帶 DB、本次上版、Script List 空白或 N/A → 警示，不阻擋 | S03 腳本欄「⚠ DB 類但無腳本」、頁面頂端警示；S05 輸出頁警示；範例：`DCS V2 - DB Patch` | 已覆蓋 | — |
 | 此次需上版（D24） | 核取方塊、預設勾選、取消後不推送／不輸出／不計未推送警示 | S03 新欄「此次需上版」（放在狀態欄之後）；已移除上版日期欄 | 已覆蓋 | — |
 | 設定／憑證（D10） | 帳號與 Token 輸入、保存本機、清除 | S06 | 已覆蓋 | — |
@@ -95,6 +97,9 @@
 | S07 匯入報告 | `screenshots/S07-import-report.png` |
 | S02 預設模板／貼上取代整區 | `screenshots/S02-releasetrm-template.png`、`screenshots/S02-after-replace-paste.png` |
 | S03 SIT_UAT 腳本環境欄 | `screenshots/S03-situat-script-envs.png` |
+| S02 複製為 Jira 格式 | `screenshots/S02-copy-jira-toast.png` |
+| S02b 模板清單 | `screenshots/S02b-template-list.png` |
+| S02c 儲存為模板（覆蓋／另存、同名錯誤） | `screenshots/S02c-template-save-overwrite.png`、`screenshots/S02c-template-save-new-error.png` |
 | S03 DB 警示與「此次需上版」 | `screenshots/S03-situat-db-warning-incl.png`、`screenshots/S03-situat-incl-unchecked.png` |
 | S05 DB 警示 | `screenshots/S05-output-db-warning.png` |
 | S12 每個環境可編輯腳本文字 | `screenshots/S12-script-envs-dialog.png`、`screenshots/S12-script-envs-extra-name-hint.png`、`screenshots/S12-script-envs-empty-error.png` |

@@ -171,11 +171,12 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
       <p class="sub">從 Jira 複製表格後，點選 <b>A2</b> 貼上。A1 為 TRM 單號；F 欄（SIT Latest #）由 E 欄最後一組數字自動算出。</p>
       <div class="toolbar">
         <button class="btn primary" id="btnPasteDemo" data-requirement="US-01">貼上範例資料（設計稿示範）</button>
-        <button class="btn" id="btnLoadTpl" data-requirement="D18">載入預設模板</button>
-        <button class="btn" id="btnSaveTpl" data-requirement="D18">存為預設模板…</button>
+        <button class="btn" id="btnCopyJira" data-requirement="D25" title="從 A1（TRM 單號）起，複製成 Jira Wiki Markup 表格">複製為 Jira 格式</button>
+        <button class="btn" id="btnLoadTpl" data-requirement="D18,D26">載入預設模板…</button>
+        <button class="btn" id="btnSaveTpl" data-requirement="D18,D26">儲存為預設模板…</button>
         <button class="btn" id="btnAddRow">＋ 新增一列</button>
         <button class="btn" id="btnClearRt">清空內容</button>
-        <span id="tplState" class="badge b-info">已修改（與預設模板不同）</span>
+        <span id="tplState" class="badge b-info"></span>
         <span class="spacer"></span>
         <span id="rtStat" class="badge b-mute">0 列</span>
       </div>
@@ -628,7 +629,7 @@ function rtSummary(){
     ? `<div class="callout info"><span>ⓘ</span><span>尚無內容。點選 A2 後貼上 Jira 表格，或按「貼上範例資料」。</span></div>`
     : (miss.length ? `<div class="callout warn" data-requirement="US-03"><span>⚠</span><span><b>${miss.length} 個 SIT job 在 SIT_UAT 沒有對應列：</b>${miss.map(m => esc(m.d)).join('、')}。到 SIT_UAT 可一鍵新增對應列。</span></div>` : '');
 }
-$('#rtGrid').addEventListener('input', e => { const td = e.target.closest('td[data-k]'); if (!td) return; const i = +td.parentElement.dataset.i; rt[i][td.dataset.k] = td.textContent; refreshRtRow(i); rtSummary(); dirtyMark(); });
+$('#rtGrid').addEventListener('input', e => { const td = e.target.closest('td[data-k]'); if (!td) return; const i = +td.parentElement.dataset.i; rt[i][td.dataset.k] = td.textContent; refreshRtRow(i); rtSummary(); dirtyMark(); setTplState(false); });
 $('#rtGrid').addEventListener('paste', e => {
   const t = (e.clipboardData || window.clipboardData).getData('text/plain'); if (!t) return; e.preventDefault();
   const td = e.target.closest('td[data-k]'); const i0 = td ? +td.parentElement.dataset.i : 0, c0 = td ? ['a','b','c','d','e'].indexOf(td.dataset.k) : 0;
@@ -638,10 +639,71 @@ $('#rtGrid').addEventListener('paste', e => {
     cells.forEach((c, k) => { const key = ['a','b','c','d','e'][c0 + k]; if (key) rt[i0 + j][key] = c.replace(/\.0$/, '').trim(); }); });
   renderRt(); dirtyMark(); setTplState(false); toast(`已貼上 ${lines.length} 列`);
 });
-function setTplState(isTpl){ const b = $('#tplState'); b.className = 'badge ' + (isTpl ? 'b-ok' : 'b-info'); b.textContent = isTpl ? '✔ 使用預設模板' : '已修改（與預設模板不同）'; }
+/* ---- 模板清單（D26）：本機的模板庫；上版檔案內另存一份所選模板的副本 ---- */
+let tpls = [
+  {id:'t1', name:'Google Sheet 預設模板', rows:TPL.map(a => a.slice()), updated:'2026-11-18', def:true, note:'由指定 Sheet 的 ReleaseTRM 分頁匯入'},
+  {id:'t2', name:'B/F_DCS 專用（設計稿示範）', rows:TPL.slice(0, 12).map(a => a.slice()), updated:'2026-11-18', def:false, note:'只含 B/F_DCS 區段'}];
+let curTpl = 't1';
+const tplById = id => tpls.find(x => x.id === id);
+const tplToRows = x => x.rows.map(a => ({a:a[0], b:a[1], c:a[2], d:a[3], e:a[4]}));
+const rtToTplRows = () => rt.map(r => [r.a || '', '', r.c || '', r.d || '', '']);   // 清除版號（B、E 欄）
+const tplJobs = x => x.rows.filter(a => a[3] && a[0] !== 'DEV job').length;
+function setTplState(isTpl){ const b = $('#tplState'), n = (tplById(curTpl) || {}).name || '';
+  b.className = 'badge ' + (isTpl ? 'b-ok' : 'b-info'); b.textContent = isTpl ? '✔ 使用模板：' + n : '已修改（基於「' + n + '」）'; }
+setTplState(false);
+
+/* ---- 複製為 Jira 格式（D25）：從 A1（TRM 單號）起，A~E 欄；F 為計算欄不含 ---- */
+function rtToJira(){
+  const c = v => { const s = String(v == null ? '' : v).replace(/\r/g, '').trim(); return s ? s.replace(/\|/g, '\\|').replace(/\n/g, '\\\\ ') : ' '; };
+  const L = ['||' + [$('#trmNo').value, '', '', '', ''].map(c).join('||') + '||'];
+  rt.forEach(r => { const cells = [r.a, r.b, r.c, r.d, r.e].map(c); L.push(isHeader(r) ? '||' + cells.join('||') + '||' : '|' + cells.join('|') + '|'); });
+  return L.join('\n');
+}
+$('#btnCopyJira').addEventListener('click', () => { const x = rtToJira(); (navigator.clipboard ? navigator.clipboard.writeText(x) : Promise.resolve()).catch(() => {}); toast('已複製 Jira 格式：A1 起共 ' + (rt.length + 1) + ' 列、' + x.length.toLocaleString() + ' 字元'); });
+
+/* ---- 載入模板：先選模板 ---- */
+function loadTplDialog(){
+  const filled = rt.filter(r => r.b || r.e).length;
+  const draw = () => { $('#mBody').innerHTML = `<div data-screen="S02b-template-list" data-requirement="D26">
+    <div class="callout warn"><span>⚠</span><span>載入後會<b>取代目前的 ReleaseTRM 內容</b>${filled ? '（目前已填的 ' + filled + ' 列版號會清除）' : ''}。</span></div>
+    <div class="list" style="max-height:320px">${tpls.map(x => `<div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--stroke-soft)">
+      <div><b>${esc(x.name)}</b> ${x.def ? '<span class="badge b-ok">新檔預設</span>' : ''} ${x.id === curTpl ? '<span class="badge b-info">目前使用</span>' : ''}<br>
+        <span class="legend">${x.rows.length} 列（${tplJobs(x)} 個 job）｜更新 ${esc(x.updated)}${x.note ? '｜' + esc(x.note) : ''}</span></div>
+      <div style="display:flex;gap:6px;align-items:center"><button class="btn sm primary" data-tl="${x.id}">載入</button>
+        ${x.def ? '' : `<button class="btn sm" data-td="${x.id}">設為新檔預設</button><button class="btn sm" data-tx="${x.id}">刪除</button>`}</div></div>`).join('')}</div></div>`;
+    $$('#mBody [data-tl]').forEach(b => b.addEventListener('click', () => { const x = tplById(b.dataset.tl); rt = tplToRows(x); curTpl = x.id; closeModal(); renderRt(); dirtyMark(); setTplState(true); toast('已載入模板：' + x.name); }));
+    $$('#mBody [data-td]').forEach(b => b.addEventListener('click', () => { tpls.forEach(x => x.def = x.id === b.dataset.td); toast('已設為新上版檔案的預設模板'); draw(); }));
+    $$('#mBody [data-tx]').forEach(b => b.addEventListener('click', () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '確定刪除？'; b.classList.add('danger'); return; }
+      tpls = tpls.filter(x => x.id !== b.dataset.tx); if (curTpl === b.dataset.tx) curTpl = (tpls.find(x => x.def) || tpls[0]).id; setTplState(false); toast('已刪除模板'); draw(); })); };
+  modal('載入模板', '', [{label:'關閉'}], draw);
+}
+$('#btnLoadTpl').addEventListener('click', loadTplDialog);
+
+/* ---- 儲存為模板：覆蓋既有或另存新模板 ---- */
+function saveTplDialog(){
+  modal('儲存為預設模板', `<div data-screen="S02c-template-save" data-requirement="D26">
+    <div class="callout info"><span>ⓘ</span><span>會把目前的結構（分區、表頭、DEV／SIT job、Script）存成模板，<b>並清除版號（B、E 欄）</b>，共 ${rt.length} 列。</span></div>
+    <label style="display:flex;gap:8px;align-items:center;margin:8px 0 4px"><input type="radio" name="sv" value="over" checked> <b>覆蓋既有模板</b>
+      <select id="svSel" style="flex:1;height:28px">${tpls.map(x => `<option value="${x.id}" ${x.id === curTpl ? 'selected' : ''}>${esc(x.name)}（${x.rows.length} 列，更新 ${esc(x.updated)}）</option>`).join('')}</select></label>
+    <div id="svWarn" class="legend" style="margin:0 0 10px 24px;color:var(--err)">⚠ 覆蓋後原本的模板內容無法復原。</div>
+    <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="radio" name="sv" value="new"> <b>另存為新模板</b>
+      <input id="svName" type="text" placeholder="新模板名稱" style="flex:1;height:28px;border:1px solid var(--stroke);border-radius:3px;padding:0 6px" disabled></label>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="svDef"> 設為新上版檔案的預設模板</label>
+    <div id="svMsg" class="callout err" style="display:none;margin-top:8px"></div></div>`,
+   [{label:'取消'},{label:'儲存',cls:'primary',keep:true,fn:() => {
+      const mode = $('input[name=sv]:checked').value, msg = $('#svMsg'), snap = rtToTplRows(), today = '2026-11-18'; let x;
+      if (mode === 'new') { const n = $('#svName').value.trim();
+        if (!n) { msg.style.display = 'flex'; msg.innerHTML = '<span>✖</span><span>請輸入新模板名稱。</span>'; return; }
+        if (tpls.some(y => y.name === n)) { msg.style.display = 'flex'; msg.innerHTML = '<span>✖</span><span>已有同名的模板，請換一個名稱，或改用「覆蓋既有模板」。</span>'; return; }
+        x = {id:'t' + (Date.now() % 100000), name:n, rows:snap, updated:today, def:false, note:''}; tpls.push(x); }
+      else { x = tplById($('#svSel').value); x.rows = snap; x.updated = today; }
+      if ($('#svDef').checked) tpls.forEach(y => y.def = y === x);
+      curTpl = x.id; setTplState(true); dirtyMark(); closeModal(); toast((mode === 'new' ? '已另存為新模板：' : '已覆蓋模板：') + x.name); }}],
+   () => { const upd = () => { const nw = $('input[name=sv]:checked').value === 'new'; $('#svSel').disabled = nw; $('#svName').disabled = !nw; $('#svWarn').style.display = nw ? 'none' : ''; $('#svMsg').style.display = 'none'; if (nw) $('#svName').focus(); };
+     $$('input[name=sv]').forEach(r => r.addEventListener('change', upd)); });
+}
+$('#btnSaveTpl').addEventListener('click', saveTplDialog);
 $('#btnPasteDemo').addEventListener('click', () => { rt = demoFilled(true); renderRt(); dirtyMark(); setTplState(false); toast('已貼上 ' + rt.length + ' 列（取代原內容）'); });
-$('#btnLoadTpl').addEventListener('click', () => modal('載入預設模板？', '<p>目前的 ReleaseTRM 內容（含已填的版號）會被預設模板取代，確定嗎？</p><p class="legend">預設模板含分區標題、表頭、DEV／SIT job 名稱與 Script（來源：指定的 Google Sheet「ReleaseTRM」分頁）。</p>', [{label:'取消'},{label:'載入模板',cls:'primary',fn:() => { rt = TPL_ROWS(); renderRt(); dirtyMark(); setTplState(true); toast('已載入預設模板'); }}]));
-$('#btnSaveTpl').addEventListener('click', () => modal('存為預設模板？', '<p>會把目前 ReleaseTRM 的結構（分區、表頭、DEV／SIT job、Script）存成這台電腦的預設模板，<b>並清除所有版號（B、E 欄）</b>。之後新建上版檔案都會從這份模板開始。</p><p class="legend">也會同步更新到上版檔案內的模板副本，不影響其他人的電腦。</p>', [{label:'取消'},{label:'存為預設模板',cls:'primary',fn:() => { setTplState(true); toast('已更新預設模板'); }}]));
 $('#btnAddRow').addEventListener('click', () => { rt.push({a:'',b:'',c:'',d:'',e:''}); renderRt(); dirtyMark(); });
 $('#btnClearRt').addEventListener('click', () => modal('清空 ReleaseTRM？', '<p>目前 ' + rt.length + ' 列內容會被清空。可用「開啟舊檔」或復原找回，確定嗎？</p>', [{label:'取消'},{label:'清空',cls:'danger',fn:() => { rt = []; renderRt(); dirtyMark(); }}]));
 
