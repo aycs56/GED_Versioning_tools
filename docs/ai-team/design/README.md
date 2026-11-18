@@ -5,7 +5,7 @@
 | 設計檔 | [`release-tool-design.html`](release-tool-design.html)（單一檔案，無外部資源，可直接用瀏覽器開啟） |
 | 版本 | v0.2（內容雜湊 SHA-256 前 16 碼：`D29BEB30CF86F155`，若之後修改此檔，需重新計算並記錄）。v0.2 變更：ReleaseTRM 預設模板與貼上取代整區（D18）、腳本依 Farm 勾選環境（D17）、SIT_UAT 96 列與 36 個環境表 1,001 列改用指定 Sheet 的真實內容（D19，主機網址已遮罩、不含帳密） |
 | 風格 | Fluent 2 主風格；表格區資料密集、推送區防誤觸（見 `../ui-ux-spec.md`） |
-| 需求版本 | `request-prompt.md` v0.4、`functional-requirements.md` v0.2、`user-stories.md` |
+| 需求版本 | `request-prompt.md` v0.5、`functional-requirements.md` v0.2、`user-stories.md` |
 | 狀態 | **`awaiting-user-confirmation`**（PM 覆蓋檢查已完成，見下方；使用者尚未確認視覺版本） |
 | 渲染環境 | Microsoft Edge（Chromium）1440×900；畫面截圖在 `screenshots/` |
 | 目標框架 | 純 HTML／CSS／TypeScript（本機服務＋瀏覽器介面）；設計稿以 vanilla JS 模擬行為 |
