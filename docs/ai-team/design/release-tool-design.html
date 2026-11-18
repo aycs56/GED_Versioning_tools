@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>上版工具｜HTML 設計稿 v0.1（Fluent 2）</title>
+<style>
+:root{
+  --accent:#0067C0;--accent-h:#005A9E;--accent-p:#004C8C;--accent-tint:rgba(0,103,192,.10);--on-accent:#fff;
+  --canvas:#F3F2F1;--surface:#fff;--subtle:#FAF9F8;--hover:#F5F5F5;
+  --fg:#201F1E;--fg2:#605E5C;--fg3:#6F6D6B;
+  --stroke:#D2D0CE;--stroke-soft:rgba(0,0,0,.08);
+  --ok:#0F7B0F;--ok-bg:#DFF6DD;--warn:#7A4A00;--warn-bg:#FFF4CE;--err:#B10E1C;--err-bg:#FDE7E9;--info-bg:#EAF3FB;
+  --r-xs:4px;--r:8px;--r-lg:12px;
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-6:24px;--sp-8:32px;
+  --shadow-2:0 1px 2px rgba(0,0,0,.08);--shadow-8:0 3px 7px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.08);--shadow-16:0 6px 14px rgba(0,0,0,.16),0 1px 4px rgba(0,0,0,.10);
+  --font:'Segoe UI Variable','Segoe UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;
+  --mono:'Cascadia Mono','Consolas','Microsoft JhengHei',monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.5 var(--font);color:var(--fg);background:var(--canvas);min-width:1280px;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:1px;box-shadow:0 0 0 2px #fff}
+.app{display:grid;grid-template-columns:208px 1fr;grid-template-rows:52px 1fr 28px;height:100vh}
+/* header */
+.topbar{grid-column:1/3;display:flex;align-items:center;gap:var(--sp-3);padding:0 var(--sp-4);background:var(--surface);border-bottom:1px solid var(--stroke)}
+.brand{font-weight:600;font-size:16px;margin-right:var(--sp-2);white-space:nowrap}
+.trm-chip{display:flex;align-items:center;gap:6px;padding:2px 10px;border:1px solid var(--stroke);border-radius:var(--r-xs);background:var(--subtle);font-weight:600}
+.trm-chip input{border:0;background:transparent;width:96px;font-weight:600;padding:2px 0}
+.filechip{display:flex;align-items:center;gap:8px;color:var(--fg2);font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.dot.dirty{background:#C77700}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 var(--sp-3);border:1px solid var(--stroke);border-radius:var(--r-xs);background:var(--surface);cursor:pointer;white-space:nowrap;transition:background .12s var(--ease)}
+.btn:hover{background:var(--hover)}.btn:active{background:#EDEBE9}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{background:var(--accent-h)}.btn.primary:active{background:var(--accent-p)}
+.btn.danger{background:var(--err);border-color:var(--err);color:#fff}
+.btn.big{height:40px;padding:0 var(--sp-4);font-weight:600}
+.btn.sm{height:26px;padding:0 8px;font-size:12px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-ok{background:var(--ok-bg);color:var(--ok)}.b-warn{background:var(--warn-bg);color:var(--warn)}.b-err{background:var(--err-bg);color:var(--err)}
+.b-info{background:var(--info-bg);color:var(--accent-p)}.b-mute{background:#EDEBE9;color:var(--fg2)}
+/* nav */
+.nav{background:var(--subtle);border-right:1px solid var(--stroke);padding:var(--sp-3) var(--sp-2);display:flex;flex-direction:column;gap:2px}
+.nav button{position:relative;text-align:left;border:0;background:transparent;padding:8px 12px 8px 16px;border-radius:var(--r-xs);cursor:pointer;display:flex;gap:8px;align-items:center}
+.nav button:hover{background:var(--hover)}
+.nav button[aria-current=page]{background:var(--accent-tint);color:var(--accent-p);font-weight:600}
+.nav button[aria-current=page]::before{content:"";position:absolute;left:4px;top:9px;bottom:9px;width:3px;border-radius:2px;background:var(--accent)}
+.nav .sep{height:1px;background:var(--stroke);margin:var(--sp-2) 4px}
+.nav small{color:var(--fg3);padding:4px 16px;font-size:11px}
+/* main */
+main{overflow:auto;padding:var(--sp-4) var(--sp-6) var(--sp-6)}
+.screen{display:none}.screen.on{display:block;animation:in .18s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:22px;line-height:1.3;margin:0 0 4px;font-weight:600;letter-spacing:-.01em}
+h2{font-size:16px;margin:0 0 var(--sp-2);font-weight:600}
+.sub{color:var(--fg2);margin:0 0 var(--sp-3)}
+.card{background:var(--surface);border:1px solid var(--stroke-soft);border-radius:var(--r);box-shadow:var(--shadow-2);padding:var(--sp-4)}
+.toolbar{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;margin:var(--sp-3) 0}
+.callout{display:flex;gap:var(--sp-3);align-items:flex-start;padding:10px var(--sp-3);border-radius:var(--r);border:1px solid;margin:var(--sp-2) 0;font-size:13px}
+.callout.warn{background:var(--warn-bg);border-color:#E8C873;color:var(--warn)}
+.callout.err{background:var(--err-bg);border-color:#EBA0A8;color:var(--err)}
+.callout.info{background:var(--info-bg);border-color:#9EC5E8;color:var(--accent-p)}
+.callout.ok{background:var(--ok-bg);border-color:#9BD39B;color:var(--ok)}
+.callout b{font-weight:600}
+/* grid (data-dense) */
+.gridwrap{background:var(--surface);border:1px solid var(--stroke);border-radius:var(--r);overflow:auto;max-height:calc(100vh - 330px)}
+table.grid{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+.grid th{position:sticky;top:0;z-index:2;background:#F0EFEE;height:36px;padding:0 8px;text-align:left;font-weight:600;border-bottom:1px solid var(--stroke);border-right:1px solid var(--stroke-soft);white-space:nowrap}
+.grid th .col{display:inline-block;min-width:18px;margin-right:4px;color:var(--fg3);font-weight:400}
+.grid td{height:32px;padding:0 8px;border-bottom:1px solid var(--stroke-soft);border-right:1px solid var(--stroke-soft);vertical-align:middle;background:var(--surface);white-space:nowrap}
+.grid tbody tr:hover td{background:#F7FAFD}
+.grid td[contenteditable]{cursor:text;min-width:60px;max-width:300px;overflow:hidden;text-overflow:ellipsis}
+.grid td[contenteditable]:focus{outline:2px solid var(--accent);outline-offset:-2px;background:#fff}
+#rtGrid td[data-k=a],#rtGrid td[data-k=d]{max-width:230px}
+#rtGrid td[data-k=c]{max-width:190px}#rtGrid td[data-k=b]{max-width:70px}#rtGrid td[data-k=e]{max-width:110px}
+.grid td.ro{background:var(--subtle);color:var(--fg2)}
+.grid tr.dim td{color:var(--fg3);background:#F7F6F5}
+.grid tr.skip td{background:repeating-linear-gradient(45deg,#fafafa,#fafafa 6px,#f1f1f1 6px,#f1f1f1 12px);color:var(--fg3)}
+.grid td.mono,.mono{font-family:var(--mono);font-size:12.5px}
+.grid td.rn{width:40px;text-align:center;color:var(--fg3);background:#F7F6F5}
+.grid input[type=text],.grid select{height:24px;border:1px solid transparent;background:transparent;border-radius:3px;padding:0 4px;width:100%;min-width:60px}
+.grid input[type=text]:hover,.grid select:hover{border-color:var(--stroke)}
+.grid input[type=text]:focus{border-color:var(--accent);background:#fff}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.field span{color:var(--fg2);font-size:12px}
+.field input,.field select,.field textarea{height:32px;padding:0 8px;border:1px solid var(--stroke);border-bottom-color:#8A8886;border-radius:var(--r-xs);background:#fff}
+.field textarea{height:auto;padding:8px;font-family:var(--mono);font-size:12.5px;resize:vertical}
+.field input:focus,.field textarea:focus{border-color:var(--accent)}
+.gridwrap,.card,.split>div{min-width:0}
+.row{display:flex;gap:var(--sp-3);flex-wrap:wrap;align-items:flex-end}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--stroke);margin:var(--sp-2) 0}
+.tabs button{border:0;background:transparent;padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--accent-p);font-weight:600;border-bottom-color:var(--accent)}
+.tabs button:hover{background:var(--hover)}
+pre.out{margin:0;padding:var(--sp-3);background:#1F1F1F;color:#E8E8E8;border-radius:var(--r);font:12.5px/1.55 var(--mono);overflow:auto;max-height:calc(100vh - 360px);white-space:pre}
+/* env split */
+.split{display:grid;grid-template-columns:260px minmax(0,1fr);gap:var(--sp-4);align-items:start}
+.list{background:var(--surface);border:1px solid var(--stroke);border-radius:var(--r);max-height:calc(100vh - 270px);overflow:auto}
+.list .grp{position:sticky;top:0;background:#F0EFEE;padding:4px 12px;font-size:12px;font-weight:600;color:var(--fg2)}
+.list button{display:flex;justify-content:space-between;width:100%;text-align:left;border:0;background:transparent;padding:6px 12px;cursor:pointer}
+.list button:hover{background:var(--hover)}
+.list button[aria-current=true]{background:var(--accent-tint);color:var(--accent-p);font-weight:600}
+.envlist label{display:grid;grid-template-columns:20px 1fr auto 64px;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--stroke-soft)}
+.envlist input[type=number]{width:60px;height:26px;border:1px solid var(--stroke);border-radius:3px;padding:0 4px}
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:50}
+.scrim.on{display:flex}
+.modal{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow-16);width:640px;max-width:92vw;max-height:88vh;display:flex;flex-direction:column}
+.modal header{padding:var(--sp-4) var(--sp-6) var(--sp-2);font-size:18px;font-weight:600}
+.modal .body{padding:0 var(--sp-6) var(--sp-3);overflow:auto}
+.modal footer{display:flex;justify-content:flex-end;gap:var(--sp-2);padding:var(--sp-3) var(--sp-6);background:var(--subtle);border-radius:0 0 var(--r-lg) var(--r-lg);border-top:1px solid var(--stroke-soft)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:13px;margin:var(--sp-2) 0}
+.kv dt{color:var(--fg2)}.kv dd{margin:0;word-break:break-all}
+.toast{position:fixed;right:24px;bottom:44px;background:#323130;color:#fff;padding:10px 16px;border-radius:var(--r);box-shadow:var(--shadow-8);z-index:60;opacity:0;transform:translateY(8px);transition:all .18s var(--ease);pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.status{grid-column:1/3;display:flex;gap:var(--sp-4);align-items:center;padding:0 var(--sp-4);background:#E9E8E7;border-top:1px solid var(--stroke);font-size:12px;color:var(--fg2)}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:var(--sp-3) 0}
+.node{border:1px solid var(--stroke);background:#fff;border-radius:var(--r);padding:10px 14px;min-width:150px;cursor:pointer;text-align:left;box-shadow:var(--shadow-2)}
+.node:hover{box-shadow:var(--shadow-8)}
+.node b{display:block;color:var(--accent-p)}.node small{color:var(--fg2)}
+.node.d{border-style:dashed}
+.arrow{color:var(--fg3);font-size:18px}
+.legend{font-size:12px;color:var(--fg2)}
+table.plain{border-collapse:collapse;width:100%;font-size:13px}
+table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding:6px 8px;text-align:left;vertical-align:top}
+.sel{outline:2px dashed var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app" data-screen="S01-shell">
+  <!-- S01 App shell：標題列 -->
+  <div class="topbar" data-requirement="FR-1,FR-7">
+    <span class="brand">上版工具</span>
+    <label class="trm-chip" title="Jira TRM 單號（ReleaseTRM 的 A1）">TRM <input id="trmNo" value="TRM-42634" aria-label="TRM 單號"></label>
+    <span class="filechip"><span id="dot" class="dot dirty"></span><span id="fileName">TRM-42634.gedrel</span><span id="fileState" class="badge b-warn">● 未儲存的變更</span></span>
+    <span class="spacer"></span>
+    <button class="btn" data-act="open">📂 開啟舊檔</button>
+    <button class="btn primary" data-act="save">💾 儲存</button>
+    <button class="btn" data-act="saveas">另存新檔</button>
+    <button class="btn" data-act="import">匯入 Google Sheet</button>
+    <span id="dryBadge" class="badge b-info" title="dry-run：不會送出任何請求到 Jenkins">◐ dry-run 模式</span>
+  </div>
+
+  <nav class="nav" aria-label="主要功能" data-component="nav">
+    <button data-nav="releasetrm" aria-current="page">① ReleaseTRM</button>
+    <button data-nav="situat">② SIT_UAT</button>
+    <button data-nav="env">③ 環境表</button>
+    <button data-nav="output">④ 輸出</button>
+    <div class="sep"></div>
+    <button data-nav="settings">⚙ 設定</button>
+    <div class="sep"></div>
+    <small>設計審閱專用</small>
+    <button data-nav="flow">⇄ 畫面流程</button>
+  </nav>
+
+  <main>
+    <!-- S02 ReleaseTRM -->
+    <section class="screen on" id="releasetrm" data-screen="S02-releasetrm" data-requirement="FR-2,US-01">
+      <h1>ReleaseTRM</h1>
+      <p class="sub">從 Jira 複製表格後，點選 <b>A2</b> 貼上。A1 為 TRM 單號；F 欄（SIT Latest #）由 E 欄最後一組數字自動算出。</p>
+      <div class="toolbar">
+        <button class="btn primary" id="btnPasteDemo" data-requirement="US-01">貼上範例資料（設計稿示範）</button>
+        <button class="btn" id="btnAddRow">＋ 新增一列</button>
+        <button class="btn" id="btnClearRt">清空內容</button>
+        <span class="spacer"></span>
+        <span id="rtStat" class="badge b-mute">0 列</span>
+      </div>
+      <div id="rtCallouts"></div>
+      <div class="gridwrap" data-component="grid-releasetrm">
+        <table class="grid" id="rtGrid">
+          <thead><tr><th style="width:40px">#</th><th style="min-width:190px">對應狀態</th>
+            <th><span class="col">A</span>DEV job</th><th><span class="col">B</span>DEV 版號</th><th><span class="col">C</span>Script List</th>
+            <th><span class="col">D</span>SIT job</th><th><span class="col">E</span>SIT 版號（可多組）</th><th><span class="col">F</span>SIT Latest #（自動）</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="legend">提示：可直接在儲存格輸入；支援 Ctrl+Z 復原、貼上時不帶外部字型與顏色；C 欄為 <span class="mono">N/A</span> 代表沒有腳本，多個腳本以逗號相連。</p>
+    </section>
+
+    <!-- S03 SIT_UAT -->
+    <section class="screen" id="situat" data-screen="S03-sit-uat" data-requirement="FR-3,FR-4,US-03,US-04,US-05">
+      <h1>SIT_UAT</h1>
+      <p class="sub">依 ReleaseTRM 的 SIT job 名稱逐列比對；有 SIT Latest # 的列才是「本次上版」。每台機器各自用按鈕手動推送。</p>
+      <div id="suCallouts"></div>
+      <div class="toolbar">
+        <label><input type="checkbox" id="onlyThis"> 只看本次上版</label>
+        <button class="btn" id="btnAddSu">＋ 新增一列</button>
+        <span class="spacer"></span>
+        <span id="suStat" class="badge b-mute"></span>
+      </div>
+      <div class="gridwrap" data-component="grid-sit-uat">
+        <table class="grid" id="suGrid">
+          <thead><tr>
+            <th style="width:40px">#</th><th style="min-width:290px">狀態／操作</th><th title="輸出時是否帶出 Weblogic 停啟列">B weblogic</th><th>C 別稱</th><th>D SIT job</th>
+            <th>E SIT No.</th><th>F UAT job</th><th>G UAT No.</th><th>H 退版號</th><th>J 腳本</th>
+            <th title="X＝DB Patch 類不退版">不退版</th><th>上版日期</th><th>本次不上版</th><th>K UAT 網址</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="legend">狀態一律「圖示＋文字」呈現；灰底斜紋＝已標示本次不上版；灰字＝ReleaseTRM 沒有這個 SIT job 的版號。</p>
+    </section>
+
+    <!-- S04 環境表 -->
+    <section class="screen" id="env" data-screen="S04-env-tables" data-requirement="FR-5,US-06">
+      <h1>環境表</h1>
+      <p class="sub">維護 UAT 對應的正式機器。版號、退版號、腳本由「指向的 SIT_UAT 列」帶入（唯讀）；腳本會自動輸出到 <b>Comment</b> 欄。</p>
+      <div class="split">
+        <div>
+          <div class="toolbar" style="margin-top:0">
+            <button class="btn primary" id="btnAddEnv">＋ 新增環境表</button>
+            <button class="btn" id="btnCopyEnv">複製</button>
+          </div>
+          <div class="list" id="envList" role="listbox" aria-label="環境表清單"></div>
+        </div>
+        <div>
+          <div class="card" id="envSettings" data-component="env-settings"></div>
+          <div class="toolbar">
+            <button class="btn" id="btnAddEnvRow">＋ 新增機器列</button>
+            <span class="spacer"></span><span id="envStat" class="badge b-mute"></span>
+          </div>
+          <div class="gridwrap" style="max-height:calc(100vh - 470px)" data-component="grid-env">
+            <table class="grid" id="envGrid">
+              <thead><tr><th style="width:40px">#</th><th>指向的 SIT_UAT 列</th><th>群組</th><th>Weblogic 名稱</th><th>VN Weblogic</th><th>PROD 子系統名稱</th>
+                <th>SIT</th><th>退版</th><th>UAT</th><th style="min-width:200px">Comment（M，腳本自動帶入）</th><th>Upload</th><th style="min-width:180px">Remark</th><th>排序</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- S05 輸出 -->
+    <section class="screen" id="output" data-screen="S05-output" data-requirement="FR-6,US-07,US-08">
+      <h1>輸出</h1>
+      <p class="sub">選擇要輸出的環境與順序，預覽 Jira Wiki Markup，一鍵複製。</p>
+      <div class="tabs" role="tablist" id="outTabs">
+        <button role="tab" aria-selected="true" data-otab="preview">預覽與複製</button>
+        <button role="tab" aria-selected="false" data-otab="templates">模板與審批訊息</button>
+      </div>
+      <div id="otab-preview">
+        <div style="display:grid;grid-template-columns:380px minmax(0,1fr);gap:var(--sp-4);align-items:start">
+          <div>
+            <h2>輸出環境（Farm）</h2>
+            <div class="list envlist" id="outEnvs" data-component="env-picker"></div>
+            <p class="legend">排序數字小者先佈署；未勾選的環境不輸出。</p>
+          </div>
+          <div>
+            <div class="row" style="justify-content:space-between;margin-bottom:8px">
+              <div class="tabs" id="modeTabs" style="margin:0;border:0">
+                <button role="tab" aria-selected="true" data-mode="V">一般（含 Weblogic 混排）</button>
+                <button role="tab" aria-selected="false" data-mode="W">獨立 Weblogic</button>
+              </div>
+              <div class="row" style="gap:8px">
+                <span id="charStat" class="badge b-mute"></span>
+                <button class="btn" id="btnCopyEach">依環境分別複製…</button>
+                <button class="btn primary big" id="btnCopyAll" data-requirement="US-08">複製全部</button>
+              </div>
+            </div>
+            <div id="outChecks"></div>
+            <pre class="out" id="outPre" tabindex="0" aria-label="Wiki Markup 預覽"></pre>
+          </div>
+        </div>
+      </div>
+      <div id="otab-templates" hidden>
+        <div class="card" style="max-width:880px" data-component="templates">
+          <h2>審批訊息</h2>
+          <div class="row">
+            <label class="field" style="flex:1"><span>「請審批」模板（可用 {TRM單號}、{環境順序}）</span><textarea id="tplApprove" rows="4">Hi @approver please approve this ticket thanks.
+
+更新內容：{TRM單號}
+佈署順序：{環境順序}</textarea></label>
+            <label class="field" style="flex:1"><span>「請開發檢查」模板</span><textarea id="tplDev" rows="4">Hi @dev 請檢查 {TRM單號} 的內容。
+佈署順序：{環境順序}</textarea></label>
+          </div>
+          <h2 style="margin-top:16px">即時預覽</h2>
+          <pre class="out" id="tplPre" style="max-height:200px"></pre>
+          <div class="toolbar"><button class="btn" data-copytpl="tplApprove">複製「請審批」</button><button class="btn" data-copytpl="tplDev">複製「請開發檢查」</button></div>
+          <div class="callout info"><span>ⓘ</span><span>面板格式、表頭與 Weblogic 停啟列的模板在正式版可編輯；此設計稿只示範審批訊息模板。</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- S06 設定 -->
+    <section class="screen" id="settings" data-screen="S06-settings" data-requirement="FR-10,D10,D12">
+      <h1>設定</h1>
+      <p class="sub">這些設定屬於這台電腦，不會存進上版檔案。</p>
+      <div class="card" style="max-width:760px" data-component="jenkins-credentials">
+        <h2>Jenkins 帳號</h2>
+        <div class="row">
+          <label class="field"><span>帳號</span><input id="jUser" value="release.bot" autocomplete="off"></label>
+          <label class="field"><span>API Token</span><input id="jToken" type="password" placeholder="已設定（不顯示）" autocomplete="new-password"></label>
+          <span id="credState" class="badge b-ok">✔ 已設定</span>
+        </div>
+        <label style="display:block;margin:10px 0"><input type="checkbox" id="jSave" checked> 保存在這台電腦（Windows 憑證庫，不寫進上版檔案、日誌或專案資料夾）</label>
+        <div class="row"><button class="btn" id="btnSaveCred">儲存憑證</button><button class="btn danger" id="btnClearCred">清除已存憑證</button></div>
+      </div>
+      <div class="card" style="max-width:760px;margin-top:var(--sp-3)" data-component="settings-general">
+        <h2>推送 UAT</h2>
+        <label style="display:block"><input type="checkbox" id="dryRun" checked disabled> dry-run（預設）：只顯示將送出的請求，不送出</label>
+        <p class="legend">要切換成真實觸發，需先完成「已確認的發布流程」登錄並由你明確授權；此版本設計不提供關閉開關。</p>
+        <h2 style="margin-top:12px">輸出與存檔</h2>
+        <div class="row">
+          <label class="field"><span>輸出字元警示門檻</span><input id="charLimit" type="number" value="32767"></label>
+          <label class="field"><span>保留備份份數（.bak）</span><input type="number" value="3"></label>
+        </div>
+      </div>
+      <div class="card" style="max-width:760px;margin-top:var(--sp-3);opacity:.7" data-component="lark-deferred">
+        <h2>Lark 雲端保存 <span class="badge b-mute">第一版不提供</span></h2>
+        <p class="legend" style="margin:0">已規劃但延後；第一版只存到這台電腦。</p>
+      </div>
+    </section>
+
+    <!-- S10 畫面流程 -->
+    <section class="screen" id="flow" data-screen="S10-flow" data-requirement="design-flow">
+      <h1>畫面流程（審閱用）</h1>
+      <p class="sub">點選任一節點可跳到對應畫面或對話框。虛線節點是對話框。</p>
+      <h2>主流程</h2>
+      <div class="flow" id="flowMain"></div>
+      <h2>推送 UAT 子流程</h2>
+      <div class="flow" id="flowPush"></div>
+      <h2>存檔與匯入</h2>
+      <div class="flow" id="flowSave"></div>
+      <h2>畫面 ID 對照</h2>
+      <table class="plain"><tr><th>ID</th><th>畫面／對話框</th><th>進入方式</th><th>離開／下一步</th></tr>
+        <tr><td>S01</td><td>App 外殼（標題列、導覽、狀態列）</td><td>啟動</td><td>切換 S02~S06</td></tr>
+        <tr><td>S02</td><td>ReleaseTRM</td><td>導覽①</td><td>② SIT_UAT</td></tr>
+        <tr><td>S03</td><td>SIT_UAT</td><td>導覽②</td><td>S09 推送確認、③ 環境表</td></tr>
+        <tr><td>S04</td><td>環境表（含 D12 新增／複製對話框）</td><td>導覽③</td><td>④ 輸出</td></tr>
+        <tr><td>S05</td><td>輸出（預覽／模板）</td><td>導覽④</td><td>複製、儲存</td></tr>
+        <tr><td>S06</td><td>設定</td><td>導覽⚙</td><td>回原畫面</td></tr>
+        <tr><td>S07</td><td>匯入報告</td><td>匯入 Google Sheet</td><td>完成後進 S02</td></tr>
+        <tr><td>S08</td><td>開啟舊檔／另存新檔／覆蓋確認</td><td>標題列按鈕</td><td>回原畫面</td></tr>
+        <tr><td>S09</td><td>推送 UAT 確認（dry-run）</td><td>S03 列內按鈕</td><td>成功／失敗／取消</td></tr>
+        <tr><td>S11</td><td>新增／複製環境表</td><td>S04 按鈕</td><td>回 S04</td></tr>
+      </table>
+    </section>
+  </main>
+
+  <div class="status" id="statusBar"><span id="stMsg">就緒</span><span class="spacer"></span><span>瀏覽器：支援選擇存檔位置（Chrome／Edge）</span><span>本機服務 127.0.0.1:4173</span></div>
+</div>
+
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal" id="modal"><header id="mTitle"></header><div class="body" id="mBody"></div><footer id="mFoot"></footer></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* ============ 假資料（已去識別化；僅用於設計稿） ============ */
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const DEMO_RT = [
+  ['== 彩券系統 ==','','','',''],
+  ['Dev - 10 LGS Deployment','302','N/A','TCG SIT - 10 LGS Deployment','74 76'],
+  ['Dev - 20 Lotto CN BO Deployment','88','N/A','TCG SIT - 20 Lotto CN BO Deployment','54 56'],
+  ['Dev - 30 LMGS Deployment','41','N/A','TCG SIT - 30 LMGS Deployment','36'],
+  ['Dev - 40 Mini-Game SEA Deployment','150','N/A','TCG SIT - 40 Mini-Game SEA Deployment','136 138'],
+  ['Dev - 01 LGS Patch DB','12','TCG_LOTT_LGS-v2.60.0.lst,TCG_LOTT_LGS-v2.60.1.lst','TCG SIT - 01 LGS Patch DB','190 192'],
+  ['Dev - 02 CBS Patch MySQL DB','9','20261109.lst','TCG SIT - 02 CBS Patch MySQL DB','19'],
+  ['Dev - 99 NEW Deployment','5','N/A','TCG SIT - 99 NEW Deployment','5'],
+];
+let rt = DEMO_RT.filter(a => !/99 NEW/.test(a[0])).map(a => ({a:a[0],b:a[1],c:a[2],d:a[3],e:a[4]}));
+const last = {  // 觸發前 UAT job 的最新建置（模擬 Jenkins lastBuild）
+  'UAT - 10 LGS Deployment':{n:27,r:'SUCCESS'},'UAT - 20 Lotto CN BO Deployment':{n:16,r:'SUCCESS'},'UAT - 30 LMGS Deployment':{n:15,r:'SUCCESS'},
+  'UAT - 40 Mini-Game SEA Deployment':{n:31,r:'FAILURE'},'UAT - 01 LGS Patch DB':{n:9,r:'SUCCESS'},'UAT - 02 CBS Patch MySQL DB':{n:10,r:'SUCCESS'},
+  'UAT - 50 IMS Deployment':{n:44,r:'SUCCESS'},'UAT - 60 TAC UI Deployment':{n:12,r:'SUCCESS'}};
+const U = 'https://jenkins-uat.example.local/job/';
+let su = [
+  {alias:'LGS',sit:'TCG SIT - 10 LGS Deployment',uat:'UAT - 10 LGS Deployment',wl:true,noRb:false,skip:false,p:{uat:27,rb:26,date:'20261118'}},
+  {alias:'Lotto CN BO',sit:'TCG SIT - 20 Lotto CN BO Deployment',uat:'UAT - 20 Lotto CN BO Deployment',wl:true,noRb:false,skip:false,p:{uat:16,rb:15,date:'20261118'}},
+  {alias:'LMGS',sit:'TCG SIT - 30 LMGS Deployment',uat:'UAT - 30 LMGS Deployment',wl:true,noRb:false,skip:false,p:{uat:15,rb:14,date:'20261118'}},
+  {alias:'Mini-Game SEA',sit:'TCG SIT - 40 Mini-Game SEA Deployment',uat:'UAT - 40 Mini-Game SEA Deployment',wl:true,noRb:false,skip:false,p:null},
+  {alias:'LGS Patch DB',sit:'TCG SIT - 01 LGS Patch DB',uat:'UAT - 01 LGS Patch DB',wl:false,noRb:true,skip:true,p:null},
+  {alias:'CBS Patch MySQL DB',sit:'TCG SIT - 02 CBS Patch MySQL DB',uat:'UAT - 02 CBS Patch MySQL DB',wl:false,noRb:true,skip:false,p:{uat:10,rb:'X',date:'20261118'}},
+  {alias:'IMS',sit:'TCG SIT - 50 IMS Deployment',uat:'UAT - 50 IMS Deployment',wl:false,noRb:false,skip:false,p:null},
+  {alias:'TAC UI',sit:'TCG SIT - 60 TAC UI Deployment',uat:'UAT - 60 TAC UI Deployment',wl:false,noRb:false,skip:false,p:null},
+];
+const R = (bind,group,prod,wl,vn,remark,sort,upload='') => ({bind,group,prod,wl,vn,remark,sort,upload,manual:''});
+const RM = 'TCG Upload LGS/TCG Release LGS';
+let envs = [
+  {name:'CN Farm1',url:'https://jenkins-prod-ap.example.local/',wlL:'TCG LGS Weblogic',vnL:'TCG LGS VN Weblogic',wlS:'TCG LGS Weblogic',vnS:'TCG LGS VN Weblogic',rows:[
+    R(0,'LottoCN.Farm1','TCG LGW01-A Deploy','TCG-LGS01-A','',RM,1),R(0,'LottoCN.Farm1','TCG LGW01-B Deploy','TCG-LGS01-B','',RM,1),R(0,'LottoCN.Farm1','TCG LGW02-A Deploy','TCG-LGS02-A','',RM,1),
+    R(1,'LottoCN.Farm1','TCG Lotto CN BO Deploy','','TCG-LGS-GWBO01',RM,1),R(2,'LottoCN.Farm1','TCG LMGS Deploy','','TCG-LMGS01',RM,1),
+    R(3,'Mini-gameCN.Farm1','TCG Mini-Game SEA Deploy','','',RM,1),
+    R(4,'LottoCN.Farm1','LGS Patch DB','','','https://jenkins-prod-db.example.local/',1,'X'),
+    R(5,'CBS.Farm1','Prod - 01 TCG CBS Patch MySQL DB','','','https://jenkins-prod-db.example.local/',30,'X')]},
+  {name:'VN Farm1',url:'https://jenkins-prod-ap.example.local/',wlL:'TCG LGS Weblogic',vnL:'TCG LGS VN Weblogic',wlS:'TCG LGS Weblogic',vnS:'TCG LGS VN Weblogic',rows:[R(0,'LottoVN.Farm1','TCG LGW VN01 Deploy','TCG-LGSVN01','',RM,1)]},
+  {name:'OTHER Farm1',url:'https://jenkins-prod-ap.example.local/',wlL:'TCG LGS Weblogic',vnL:'TCG LGS VN Weblogic',wlS:'TCG LGS Weblogic',vnS:'TCG LGS VN Weblogic',rows:[]},
+  {name:'CN B2B',url:'https://jenkins-prod-b2b.example.local/',wlL:'B2B LGS Weblogic',vnL:'B2B LGS VN Weblogic',wlS:'B2B LGS Weblogic',vnS:'B2B LGS VN Weblogic',rows:[
+    R(0,'LottoCN.B2B','B2B LGW01-A Deploy','B2B-LGS01-A','',RM,1),R(3,'Mini-gameCN.B2B','B2B Mini-Game Deploy','','',RM,1)]},
+  {name:'CN FarmH1',url:'s1 jenkins ap url',wlL:'TCG7 LGS Weblogic',vnL:'TCG7 LGS VN Weblogic',wlS:'H1 LGS Weblogic',vnS:'H1 LGS VN Weblogic',rows:[
+    R(0,'LottoCN.FarmH1','H1 LGW01-A Deploy','H1-LGS01-A','',RM,1),R(0,'LottoCN.FarmH1','H1 LGW01-B Deploy','H1-LGS01-B','',RM,1),R(2,'LottoCN.FarmH1','H1 LMGS Deploy','','H1-LMGS01',RM,1)]},
+  {name:'VN FarmH1',url:'s1 jenkins ap url',wlL:'TCG7 LGS Weblogic',vnL:'TCG7 LGS VN Weblogic',wlS:'H1 LGS Weblogic',vnS:'H1 LGS VN Weblogic',rows:[]},
+  {name:'OTHER FarmH1',url:'s1 jenkins ap url',wlL:'TCG7 LGS Weblogic',vnL:'TCG7 LGS VN Weblogic',wlS:'H1 LGS Weblogic',vnS:'H1 LGS VN Weblogic',rows:[]},
+  {name:'DCS',url:'https://jenkins-dcs.example.local/',wlL:'DCS Weblogic',vnL:'DCS VN Weblogic',wlS:'DCS Weblogic',vnS:'DCS VN Weblogic',rows:[]},
+  {name:'DCS PCSO',url:'PCSO url',wlL:'DCS PCSO Weblogic',vnL:'',wlS:'DCS PCSO Weblogic',vnS:'',rows:[]},
+];
+const OUT_ENVS = ['Farm1','B2B','Farm2','Farm3','Farm4','Farm5','Farm6','Farm7','FarmS1','FarmS2','FarmH1','DCS','DCS PCSO','Lotto PCSO'];
+let outSel = {Farm1:{on:true,sort:20},B2B:{on:true,sort:30},FarmH1:{on:true,sort:10}};
+OUT_ENVS.forEach((n,i)=>{ if(!outSel[n]) outSel[n]={on:false,sort:40+i}; });
+let envIdx = 0, mode = 'V', dirty = true, dry = true;
+
+/* ============ 衍生資料 ============ */
+const lastNum = e => { const m = String(e||'').match(/\d+/g); return m ? m[m.length-1] : ''; };
+const rtMap = () => { const m = new Map(); rt.forEach(r => { const k = (r.d||'').trim(); if (k) m.set(k, r); }); return m; };
+function derive(i){
+  const row = su[i], r = rtMap().get(row.sit.trim());
+  const ver = r ? lastNum(r.e) : '';
+  const script = r && r.c && r.c.trim().toUpperCase() !== 'N/A' ? r.c.trim() : '';
+  const has = !!ver && !row.skip;
+  return {ver, script, has, inRt: !!r, p: row.p};
+}
+function rowState(i){
+  const d = derive(i), row = su[i];
+  if (!d.inRt || !d.ver) return {k:'gray', t:'— 本次無版號', cls:'b-mute'};
+  if (row.skip) return {k:'skip', t:'⊘ 本次不上版', cls:'b-mute'};
+  if (row.p) return {k:'done', t:'✔ 已推送', cls:'b-ok'};
+  if (row.dry) return {k:'dry', t:'◐ dry-run 已預覽，尚未推送', cls:'b-warn'};
+  return {k:'pending', t:'⚠ 有版號但未推 UAT', cls:'b-warn'};
+}
+const dirtyMark = () => { dirty = true; $('#dot').className='dot dirty'; $('#fileState').className='badge b-warn'; $('#fileState').textContent='● 未儲存的變更'; };
+const cleanMark = () => { dirty = false; $('#dot').className='dot'; $('#fileState').className='badge b-ok'; $('#fileState').textContent='✔ 已儲存'; };
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('on'),2400); }
+function status(m){ $('#stMsg').textContent = m; }
+
+/* ============ 導覽 ============ */
+function go(id){
+  $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  $$('[data-nav]').forEach(b => b.setAttribute('aria-current', b.dataset.nav === id ? 'page' : 'false'));
+  if (id==='situat') renderSu(); if (id==='env') renderEnv(); if (id==='output') renderOut(); if (id==='releasetrm') renderRt(); if (id==='flow') renderFlow();
+  status('目前畫面：' + ({releasetrm:'ReleaseTRM',situat:'SIT_UAT',env:'環境表',output:'輸出',settings:'設定',flow:'畫面流程'}[id]));
+}
+$$('[data-nav]').forEach(b => b.addEventListener('click', () => go(b.dataset.nav)));
+
+/* ============ 對話框 ============ */
+function modal(title, body, actions, onOpen){
+  $('#mTitle').textContent = title; $('#mBody').innerHTML = body;
+  const f = $('#mFoot'); f.innerHTML = '';
+  actions.forEach(a => { const b = document.createElement('button'); b.className = 'btn ' + (a.cls||''); b.textContent = a.label; b.id = a.id||''; b.addEventListener('click', () => { if (!a.keep) closeModal(); a.fn && a.fn(); }); f.appendChild(b); });
+  $('#scrim').classList.add('on'); onOpen && onOpen();
+  const first = $('#mFoot .primary, #mFoot .danger') || $('#mFoot .btn'); first && first.focus();
+}
+function closeModal(){ $('#scrim').classList.remove('on'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+$('#scrim').addEventListener('mousedown', e => { if (e.target.id === 'scrim') closeModal(); });
+
+/* ============ S02 ReleaseTRM ============ */
+function renderRt(){
+  const tb = $('#rtGrid tbody'); tb.innerHTML = '';
+  rt.forEach((r, i) => {
+    const tr = document.createElement('tr'); tr.dataset.i = i;
+    tr.innerHTML = `<td class="rn">${i+2}</td><td class="ro" data-s></td>` + ['a','b','c','d','e'].map(k => `<td contenteditable="plaintext-only" data-k="${k}" spellcheck="false" ${k==='c'?'class="mono"':''}>${esc(r[k])}</td>`).join('') + `<td class="ro mono" data-f></td>`;
+    tb.appendChild(tr);
+  });
+  rt.forEach((_, i) => refreshRtRow(i)); rtSummary();
+}
+function refreshRtRow(i){
+  const r = rt[i], tr = $(`#rtGrid tbody tr[data-i="${i}"]`); if (!tr) return;
+  const f = lastNum(r.e); $('[data-f]', tr).textContent = f;
+  const inSu = su.some(x => x.sit.trim() === (r.d||'').trim());
+  const issues = [];
+  if (r.a && !r.b && !r.c && !r.d && !r.e) { $('[data-s]', tr).innerHTML = '<span class="badge b-info">§ 區段標題（不當作 job）</span>'; $('[data-f]', tr).textContent = ''; tr.style.fontWeight = 600; return; }
+  if (r.a && !/^dev/i.test(r.a.trim())) issues.push('<span class="badge b-warn">⚠ A 欄不是 Dev 開頭</span>');
+  if (r.e && !/^\s*\d+(\s+\d+)*\s*$/.test(r.e)) issues.push('<span class="badge b-err">✖ E 欄含非數字</span>');
+  const s = $('[data-s]', tr);
+  s.innerHTML = issues.join(' ') + (r.d ? (inSu ? ' <span class="badge b-ok">✔ 已對應 SIT_UAT</span>' : ' <span class="badge b-warn">⚠ SIT_UAT 無此列</span>') : '');
+}
+function rtSummary(){
+  $('#rtStat').textContent = rt.length + ' 列'; $('#rtStat').className = 'badge ' + (rt.length ? 'b-info' : 'b-mute');
+  const miss = rt.filter(r => r.d && !su.some(x => x.sit.trim() === r.d.trim()) && lastNum(r.e));
+  $('#rtCallouts').innerHTML = rt.length === 0
+    ? `<div class="callout info"><span>ⓘ</span><span>尚無內容。點選 A2 後貼上 Jira 表格，或按「貼上範例資料」。</span></div>`
+    : (miss.length ? `<div class="callout warn" data-requirement="US-03"><span>⚠</span><span><b>${miss.length} 個 SIT job 在 SIT_UAT 沒有對應列：</b>${miss.map(m => esc(m.d)).join('、')}。到 SIT_UAT 可一鍵新增對應列。</span></div>` : '');
+}
+$('#rtGrid').addEventListener('input', e => { const td = e.target.closest('td[data-k]'); if (!td) return; const i = +td.parentElement.dataset.i; rt[i][td.dataset.k] = td.textContent; refreshRtRow(i); rtSummary(); dirtyMark(); });
+$('#rtGrid').addEventListener('paste', e => {
+  const t = (e.clipboardData || window.clipboardData).getData('text/plain'); if (!t) return; e.preventDefault();
+  const td = e.target.closest('td[data-k]'); const i0 = td ? +td.parentElement.dataset.i : 0, c0 = td ? ['a','b','c','d','e'].indexOf(td.dataset.k) : 0;
+  const lines = t.replace(/\r/g,'').split('\n').filter((l, i, a) => l !== '' || i < a.length-1);
+  lines.forEach((ln, j) => { const cells = ln.split('\t'); while (rt.length <= i0 + j) rt.push({a:'',b:'',c:'',d:'',e:''});
+    cells.forEach((c, k) => { const key = ['a','b','c','d','e'][c0 + k]; if (key) rt[i0 + j][key] = c.replace(/\.0$/, '').trim(); }); });
+  renderRt(); dirtyMark(); toast(`已貼上 ${lines.length} 列`);
+});
+$('#btnPasteDemo').addEventListener('click', () => { rt = DEMO_RT.map(a => ({a:a[0],b:a[1],c:a[2],d:a[3],e:a[4]})); renderRt(); dirtyMark(); toast('已貼上 ' + rt.length + ' 列'); });
+$('#btnAddRow').addEventListener('click', () => { rt.push({a:'',b:'',c:'',d:'',e:''}); renderRt(); dirtyMark(); });
+$('#btnClearRt').addEventListener('click', () => modal('清空 ReleaseTRM？', '<p>目前 ' + rt.length + ' 列內容會被清空。可用「開啟舊檔」或復原找回，確定嗎？</p>', [{label:'取消'},{label:'清空',cls:'danger',fn:() => { rt = []; renderRt(); dirtyMark(); }}]));
+
+/* ============ S03 SIT_UAT ============ */
+function renderSu(){
+  const only = $('#onlyThis').checked, tb = $('#suGrid tbody'); tb.innerHTML = '';
+  let pend = 0, done = 0, thisN = 0;
+  su.forEach((row, i) => {
+    const d = derive(i), s = rowState(i); if (s.k==='pending'||s.k==='dry') pend++; if (s.k==='done') done++; if (d.has) thisN++;
+    if (only && !d.has) return;
+    const rb = row.p ? row.p.rb : (row.noRb ? 'X' : '—');
+    const tr = document.createElement('tr'); tr.dataset.i = i; tr.className = row.skip ? 'skip' : (d.has ? '' : 'dim');
+    tr.innerHTML = `<td class="rn">${i+2}</td>
+      <td><span class="badge ${s.cls}">${s.t}</span> ${d.has?`<button class="btn sm ${s.k==='done'?'':'primary'}" data-push="${i}">${s.k==='done'?'再次推送…':'推送到 UAT…'}</button>`:''}</td>
+      <td style="text-align:center"><input type="checkbox" data-f="wl" ${row.wl?'checked':''} aria-label="weblogic"></td>
+      <td><input type="text" data-f="alias" value="${esc(row.alias)}" style="min-width:150px"></td><td><input type="text" data-f="sit" value="${esc(row.sit)}" style="min-width:250px"></td>
+      <td class="ro mono">${d.ver||'—'}</td><td><input type="text" data-f="uat" value="${esc(row.uat)}" style="min-width:220px"></td>
+      <td class="ro mono">${row.p?row.p.uat:'—'}</td><td class="ro mono">${rb}</td>
+      <td class="ro mono" title="${esc(d.script)}" style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${d.script?esc(d.script):'—'}</td>
+      <td style="text-align:center"><input type="checkbox" data-f="noRb" ${row.noRb?'checked':''} aria-label="不退版"></td>
+      <td><input type="text" data-f="date" value="${row.p?row.p.date:''}" style="width:90px" placeholder="YYYYMMDD"></td>
+      <td style="text-align:center"><input type="checkbox" data-f="skip" ${row.skip?'checked':''} aria-label="本次不上版"></td>
+      <td class="mono" style="font-size:12px">${esc(U + encodeURIComponent(row.uat))}</td>`;
+    tb.appendChild(tr);
+  });
+  $('#suStat').textContent = `本次 ${thisN} 列｜已推送 ${done}｜待處理 ${pend}`; $('#suStat').className = 'badge ' + (pend ? 'b-warn' : 'b-ok');
+  const unmatched = rt.filter(r => r.d && lastNum(r.e) && !su.some(x => x.sit.trim() === r.d.trim()));
+  let html = '';
+  if (unmatched.length) html += `<div class="callout warn" data-requirement="US-03"><span>⚠</span><span><b>ReleaseTRM 有 ${unmatched.length} 個 SIT job 沒有對應列：</b>${unmatched.map(u => esc(u.d)).join('、')}　<button class="btn sm" id="btnAddUnmatched">新增對應列</button></span></div>`;
+  if (pend) html += `<div class="callout warn" data-requirement="US-04"><span>⚠</span><span><b>${pend} 列有版號但尚未推送到 UAT。</b>推送，或勾選「本次不上版」後才能輸出。</span></div>`;
+  $('#suCallouts').innerHTML = html;
+  const b = $('#btnAddUnmatched'); if (b) b.addEventListener('click', () => { unmatched.forEach(u => su.push({alias:'(待填)',sit:u.d,uat:'(待填 UAT job)',wl:false,noRb:false,skip:false,p:null})); last['(待填 UAT job)']={n:0,r:'SUCCESS'}; renderSu(); dirtyMark(); toast('已新增 ' + unmatched.length + ' 列，請補上別稱與 UAT job'); });
+}
+$('#onlyThis').addEventListener('change', renderSu);
+$('#btnAddSu').addEventListener('click', () => { su.push({alias:'',sit:'',uat:'',wl:false,noRb:false,skip:false,p:null}); renderSu(); dirtyMark(); });
+$('#suGrid').addEventListener('change', e => { const el = e.target.closest('[data-f]'); if (!el) return; const i = +el.closest('tr').dataset.i, f = el.dataset.f; su[i][f] = el.type === 'checkbox' ? el.checked : el.value; if (f==='date' && su[i].p) su[i].p.date = el.value; dirtyMark(); renderSu(); });
+$('#suGrid').addEventListener('click', e => { const b = e.target.closest('[data-push]'); if (b) pushDialog(+b.dataset.push); });
+
+/* S09 推送確認 */
+function pushDialog(i){
+  const row = su[i], d = derive(i), lb = last[row.uat] || {n:0,r:'SUCCESS'}, again = !!row.p, bad = lb.r !== 'SUCCESS';
+  const url = U + encodeURIComponent(row.uat) + '/buildWithParameters';
+  const params = [`BUILD_NUMBER=${d.ver}`].concat(d.script ? [`LIST_FILE=${d.script}`] : []);
+  const rbv = row.noRb ? 'X（DB Patch 不退版）' : lb.n;
+  modal('推送到 UAT：' + row.alias,
+   `<div data-screen="S09-push-confirm" data-requirement="US-04,US-05">
+    ${dry ? '<div class="callout info"><span>◐</span><span><b>dry-run：</b>不會送出任何請求，只記錄下面這份內容。</span></div>' : ''}
+    <dl class="kv">
+      <dt>UAT job</dt><dd>${esc(row.uat)}</dd>
+      <dt>請求</dt><dd class="mono">POST ${esc(url)}</dd>
+      <dt>參數</dt><dd class="mono">${params.map(esc).join('<br>')}${d.script ? '' : '<br><span style="color:var(--fg2)">（腳本為 N/A，不傳 LIST_FILE）</span>'}</dd>
+      <dt>觸發前最新建置</dt><dd><b>#${lb.n}</b> ${bad ? '<span class="badge b-err">✖ ' + lb.r + '</span>' : '<span class="badge b-ok">✔ ' + lb.r + '</span>'}</dd>
+      <dt>將記錄的退版號</dt><dd><b>${rbv}</b></dd>
+    </dl>
+    ${bad ? '<div class="callout warn"><span>⚠</span><span>上一次建置不是成功狀態，退版後可能不是可用版本。仍可繼續，請確認。</span></div>' : ''}
+    ${again ? '<label class="callout err" style="display:flex"><input type="checkbox" id="againOk"> <span><b>這一列已推送過（UAT #' + row.p.uat + '）。</b>確認要再次觸發，才能按下方按鈕。</span></label>' : ''}
+    <label class="field" style="margin-top:8px"><span>設計稿示範：模擬 Jenkins 回應（正式版沒有這個選項）</span>
+      <select id="simSel"><option value="dry">dry-run（預設，不送出）</option><option value="ok">模擬觸發成功</option><option value="401">模擬 401 驗證失敗</option></select></label></div>`,
+   [{label:'取消'},{label:'確認推送', cls:'primary big', id:'confirmPush', fn:() => {
+      const v = $('#simSel').value;
+      if (v === 'ok') { row.p = {uat: lb.n + 1, rb: row.noRb ? 'X' : lb.n, date: new Date().toISOString().slice(0,10).replace(/-/g,'')}; last[row.uat] = {n: lb.n + 1, r:'SUCCESS'}; row.dry = false; toast('已觸發，UAT No. = ' + row.p.uat); }
+      else if (v === '401') { toast('✖ 驗證失敗（401），版號與退版號維持原值'); }
+      else { row.dry = true; toast('◐ 已記錄 dry-run，未送出'); }
+      dirtyMark(); renderSu(); }}],
+   () => { const c = $('#againOk'), b = $('#confirmPush'); if (c) { b.disabled = true; c.addEventListener('change', () => b.disabled = !c.checked); } });
+}
+
+/* ============ S04 環境表 ============ */
+const farmOf = n => n.replace(/^(CN|VN|OTHER)\s+/, '');
+const validEnvName = n => /^(CN|VN|OTHER)\s+\S+/.test(n) || /^DCS(\s|$)/.test(n) || /^Lotto PCSO$/.test(n);
+function renderEnv(){
+  const l = $('#envList'); l.innerHTML = '';
+  ['CN','VN','OTHER','其他'].forEach(g => {
+    const items = envs.map((e, i) => ({e, i})).filter(x => g==='其他' ? !/^(CN|VN|OTHER)\s/.test(x.e.name) : x.e.name.startsWith(g + ' '));
+    if (!items.length) return; const h = document.createElement('div'); h.className = 'grp'; h.textContent = g; l.appendChild(h);
+    items.forEach(x => { const b = document.createElement('button'); b.setAttribute('role','option'); b.setAttribute('aria-current', x.i === envIdx); b.innerHTML = `<span>${esc(x.e.name)}</span><span class="badge b-mute">${x.e.rows.length}</span>`; b.addEventListener('click', () => { envIdx = x.i; renderEnv(); }); l.appendChild(b); });
+  });
+  const e = envs[envIdx], ph = /url$/i.test(e.url) || !/^https?:/.test(e.url);
+  $('#envSettings').innerHTML = `<h2>${esc(e.name)} 設定</h2><div class="row">
+    <label class="field" style="flex:2"><span>Jenkins 網址${ph ? '（⚠ 仍是佔位文字，輸出前需填寫）' : ''}</span><input data-es="url" value="${esc(e.url)}" ${ph?'style="border-color:#C77700"':''}></label>
+    <label class="field"><span>Weblogic 標籤（一般輸出）</span><input data-es="wlL" value="${esc(e.wlL)}"></label>
+    <label class="field"><span>VN Weblogic 標籤（一般）</span><input data-es="vnL" value="${esc(e.vnL)}"></label>
+    <label class="field"><span>Weblogic 標籤（獨立輸出）</span><input data-es="wlS" value="${esc(e.wlS)}"></label>
+    <label class="field"><span>VN Weblogic 標籤（獨立）</span><input data-es="vnS" value="${esc(e.vnS)}"></label></div>`;
+  const tb = $('#envGrid tbody'); tb.innerHTML = '';
+  e.rows.forEach((r, i) => {
+    const d = derive(r.bind), row = su[r.bind], p = row.p, scr = d.script;
+    const tr = document.createElement('tr'); tr.dataset.i = i; if (!d.has) tr.className = 'dim';
+    tr.innerHTML = `<td class="rn">${i+1}</td>
+      <td><select data-ef="bind" style="min-width:250px">${su.map((s, k) => `<option value="${k}" ${k===r.bind?'selected':''}>${esc(s.alias)} – ${esc(s.sit.replace('TCG SIT - ',''))}</option>`).join('')}</select></td>
+      <td><input type="text" data-ef="group" value="${esc(r.group)}" style="min-width:140px"></td><td><input type="text" data-ef="wl" value="${esc(r.wl)}"></td><td><input type="text" data-ef="vn" value="${esc(r.vn)}"></td>
+      <td><input type="text" data-ef="prod" value="${esc(r.prod)}" style="min-width:200px"></td>
+      <td class="ro mono">${d.has?d.ver:'—'}</td><td class="ro mono">${p?p.rb:(row.noRb?'X':'—')}</td><td class="ro mono">${p?p.uat:'—'}</td>
+      <td>${scr ? `<span class="mono" title="${esc(scr)}" style="display:inline-block;max-width:230px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle">${esc(scr)}</span> <span class="badge b-info">來自腳本</span>` : `<input type="text" data-ef="manual" value="${esc(r.manual)}" placeholder="（備註）">`}</td>
+      <td><input type="text" data-ef="upload" value="${esc(r.upload)}" style="width:50px"></td><td><input type="text" data-ef="remark" value="${esc(r.remark)}"></td>
+      <td><input type="text" data-ef="sort" value="${esc(r.sort)}" style="width:44px"></td>`;
+    tb.appendChild(tr);
+  });
+  $('#envStat').textContent = e.rows.length + ' 列'; $('#envStat').className = 'badge b-info';
+  $('#envGrid tbody').closest('.gridwrap').insertAdjacentHTML('beforeend', '');
+}
+$('#envSettings').addEventListener('input', e => { const k = e.target.dataset.es; if (k) { envs[envIdx][k] = e.target.value; dirtyMark(); } });
+$('#envGrid').addEventListener('change', e => { const f = e.target.dataset.ef; if (!f) return; const i = +e.target.closest('tr').dataset.i; envs[envIdx].rows[i][f] = f==='bind' ? +e.target.value : e.target.value; dirtyMark(); renderEnv(); });
+$('#btnAddEnvRow').addEventListener('click', () => { envs[envIdx].rows.push(R(0,'','','','','',1)); dirtyMark(); renderEnv(); });
+function envNameDialog(title, init, ok){
+  modal(title, `<div data-screen="S11-env-name"><label class="field"><span>環境表名稱（需以 CN、VN、OTHER 開頭，或是 DCS／Lotto PCSO）</span><input id="enName" value="${esc(init)}"></label><div id="enMsg" class="callout err" style="display:none"></div></div>`,
+   [{label:'取消'},{label:'建立', cls:'primary', id:'enOk', keep:true, fn:() => { const n = $('#enName').value.trim(), m = $('#enMsg');
+      if (!validEnvName(n)) { m.style.display='flex'; m.innerHTML = '<span>✖</span><span>名稱必須以 CN、VN、OTHER 開頭（例如「CN Farm8」），或是 DCS／Lotto PCSO。</span>'; return; }
+      if (envs.some(x => x.name === n)) { m.style.display='flex'; m.innerHTML = '<span>✖</span><span>已有同名的環境表。</span>'; return; }
+      closeModal(); ok(n); }}]);
+}
+$('#btnAddEnv').addEventListener('click', () => envNameDialog('新增環境表', 'ABC Farm1', n => { envs.push({name:n,url:'',wlL:'',vnL:'',wlS:'',vnS:'',rows:[]}); envIdx = envs.length - 1; dirtyMark(); renderEnv(); toast('已建立 ' + n); }));
+$('#btnCopyEnv').addEventListener('click', () => { const s = envs[envIdx]; envNameDialog('複製「' + s.name + '」', s.name.replace(/\d+$/, m => +m + 1), n => { const c = JSON.parse(JSON.stringify(s)); c.name = n; envs.push(c); envIdx = envs.length - 1; dirtyMark(); renderEnv(); toast('已複製為 ' + n); }); });
+
+/* ============ S05 輸出 ============ */
+const HEADER = '||SubSystem||DEPLOYED||SIT BUILD #||UAT Rollback #||UAT BUILD #||Comment||Upload BUILD #||PROD BUILD #||Remark #||';
+const gkey = g => /Front|TAC/.test(g) ? 10 : /IMS/.test(g) ? 20 : /CBS/.test(g) ? 30 : 1;
+function rowsOfFarm(farm){
+  const out = [];
+  envs.filter(e => farmOf(e.name) === farm).forEach(e => e.rows.forEach(r => {
+    const d = derive(r.bind), row = su[r.bind]; if (!d.has) return;
+    out.push({tab:e.name, e, r, sit:d.ver, rb: row.p ? row.p.rb : '?', uat: row.p ? row.p.uat : '?', comment: d.script || r.manual, db: /DB/.test(r.prod) && !r.wl && !r.vn});
+  }));
+  return out;
+}
+const rowLine = x => `| ${x.r.prod}| Y| ${x.sit}| ${x.rb}| ${x.uat}| ${x.comment}| ${x.r.upload}| | ${x.r.remark}|`;
+const wlLine = (label, kind, names) => `|${label} ${kind}|Y|X|X|X|${names}|X| | |`;
+function genEnv(farm, m){
+  const rows = rowsOfFarm(farm); if (!rows.length) return '';
+  const url = (envs.find(e => farmOf(e.name) === farm && e.url) || {}).url || '(未設定)';
+  const groups = {}; rows.forEach(x => (groups[x.r.group] = groups[x.r.group] || []).push(x));
+  const keys = Object.keys(groups).sort((a, b) => (gkey(a) - gkey(b)) || a.localeCompare(b));
+  const e0 = envs.find(e => farmOf(e.name) === farm);
+  const L = [`* Execute on ${farm} Jenkins（${url}）`, ''];
+  keys.forEach(g => {
+    const rs = groups[g], db = rs.filter(x => x.db), nd = rs.filter(x => !x.db);
+    if (db.length) { L.push(`* Deployment ${g} DB Start`, `** ||${g}||`, HEADER, ...db.map(rowLine), ''); }
+    if (!nd.length) return;
+    if (m === 'V') {
+      const w = [...new Set(nd.map(x => x.r.wl).filter(Boolean))].join(','), v = [...new Set(nd.map(x => x.r.vn).filter(Boolean))].join(',');
+      L.push(`* Deployment ${g} Start`, `** ||${g}||`, HEADER);
+      if (w) L.push(wlLine(e0.wlL, 'Stop', w)); if (v) L.push(wlLine(e0.vnL, 'Stop', v));
+      L.push(...nd.map(rowLine));
+      if (v) L.push(wlLine(e0.vnL, 'Start', v)); if (w) L.push(wlLine(e0.wlL, 'Start', w));
+      L.push('');
+    } else {
+      const plain = nd.filter(x => !x.r.wl && !x.r.vn), names = [...new Set(nd.flatMap(x => [x.r.wl, x.r.vn]).filter(Boolean))];
+      names.forEach(n => { const sub = nd.filter(x => x.r.wl === n || x.r.vn === n), isVn = sub[0].r.vn === n; const lb = isVn ? e0.vnS : e0.wlS;
+        L.push(`** {panel:title=Deployment ${n} Start}`, HEADER, wlLine(lb, 'Stop', n), ...sub.map(rowLine), wlLine(lb, 'Start', n), '{panel}'); });
+      if (plain.length) L.push(`* Deployment ${g} Start`, `** ||${g}||`, HEADER, ...plain.map(rowLine));
+      L.push('');
+    }
+  });
+  return L.join('\n').replace(/\n+$/, '');
+}
+const picked = () => OUT_ENVS.filter(n => outSel[n].on).sort((a, b) => outSel[a].sort - outSel[b].sort || a.localeCompare(b));
+function genAll(){ return picked().map(n => genEnv(n, mode)).filter(Boolean).join('\n\n'); }
+function renderOut(){
+  const box = $('#outEnvs'); box.innerHTML = '';
+  OUT_ENVS.forEach(n => { const has = rowsOfFarm(n).length > 0, s = outSel[n];
+    const l = document.createElement('label'); l.innerHTML = `<input type="checkbox" ${s.on?'checked':''}><span>${esc(n)}</span><span class="badge ${has?'b-ok':'b-mute'}">${has?'✔ 有內容':'— 無內容'}</span><input type="number" value="${s.sort}" aria-label="${esc(n)} 排序">`;
+    $('input[type=checkbox]', l).addEventListener('change', e => { s.on = e.target.checked; dirtyMark(); renderOut(); });
+    $('input[type=number]', l).addEventListener('change', e => { s.sort = +e.target.value; dirtyMark(); renderOut(); });
+    box.appendChild(l); });
+  const txt = genAll(), lim = +$('#charLimit').value || 32767, over = txt.length > lim;
+  $('#outPre').textContent = txt || '（尚未勾選有內容的環境）';
+  $('#charStat').textContent = (over ? '⚠ ' : '') + txt.length.toLocaleString() + ' 字元／上限 ' + lim.toLocaleString(); $('#charStat').className = 'badge ' + (over ? 'b-warn' : 'b-ok');
+  const c = []; let block = 0;
+  const unpushed = su.map((s, i) => ({s, i, st: rowState(i)})).filter(x => x.st.k === 'pending' || x.st.k === 'dry');
+  if (unpushed.length) { block++; c.push(`<div class="callout err" data-requirement="US-07"><span>✖</span><span><b>阻擋：${unpushed.length} 列有版號但尚未推送到 UAT（${unpushed.map(x => esc(x.s.alias)).join('、')}）。</b>到 SIT_UAT 推送，或勾選「本次不上版」後才能複製。　<button class="btn sm" data-goto="situat">前往 SIT_UAT</button></span></div>`); }
+  const ph = picked().filter(n => rowsOfFarm(n).length && envs.filter(e => farmOf(e.name) === n).every(e => !/^https?:/.test(e.url)));
+  if (ph.length) c.push(`<div class="callout warn"><span>⚠</span><span>${ph.map(esc).join('、')} 的 Jenkins 網址仍是佔位文字，輸出會顯示「(未設定)」或佔位字。</span></div>`);
+  if (over) c.push(`<div class="callout warn"><span>⚠</span><span>總長度超過警示門檻，Jira 可能無法儲存；請用「依環境分別複製」。</span></div>`);
+  $('#outChecks').innerHTML = c.join(''); $('#btnCopyAll').disabled = !!block || !txt;
+  $$('#outChecks [data-goto]').forEach(b => b.addEventListener('click', () => go(b.dataset.goto)));
+  renderTpl();
+}
+const order = () => picked().filter(n => rowsOfFarm(n).length).join(' > ') || '（無）';
+function renderTpl(){ const f = t => t.replace(/\{TRM單號\}/g, $('#trmNo').value).replace(/\{環境順序\}/g, order()); $('#tplPre').textContent = f($('#tplApprove').value) + '\n\n———\n\n' + f($('#tplDev').value); }
+['tplApprove','tplDev'].forEach(id => $('#' + id).addEventListener('input', () => { renderTpl(); dirtyMark(); }));
+$$('[data-copytpl]').forEach(b => b.addEventListener('click', () => { const t = $('#' + b.dataset.copytpl).value.replace(/\{TRM單號\}/g, $('#trmNo').value).replace(/\{環境順序\}/g, order()); copy(t); }));
+function copy(t){ (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.resolve()).catch(() => {}); toast('已複製 ' + t.length.toLocaleString() + ' 字元'); }
+$('#btnCopyAll').addEventListener('click', () => copy(genAll()));
+$('#btnCopyEach').addEventListener('click', () => { const ns = picked().filter(n => rowsOfFarm(n).length);
+  modal('依環境分別複製', '<div data-screen="S05b-copy-each">' + (ns.length ? ns.map(n => { const t = genEnv(n, mode); return `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--stroke-soft)"><span><b>${esc(n)}</b> <span class="legend">${t.length.toLocaleString()} 字元</span></span><button class="btn sm" data-ce="${esc(n)}">複製</button></div>`; }).join('') : '<p>尚無可複製的環境。</p>') + '</div>', [{label:'關閉'}],
+  () => $$('#mBody [data-ce]').forEach(b => b.addEventListener('click', () => copy(genEnv(b.dataset.ce, mode)))));
+});
+$$('#modeTabs button').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; $$('#modeTabs button').forEach(x => x.setAttribute('aria-selected', x === b)); renderOut(); }));
+$$('#outTabs button').forEach(b => b.addEventListener('click', () => { $$('#outTabs button').forEach(x => x.setAttribute('aria-selected', x === b)); $('#otab-preview').hidden = b.dataset.otab !== 'preview'; $('#otab-templates').hidden = b.dataset.otab !== 'templates'; renderTpl(); }));
+$('#charLimit').addEventListener('change', renderOut);
+
+/* ============ S06 設定 ============ */
+$('#btnSaveCred').addEventListener('click', () => { $('#credState').className = 'badge b-ok'; $('#credState').textContent = '✔ 已設定'; $('#jToken').value = ''; toast('憑證已保存在這台電腦'); });
+$('#btnClearCred').addEventListener('click', () => modal('清除已存憑證？', '<p>會從這台電腦的憑證庫刪除 Jenkins 帳號與 Token，之後推送前需要重新輸入。</p>', [{label:'取消'},{label:'清除',cls:'danger',fn:() => { $('#credState').className = 'badge b-err'; $('#credState').textContent = '✖ 未設定'; $('#jUser').value=''; toast('已清除'); }}]));
+
+/* ============ 存檔／開啟／匯入 ============ */
+function doSave(name){ $('#fileName').textContent = name; cleanMark(); toast('已儲存：' + name + '（並保留 .bak）'); }
+function saveAs(){ modal('另存新檔', `<div data-screen="S08-save"><label class="field"><span>檔案名稱</span><input id="saveName" value="${esc($('#trmNo').value)}.gedrel"></label>
+  <p class="legend">按「選擇位置並儲存」會開啟系統的存檔視窗，由你選擇資料夾。<br>此瀏覽器不支援選擇位置時，會改為下載到「下載」資料夾。</p>
+  <div class="callout info"><span>ⓘ</span><span>檔案內只有上版資料與設定，<b>不含</b>任何帳號或 Token。</span></div></div>`,
+  [{label:'取消'},{label:'選擇位置並儲存',cls:'primary',fn:() => doSave($('#saveName').value)}]); }
+function save(){ if ($('#fileName').textContent && !dirty) { toast('沒有變更需要儲存'); return; }
+  modal('覆蓋現有檔案？', `<div data-screen="S08-overwrite"><p>將覆蓋 <b>${esc($('#fileName').textContent)}</b>。系統會先驗證要寫入的內容，並把舊檔備份為 <span class="mono">.bak</span>（保留最近 3 份）。</p></div>`,
+  [{label:'取消'},{label:'另存新檔…',fn:saveAs},{label:'覆蓋儲存',cls:'primary',fn:() => doSave($('#fileName').textContent)}]); }
+function openOld(){ modal('開啟舊檔', `<div data-screen="S08-open">${dirty ? '<div class="callout warn"><span>⚠</span><span>目前有未儲存的變更，開啟舊檔會取代目前內容。</span></div>' : ''}
+  <div class="list" style="max-height:200px"><div class="grp">最近開啟</div>
+  <button data-of="TRM-43491.gedrel"><span>TRM-43491.gedrel</span><span class="legend">2026-11-12 18:20</span></button>
+  <button data-of="TRM-42634.gedrel"><span>TRM-42634.gedrel</span><span class="legend">2026-11-05 17:02</span></button></div>
+  <p class="legend">或 <button class="btn sm" id="pickOld">選擇檔案…</button>（開啟後儲存會寫回原檔）</p></div>`,
+  [{label:'取消'}], () => { $$('#mBody [data-of]').forEach(b => b.addEventListener('click', () => { closeModal(); $('#fileName').textContent = b.dataset.of; cleanMark(); toast('已開啟 ' + b.dataset.of); })); $('#pickOld').addEventListener('click', () => { closeModal(); toast('（示範）已選擇檔案'); }); }); }
+function importDlg(){
+  modal('匯入 Google Sheet（一次性，唯讀來源）', `<div data-screen="S07-import-report" data-requirement="US-11">
+  <div class="callout ok"><span>✔</span><span><b>匯入完成（唯讀，未修改原檔）</b>　36 個環境表、約 980 列機器、96 列對應、14 個輸出環境。</span></div>
+  <h2>需要你確認（3）</h2>
+  <table class="plain"><tr><th>項目</th><th>說明</th><th>處理</th></tr>
+  <tr><td>別稱重複</td><td>DOS、NMS、DCS V2 – DB Patch 各出現 2 次</td><td><span class="badge b-ok">✔ 已依公式參照綁定到確切列</span></td></tr>
+  <tr><td>SIT job 重複</td><td>TCG Admin TAC 3.0 UI ×3、TCG SIT – 00 DB PATCH ACS ×2</td><td><span class="badge b-warn">⚠ 3 列需人工確認</span> <button class="btn sm">檢視</button></td></tr>
+  <tr><td>Jenkins 網址佔位</td><td>s1 jenkins ap url、PCSO url</td><td><span class="badge b-warn">⚠ 保留原文字，輸出前提醒</span></td></tr></table>
+  <div class="callout warn"><span>⚠</span><span>來源檔含 <b>明文帳號密碼</b>，已全部略過、未匯入。建議到來源系統輪替。</span></div></div>`,
+  [{label:'稍後處理'},{label:'完成匯入',cls:'primary',fn:() => { go('releasetrm'); dirtyMark(); toast('已匯入，請檢視各頁'); }}]); }
+$$('[data-act]').forEach(b => b.addEventListener('click', () => ({save, saveas:saveAs, open:openOld, import:importDlg}[b.dataset.act])()));
+$('#trmNo').addEventListener('input', () => { dirtyMark(); renderTpl(); });
+
+/* ============ S10 流程 ============ */
+function renderFlow(){
+  const N = (go, t, s, d) => `<button class="node ${d?'d':''}" data-fgo="${go}"><b>${t}</b><small>${s}</small></button>`, A = '<span class="arrow">→</span>';
+  $('#flowMain').innerHTML = [N('releasetrm','S02 ReleaseTRM','貼上 A2；F 自動算出'),A,N('situat','S03 SIT_UAT','逐列比對、本次上版'),A,N('env','S04 環境表','維護機器、腳本帶入 Comment'),A,N('output','S05 輸出','勾選環境、預覽、複製'),A,N('save','存檔','儲存／另存（S08）',true)].join('');
+  $('#flowPush').innerHTML = [N('situat','S03 列內按鈕','推送到 UAT…'),A,N('push','S09 確認視窗','參數、觸發前建置、退版號',true),A,N('situat','成功','UAT No.／退版號／日期寫入'),'<span class="arrow">｜</span>',N('situat','失敗／401','值不變，可重試'),'<span class="arrow">｜</span>',N('situat','dry-run','記錄預覽，不送出')].join('');
+  $('#flowSave').innerHTML = [N('import','S07 匯入報告','一次性匯入 Google Sheet',true),A,N('releasetrm','S02','檢視匯入結果'),'<span class="arrow">｜</span>',N('open','S08 開啟舊檔','最近檔案／選擇檔案',true),'<span class="arrow">｜</span>',N('save','S08 儲存','覆蓋確認、.bak',true),'<span class="arrow">｜</span>',N('saveas','S08 另存新檔','選擇位置',true),'<span class="arrow">｜</span>',N('envname','S11 新增／複製環境表','名稱規則驗證',true)].join('');
+  $$('[data-fgo]').forEach(b => b.addEventListener('click', () => { const g = b.dataset.fgo;
+    if (g==='save') save(); else if (g==='saveas') saveAs(); else if (g==='open') openOld(); else if (g==='import') importDlg();
+    else if (g==='push') { go('situat'); const k = su.findIndex((_, i) => rowState(i).k === 'pending'); k >= 0 && pushDialog(k); }
+    else if (g==='envname') { go('env'); $('#btnAddEnv').click(); } else go(g); }));
+}
+
+/* ============ 初始化 ============ */
+renderRt(); renderSu(); renderEnv(); renderOut(); status('就緒');
+const h = location.hash.slice(1); if (h) go(h);
+window.__design = {go, pushDialog, openOld, saveAs, importDlg};
+</script>
+</body>
+</html>

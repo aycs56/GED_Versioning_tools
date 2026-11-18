@@ -1,0 +1,98 @@
+# HTML 設計稿交接紀錄
+
+| 項目 | 內容 |
+| --- | --- |
+| 設計檔 | [`release-tool-design.html`](release-tool-design.html)（單一檔案，無外部資源，可直接用瀏覽器開啟） |
+| 版本 | v0.1（內容雜湊 SHA-256 前 16 碼：`82F832E86AC999F4`，若之後修改此檔，需重新計算並記錄） |
+| 風格 | Fluent 2 主風格；表格區資料密集、推送區防誤觸（見 `../ui-ux-spec.md`） |
+| 需求版本 | `request-prompt.md` v0.4、`functional-requirements.md` v0.2、`user-stories.md` |
+| 狀態 | **`awaiting-user-confirmation`**（PM 覆蓋檢查已完成，見下方；使用者尚未確認視覺版本） |
+| 渲染環境 | Microsoft Edge（Chromium）1440×900；畫面截圖在 `screenshots/` |
+| 目標框架 | 純 HTML／CSS／TypeScript（本機服務＋瀏覽器介面）；設計稿以 vanilla JS 模擬行為 |
+
+## 1. 如何檢視
+
+1. 用 Edge 或 Chrome 直接開啟 `release-tool-design.html`。
+2. 左側導覽可切換 ①ReleaseTRM ②SIT_UAT ③環境表 ④輸出、設定，以及「畫面流程」（設計審閱專用，正式產品不會有這一頁）。
+3. 建議的操作順序：ReleaseTRM「貼上範例資料」→ SIT_UAT 看狀態，對 `Mini-Game SEA` 按「推送到 UAT…」，在對話框下拉選「模擬觸發成功」→ 環境表看 Comment 欄 → 輸出看預覽、阻擋與複製。
+4. 對話框：標題列的「開啟舊檔／儲存／另存新檔／匯入 Google Sheet」。
+
+## 2. 模擬與限制（設計稿 ≠ 最終功能）
+
+| 項目 | 設計稿行為 | 正式版 |
+| --- | --- | --- |
+| Jenkins 回應 | 對話框下拉「模擬觸發成功／401」（標示為設計稿示範） | 沒有此選項；dry-run 預設，真實觸發另需授權 |
+| 檔案存取 | 只顯示對話框流程，不實際讀寫檔案 | `showSaveFilePicker`（Chrome／Edge），其他瀏覽器改下載；先驗證再寫入並保留 `.bak` |
+| 匯入 | 靜態報告 | 讀取 Google Sheet 匯出檔 |
+| 輸出內容 | 以去識別化的假資料即時產生，格式依兩份真實樣本 | 與黃金樣本逐項比對 |
+| 模板 | 只示範審批訊息模板 | 面板格式、表頭、Weblogic 停啟列也可編輯 |
+| 環境順序 | 以排序數字輸入 | 加入拖曳排序 |
+| 表格元件 | 簡易表格＋contenteditable，展示貼上與驗證 | 以 spike T1 選定表格元件後實作（Excel 式選取、填滿、復原） |
+| 動效 | 只有 0.18s 的畫面淡入；`prefers-reduced-motion` 會關閉 | 相同 |
+
+## 3. PM 需求覆蓋檢查
+
+檢查者：PM 角色（此流程由 AI 團隊代行，**請使用者以自己的眼光再檢視**）。檢查對象：目前的 User Stories 與條件式需求。
+
+| 功能／User Story | 預期結果與必要狀態 | 設計稿畫面／控制項 | 覆蓋／差異 | 後續 |
+| --- | --- | --- | --- | --- |
+| US-01 貼上 ReleaseTRM（A2、F 自動、N/A、多腳本、`302.0`→`302`、區段標題） | 從 A2 貼上、保留換行、F 自動算出 | S02：`#rtGrid`、`貼上範例資料`、真實貼上事件已用 Edge 驗證；狀態欄顯示「已對應／SIT_UAT 無此列／區段標題／A 欄非 Dev／E 欄含非數字」 | 已覆蓋 | — |
+| US-02 腳本欄（FR-2） | `N/A`＝不傳；多腳本照文字 | S02 C 欄、S03 J 欄、S09 對話框「不傳 LIST_FILE」 | 已覆蓋 | — |
+| US-03 SIT_UAT 本次清單（D6） | 同名 SIT job 才上版；灰色列；未對應清單與一鍵新增 | S03 狀態欄、灰字列、頂部警示＋`新增對應列`；`只看本次上版` | 已覆蓋 | — |
+| US-03/04 本次不上版、有版號未推 UAT（D14） | 勾選後不能推送；未推列警示 | S03 `本次不上版` 欄（斜紋）、⚠ 警示、S05 阻擋訊息 | 已覆蓋 | — |
+| US-04 推送 UAT（D4、D5、D11） | 參數 `BUILD_NUMBER`／`LIST_FILE`、觸發前最新建置、非 SUCCESS 警示、重複觸發二次確認、dry-run | S09：`#modal`（請求、參數、`#31 ✖ FAILURE` 警示、再次推送勾選確認） | 已覆蓋；失敗（401）只以 toast 顯示 | 失敗畫面細節在實作時補（HTTP 狀態、訊息摘要） |
+| US-05 UAT 版號、退版號 | 顯示 G／H、`X` 不退版、可手動覆寫 | S03 G／H 欄、`不退版` 欄 | **部分**：退版號欄是唯讀，手動覆寫與原值記錄未畫 | 見差異 PM-1 |
+| US-06 環境表維護（D16） | 指向 SIT_UAT 列、群組、Weblogic、Comment 自動帶入腳本、Farm 合併、名稱規則 | S04：清單（CN／VN／OTHER／其他）、`新增環境表`／`複製`對話框驗證名稱、Comment 欄「來自腳本」 | 已覆蓋；環境表沒有刪除或排序控制 | 見差異 PM-2 |
+| US-07 輸出環境選擇與排序 | 勾選、排序數字、有內容標示、輸出前檢查 | S05 `#outEnvs`、阻擋與警告訊息 | 已覆蓋；拖曳排序用數字輸入代替 | 實作時加拖曳 |
+| US-08 Jira Wiki 輸出與模板 | 一般／獨立 Weblogic、預覽、字元數、依環境複製、審批訊息模板 | S05 預覽、`依環境分別複製…`、`模板與審批訊息`頁 | 已覆蓋；其餘模板編輯延後 | 見差異 PM-3 |
+| US-09 儲存／另存／開啟 | 狀態指示、覆蓋確認、`.bak`、不含憑證、未存變更警示 | S08：標題列、各對話框 | 已覆蓋 | 自動暫存延後 |
+| US-10 Lark | 第一版不做（D12） | 設定頁灰色說明卡 | 符合延後決議 | — |
+| US-11 匯入 | 一次性、唯讀、報告、略過憑證 | S07 匯入報告 | 已覆蓋；「檢視 3 列」的明細畫面未畫 | 見差異 PM-4 |
+| 設定／憑證（D10） | 帳號與 Token 輸入、保存本機、清除 | S06 | 已覆蓋 | — |
+
+### 差異與處理
+
+| ID | 說明 | 處理 |
+| --- | --- | --- |
+| PM-1 | 退版號手動覆寫（US-05）設計稿沒有畫 | 實作時在 SIT_UAT 的 H 欄加入可編輯狀態與「已覆寫」標記，並記錄原值；此屬既有需求，補在實作階段並以同一視覺語彙呈現，不影響整體版型 |
+| PM-2 | 環境表沒有「刪除環境表」「改名」控制 | 補入實作；以環境清單的右鍵／更多選單呈現，並需二次確認 |
+| PM-3 | 輸出模板只畫了審批訊息 | 面板格式模板編輯器是同一頁的第二個文字區，延後到實作階段加入 |
+| PM-4 | 匯入報告的「檢視 3 列」明細畫面沒畫 | 實作時以列表對話框呈現，每列提供「選擇指向的 SIT_UAT 列」下拉 |
+
+以上 PM-1~PM-4 都是「同一版型的補充」，沒有牽涉新需求；若你要在設計階段就看到這些畫面，請告訴我，我會補進 HTML 後再請你確認。
+
+## 4. 可讀性與對比
+
+| 項目 | 結果 |
+| --- | --- |
+| 主要文字 `#201F1E` 對白底 | 約 16:1 |
+| 次要文字 `#605E5C` 對白底 | 約 6:1 |
+| 弱化文字 `#6F6D6B` 對白底、灰底 | 約 5:1、約 4.6:1 |
+| Accent `#0067C0` 對白底 | 約 5.3:1 |
+| 狀態徽章（成功／警告／錯誤／資訊） | 皆為深色字配淺色底，約 5~8:1；同時有圖示與文字 |
+| 輸出預覽 `#E8E8E8` 對 `#1F1F1F` | 約 13:1 |
+| 焦點框 | 3px accent 外框＋2px 白色內隔，所有可操作元件可見 |
+| 減少動態 | `prefers-reduced-motion` 時關閉全部過場 |
+
+以上為依色值計算，尚未使用輔助工具逐像素量測；實作後 QA 會以實際渲染複核。
+
+## 5. 截圖
+
+| 畫面 | 檔案 |
+| --- | --- |
+| S02 ReleaseTRM | `screenshots/S02-releasetrm.png` |
+| S03 SIT_UAT | `screenshots/S03-sit-uat.png` |
+| S09 推送確認（dry-run） | `screenshots/S09-push-confirm-dry-run.png` |
+| S04 環境表／Comment 自動帶入腳本 | `screenshots/S04-env-tables.png`、`screenshots/S04-env-comment-from-script.png` |
+| S05 輸出（一般／獨立 Weblogic／被阻擋） | `screenshots/S05-output-general.png`、`screenshots/S05-output-separate-weblogic.png`、`screenshots/S05-output-blocked-by-unpushed.png` |
+| S06 設定 | `screenshots/S06-settings.png` |
+| S07 匯入報告 | `screenshots/S07-import-report.png` |
+| S10 畫面流程 | `screenshots/S10-flow.png` |
+| S11 新增環境表（名稱驗證） | `screenshots/S11-env-name-valid-default.png`、`screenshots/S11-env-name-error.png` |
+
+## 6. 使用者確認紀錄
+
+| 項目 | 內容 |
+| --- | --- |
+| 確認狀態 | 尚未確認 |
+| 確認訊息／日期 | — |

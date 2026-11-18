@@ -138,10 +138,10 @@
     *   **行為**：腳本對應輸出到環境頁籤的 `Comment` 欄（Sheet 的 M 欄）：該列指向的 `SIT_UAT` 列有腳本（ReleaseTRM 的 C 欄不是 `N/A`）時，`Comment` 欄自動帶入該腳本清單原文（例如 `a.lst,b.lst`），不需人工在環境表貼上；沒有腳本時才使用該列手動填寫的 `Comment`。（來源：D16）
     *   **行為**：群組面板表頭固定為 `||SubSystem||DEPLOYED||SIT BUILD #||UAT Rollback #||UAT BUILD #||Comment||Upload BUILD #||PROD BUILD #||Remark #||`。（來源：R4.1；現況資料）
     *   **行為**：資料列格式為 `| <PROD 名稱>| Y| <SIT 版號>| <UAT Rollback #>| <UAT 版號>| <Comment>| <Upload Build>| | <Remark>|`。（來源：R4.1；現況資料）
-    *   **行為**：群組有勾選 `weblogic` 的列時：在資料列**前**依序加入「一般 Weblogic Stop」「VN Weblogic Stop」兩列，在資料列**後**依序加入「VN Weblogic Start」「一般 Weblogic Start」兩列（Start 順序與 Stop 相反）。格式為 `|<標籤> Weblogic Stop|Y|X|X|X|<機器清單>|X| | |`，Start 同格式。機器清單＝該群組內勾選列的 Weblogic 名稱去重後以逗號相連；一般取 `Weblogic 名稱`、VN 取 `VN Weblogic 名稱`，該清單為空者不產生該列。（來源：R2.9、R4.1；D9 樣本）
+    *   **行為**：群組有勾選 `weblogic` 的列時：在資料列**前**依序加入「一般 Weblogic Stop」「VN Weblogic Stop」兩列，在資料列**後**依序加入「VN Weblogic Start」「一般 Weblogic Start」兩列（Start 順序與 Stop 相反）。格式為 `|<標籤> Stop|Y|X|X|X|<機器清單>|X| | |`（標籤本身已含 `Weblogic` 字樣，例如 `TCG LGS Weblogic`），Start 同格式。機器清單＝該群組內勾選列的 Weblogic 名稱去重後以逗號相連；一般取 `Weblogic 名稱`、VN 取 `VN Weblogic 名稱`，該清單為空者不產生該列。（來源：R2.9、R4.1；D9 樣本）
     *   **行為**：Weblogic 標籤取該環境的「Weblogic 標籤（一般輸出）」與「VN Weblogic 標籤（一般輸出）」。（來源：D9 樣本）
 *   **條件**：輸出為「獨立 Weblogic TRM」（U1）
-    *   **行為**：每個群組內，勾選 `weblogic` 的列依其 Weblogic 名稱（含 VN Weblogic 名稱）各產生一個 `** {panel:title=Deployment <Weblogic 名稱> Start}`…`{panel}` 面板，面板內為 `<獨立輸出標籤> Weblogic Stop` 列、該名稱對應的部署列、`… Start` 列；沒有 Weblogic 的列集中輸出在 `* Deployment <群組> Start` 之下。標籤取該環境的「Weblogic 標籤（獨立輸出）」與「VN Weblogic 標籤（獨立輸出）」。（來源：R4.2；D9 樣本）
+    *   **行為**：每個群組內，勾選 `weblogic` 的列依其 Weblogic 名稱（含 VN Weblogic 名稱）各產生一個 `** {panel:title=Deployment <Weblogic 名稱> Start}`…`{panel}` 面板，面板內為 `<獨立輸出標籤> Stop` 列、該名稱對應的部署列、`… Start` 列；沒有 Weblogic 的列集中輸出在 `* Deployment <群組> Start` 之下。標籤取該環境的「Weblogic 標籤（獨立輸出）」與「VN Weblogic 標籤（獨立輸出）」。（來源：R4.2；D9 樣本）
     *   **行為**：沒有任何 Weblogic 列的環境，兩種輸出的內容相同。（來源：D9 樣本，`TRM-43491`）
 *   **條件**：組合所有環境的輸出（`T1`＝一般、`U1`＝獨立 Weblogic）
     *   **行為**：只包含已勾選的環境，依環境排序數字由小到大，環境與環境之間以一個空白行分隔（不以單一空格連接）；排序數字相同時依環境名稱字母序。（來源：R4.2、R4.4；D9 樣本；待 U10）
