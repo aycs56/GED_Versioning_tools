@@ -1,0 +1,7 @@
+# 參考文件含內部主機名稱與明文帳密，不得提交或推送
+參考文件/
+node_modules/
+dist/
+release/
+*.local.json
+
