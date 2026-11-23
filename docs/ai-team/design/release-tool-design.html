@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>上版工具｜HTML 設計稿 v0.1（Fluent 2）</title>
+<title>上版工具｜HTML 設計稿 v0.9（Fluent 2）</title>
 <style>
 :root{
   --accent:#0067C0;--accent-h:#005A9E;--accent-p:#004C8C;--accent-tint:rgba(0,103,192,.10);--on-accent:#fff;
@@ -27,8 +27,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* header */
 .topbar{grid-column:1/3;display:flex;align-items:center;gap:var(--sp-3);padding:0 var(--sp-4);background:var(--surface);border-bottom:1px solid var(--stroke)}
 .brand{font-weight:600;font-size:16px;margin-right:var(--sp-2);white-space:nowrap}
-.trm-chip{display:flex;align-items:center;gap:6px;padding:2px 10px;border:1px solid var(--stroke);border-radius:var(--r-xs);background:var(--subtle);font-weight:600}
-.trm-chip input{border:0;background:transparent;width:96px;font-weight:600;padding:2px 0}
 .filechip{display:flex;align-items:center;gap:8px;color:var(--fg2);font-size:13px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
 .dot.dirty{background:#C77700}
@@ -83,6 +81,15 @@ body.col-resizing *{cursor:col-resize!important;user-select:none}
 #rtGrid td[data-k=a],#rtGrid td[data-k=d]{max-width:230px}
 #rtGrid td[data-k=c]{max-width:190px}#rtGrid td[data-k=b]{max-width:70px}#rtGrid td[data-k=e]{max-width:110px}
 .grid td.ro{background:var(--subtle);color:var(--fg2)}
+.grid td.miss{background:var(--err-bg)!important;box-shadow:inset 0 0 0 1.5px #EBA0A8;color:var(--err)}
+.grid td.miss:focus{outline-color:var(--err);background:#fff!important;color:var(--fg1)}
+.page-head{display:flex;align-items:center;gap:var(--sp-4);flex-wrap:wrap;margin-bottom:4px}
+.page-head h1{margin:0}
+.jira-src{display:flex;align-items:center;gap:8px;flex:1;min-width:240px;max-width:520px;padding:4px 10px;border:1px solid var(--stroke);border-radius:var(--r-xs);background:var(--surface);font-size:13px;color:var(--fg2)}
+.jira-src span{white-space:nowrap;font-weight:600;color:var(--fg1)}
+.jira-src input{flex:1;min-width:0;border:0;background:transparent;height:28px;font-size:14px;font-weight:600;color:var(--fg1)}
+.jira-src input:focus{outline:none}
+.jira-src:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px rgba(15,108,189,.18)}
 .grid tr.dim td{color:var(--fg3);background:#F7F6F5}
 .grid tr.skip td{background:repeating-linear-gradient(45deg,#fafafa,#fafafa 6px,#f1f1f1 6px,#f1f1f1 12px);color:var(--fg3)}
 .grid td.mono,.mono{font-family:var(--mono);font-size:12.5px}
@@ -146,7 +153,6 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
   <!-- S01 App shell：標題列 -->
   <div class="topbar" data-requirement="FR-1,FR-7">
     <span class="brand">上版工具</span>
-    <label class="trm-chip" title="Jira TRM 單號（ReleaseTRM 的 A1）">TRM <input id="trmNo" value="TRM-42634" aria-label="TRM 單號"></label>
     <span class="filechip"><span id="dot" class="dot dirty"></span><span id="fileName">TRM-42634.gedrel</span><span id="fileState" class="badge b-warn">● 未儲存的變更</span></span>
     <span class="spacer"></span>
     <button class="btn" data-act="open">📂 開啟舊檔</button>
@@ -171,11 +177,17 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
   <main>
     <!-- S02 ReleaseTRM -->
     <section class="screen on" id="releasetrm" data-screen="S02-releasetrm" data-requirement="FR-2,US-01">
-      <h1>ReleaseTRM</h1>
-      <p class="sub">從 Jira 複製表格後，點選 <b>A2</b> 貼上。A1 為 TRM 單號；F 欄（SIT Latest #）由 E 欄最後一組數字自動算出。</p>
+      <div class="page-head" data-requirement="D28,D29,D30">
+        <h1>QA ReleaseTRM</h1>
+        <label class="jira-src" title="紀錄這次上版對應的 Jira 來源依據，會存進上版檔案">
+          <span>來源 Jira</span>
+          <input id="jiraSrc" value="TRM-42634" placeholder="例：TRM-42634 或貼上依據說明" aria-label="來源 Jira 內容依據">
+        </label>
+      </div>
+      <p class="sub">從 Jira 複製表格後，點選 <b>A2</b> 貼上。右側「來源 Jira」會存進上版檔案，用來紀錄依據；F 欄（SIT Latest #）由 E 欄最後一組數字自動算出。名稱含 DB 的 job，版號與 Script List 不成對、或 DEV／SIT 版號缺一邊導致 F 空白時，空缺欄位會標紅。</p>
       <div class="toolbar">
         <button class="btn primary" id="btnPasteDemo" data-requirement="US-01">貼上範例資料（設計稿示範）</button>
-        <button class="btn" id="btnCopyJira" data-requirement="D25" title="從 A1（TRM 單號）起，複製成 Jira Wiki Markup 表格">複製為 Jira 格式</button>
+        <button class="btn" id="btnCopyJira" data-requirement="D25" title="從「來源 Jira」起，複製成 Jira Wiki Markup 表格">複製為 Jira 格式</button>
         <button class="btn" id="btnLoadTpl" data-requirement="D18,D26">載入預設模板…</button>
         <button class="btn" id="btnSaveTpl" data-requirement="D18,D26">儲存為預設模板…</button>
         <button class="btn" id="btnAddRow">＋ 新增一列</button>
@@ -193,7 +205,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
           <tbody></tbody>
         </table>
       </div>
-      <p class="legend">提示：可直接在儲存格輸入；支援 Ctrl+Z 復原、貼上時不帶外部字型與顏色；C 欄為 <span class="mono">N/A</span> 代表沒有腳本，多個腳本以逗號相連。</p>
+      <p class="legend">提示：可直接在儲存格輸入；支援 Ctrl+Z 復原、貼上時不帶外部字型與顏色；C 欄為 <span class="mono">N/A</span> 代表沒有腳本，多個腳本以逗號相連。紅色儲存格＝需補齊的空缺（DB 版號／腳本不成對，或版號缺一邊導致 SIT Latest 空白）。</p>
     </section>
 
     <!-- S03 SIT_UAT -->
@@ -380,6 +392,8 @@ const FILL = { // 設計稿示範：模擬某次上版已填入的版號（真�
   'SIT - CBS Patch MySQL DB':{b:'9',c:'20261109.lst',e:'19'},
   'TCG SIT - 30 Deployment IM':{b:'7',e:'7'},
   'SIT - 20 DCSV2-Draw Center Patch DB':{b:'3',e:'3'},
+  'SIT - 20 DCSV2-Draw Admin Patch DB':{c:'draw-admin.lst'},
+  'TCG SIT - 10 LGW Deployment':{b:'88'},
 };
 const demoFilled = withNew => { const rows = TPL_ROWS().map(r => Object.assign(r, FILL[r.d] || {}));
   if (withNew) rows.push({a:'DEV-999 NEW Deployment',b:'5',c:'N/A',d:'TCG SIT - 99 NEW Deployment',e:'5'}); return rows; };
@@ -641,15 +655,30 @@ function renderRt(){
   });
   rt.forEach((_, i) => refreshRtRow(i)); rtSummary(); applyColWidths($("#rtGrid"));
 }
+function isDbJob(r){ return [r.a, r.d].some(s => /(^|[^A-Za-z])DB([^A-Za-z]|$)/i.test(s || '')); }
+function hasScript(c){ const t = String(c||'').trim(); return t !== '' && t.toUpperCase() !== 'N/A'; }
+function hasVer(v){ return String(v||'').trim() !== ''; }
+function setMiss(td, on, tip){ if (!td) return; td.classList.toggle('miss', !!on); if (on) td.title = tip; else if (td.dataset.k) td.removeAttribute('title'); }
 function refreshRtRow(i){
   const r = rt[i], tr = $(`#rtGrid tbody tr[data-i="${i}"]`); if (!tr) return;
-  const f = lastNum(r.e); $('[data-f]', tr).textContent = f;
+  const f = lastNum(r.e); const fCell = $('[data-f]', tr); fCell.textContent = f;
+  ['a','b','c','d','e'].forEach(k => setMiss($('[data-k='+k+']', tr), false));
+  setMiss(fCell, false);
   const inSu = su.some(x => x.sit.trim() === (r.d||'').trim());
   const issues = [];
-  if (isHeader(r)) { $('[data-s]', tr).innerHTML = '<span class="badge b-mute">表頭列（不當作 job）</span>'; $('[data-f]', tr).textContent = ''; return; }
-  if (isSection(r)) { $('[data-s]', tr).innerHTML = '<span class="badge b-info">§ 區段標題（不當作 job）</span>'; $('[data-f]', tr).textContent = ''; return; }
+  if (isHeader(r)) { $('[data-s]', tr).innerHTML = '<span class="badge b-mute">表頭列（不當作 job）</span>'; fCell.textContent = ''; return; }
+  if (isSection(r)) { $('[data-s]', tr).innerHTML = '<span class="badge b-info">§ 區段標題（不當作 job）</span>'; fCell.textContent = ''; return; }
   if (r.a && !/^dev/i.test(r.a.trim())) issues.push('<span class="badge b-warn">⚠ A 欄不是 Dev 開頭</span>');
   if (r.e && !/^\s*\d+(\s+\d+)*\s*$/.test(r.e)) issues.push('<span class="badge b-err">✖ E 欄含非數字</span>');
+  if (isDbJob(r)){
+    const ver = hasVer(r.b) || hasVer(r.e), scr = hasScript(r.c);
+    if (ver && !scr){ setMiss($('[data-k=c]', tr), true, '名稱含 DB：已填版號但 Script List 空白（或 N/A）'); issues.push('<span class="badge b-err">✖ DB 缺 Script List</span>'); }
+    if (scr && !ver){ setMiss($('[data-k=b]', tr), true, '名稱含 DB：已填 Script List 但版號空白'); setMiss($('[data-k=e]', tr), true, '名稱含 DB：已填 Script List 但版號空白'); issues.push('<span class="badge b-err">✖ DB 缺版號</span>'); }
+  }
+  if ((hasVer(r.b) || hasVer(r.e)) && !f){
+    setMiss(fCell, true, 'DEV 或 SIT 版號有填，但另一邊／E 欄無法算出 SIT Latest #');
+    issues.push('<span class="badge b-err">✖ SIT Latest 空白</span>');
+  }
   const s = $('[data-s]', tr);
   s.innerHTML = issues.join(' ') + (r.d ? (inSu ? ' <span class="badge b-ok">✔ 已對應 SIT_UAT</span>' : ' <span class="badge b-warn">⚠ SIT_UAT 無此列</span>') : '');
 }
@@ -671,9 +700,10 @@ $('#rtGrid').addEventListener('paste', e => {
   renderRt(); dirtyMark(); setTplState(false); toast(`已貼上 ${lines.length} 列`);
 });
 /* ---- 模板清單（D26）：本機的模板庫；上版檔案內另存一份所選模板的副本 ---- */
+const TPL_ROOT = 'C:\\Users\\aycs5\\AppData\\Roaming\\GED上版工具\\templates';  /* 正式版：本機模板庫根目錄 */
 let tpls = [
-  {id:'t1', name:'Google Sheet 預設模板', rows:TPL.map(a => a.slice()), updated:'2026-11-18', def:true, note:'由指定 Sheet 的 ReleaseTRM 分頁匯入'},
-  {id:'t2', name:'B/F_DCS 專用（設計稿示範）', rows:TPL.slice(0, 12).map(a => a.slice()), updated:'2026-11-18', def:false, note:'只含 B/F_DCS 區段'}];
+  {id:'t1', name:'Google Sheet 預設模板', rows:TPL.map(a => a.slice()), updated:'2026-11-18', def:true, note:'由指定 Sheet 的 ReleaseTRM 分頁匯入', folder: TPL_ROOT + '\\google-sheet-default'},
+  {id:'t2', name:'B/F_DCS 專用（設計稿示範）', rows:TPL.slice(0, 12).map(a => a.slice()), updated:'2026-11-18', def:false, note:'只含 B/F_DCS 區段', folder: TPL_ROOT + '\\bf-dcs'}];
 let curTpl = 't1';
 const tplById = id => tpls.find(x => x.id === id);
 const tplToRows = x => x.rows.map(a => ({a:a[0], b:a[1], c:a[2], d:a[3], e:a[4]}));
@@ -683,10 +713,10 @@ function setTplState(isTpl){ const b = $('#tplState'), n = (tplById(curTpl) || {
   b.className = 'badge ' + (isTpl ? 'b-ok' : 'b-info'); b.textContent = isTpl ? '✔ 使用模板：' + n : '已修改（基於「' + n + '」）'; }
 setTplState(false);
 
-/* ---- 複製為 Jira 格式（D25）：從 A1（TRM 單號）起，A~E 欄；F 為計算欄不含 ---- */
+/* ---- 複製為 Jira 格式（D25）：從「來源 Jira」起，A~E 欄；F 為計算欄不含 ---- */
 function rtToJira(){
   const c = v => { const s = String(v == null ? '' : v).replace(/\r/g, '').trim(); return s ? s.replace(/\|/g, '\\|').replace(/\n/g, '\\\\ ') : ' '; };
-  const L = ['||' + [$('#trmNo').value, '', '', '', ''].map(c).join('||') + '||'];
+  const L = ['||' + [$('#jiraSrc').value, '', '', '', ''].map(c).join('||') + '||'];
   rt.forEach(r => { const cells = [r.a, r.b, r.c, r.d, r.e].map(c); L.push(isHeader(r) ? '||' + cells.join('||') + '||' : '|' + cells.join('|') + '|'); });
   return L.join('\n');
 }
@@ -695,14 +725,21 @@ $('#btnCopyJira').addEventListener('click', () => { const x = rtToJira(); (navig
 /* ---- 載入模板：先選模板 ---- */
 function loadTplDialog(){
   const filled = rt.filter(r => r.b || r.e).length;
-  const draw = () => { $('#mBody').innerHTML = `<div data-screen="S02b-template-list" data-requirement="D26">
+  const draw = () => { $('#mBody').innerHTML = `<div data-screen="S02b-template-list" data-requirement="D26,D31">
     <div class="callout warn"><span>⚠</span><span>載入後會<b>取代目前的 ReleaseTRM 內容</b>${filled ? '（目前已填的 ' + filled + ' 列版號會清除）' : ''}。</span></div>
+    <div class="callout info"><span>ⓘ</span><span>模板存在本機資料夾。每列可按「開啟資料夾」用檔案總管開啟該模板所在位置。</span></div>
     <div class="list" style="max-height:320px">${tpls.map(x => `<div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--stroke-soft)">
       <div><b>${esc(x.name)}</b> ${x.def ? '<span class="badge b-ok">新檔預設</span>' : ''} ${x.id === curTpl ? '<span class="badge b-info">目前使用</span>' : ''}<br>
-        <span class="legend">${x.rows.length} 列（${tplJobs(x)} 個 job）｜更新 ${esc(x.updated)}${x.note ? '｜' + esc(x.note) : ''}</span></div>
-      <div style="display:flex;gap:6px;align-items:center"><button class="btn sm primary" data-tl="${x.id}">載入</button>
+        <span class="legend">${x.rows.length} 列（${tplJobs(x)} 個 job）｜更新 ${esc(x.updated)}${x.note ? '｜' + esc(x.note) : ''}<br>📂 <span class="mono" title="${esc(x.folder||'')}">${esc(x.folder || '（尚未指定路徑）')}</span></span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end">
+        <button class="btn sm primary" data-tl="${x.id}">載入</button>
+        <button class="btn sm" data-tf="${x.id}" title="用檔案總管開啟此模板資料夾">📂 開啟資料夾</button>
         ${x.def ? '' : `<button class="btn sm" data-td="${x.id}">設為新檔預設</button><button class="btn sm" data-tx="${x.id}">刪除</button>`}</div></div>`).join('')}</div></div>`;
     $$('#mBody [data-tl]').forEach(b => b.addEventListener('click', () => { const x = tplById(b.dataset.tl); rt = tplToRows(x); curTpl = x.id; closeModal(); renderRt(); dirtyMark(); setTplState(true); toast('已載入模板：' + x.name); }));
+    $$('#mBody [data-tf]').forEach(b => b.addEventListener('click', () => {
+      const x = tplById(b.dataset.tf); if (!x || !x.folder) { toast('此模板還沒有資料夾路徑'); return; }
+      /* 正式版：由本機服務呼叫 shell.openPath / explorer；設計稿以 toast 模擬 */
+      toast('已開啟資料夾：' + x.folder); }));
     $$('#mBody [data-td]').forEach(b => b.addEventListener('click', () => { tpls.forEach(x => x.def = x.id === b.dataset.td); toast('已設為新上版檔案的預設模板'); draw(); }));
     $$('#mBody [data-tx]').forEach(b => b.addEventListener('click', () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '確定刪除？'; b.classList.add('danger'); return; }
       tpls = tpls.filter(x => x.id !== b.dataset.tx); if (curTpl === b.dataset.tx) curTpl = (tpls.find(x => x.def) || tpls[0]).id; setTplState(false); toast('已刪除模板'); draw(); })); };
@@ -726,7 +763,7 @@ function saveTplDialog(){
       if (mode === 'new') { const n = $('#svName').value.trim();
         if (!n) { msg.style.display = 'flex'; msg.innerHTML = '<span>✖</span><span>請輸入新模板名稱。</span>'; return; }
         if (tpls.some(y => y.name === n)) { msg.style.display = 'flex'; msg.innerHTML = '<span>✖</span><span>已有同名的模板，請換一個名稱，或改用「覆蓋既有模板」。</span>'; return; }
-        x = {id:'t' + (Date.now() % 100000), name:n, rows:snap, updated:today, def:false, note:''}; tpls.push(x); }
+        x = {id:'t' + (Date.now() % 100000), name:n, rows:snap, updated:today, def:false, note:'', folder: TPL_ROOT + '\\' + n.replace(/[^\w\u4e00-\u9fff-]+/g, '_').slice(0,40)}; tpls.push(x); }
       else { x = tplById($('#svSel').value); x.rows = snap; x.updated = today; }
       if ($('#svDef').checked) tpls.forEach(y => y.def = y === x);
       curTpl = x.id; setTplState(true); dirtyMark(); closeModal(); toast((mode === 'new' ? '已另存為新模板：' : '已覆蓋模板：') + x.name); }}],
@@ -967,9 +1004,9 @@ function renderOut(){
   renderTpl();
 }
 const order = () => picked().filter(n => rowsOfFarm(n).length).join(' > ') || '（無）';
-function renderTpl(){ const f = t => t.replace(/\{TRM單號\}/g, $('#trmNo').value).replace(/\{環境順序\}/g, order()); $('#tplPre').textContent = f($('#tplApprove').value) + '\n\n———\n\n' + f($('#tplDev').value); }
+function renderTpl(){ const f = t => t.replace(/\{TRM單號\}/g, $('#jiraSrc').value).replace(/\{環境順序\}/g, order()); $('#tplPre').textContent = f($('#tplApprove').value) + '\n\n———\n\n' + f($('#tplDev').value); }
 ['tplApprove','tplDev'].forEach(id => $('#' + id).addEventListener('input', () => { renderTpl(); dirtyMark(); }));
-$$('[data-copytpl]').forEach(b => b.addEventListener('click', () => { const t = $('#' + b.dataset.copytpl).value.replace(/\{TRM單號\}/g, $('#trmNo').value).replace(/\{環境順序\}/g, order()); copy(t); }));
+$$('[data-copytpl]').forEach(b => b.addEventListener('click', () => { const t = $('#' + b.dataset.copytpl).value.replace(/\{TRM單號\}/g, $('#jiraSrc').value).replace(/\{環境順序\}/g, order()); copy(t); }));
 function copy(t){ (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.resolve()).catch(() => {}); toast('已複製 ' + t.length.toLocaleString() + ' 字元'); }
 $('#btnCopyAll').addEventListener('click', () => copy(genAll()));
 $('#btnCopyEach').addEventListener('click', () => { const ns = picked().filter(n => rowsOfFarm(n).length);
@@ -986,7 +1023,7 @@ $('#btnClearCred').addEventListener('click', () => modal('清除已存憑證？'
 
 /* ============ 存檔／開啟／匯入 ============ */
 function doSave(name){ $('#fileName').textContent = name; cleanMark(); toast('已儲存：' + name + '（並保留 .bak）'); }
-function saveAs(){ modal('另存新檔', `<div data-screen="S08-save"><label class="field"><span>檔案名稱</span><input id="saveName" value="${esc($('#trmNo').value)}.gedrel"></label>
+function saveAs(){ modal('另存新檔', `<div data-screen="S08-save"><label class="field"><span>檔案名稱</span><input id="saveName" value="${esc($('#jiraSrc').value)}.gedrel"></label>
   <p class="legend">按「選擇位置並儲存」會開啟系統的存檔視窗，由你選擇資料夾。<br>此瀏覽器不支援選擇位置時，會改為下載到「下載」資料夾。</p>
   <div class="callout info"><span>ⓘ</span><span>檔案內只有上版資料與設定，<b>不含</b>任何帳號或 Token。</span></div></div>`,
   [{label:'取消'},{label:'選擇位置並儲存',cls:'primary',fn:() => doSave($('#saveName').value)}]); }
@@ -1010,7 +1047,7 @@ function importDlg(){
   <div class="callout warn"><span>⚠</span><span>來源檔含 <b>明文帳號密碼</b>，已全部略過、未匯入。建議到來源系統輪替。</span></div></div>`,
   [{label:'稍後處理'},{label:'完成匯入',cls:'primary',fn:() => { go('releasetrm'); dirtyMark(); toast('已匯入，請檢視各頁'); }}]); }
 $$('[data-act]').forEach(b => b.addEventListener('click', () => ({save, saveas:saveAs, open:openOld, import:importDlg}[b.dataset.act])()));
-$('#trmNo').addEventListener('input', () => { dirtyMark(); renderTpl(); });
+$('#jiraSrc').addEventListener('input', () => { dirtyMark(); renderTpl(); });
 
 /* ============ S10 流程 ============ */
 function renderFlow(){
@@ -1025,6 +1062,7 @@ function renderFlow(){
 }
 
 /* ============ 初始化 ============ */
+$('#jiraSrc').addEventListener('input', () => { dirtyMark(); const v = $('#jiraSrc').value.trim(); if (v) $('#fileName').textContent = (v.match(/TRM-\d+/i)||[v.replace(/[^\w.-]+/g,'_').slice(0,40)||'untitled'])[0] + '.gedrel'; });
 renderRt(); renderSu(); renderEnv(); renderOut(); status('就緒');
 const h = location.hash.slice(1); if (h) go(h);
 window.__design = {go, pushDialog, openOld, saveAs, importDlg};
