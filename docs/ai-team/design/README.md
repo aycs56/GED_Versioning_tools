@@ -106,6 +106,7 @@
 | S02 QA 標題／來源 Jira | `screenshots/S02-qa-title-jira-src.png` |
 | S02 DB／F 紅標 | `screenshots/S02-db-miss-script.png`、`S02-db-miss-ver.png`、`S02-sit-latest-miss.png` |
 | S01 檔名可編輯 | `screenshots/S01-filename-editable.png` |
+| S03 再次推送配色 | screenshots/S03-republish-button.png |
 | S03 UAT No. | `screenshots/S03-uat-no-editable.png` |
 | S02b 開啟資料夾 | `screenshots/S02b-template-list-open-folder.png` |
 | S02／S03／S04 欄寬拖曳 | `screenshots/S02-col-resize.png`、`screenshots/S03-col-resize-handles.png`、`screenshots/S04-col-resize-handles.png` |
@@ -127,5 +128,6 @@
 
 | 項目 | 內容 |
 | --- | --- |
-| 確認狀態 | 尚未確認 |
-| 確認訊息／日期 | — |
+| 確認狀態 | **已確認** |
+| 確認訊息／日期 | 使用者回覆「確認設計」（2026-11-23）；同則要求調整 SIT_UAT「再次推送…」配色，已改為藍框＋淺藍底（.btn.republish） |
+| 確認版本雜湊 | 044409ED4F06FE9C |

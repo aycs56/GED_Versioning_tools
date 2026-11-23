@@ -42,6 +42,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn:hover{background:var(--hover);box-shadow:var(--shadow-2)}.btn:active{background:var(--surface-press, #EDEFF2);transform:scale(.98)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:var(--shadow-float)}
 .btn.primary:hover{background:var(--accent-h)}.btn.primary:active{background:var(--accent-p);transform:scale(.98)}
+.btn.republish{background:var(--accent-soft);border:1.5px solid var(--accent);color:var(--accent-p);font-weight:700}
+.btn.republish:hover{background:#D6E9FF;border-color:var(--accent-h);color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
+.btn.republish:active{background:var(--accent);border-color:var(--accent);color:var(--on-accent);transform:scale(.98)}
 .btn.danger{background:var(--err);border-color:var(--err);color:#fff}
 .btn.big{height:44px;padding:0 var(--sp-5);font-weight:600;border-radius:var(--r)}
 .btn.sm{height:28px;padding:0 10px;font-size:12px;border-radius:10px}
@@ -606,7 +609,7 @@ function rowState(i){
 }
 function paintSuStatus(tr, i){
   const d = derive(i), s = rowState(i), td = tr.children[1]; if (!td) return;
-  td.innerHTML = `<span class="badge ${s.cls}">${s.t}</span> ${d.has ? `<button class="btn sm ${s.k==='done'?'':'primary'}" data-push="${i}">${s.k==='done'?'再次推送…':'推送到 UAT…'}</button>` : ''}`;
+  td.innerHTML = `<span class="badge ${s.cls}">${s.t}</span> ${d.has ? `<button class="btn sm ${s.k==='done'?'republish':'primary'}" data-push="${i}">${s.k==='done'?'再次推送…':'推送到 UAT…'}</button>` : ''}`;
 }
 function refreshSuSummary(){
   let pend = 0, done = 0, thisN = 0;
@@ -811,7 +814,7 @@ function renderSu(){
     const rb = row.p ? row.p.rb : '—';
     const tr = document.createElement('tr'); tr.dataset.i = i; tr.className = row.incl === false && d.ver ? 'skip' : (d.has ? '' : 'dim');
     tr.innerHTML = `<td class="rn">${i+2}</td>
-      <td><span class="badge ${s.cls}">${s.t}</span> ${d.has?`<button class="btn sm ${s.k==='done'?'':'primary'}" data-push="${i}">${s.k==='done'?'再次推送…':'推送到 UAT…'}</button>`:''}</td>
+      <td><span class="badge ${s.cls}">${s.t}</span> ${d.has?`<button class="btn sm ${s.k==='done'?'republish':'primary'}" data-push="${i}">${s.k==='done'?'再次推送…':'推送到 UAT…'}</button>`:''}</td>
       <td style="text-align:center"><input type="checkbox" data-f="incl" ${row.incl!==false?'checked':''} aria-label="此次需上版"></td>
       <td>${d.script ? `<button class="btn sm" data-scr="${i}">${(() => { const c = FARMS_FOR(i), sel = Object.keys(row.scriptEnvs).filter(f => c.includes(f)), n = sel.length, ed = sel.filter(f => row.scriptEnvs[f].trim() !== d.script).length; return c.length ? (n ? '☑ ' + n + ' / ' + c.length + ' 個環境' + (ed ? '（✎ ' + ed + ' 個已改）' : '') : '⚠ 尚未選擇（可選 ' + c.length + ' 個）') : '⚠ 環境表無對應機器'; })()}</button>` : '<span class="legend">（無腳本）</span>'}</td>
       <td style="text-align:center"><input type="checkbox" data-f="wl" ${row.wl?'checked':''} aria-label="weblogic"></td>
