@@ -141,6 +141,7 @@
 | D28 | ReleaseTRM：**名稱含 DB** 的 job，若有版號（B 或 E）但 Script List 空白／N/A，Script List 儲存格標紅；若有 Script List 但版號皆空，版號欄標紅。（2026-11-23） | R1 |
 | D29 | ReleaseTRM：DEV 或 SIT 版號任一有填，但算出的 **SIT Latest #（F）為空**時，F 欄標紅。（2026-11-23） | R1 |
 | D30 | 標題列移除 TRM 輸入；ReleaseTRM 畫面標題改為 **QA ReleaseTRM**，旁新增可存檔的「來源 Jira」欄，紀錄 Jira 內容依據。（2026-11-23） | R1.2、R5 |
+| D32 | SIT_UAT 的 **UAT No.** 可手動輸入；推送成功仍會寫入。若 **SIT No. 有值但 UAT No. 空白**，UAT No. 欄標紅。（2026-11-23） | R2、R3 |
 | D31 | 「載入模板」清單每一列新增「開啟資料夾」按鈕，以檔案總管開啟該模板本機資料夾路徑。（2026-11-23） | D26 |
 | D27 | 資料表格的**欄位寬度可透過拖曳自訂**：ReleaseTRM、SIT_UAT、環境表三個 Excel 式表格，拖曳欄位標題右緣調整寬度；雙擊右緣還原該欄預設寬度。欄寬保存在上版檔案內（各表格各自一套）。（2026-11-23 使用者要求） | R1.1、R2、R3 |
 | D19 | `SIT_UAT` 的預設內容與 **36 個環境表**的預設內容，先依指定 Google Sheet（同一份，`SIT_UAT` 頁籤即 `gid=0`）匯入作為新上版檔案的起始資料：SIT_UAT 共 96 列（weblogic 勾選 19 列、不退版 `X` 7 列）；環境表共 36 個、1,001 列，每列都能以「SIT job＋UAT job」對上 SIT_UAT 列（無對不上、無歧義）；各環境的 Jenkins 網址取自 `Copy Page` 的 Farm 對照；Weblogic 標籤取各環境頁籤標題格（D2／E2）。**不匯入**任何 Jenkins 帳號、密碼、Token（原表 SIT_UAT 頂端與設定格含明文，一律略過）。（2026-11-18 17:08／17:09 使用者要求） | R2、R3、D3 |
@@ -244,6 +245,7 @@ CSRF crumb 是否需要仍未確認；以模擬伺服器先支援「取 crumb �
 | v0.1 | confirmed | 使用者於 AskQuestion「confirm」選擇「確認無誤，可以往下拆 User Story 與設計」 | 2026-11-18 |
 | v0.2 | partially-confirmed | D1~D3、R5.5 為使用者本人回覆內容；U3、U8 待回覆後才能定稿 Jenkins 與 Lark 功能細節 | 2026-11-18 |
 | v0.4 | partially-confirmed | D10~D16 為使用者本人回覆（AskQuestion 與 16:41 補充）；U3b 只剩 crumb 實測；U8 因 D12 延後；U10、U11 已確認；U12 以預設門檻先行。待使用者確認 v0.4 後進入 UI/UX 風格選擇 | 2026-11-18 |
+| v1.2 | partially-confirmed | D32 為使用者本人回覆（2026-11-23）；設計稿已更新，待視覺確認 | 2026-11-23 |
 | v1.1 | partially-confirmed | D28～D31 為使用者本人回覆（2026-11-23）；設計稿已更新，待視覺確認 | 2026-11-23 |
 | v1.0 | partially-confirmed | D27（表格欄寬可拖曳自訂）為使用者本人回覆（2026-11-23）；設計稿已更新，待使用者視覺確認 | 2026-11-23 |
 | v0.9 | partially-confirmed | D25（複製為 Jira 格式）、D26（模板清單、儲存可覆蓋或另存）為使用者本人回覆（17:33）；設計稿已更新，待使用者視覺確認 | 2026-11-18 |
