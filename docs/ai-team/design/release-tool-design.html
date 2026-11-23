@@ -697,7 +697,6 @@ function refreshRtRow(i){
   const issues = [];
   if (isHeader(r)) { $('[data-s]', tr).innerHTML = '<span class="badge b-mute">表頭列（不當作 job）</span>'; fCell.textContent = ''; return; }
   if (isSection(r)) { $('[data-s]', tr).innerHTML = '<span class="badge b-info">§ 區段標題（不當作 job）</span>'; fCell.textContent = ''; return; }
-  if (r.a && !/^dev/i.test(r.a.trim())) issues.push('<span class="badge b-warn">⚠ A 欄不是 Dev 開頭</span>');
   if (r.e && !/^\s*\d+(\s+\d+)*\s*$/.test(r.e)) issues.push('<span class="badge b-err">✖ E 欄含非數字</span>');
   if (isDbJob(r)){
     const ver = hasVer(r.b) || hasVer(r.e), scr = hasScript(r.c);
