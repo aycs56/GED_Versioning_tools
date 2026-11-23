@@ -53,6 +53,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .env-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 var(--sp-3)}
 .env-actions .btn{width:100%;min-width:0;padding:0 8px}
+.btn.secondary{background:var(--accent-soft);border-color:#9EC5F5;color:var(--accent-p)}
+.btn.secondary:hover{background:#D6E9FF;border-color:var(--accent);color:var(--accent)}
+.btn.secondary:active{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .badge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
 .b-ok{background:var(--ok-bg);color:var(--ok)}.b-warn{background:var(--warn-bg);color:var(--warn)}.b-err{background:var(--err-bg);color:var(--err)}
 .b-info{background:var(--accent-soft);color:var(--accent-p)}.b-mute{background:var(--subtle);color:var(--fg2)}
@@ -256,8 +259,8 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <div>
           <div class="env-actions" data-requirement="D35">
             <button class="btn primary" id="btnAddEnv">＋ 新增</button>
-            <button class="btn" id="btnCopyEnv">複製</button>
-            <button class="btn" id="btnRenameEnv">重新命名</button>
+            <button class="btn secondary" id="btnCopyEnv">複製</button>
+            <button class="btn secondary" id="btnRenameEnv">重新命名</button>
             <button class="btn danger" id="btnDelEnv">刪除</button>
           </div>
           <div class="list" id="envList" role="listbox" aria-label="環境表清單"></div>
