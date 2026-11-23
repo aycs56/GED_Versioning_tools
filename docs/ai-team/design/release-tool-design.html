@@ -230,7 +230,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
           <tbody></tbody>
         </table>
       </div>
-      <p class="legend">狀態一律「圖示＋文字」呈現；灰字＝ReleaseTRM 沒有這個 SIT job 的版號（有版號的列都會上版）；是否支援退版由「環境表」每列的「支援退版」決定。UAT No. 可手動輸入（推送成功也會寫入）；SIT No. 有值但 UAT No. 空白時該欄標紅。各表格可<strong>拖曳欄位右緣</strong>調整欄寬，雙擊右緣還原預設；欄寬會保存在上版檔案內。</p>
+      <p class="legend">狀態一律「圖示＋文字」呈現；灰字＝ReleaseTRM 沒有這個 SIT job 的版號（有版號的列都會上版）；是否支援退版由「環境表」每列的「支援退版」決定。UAT No. 可手動輸入（推送成功也會寫入）；填入後「狀態／操作」改為「已填 UAT No.」；SIT No. 有值但 UAT No. 空白時該欄標紅。各表格可<strong>拖曳欄位右緣</strong>調整欄寬，雙擊右緣還原預設；欄寬會保存在上版檔案內。</p>
     </section>
 
     <!-- S04 環境表 -->
@@ -593,8 +593,23 @@ function rowState(i){
   if (!d.inRt || !d.ver) return {k:'gray', t:'— 本次無版號', cls:'b-mute'};
   if (row.incl === false) return {k:'skip', t:'⊘ 此次不上版', cls:'b-mute'};
   if (row.p) return {k:'done', t:'✔ 已推送', cls:'b-ok'};
+  if (uatNoOf(row)) return {k:'done', t:'✔ 已填 UAT No.', cls:'b-ok'};  /* D32：手動輸入也視為完成 */
   if (row.dry) return {k:'dry', t:'◐ dry-run 已預覽，尚未推送', cls:'b-warn'};
-  return {k:'pending', t:'⚠ 有版號但未推 UAT', cls:'b-warn'};
+  return {k:'pending', t:'⚠ 有版號但尚未有 UAT No.', cls:'b-warn'};
+}
+function paintSuStatus(tr, i){
+  const d = derive(i), s = rowState(i), td = tr.children[1]; if (!td) return;
+  td.innerHTML = `<span class="badge ${s.cls}">${s.t}</span> ${d.has ? `<button class="btn sm ${s.k==='done'?'':'primary'}" data-push="${i}">${s.k==='done'?'再次推送…':'推送到 UAT…'}</button>` : ''}`;
+}
+function refreshSuSummary(){
+  let pend = 0, done = 0, thisN = 0;
+  su.forEach((row, i) => { const d = derive(i), s = rowState(i); if (s.k==='pending'||s.k==='dry') pend++; if (s.k==='done') done++; if (d.has) thisN++; });
+  $('#suStat').textContent = `本次 ${thisN} 列｜已推送／已填 ${done}｜待處理 ${pend}`; $('#suStat').className = 'badge ' + (pend ? 'b-warn' : 'b-ok');
+  const el = $('#suCallouts .callout[data-requirement="US-04"]');
+  if (pend) {
+    const html = `<div class="callout warn" data-requirement="US-04"><span>⚠</span><span><b>${pend} 列有版號但尚未有 UAT No.</b>可推送到 UAT，或直接手動填入 UAT No. 後即可輸出。</span></div>`;
+    if (el) el.outerHTML = html; else if (!$('#suCallouts .callout[data-requirement="US-04"]')) $('#suCallouts').insertAdjacentHTML('beforeend', html);
+  } else if (el) el.remove();
 }
 const dirtyMark = () => { dirty = true; $('#dot').className='dot dirty'; $('#fileState').className='badge b-warn'; $('#fileState').textContent='● 未儲存的變更'; };
 const cleanMark = () => { dirty = false; $('#dot').className='dot'; $('#fileState').className='badge b-ok'; $('#fileState').textContent='✔ 已儲存'; };
@@ -801,7 +816,7 @@ function renderSu(){
     tb.appendChild(tr);
   });
   applyColWidths($('#suGrid'));
-  $('#suStat').textContent = `本次 ${thisN} 列｜已推送 ${done}｜待處理 ${pend}`; $('#suStat').className = 'badge ' + (pend ? 'b-warn' : 'b-ok');
+  $('#suStat').textContent = `本次 ${thisN} 列｜已推送／已填 ${done}｜待處理 ${pend}`; $('#suStat').className = 'badge ' + (pend ? 'b-warn' : 'b-ok');
   const unmatched = rt.filter(r => r.d && lastNum(r.e) && !su.some(x => x.sit.trim() === r.d.trim()));
   let html = '';
   if (unmatched.length) html += `<div class="callout warn" data-requirement="US-03"><span>⚠</span><span><b>ReleaseTRM 有 ${unmatched.length} 個 SIT job 沒有對應列：</b>${unmatched.map(u => esc(u.d)).join('、')}　<button class="btn sm" id="btnAddUnmatched">新增對應列</button></span></div>`;
@@ -809,7 +824,7 @@ function renderSu(){
   if (dbw.length) html += `<div class="callout warn" data-requirement="D23"><span>⚠</span><span><b>${dbw.length} 列名稱帶有 DB，但 ReleaseTRM 的 Script List 沒有腳本（${dbw.map(x => esc(x.r.alias) + (x.d.scriptRaw ? '：' + esc(x.d.scriptRaw) : '：空白')).join('、')}）。</b>DB 類通常需要腳本，請回 QA ReleaseTRM 確認是否漏填；確定不需要可忽略。　<button class="btn sm" data-goto="releasetrm">前往 QA ReleaseTRM</button></span></div>`;
   const needEnv = scriptRowsNeedingEnv();
   if (needEnv.length) html += `<div class="callout warn" data-requirement="D17"><span>⚠</span><span><b>${needEnv.length} 份腳本尚未選擇要上的環境（${needEnv.map(x => esc(x.r.alias)).join('、')}）。</b>未選擇的腳本不會出現在任何環境的輸出。請按該列「腳本要上的環境」（只會列出環境表中有對應機器的環境）。</span></div>`;
-  if (pend) html += `<div class="callout warn" data-requirement="US-04"><span>⚠</span><span><b>${pend} 列有版號但尚未推送到 UAT。</b>推送到 UAT 後才能輸出。</span></div>`;
+  if (pend) html += `<div class="callout warn" data-requirement="US-04"><span>⚠</span><span><b>${pend} 列有版號但尚未有 UAT No.</b>可推送到 UAT，或直接手動填入 UAT No. 後即可輸出。</span></div>`;
   $('#suCallouts').innerHTML = html;
   $$('#suCallouts [data-goto]').forEach(b => b.addEventListener('click', () => go(b.dataset.goto)));
   const b = $('#btnAddUnmatched'); if (b) b.addEventListener('click', () => { unmatched.forEach(u => su.push({alias:'(待填)',sit:u.d,uat:'(待填 UAT job)',wl:false,incl:true,p:null,scriptEnvs:{}})); last['(待填 UAT job)']={n:0,r:'SUCCESS'}; renderSu(); dirtyMark(); toast('已新增 ' + unmatched.length + ' 列，請補上別稱與 UAT job'); });
@@ -817,12 +832,13 @@ function renderSu(){
 $('#onlyThis').addEventListener('change', renderSu);
 $('#btnAddSu').addEventListener('click', () => { su.push({alias:'',sit:'',uat:'',wl:false,incl:true,p:null,scriptEnvs:{}}); renderSu(); dirtyMark(); });
 $('#suGrid').addEventListener('change', e => { const el = e.target.closest('[data-f]'); if (!el) return; const i = +el.closest('tr').dataset.i, f = el.dataset.f;
-  if (f === 'uatNo') { su[i].uatNo = el.value; dirtyMark(); return; }
+  if (f === 'uatNo') { su[i].uatNo = el.value; dirtyMark(); refreshSuSummary(); return; }
   su[i][f] = el.type === 'checkbox' ? el.checked : el.value; dirtyMark(); renderSu(); });
 $('#suGrid').addEventListener('input', e => { const el = e.target.closest('[data-f=uatNo]'); if (!el) return;
-  const i = +el.closest('tr').dataset.i; su[i].uatNo = el.value; dirtyMark();
+  const i = +el.closest('tr').dataset.i, tr = el.closest('tr'); su[i].uatNo = el.value; dirtyMark();
   const miss = !!derive(i).ver && !String(el.value).trim(); const td = el.closest('td');
-  td.classList.toggle('miss', miss); if (miss) td.title = 'SIT No. 有值但 UAT No. 空白'; else td.removeAttribute('title'); });
+  td.classList.toggle('miss', miss); if (miss) td.title = 'SIT No. 有值但 UAT No. 空白'; else td.removeAttribute('title');
+  paintSuStatus(tr, i); refreshSuSummary(); });
 $('#suGrid').addEventListener('click', e => { const b = e.target.closest('[data-push]'); if (b) pushDialog(+b.dataset.push); const s = e.target.closest('[data-scr]'); if (s) scriptEnvDialog(+s.dataset.scr); });
 const scriptRowsNeedingEnv = () => su.map((r, i) => ({r, i, d: derive(i), cand: FARMS_FOR(i)})).filter(x => x.d.has && x.d.script && !Object.keys(x.r.scriptEnvs).some(f => x.cand.includes(f) && x.r.scriptEnvs[f].trim()));
 /* 腳本要上的環境（D17）：以 Farm 為單位勾選；預設全不勾（D17） */
@@ -868,7 +884,7 @@ function scriptEnvDialog(i){
 
 /* S09 推送確認 */
 function pushDialog(i){
-  const row = su[i], d = derive(i), lb = last[row.uat] || {n:0,r:'SUCCESS'}, again = !!row.p, bad = lb.r !== 'SUCCESS';
+  const row = su[i], d = derive(i), lb = last[row.uat] || {n:0,r:'SUCCESS'}, again = !!row.p || !!uatNoOf(row), bad = lb.r !== 'SUCCESS';
   const url = U + encodeURIComponent(row.uat) + '/buildWithParameters';
   const params = [`BUILD_NUMBER=${d.ver}`].concat(d.script ? [`LIST_FILE=${d.script}`] : []);
   const rbv = lb.n;
@@ -883,7 +899,7 @@ function pushDialog(i){
       <dt>將記錄的退版號</dt><dd><b>${rbv}</b> <span class="legend">（環境表標示「不支援退版」的機器列，輸出時仍顯示 X）</span></dd>
     </dl>
     ${bad ? '<div class="callout warn"><span>⚠</span><span>上一次建置不是成功狀態，退版後可能不是可用版本。仍可繼續，請確認。</span></div>' : ''}
-    ${again ? '<label class="callout err" style="display:flex"><input type="checkbox" id="againOk"> <span><b>這一列已推送過（UAT #' + row.p.uat + '）。</b>確認要再次觸發，才能按下方按鈕。</span></label>' : ''}
+    ${again ? '<label class="callout err" style="display:flex"><input type="checkbox" id="againOk"> <span><b>這一列已有 UAT No.（' + esc(uatNoOf(row) || (row.p && row.p.uat)) + '）。</b>確認要再次觸發，才能按下方按鈕。</span></label>' : ''}
     <label class="field" style="margin-top:8px"><span>設計稿示範：模擬 Jenkins 回應（正式版沒有這個選項）</span>
       <select id="simSel"><option value="dry">dry-run（預設，不送出）</option><option value="ok">模擬觸發成功</option><option value="401">模擬 401 驗證失敗</option></select></label></div>`,
    [{label:'取消'},{label:'確認推送', cls:'primary big', id:'confirmPush', fn:() => {
@@ -1001,7 +1017,7 @@ function renderOut(){
   $('#charStat').textContent = (over ? '⚠ ' : '') + txt.length.toLocaleString() + ' 字元／上限 ' + lim.toLocaleString(); $('#charStat').className = 'badge ' + (over ? 'b-warn' : 'b-ok');
   const c = []; let block = 0;
   const unpushed = su.map((s, i) => ({s, i, st: rowState(i)})).filter(x => x.st.k === 'pending' || x.st.k === 'dry');
-  if (unpushed.length) { block++; c.push(`<div class="callout err" data-requirement="US-07"><span>✖</span><span><b>阻擋：${unpushed.length} 列有版號但尚未推送到 UAT（${unpushed.map(x => esc(x.s.alias)).join('、')}）。</b>到 SIT_UAT 推送後才能複製。　<button class="btn sm" data-goto="situat">前往 SIT_UAT</button></span></div>`); }
+  if (unpushed.length) { block++; c.push(`<div class="callout err" data-requirement="US-07"><span>✖</span><span><b>阻擋：${unpushed.length} 列有版號但尚未有 UAT No.（${unpushed.map(x => esc(x.s.alias)).join('、')}）。</b>到 SIT_UAT 推送或手動填入後才能複製。　<button class="btn sm" data-goto="situat">前往 SIT_UAT</button></span></div>`); }
   const dbw2 = dbNoScript();
   if (dbw2.length) c.push(`<div class="callout warn" data-requirement="D23"><span>⚠</span><span><b>${dbw2.length} 列名稱帶有 DB 但沒有腳本（${dbw2.map(x => esc(x.r.alias)).join('、')}）。</b>輸出不會帶出 Comment 腳本，請確認是否漏填。　<button class="btn sm" data-goto="releasetrm">前往 QA ReleaseTRM</button></span></div>`);
   const noEnv = scriptRowsNeedingEnv();

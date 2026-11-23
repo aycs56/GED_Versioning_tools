@@ -30,7 +30,7 @@ h2. 複製與模板
 * 「複製為 Jira 格式」從 A1（TRM 單號）起，把內容轉成 Jira Wiki Markup 表格到剪貼簿（D25）。
 * 「載入預設模板…」先列出模板清單供選擇；每一列可「開啟資料夾」用檔案總管開啟該模板本機路徑（D31）；「儲存為預設模板…」可覆蓋既有或另存為新模板，並可設為新檔預設（D26）。
 * 畫面標題為「QA ReleaseTRM」；旁有可存檔的「來源 Jira」欄（D30）。名稱含 DB 的 job，版號與 Script List 不成對時空缺欄標紅；DEV／SIT 版號缺一邊導致 SIT Latest 空白時 F 標紅（D28、D29）。
-* SIT_UAT 的 UAT No. 可手動輸入；SIT No. 有值但 UAT No. 空白時標紅（D32）。
+* SIT_UAT 的 UAT No. 可手動輸入；填入後狀態改為「已填 UAT No.」；SIT No. 有值但 UAT No. 空白時標紅（D32）。
 h2. 列的類型
 * 只有 A 欄有文字的列（如 B/F_DCS、B_CN/SEA、Else）是區段標題列；表頭列（DEV job／SIT job）也不參與計算；兩者都保留顯示。
 * A 欄以 Dev 開頭且 D 欄有值的列才是 job 資料列。
