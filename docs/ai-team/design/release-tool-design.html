@@ -163,7 +163,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
   </div>
 
   <nav class="nav" aria-label="主要功能" data-component="nav">
-    <button data-nav="releasetrm" aria-current="page">① ReleaseTRM</button>
+    <button data-nav="releasetrm" aria-current="page">① QA ReleaseTRM</button>
     <button data-nav="situat">② SIT_UAT</button>
     <button data-nav="env">③ 環境表</button>
     <button data-nav="output">④ 輸出</button>
@@ -354,7 +354,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
       <h2>畫面 ID 對照</h2>
       <table class="plain"><tr><th>ID</th><th>畫面／對話框</th><th>進入方式</th><th>離開／下一步</th></tr>
         <tr><td>S01</td><td>App 外殼（標題列、導覽、狀態列）</td><td>啟動</td><td>切換 S02~S06</td></tr>
-        <tr><td>S02</td><td>ReleaseTRM</td><td>導覽①</td><td>② SIT_UAT</td></tr>
+        <tr><td>S02</td><td>QA ReleaseTRM</td><td>導覽①</td><td>② SIT_UAT</td></tr>
         <tr><td>S03</td><td>SIT_UAT</td><td>導覽②</td><td>S09 推送確認、③ 環境表</td></tr>
         <tr><td>S04</td><td>環境表（含 D12 新增／複製對話框）</td><td>導覽③</td><td>④ 輸出</td></tr>
         <tr><td>S05</td><td>輸出（預覽／模板）</td><td>導覽④</td><td>複製、儲存</td></tr>
@@ -602,7 +602,7 @@ function go(id){
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   $$('[data-nav]').forEach(b => b.setAttribute('aria-current', b.dataset.nav === id ? 'page' : 'false'));
   if (id==='situat') renderSu(); if (id==='env') renderEnv(); if (id==='output') renderOut(); if (id==='releasetrm') renderRt(); if (id==='flow') renderFlow();
-  status('目前畫面：' + ({releasetrm:'ReleaseTRM',situat:'SIT_UAT',env:'環境表',output:'輸出',settings:'設定',flow:'畫面流程'}[id]));
+  status('目前畫面：' + ({releasetrm:'QA ReleaseTRM',situat:'SIT_UAT',env:'環境表',output:'輸出',settings:'設定',flow:'畫面流程'}[id]));
 }
 $$('[data-nav]').forEach(b => b.addEventListener('click', () => go(b.dataset.nav)));
 
@@ -802,7 +802,7 @@ function renderSu(){
   let html = '';
   if (unmatched.length) html += `<div class="callout warn" data-requirement="US-03"><span>⚠</span><span><b>ReleaseTRM 有 ${unmatched.length} 個 SIT job 沒有對應列：</b>${unmatched.map(u => esc(u.d)).join('、')}　<button class="btn sm" id="btnAddUnmatched">新增對應列</button></span></div>`;
   const dbw = dbNoScript();
-  if (dbw.length) html += `<div class="callout warn" data-requirement="D23"><span>⚠</span><span><b>${dbw.length} 列名稱帶有 DB，但 ReleaseTRM 的 Script List 沒有腳本（${dbw.map(x => esc(x.r.alias) + (x.d.scriptRaw ? '：' + esc(x.d.scriptRaw) : '：空白')).join('、')}）。</b>DB 類通常需要腳本，請回 ReleaseTRM 確認是否漏填；確定不需要可忽略。　<button class="btn sm" data-goto="releasetrm">前往 ReleaseTRM</button></span></div>`;
+  if (dbw.length) html += `<div class="callout warn" data-requirement="D23"><span>⚠</span><span><b>${dbw.length} 列名稱帶有 DB，但 ReleaseTRM 的 Script List 沒有腳本（${dbw.map(x => esc(x.r.alias) + (x.d.scriptRaw ? '：' + esc(x.d.scriptRaw) : '：空白')).join('、')}）。</b>DB 類通常需要腳本，請回 QA ReleaseTRM 確認是否漏填；確定不需要可忽略。　<button class="btn sm" data-goto="releasetrm">前往 QA ReleaseTRM</button></span></div>`;
   const needEnv = scriptRowsNeedingEnv();
   if (needEnv.length) html += `<div class="callout warn" data-requirement="D17"><span>⚠</span><span><b>${needEnv.length} 份腳本尚未選擇要上的環境（${needEnv.map(x => esc(x.r.alias)).join('、')}）。</b>未選擇的腳本不會出現在任何環境的輸出。請按該列「腳本要上的環境」（只會列出環境表中有對應機器的環境）。</span></div>`;
   if (pend) html += `<div class="callout warn" data-requirement="US-04"><span>⚠</span><span><b>${pend} 列有版號但尚未推送到 UAT。</b>推送到 UAT 後才能輸出。</span></div>`;
@@ -993,7 +993,7 @@ function renderOut(){
   const unpushed = su.map((s, i) => ({s, i, st: rowState(i)})).filter(x => x.st.k === 'pending' || x.st.k === 'dry');
   if (unpushed.length) { block++; c.push(`<div class="callout err" data-requirement="US-07"><span>✖</span><span><b>阻擋：${unpushed.length} 列有版號但尚未推送到 UAT（${unpushed.map(x => esc(x.s.alias)).join('、')}）。</b>到 SIT_UAT 推送後才能複製。　<button class="btn sm" data-goto="situat">前往 SIT_UAT</button></span></div>`); }
   const dbw2 = dbNoScript();
-  if (dbw2.length) c.push(`<div class="callout warn" data-requirement="D23"><span>⚠</span><span><b>${dbw2.length} 列名稱帶有 DB 但沒有腳本（${dbw2.map(x => esc(x.r.alias)).join('、')}）。</b>輸出不會帶出 Comment 腳本，請確認是否漏填。　<button class="btn sm" data-goto="releasetrm">前往 ReleaseTRM</button></span></div>`);
+  if (dbw2.length) c.push(`<div class="callout warn" data-requirement="D23"><span>⚠</span><span><b>${dbw2.length} 列名稱帶有 DB 但沒有腳本（${dbw2.map(x => esc(x.r.alias)).join('、')}）。</b>輸出不會帶出 Comment 腳本，請確認是否漏填。　<button class="btn sm" data-goto="releasetrm">前往 QA ReleaseTRM</button></span></div>`);
   const noEnv = scriptRowsNeedingEnv();
   if (noEnv.length) c.push(`<div class="callout warn" data-requirement="D17"><span>⚠</span><span><b>${noEnv.length} 份腳本沒有選擇要上的環境（${noEnv.map(x => esc(x.r.alias)).join('、')}），因此不會輸出。</b>若有誤，到 SIT_UAT 按「腳本要上的環境」勾選。　<button class="btn sm" data-goto="situat">前往 SIT_UAT</button></span></div>`);
   const ph = picked().filter(n => rowsOfFarm(n).length && envs.filter(e => farmOf(e.name) === n).every(e => !/^https?:/.test(e.url)));
@@ -1052,7 +1052,7 @@ $('#jiraSrc').addEventListener('input', () => { dirtyMark(); renderTpl(); });
 /* ============ S10 流程 ============ */
 function renderFlow(){
   const N = (go, t, s, d) => `<button class="node ${d?'d':''}" data-fgo="${go}"><b>${t}</b><small>${s}</small></button>`, A = '<span class="arrow">→</span>';
-  $('#flowMain').innerHTML = [N('releasetrm','S02 ReleaseTRM','貼上 A2；F 自動算出'),A,N('situat','S03 SIT_UAT','逐列比對、本次上版'),A,N('env','S04 環境表','維護機器、腳本帶入 Comment'),A,N('output','S05 輸出','勾選環境、預覽、複製'),A,N('save','存檔','儲存／另存（S08）',true)].join('');
+  $('#flowMain').innerHTML = [N('releasetrm','S02 QA ReleaseTRM','貼上 A2；F 自動算出'),A,N('situat','S03 SIT_UAT','逐列比對、本次上版'),A,N('env','S04 環境表','維護機器、腳本帶入 Comment'),A,N('output','S05 輸出','勾選環境、預覽、複製'),A,N('save','存檔','儲存／另存（S08）',true)].join('');
   $('#flowPush').innerHTML = [N('situat','S03 列內按鈕','推送到 UAT…'),A,N('push','S09 確認視窗','參數、觸發前建置、退版號',true),A,N('situat','成功','UAT No.／退版號／日期寫入'),'<span class="arrow">｜</span>',N('situat','失敗／401','值不變，可重試'),'<span class="arrow">｜</span>',N('situat','dry-run','記錄預覽，不送出')].join('');
   $('#flowSave').innerHTML = [N('import','S07 匯入報告','一次性匯入 Google Sheet',true),A,N('releasetrm','S02','檢視匯入結果'),'<span class="arrow">｜</span>',N('open','S08 開啟舊檔','最近檔案／選擇檔案',true),'<span class="arrow">｜</span>',N('save','S08 儲存','覆蓋確認、.bak',true),'<span class="arrow">｜</span>',N('saveas','S08 另存新檔','選擇位置',true),'<span class="arrow">｜</span>',N('envname','S11 新增／複製環境表','名稱規則驗證',true)].join('');
   $$('[data-fgo]').forEach(b => b.addEventListener('click', () => { const g = b.dataset.fgo;
