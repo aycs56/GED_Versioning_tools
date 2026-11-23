@@ -3,9 +3,9 @@
 | 項目 | 內容 |
 | --- | --- |
 | 設計檔 | [`release-tool-design.html`](release-tool-design.html)（單一檔案，無外部資源，可直接用瀏覽器開啟） |
-| 版本 | v0.10（內容雜湊 SHA-256 前 16 碼：`D8F11959C43ED1CF`，若之後修改此檔，需重新計算並記錄）。v0.10 變更：D32（UAT No. 可手動輸入＋SIT 有值時空缺標紅）。v0.9 變更：D28～D30 紅標與來源 Jira；D31 模板清單「開啟資料夾」。v0.7 變更：三個資料表格欄寬可拖曳自訂、雙擊還原（D27）。v0.6 變更：ReleaseTRM「複製為 Jira 格式」（D25）、模板清單、儲存可覆蓋或另存（D26）。v0.5 變更：DB 類列沒有腳本時警示（D23）；「上版日期」改為核取方塊「此次需上版」，預設勾選（D24）。v0.4 變更：勾選的環境可編輯該環境要上的腳本文字，只上一部分（D22）。v0.3 變更：移除 SIT_UAT「不退版」「本次不上版」欄，環境表每列新增「支援退版」，腳本環境選項改為只列環境表有對應機器的 Farm（D20、D21）。v0.2 變更：ReleaseTRM 預設模板與貼上取代整區（D18）、腳本依 Farm 勾選環境（D17）、SIT_UAT 96 列與 36 個環境表 1,001 列改用指定 Sheet 的真實內容（D19，主機網址已遮罩、不含帳密） |
+| 版本 | v0.11（內容雜湊 SHA-256 前 16 碼：`9E295C7C025466EB`，若之後修改此檔，需重新計算並記錄）。v0.11 變更：D33（標題列檔名可編輯）。v0.10 變更：D32（UAT No. 可手動輸入＋SIT 有值時空缺標紅）。v0.9 變更：D28～D30 紅標與來源 Jira；D31 模板清單「開啟資料夾」。v0.7 變更：三個資料表格欄寬可拖曳自訂、雙擊還原（D27）。v0.6 變更：ReleaseTRM「複製為 Jira 格式」（D25）、模板清單、儲存可覆蓋或另存（D26）。v0.5 變更：DB 類列沒有腳本時警示（D23）；「上版日期」改為核取方塊「此次需上版」，預設勾選（D24）。v0.4 變更：勾選的環境可編輯該環境要上的腳本文字，只上一部分（D22）。v0.3 變更：移除 SIT_UAT「不退版」「本次不上版」欄，環境表每列新增「支援退版」，腳本環境選項改為只列環境表有對應機器的 Farm（D20、D21）。v0.2 變更：ReleaseTRM 預設模板與貼上取代整區（D18）、腳本依 Farm 勾選環境（D17）、SIT_UAT 96 列與 36 個環境表 1,001 列改用指定 Sheet 的真實內容（D19，主機網址已遮罩、不含帳密） |
 | 風格 | Fluent 2 主風格；表格區資料密集、推送區防誤觸（見 `../ui-ux-spec.md`） |
-| 需求版本 | `request-prompt.md` v1.2、`functional-requirements.md` v0.2、`user-stories.md` |
+| 需求版本 | `request-prompt.md` v1.3、`functional-requirements.md` v0.2、`user-stories.md` |
 | 狀態 | **`awaiting-user-confirmation`**（PM 覆蓋檢查已完成，見下方；使用者尚未確認視覺版本） |
 | 渲染環境 | Microsoft Edge（Chromium）1440×900；畫面截圖在 `screenshots/` |
 | 目標框架 | 純 HTML／CSS／TypeScript（本機服務＋瀏覽器介面）；設計稿以 vanilla JS 模擬行為 |
@@ -54,6 +54,7 @@
 | 每個環境可編輯腳本文字（D22） | 勾選後可改成部分腳本、還原完整、空白不可存、ReleaseTRM 沒有的檔名警示、輸出與環境表同步 | S12 對話框、S04 Comment 欄「已修改」、S03 按鈕「✎ N 個已改」 | 已覆蓋 | — |
 | QA ReleaseTRM／來源 Jira（D30） | 標題列移除 TRM；標題旁可存檔「來源 Jira」 | S02 `page-head`、`#jiraSrc`；截圖 `S02-qa-title-jira-src.png` | 已覆蓋 | — |
 | DB／版號紅標（D28、D29） | DB 版號↔腳本不成對、F 空白標紅 | 示範列＋截圖 `S02-db-miss-*.png`、`S02-sit-latest-miss.png` | 已覆蓋 | — |
+| 標題列檔名可編輯（D33） | 直接改存檔檔名；自動補 `.gedrel` | S01 `#fileName` input；截圖 `S01-filename-editable.png` | 已覆蓋 | — |
 | UAT No. 手動輸入／標紅（D32） | 可手動輸入；SIT No. 有值且 UAT No. 空則標紅 | S03 `#suGrid [data-f=uatNo]`；截圖 `S03-uat-no-editable.png` | 已覆蓋 | — |
 | 開啟模板資料夾（D31） | 載入模板清單每列「開啟資料夾」 | S02b 按鈕＋路徑；截圖 `S02b-template-list-open-folder.png` | 已覆蓋 | 正式版接 shell.openPath |
 | 欄寬拖曳自訂（D27） | ReleaseTRM／SIT_UAT／環境表拖曳欄位右緣；雙擊還原；欄寬存檔 | S02／S03／S04 表頭右緣拖曳把手；已用 Edge 實測欄寬由 230→346、雙擊清除 | 已覆蓋 | — |
@@ -104,6 +105,7 @@
 | S03 SIT_UAT 腳本環境欄 | `screenshots/S03-situat-script-envs.png` |
 | S02 QA 標題／來源 Jira | `screenshots/S02-qa-title-jira-src.png` |
 | S02 DB／F 紅標 | `screenshots/S02-db-miss-script.png`、`S02-db-miss-ver.png`、`S02-sit-latest-miss.png` |
+| S01 檔名可編輯 | `screenshots/S01-filename-editable.png` |
 | S03 UAT No. | `screenshots/S03-uat-no-editable.png` |
 | S02b 開啟資料夾 | `screenshots/S02b-template-list-open-folder.png` |
 | S02／S03／S04 欄寬拖曳 | `screenshots/S02-col-resize.png`、`screenshots/S03-col-resize-handles.png`、`screenshots/S04-col-resize-handles.png` |

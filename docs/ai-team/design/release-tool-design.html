@@ -27,8 +27,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* header */
 .topbar{grid-column:1/3;display:flex;align-items:center;gap:var(--sp-3);padding:0 var(--sp-4);background:var(--surface);border-bottom:1px solid var(--stroke)}
 .brand{font-weight:600;font-size:16px;margin-right:var(--sp-2);white-space:nowrap}
-.filechip{display:flex;align-items:center;gap:8px;color:var(--fg2);font-size:13px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.filechip{display:flex;align-items:center;gap:8px;color:var(--fg2);font-size:13px;min-width:0}
+.filechip input#fileName{height:28px;min-width:140px;max-width:280px;width:18ch;padding:0 8px;border:1px solid transparent;border-radius:var(--r-xs);background:transparent;font:600 13px/1 var(--font);color:var(--fg1)}
+.filechip input#fileName:hover{border-color:var(--stroke);background:var(--subtle)}
+.filechip input#fileName:focus{border-color:var(--accent);background:#fff;outline:none;box-shadow:0 0 0 2px rgba(15,108,189,.18)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex-shrink:0}
 .dot.dirty{background:#C77700}
 .spacer{flex:1}
 .btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 var(--sp-3);border:1px solid var(--stroke);border-radius:var(--r-xs);background:var(--surface);cursor:pointer;white-space:nowrap;transition:background .12s var(--ease)}
@@ -155,7 +158,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
   <!-- S01 App shell：標題列 -->
   <div class="topbar" data-requirement="FR-1,FR-7">
     <span class="brand">上版工具</span>
-    <span class="filechip"><span id="dot" class="dot dirty"></span><span id="fileName">TRM-42634.gedrel</span><span id="fileState" class="badge b-warn">● 未儲存的變更</span></span>
+    <span class="filechip" title="點此可修改存檔檔名"><span id="dot" class="dot dirty"></span><input id="fileName" value="TRM-42634.gedrel" spellcheck="false" aria-label="存檔檔名"></span><span id="fileState" class="badge b-warn">● 未儲存的變更</span>
     <span class="spacer"></span>
     <button class="btn" data-act="open">📂 開啟舊檔</button>
     <button class="btn primary" data-act="save">💾 儲存</button>
@@ -1048,20 +1051,26 @@ $('#btnSaveCred').addEventListener('click', () => { $('#credState').className = 
 $('#btnClearCred').addEventListener('click', () => modal('清除已存憑證？', '<p>會從這台電腦的憑證庫刪除 Jenkins 帳號與 Token，之後推送前需要重新輸入。</p>', [{label:'取消'},{label:'清除',cls:'danger',fn:() => { $('#credState').className = 'badge b-err'; $('#credState').textContent = '✖ 未設定'; $('#jUser').value=''; toast('已清除'); }}]));
 
 /* ============ 存檔／開啟／匯入 ============ */
-function doSave(name){ $('#fileName').textContent = name; cleanMark(); toast('已儲存：' + name + '（並保留 .bak）'); }
-function saveAs(){ modal('另存新檔', `<div data-screen="S08-save"><label class="field"><span>檔案名稱</span><input id="saveName" value="${esc($('#jiraSrc').value)}.gedrel"></label>
+function normFileName(n){ let s = String(n || '').trim().replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_'); if (!s) s = 'untitled'; if (!/\.gedrel$/i.test(s)) s += '.gedrel'; return s; }
+function getFileName(){ return normFileName($('#fileName').value); }
+function setFileName(n){ $('#fileName').value = normFileName(n); }
+function doSave(name){ setFileName(name); cleanMark(); toast('已儲存：' + getFileName() + '（並保留 .bak）'); }
+function saveAs(){ modal('另存新檔', `<div data-screen="S08-save"><label class="field"><span>檔案名稱</span><input id="saveName" value="${esc(getFileName())}"></label>
   <p class="legend">按「選擇位置並儲存」會開啟系統的存檔視窗，由你選擇資料夾。<br>此瀏覽器不支援選擇位置時，會改為下載到「下載」資料夾。</p>
   <div class="callout info"><span>ⓘ</span><span>檔案內只有上版資料與設定，<b>不含</b>任何帳號或 Token。</span></div></div>`,
   [{label:'取消'},{label:'選擇位置並儲存',cls:'primary',fn:() => doSave($('#saveName').value)}]); }
-function save(){ if ($('#fileName').textContent && !dirty) { toast('沒有變更需要儲存'); return; }
-  modal('覆蓋現有檔案？', `<div data-screen="S08-overwrite"><p>將覆蓋 <b>${esc($('#fileName').textContent)}</b>。系統會先驗證要寫入的內容，並把舊檔備份為 <span class="mono">.bak</span>（保留最近 3 份）。</p></div>`,
-  [{label:'取消'},{label:'另存新檔…',fn:saveAs},{label:'覆蓋儲存',cls:'primary',fn:() => doSave($('#fileName').textContent)}]); }
+function save(){ if (getFileName() && !dirty) { toast('沒有變更需要儲存'); return; }
+  modal('覆蓋現有檔案？', `<div data-screen="S08-overwrite"><p>將覆蓋 <b>${esc(getFileName())}</b>。系統會先驗證要寫入的內容，並把舊檔備份為 <span class="mono">.bak</span>（保留最近 3 份）。</p></div>`,
+  [{label:'取消'},{label:'另存新檔…',fn:saveAs},{label:'覆蓋儲存',cls:'primary',fn:() => doSave(getFileName())}]); }
 function openOld(){ modal('開啟舊檔', `<div data-screen="S08-open">${dirty ? '<div class="callout warn"><span>⚠</span><span>目前有未儲存的變更，開啟舊檔會取代目前內容。</span></div>' : ''}
   <div class="list" style="max-height:200px"><div class="grp">最近開啟</div>
   <button data-of="TRM-43491.gedrel"><span>TRM-43491.gedrel</span><span class="legend">2026-11-12 18:20</span></button>
   <button data-of="TRM-42634.gedrel"><span>TRM-42634.gedrel</span><span class="legend">2026-11-05 17:02</span></button></div>
   <p class="legend">或 <button class="btn sm" id="pickOld">選擇檔案…</button>（開啟後儲存會寫回原檔）</p></div>`,
-  [{label:'取消'}], () => { $$('#mBody [data-of]').forEach(b => b.addEventListener('click', () => { closeModal(); $('#fileName').textContent = b.dataset.of; cleanMark(); toast('已開啟 ' + b.dataset.of); })); $('#pickOld').addEventListener('click', () => { closeModal(); toast('（示範）已選擇檔案'); }); }); }
+  [{label:'取消'}], () => { $$('#mBody [data-of]').forEach(b => b.addEventListener('click', () => { closeModal(); setFileName(b.dataset.of); cleanMark(); toast('已開啟 ' + b.dataset.of); })); $('#pickOld').addEventListener('click', () => { closeModal(); toast('（示範）已選擇檔案'); }); }); }
+$('#fileName').addEventListener('input', () => dirtyMark());
+$('#fileName').addEventListener('change', () => { setFileName($('#fileName').value); dirtyMark(); toast('檔名已改為 ' + getFileName()); });
+$('#fileName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#fileName').blur(); } });
 function importDlg(){
   modal('匯入 Google Sheet（一次性，唯讀來源）', `<div data-screen="S07-import-report" data-requirement="US-11">
   <div class="callout ok"><span>✔</span><span><b>匯入完成（唯讀，未修改原檔）</b>　36 個環境表、約 980 列機器、96 列對應、14 個輸出環境。</span></div>
@@ -1088,7 +1097,7 @@ function renderFlow(){
 }
 
 /* ============ 初始化 ============ */
-$('#jiraSrc').addEventListener('input', () => { dirtyMark(); const v = $('#jiraSrc').value.trim(); if (v) $('#fileName').textContent = (v.match(/TRM-\d+/i)||[v.replace(/[^\w.-]+/g,'_').slice(0,40)||'untitled'])[0] + '.gedrel'; });
+/* 檔名由標題列直接編輯（D33），不再隨「來源 Jira」自動改名 */
 renderRt(); renderSu(); renderEnv(); renderOut(); status('就緒');
 const h = location.hash.slice(1); if (h) go(h);
 window.__design = {go, pushDialog, openOld, saveAs, importDlg};
