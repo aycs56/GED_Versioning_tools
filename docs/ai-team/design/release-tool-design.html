@@ -69,8 +69,12 @@ h2{font-size:16px;margin:0 0 var(--sp-2);font-weight:600}
 .callout b{font-weight:600}
 /* grid (data-dense) */
 .gridwrap{background:var(--surface);border:1px solid var(--stroke);border-radius:var(--r);overflow:auto;max-height:calc(100vh - 330px)}
-table.grid{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
-.grid th{position:sticky;top:0;z-index:2;background:#F0EFEE;height:36px;padding:0 8px;text-align:left;font-weight:600;border-bottom:1px solid var(--stroke);border-right:1px solid var(--stroke-soft);white-space:nowrap}
+table.grid{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:13px;table-layout:fixed}
+.grid th{position:sticky;top:0;z-index:2;background:#F0EFEE;height:36px;padding:0 10px 0 8px;text-align:left;font-weight:600;border-bottom:1px solid var(--stroke);border-right:1px solid var(--stroke-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:none}
+.grid th .rsz{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:col-resize;z-index:3}
+.grid th .rsz:hover,.grid th .rsz.on{background:var(--accent);opacity:.55}
+body.col-resizing{cursor:col-resize!important;user-select:none}
+body.col-resizing *{cursor:col-resize!important;user-select:none}
 .grid th .col{display:inline-block;min-width:18px;margin-right:4px;color:var(--fg3);font-weight:400}
 .grid td{height:32px;padding:0 8px;border-bottom:1px solid var(--stroke-soft);border-right:1px solid var(--stroke-soft);vertical-align:middle;background:var(--surface);white-space:nowrap}
 .grid tbody tr:hover td{background:#F7FAFD}
@@ -212,7 +216,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
           <tbody></tbody>
         </table>
       </div>
-      <p class="legend">狀態一律「圖示＋文字」呈現；灰字＝ReleaseTRM 沒有這個 SIT job 的版號（有版號的列都會上版）；是否支援退版由「環境表」每列的「支援退版」決定。</p>
+      <p class="legend">狀態一律「圖示＋文字」呈現；灰字＝ReleaseTRM 沒有這個 SIT job 的版號（有版號的列都會上版）；是否支援退版由「環境表」每列的「支援退版」決定。各表格（ReleaseTRM、SIT_UAT、環境表）可<strong>拖曳欄位右緣</strong>調整欄寬，雙擊右緣還原預設；欄寬會保存在上版檔案內。</p>
     </section>
 
     <!-- S04 環境表 -->
@@ -600,6 +604,33 @@ function closeModal(){ $('#scrim').classList.remove('on'); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 $('#scrim').addEventListener('mousedown', e => { if (e.target.id === 'scrim') closeModal(); });
 
+/* ============ 欄寬拖曳（D27）：ReleaseTRM／SIT_UAT／環境表 ============ */
+const colW = {rtGrid:{}, suGrid:{}, envGrid:{}};   // 保存在上版檔案內（設計稿以記憶體模擬）
+const MIN_COL = 48;
+function applyColWidths(table){
+  if (!table || !table.tHead) return;
+  const id = table.id, w = colW[id] || {};
+  const ths = table.tHead.rows[0].cells;
+  for (let i = 0; i < ths.length; i++){
+    const th = ths[i];
+    if (w[i] != null){ th.style.width = w[i] + 'px'; th.style.minWidth = w[i] + 'px'; th.style.maxWidth = w[i] + 'px'; }
+    else { th.style.width = th.style.minWidth = th.style.maxWidth = ''; }
+    if (!th.querySelector('.rsz')){
+      th.style.position = 'sticky';
+      const h = document.createElement('span'); h.className = 'rsz'; h.title = '拖曳調整欄寬；雙擊還原預設'; h.setAttribute('aria-label', '調整第 ' + (i+1) + ' 欄寬度');
+      h.addEventListener('mousedown', e => {
+        e.preventDefault(); e.stopPropagation();
+        const startX = e.clientX, startW = th.getBoundingClientRect().width; h.classList.add('on'); document.body.classList.add('col-resizing');
+        const move = ev => { const nw = Math.max(MIN_COL, Math.round(startW + (ev.clientX - startX))); (colW[id] = colW[id] || {})[i] = nw; th.style.width = th.style.minWidth = th.style.maxWidth = nw + 'px'; };
+        const up = () => { h.classList.remove('on'); document.body.classList.remove('col-resizing'); document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); dirtyMark(); toast('已調整欄寬（會保存在上版檔案）'); };
+        document.addEventListener('mousemove', move); document.addEventListener('mouseup', up);
+      });
+      h.addEventListener('dblclick', e => { e.preventDefault(); e.stopPropagation(); if (colW[id]) delete colW[id][i]; th.style.width = th.style.minWidth = th.style.maxWidth = ''; dirtyMark(); toast('已還原此欄預設寬度'); });
+      th.appendChild(h);
+    }
+  }
+}
+
 /* ============ S02 ReleaseTRM ============ */
 function renderRt(){
   const tb = $('#rtGrid tbody'); tb.innerHTML = '';
@@ -608,7 +639,7 @@ function renderRt(){
     tr.innerHTML = `<td class="rn">${i+2}</td><td class="ro" data-s></td>` + ['a','b','c','d','e'].map(k => `<td contenteditable="plaintext-only" data-k="${k}" spellcheck="false" ${k==='c'?'class="mono"':''}>${esc(r[k])}</td>`).join('') + `<td class="ro mono" data-f></td>`;
     tb.appendChild(tr);
   });
-  rt.forEach((_, i) => refreshRtRow(i)); rtSummary();
+  rt.forEach((_, i) => refreshRtRow(i)); rtSummary(); applyColWidths($("#rtGrid"));
 }
 function refreshRtRow(i){
   const r = rt[i], tr = $(`#rtGrid tbody tr[data-i="${i}"]`); if (!tr) return;
@@ -728,6 +759,7 @@ function renderSu(){
       <td class="mono" style="font-size:12px">${esc(U + encodeURIComponent(row.uat))}</td>`;
     tb.appendChild(tr);
   });
+  applyColWidths($('#suGrid'));
   $('#suStat').textContent = `本次 ${thisN} 列｜已推送 ${done}｜待處理 ${pend}`; $('#suStat').className = 'badge ' + (pend ? 'b-warn' : 'b-ok');
   const unmatched = rt.filter(r => r.d && lastNum(r.e) && !su.some(x => x.sit.trim() === r.d.trim()));
   let html = '';
@@ -848,6 +880,7 @@ function renderEnv(){
       <td><input type="text" data-ef="sort" value="${esc(r.sort)}" style="width:44px"></td>`;
     tb.appendChild(tr);
   });
+  applyColWidths($('#envGrid'));
   $('#envStat').textContent = e.rows.length + ' 列'; $('#envStat').className = 'badge b-info';
   $('#envGrid tbody').closest('.gridwrap').insertAdjacentHTML('beforeend', '');
 }
