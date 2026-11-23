@@ -246,12 +246,14 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
     <!-- S04 環境表 -->
     <section class="screen" id="env" data-screen="S04-env-tables" data-requirement="FR-5,US-06">
       <h1>環境表</h1>
-      <p class="sub">維護 UAT 對應的正式機器。版號、退版號、腳本由「指向的 SIT_UAT 列」帶入（唯讀）；腳本會自動輸出到 <b>Comment</b> 欄。</p>
+      <p class="sub">維護 UAT 對應的正式機器。左側可<strong>新增、複製、重新命名、刪除</strong>環境表；版號、退版號、腳本由「指向的 SIT_UAT 列」帶入（唯讀）；腳本會自動輸出到 <b>Comment</b> 欄。</p>
       <div class="split">
         <div>
           <div class="toolbar" style="margin-top:0">
             <button class="btn primary" id="btnAddEnv">＋ 新增環境表</button>
             <button class="btn" id="btnCopyEnv">複製</button>
+            <button class="btn" id="btnRenameEnv">重新命名</button>
+            <button class="btn danger" id="btnDelEnv">刪除</button>
           </div>
           <div class="list" id="envList" role="listbox" aria-label="環境表清單"></div>
         </div>
@@ -959,15 +961,27 @@ function renderEnv(){
 $('#envSettings').addEventListener('input', e => { const k = e.target.dataset.es; if (k) { envs[envIdx][k] = e.target.value; dirtyMark(); } });
 $('#envGrid').addEventListener('change', e => { const f = e.target.dataset.ef; if (!f) return; const i = +e.target.closest('tr').dataset.i; const rr = envs[envIdx].rows[i]; if (f==='rbOk') rr.noRb = !e.target.checked; else rr[f] = f==='bind' ? +e.target.value : e.target.value; dirtyMark(); renderEnv(); });
 $('#btnAddEnvRow').addEventListener('click', () => { envs[envIdx].rows.push(R(0,'','','','','',1)); dirtyMark(); renderEnv(); });
-function envNameDialog(title, init, ok){
-  modal(title, `<div data-screen="S11-env-name"><label class="field"><span>環境表名稱（需以 CN、VN、OTHER 開頭，或是 DCS／Lotto PCSO）</span><input id="enName" value="${esc(init)}"></label><div id="enMsg" class="callout err" style="display:none"></div></div>`,
-   [{label:'取消'},{label:'建立', cls:'primary', id:'enOk', keep:true, fn:() => { const n = $('#enName').value.trim(), m = $('#enMsg');
+function envNameDialog(title, init, ok, opts){
+  const okLabel = (opts && opts.okLabel) || '建立';
+  const excludeIdx = opts && opts.excludeIdx != null ? opts.excludeIdx : -1;
+  modal(title, `<div data-screen="S11-env-name" data-requirement="D35"><label class="field"><span>環境表名稱（需以 CN、VN、OTHER 開頭，或是 DCS／Lotto PCSO）</span><input id="enName" value="${esc(init)}"></label><div id="enMsg" class="callout err" style="display:none"></div></div>`,
+   [{label:'取消'},{label: okLabel, cls:'primary', id:'enOk', keep:true, fn:() => { const n = $('#enName').value.trim(), m = $('#enMsg');
       if (!validEnvName(n)) { m.style.display='flex'; m.innerHTML = '<span>✖</span><span>名稱必須以 CN、VN、OTHER 開頭（例如「CN Farm8」），或是 DCS／Lotto PCSO。</span>'; return; }
-      if (envs.some(x => x.name === n)) { m.style.display='flex'; m.innerHTML = '<span>✖</span><span>已有同名的環境表。</span>'; return; }
+      if (envs.some((x, i) => x.name === n && i !== excludeIdx)) { m.style.display='flex'; m.innerHTML = '<span>✖</span><span>已有同名的環境表。</span>'; return; }
       closeModal(); ok(n); }}]);
 }
-$('#btnAddEnv').addEventListener('click', () => envNameDialog('新增環境表', 'ABC Farm1', n => { envs.push({name:n,url:'',wlL:'',vnL:'',wlS:'',vnS:'',rows:[]}); envIdx = envs.length - 1; dirtyMark(); renderEnv(); toast('已建立 ' + n); }));
-$('#btnCopyEnv').addEventListener('click', () => { const s = envs[envIdx]; envNameDialog('複製「' + s.name + '」', s.name.replace(/\d+$/, m => +m + 1), n => { const c = JSON.parse(JSON.stringify(s)); c.name = n; envs.push(c); envIdx = envs.length - 1; dirtyMark(); renderEnv(); toast('已複製為 ' + n); }); });
+$('#btnAddEnv').addEventListener('click', () => {
+  const suggest = (() => { const used = new Set(envs.map(e => e.name)); for (let i = 8; i < 99; i++) { const n = 'CN Farm' + i; if (!used.has(n)) return n; } return 'OTHER NewFarm'; })();
+  envNameDialog('新增環境表', suggest, n => { envs.push({name:n,url:'',wlL:'',vnL:'',wlS:'',vnS:'',rows:[]}); envIdx = envs.length - 1; dirtyMark(); renderEnv(); toast('已建立 ' + n); });
+});
+$('#btnCopyEnv').addEventListener('click', () => { const s = envs[envIdx]; envNameDialog('複製「' + s.name + '」', s.name.replace(/\d+$/, m => +m + 1) || (s.name + '2'), n => { const c = JSON.parse(JSON.stringify(s)); c.name = n; envs.push(c); envIdx = envs.length - 1; dirtyMark(); renderEnv(); toast('已複製為 ' + n); }); });
+$('#btnRenameEnv').addEventListener('click', () => { const s = envs[envIdx], i = envIdx; envNameDialog('重新命名「' + s.name + '」', s.name, n => { s.name = n; dirtyMark(); renderEnv(); toast('已重新命名為 ' + n); }, {okLabel:'重新命名', excludeIdx:i}); });
+$('#btnDelEnv').addEventListener('click', () => {
+  if (envs.length <= 1) { toast('至少要保留一張環境表'); return; }
+  const s = envs[envIdx], n = s.rows.length;
+  modal('刪除環境表？', `<div data-screen="S11-env-delete" data-requirement="D35"><div class="callout err"><span>⚠</span><span>將刪除 <b>${esc(s.name)}</b>${n ? '（含 ' + n + ' 列機器）' : ''}。刪除後可用復原找回，請確認沒有仍需要的設定。</span></div></div>`,
+    [{label:'取消'},{label:'刪除環境表', cls:'danger', fn:() => { envs.splice(envIdx, 1); if (envIdx >= envs.length) envIdx = envs.length - 1; dirtyMark(); renderEnv(); toast('已刪除 ' + s.name); }}]);
+});
 
 /* ============ S05 輸出 ============ */
 const HEADER = '||SubSystem||DEPLOYED||SIT BUILD #||UAT Rollback #||UAT BUILD #||Comment||Upload BUILD #||PROD BUILD #||Remark #||';

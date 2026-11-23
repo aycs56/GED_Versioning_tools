@@ -32,6 +32,7 @@ h2. 複製與模板
 * 畫面標題為「QA ReleaseTRM」；旁有可存檔的「來源 Jira」欄（D30）。名稱含 DB 的 job，版號與 Script List 不成對時空缺欄標紅；DEV／SIT 版號缺一邊導致 SIT Latest 空白時 F 標紅（D28、D29）。
 * SIT_UAT 的 UAT No. 可手動輸入；填入後狀態改為「已填 UAT No.」；SIT No. 有值但 UAT No. 空白時標紅（D32）。
 * 標題列存檔檔名可直接修改，儲存時使用此檔名（D33）。
+* 環境表可新增、複製、重新命名、刪除（D35）。
 h2. 列的類型
 * 只有 A 欄有文字的列（如 B/F_DCS、B_CN/SEA、Else）是區段標題列；表頭列（DEV job／SIT job）也不參與計算；兩者都保留顯示。
 * D 欄有值（且非表頭／區段標題）即視為 job 資料列；**不**檢查 A 欄是否以 Dev 開頭（D34）。
