@@ -38,17 +38,21 @@ button,input,select,textarea{font:inherit;color:inherit}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex-shrink:0}
 .dot.dirty{background:#C77700}
 .spacer{flex:1}
-.btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 var(--sp-4);border:1px solid transparent;border-radius:var(--r-xs);background:var(--subtle);cursor:pointer;white-space:nowrap;transition:background .16s var(--ease),box-shadow .16s var(--ease),transform .12s var(--ease)}
-.btn:hover{background:var(--hover);box-shadow:var(--shadow-2)}.btn:active{background:var(--surface-press, #EDEFF2);transform:scale(.98)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:var(--shadow-float)}
-.btn.primary:hover{background:var(--accent-h)}.btn.primary:active{background:var(--accent-p);transform:scale(.98)}
-.btn.republish{background:var(--accent-soft);border:1.5px solid var(--accent);color:var(--accent-p);font-weight:700}
-.btn.republish:hover{background:#D6E9FF;border-color:var(--accent-h);color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
-.btn.republish:active{background:var(--accent);border-color:var(--accent);color:var(--on-accent);transform:scale(.98)}
-.btn.danger{background:var(--err);border-color:var(--err);color:#fff}
-.btn.big{height:44px;padding:0 var(--sp-5);font-weight:600;border-radius:var(--r)}
-.btn.sm{height:28px;padding:0 10px;font-size:12px;border-radius:10px}
-.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border:1px solid var(--stroke);border-radius:12px;background:var(--surface);color:var(--fg);cursor:pointer;white-space:nowrap;font-size:13px;font-weight:600;box-shadow:none;transition:background .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease),transform .12s var(--ease)}
+.btn:hover{background:var(--subtle);border-color:#D5D9DE}.btn:active{background:var(--hover);transform:scale(.98)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{background:var(--accent-h);border-color:var(--accent-h)}.btn.primary:active{background:var(--accent-p);border-color:var(--accent-p)}
+.btn.republish{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-p)}
+.btn.republish:hover{background:#D6E9FF;border-color:var(--accent-h);color:var(--accent)}
+.btn.republish:active{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.danger{background:var(--surface);border-color:#F0B6BC;color:var(--err)}
+.btn.danger:hover{background:var(--err-bg);border-color:var(--err)}
+.btn.danger.solid,.btn.danger.big{background:var(--err);border-color:var(--err);color:#fff}
+.btn.big{height:44px;padding:0 var(--sp-5);border-radius:var(--r)}
+.btn.sm{height:28px;padding:0 10px;font-size:12px;border-radius:10px;font-weight:600}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.env-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 var(--sp-3)}
+.env-actions .btn{width:100%;min-width:0;padding:0 8px}
 .badge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
 .b-ok{background:var(--ok-bg);color:var(--ok)}.b-warn{background:var(--warn-bg);color:var(--warn)}.b-err{background:var(--err-bg);color:var(--err)}
 .b-info{background:var(--accent-soft);color:var(--accent-p)}.b-mute{background:var(--subtle);color:var(--fg2)}
@@ -102,7 +106,8 @@ body.col-resizing *{cursor:col-resize!important;user-select:none}
 .jira-src input{flex:1;min-width:0;border:0;background:transparent;height:28px;font-size:14px;font-weight:600;color:var(--fg1)}
 .jira-src input:focus{outline:none}
 .jira-src:focus-within{box-shadow:0 0 0 3px var(--accent-tint), var(--shadow-2)}
-.grid tr.dim td{color:var(--fg3);background:#F7F6F5}
+.grid tr.dim td{color:var(--fg3);background:#F4F5F7}
+.grid tr.dim td.ro{background:#EEF0F3;color:var(--fg3)}
 .grid tr.skip td{background:repeating-linear-gradient(45deg,#fafafa,#fafafa 6px,#f1f1f1 6px,#f1f1f1 12px);color:var(--fg3)}
 .grid td.mono,.mono{font-family:var(--mono);font-size:12.5px}
 .grid tr.hdr td{background:#EDEBE9;font-weight:600;color:var(--fg2)}
@@ -246,11 +251,11 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
     <!-- S04 環境表 -->
     <section class="screen" id="env" data-screen="S04-env-tables" data-requirement="FR-5,US-06">
       <h1>環境表</h1>
-      <p class="sub">維護 UAT 對應的正式機器。左側可<strong>新增、複製、重新命名、刪除</strong>環境表；版號、退版號、腳本由「指向的 SIT_UAT 列」帶入（唯讀）；腳本會自動輸出到 <b>Comment</b> 欄。</p>
+      <p class="sub">維護 UAT 對應的正式機器。左側可新增、複製、重新命名、刪除環境表；版號、退版號、腳本由「指向的 SIT_UAT 列」帶入。表格列若呈<strong>灰階</strong>，代表對應的 SIT_UAT 列<strong>本次沒有版號</strong>（ReleaseTRM 無 SIT Latest #，或未勾「此次需上版」），不會進入本次輸出。</p>
       <div class="split">
         <div>
-          <div class="toolbar" style="margin-top:0">
-            <button class="btn primary" id="btnAddEnv">＋ 新增環境表</button>
+          <div class="env-actions" data-requirement="D35">
+            <button class="btn primary" id="btnAddEnv">＋ 新增</button>
             <button class="btn" id="btnCopyEnv">複製</button>
             <button class="btn" id="btnRenameEnv">重新命名</button>
             <button class="btn danger" id="btnDelEnv">刪除</button>
@@ -955,8 +960,9 @@ function renderEnv(){
     tb.appendChild(tr);
   });
   applyColWidths($('#envGrid'));
-  $('#envStat').textContent = e.rows.length + ' 列'; $('#envStat').className = 'badge b-info';
-  $('#envGrid tbody').closest('.gridwrap').insertAdjacentHTML('beforeend', '');
+  const dimN = e.rows.filter(r => !derive(r.bind).has).length;
+  $('#envStat').textContent = e.rows.length + ' 列' + (dimN ? '｜灰階 ' + dimN + '（本次無版號）' : '');
+  $('#envStat').className = 'badge ' + (dimN ? 'b-mute' : 'b-info');
 }
 $('#envSettings').addEventListener('input', e => { const k = e.target.dataset.es; if (k) { envs[envIdx][k] = e.target.value; dirtyMark(); } });
 $('#envGrid').addEventListener('change', e => { const f = e.target.dataset.ef; if (!f) return; const i = +e.target.closest('tr').dataset.i; const rr = envs[envIdx].rows[i]; if (f==='rbOk') rr.noRb = !e.target.checked; else rr[f] = f==='bind' ? +e.target.value : e.target.value; dirtyMark(); renderEnv(); });
@@ -980,7 +986,7 @@ $('#btnDelEnv').addEventListener('click', () => {
   if (envs.length <= 1) { toast('至少要保留一張環境表'); return; }
   const s = envs[envIdx], n = s.rows.length;
   modal('刪除環境表？', `<div data-screen="S11-env-delete" data-requirement="D35"><div class="callout err"><span>⚠</span><span>將刪除 <b>${esc(s.name)}</b>${n ? '（含 ' + n + ' 列機器）' : ''}。刪除後可用復原找回，請確認沒有仍需要的設定。</span></div></div>`,
-    [{label:'取消'},{label:'刪除環境表', cls:'danger', fn:() => { envs.splice(envIdx, 1); if (envIdx >= envs.length) envIdx = envs.length - 1; dirtyMark(); renderEnv(); toast('已刪除 ' + s.name); }}]);
+    [{label:'取消'},{label:'刪除環境表', cls:'danger solid', fn:() => { envs.splice(envIdx, 1); if (envIdx >= envs.length) envIdx = envs.length - 1; dirtyMark(); renderEnv(); toast('已刪除 ' + s.name); }}]);
 });
 
 /* ============ S05 輸出 ============ */
