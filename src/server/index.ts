@@ -1,0 +1,130 @@
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { exec } from 'node:child_process';
+import { clearCred, credStatus, saveCred } from './credentials.js';
+import { readGedrel, writeGedrel } from './files.js';
+import { triggerUat } from './jenkins.js';
+import { pickFile } from './pickFile.js';
+import { isLoopback, newCsrf } from './security.js';
+import { tplDir } from './paths.js';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const appDir = path.join(root, 'app');
+const csrf = newCsrf();
+const MIME: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.json': 'application/json; charset=utf-8',
+  '.map': 'application/json'
+};
+
+const json = (res: http.ServerResponse, code: number, body: unknown) => {
+  res.writeHead(code, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'X-Content-Type-Options': 'nosniff',
+    'Cache-Control': 'no-store'
+  });
+  res.end(JSON.stringify(body));
+};
+
+const readBody = (req: http.IncomingMessage): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    let n = 0;
+    req.on('data', c => {
+      n += c.length;
+      if (n > 20_000_000) { reject(new Error('payload too large')); req.destroy(); return; }
+      chunks.push(c);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('error', reject);
+  });
+
+const requireCsrf = (req: http.IncomingMessage): boolean => req.headers['x-csrf'] === csrf;
+
+const server = http.createServer(async (req, res) => {
+  const addr = req.socket.remoteAddress || '';
+  if (!isLoopback(addr)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('只接受本機連線');
+    return;
+  }
+  const url = new URL(req.url || '/', 'http://127.0.0.1');
+  try {
+    if (url.pathname === '/api/session' && req.method === 'GET') {
+      const c = credStatus();
+      return json(res, 200, { csrf, credSet: c.set, credUser: c.user, live: process.env.GED_JENKINS_LIVE === '1', tplDir: tplDir() });
+    }
+    if (url.pathname.startsWith('/api/') && req.method !== 'GET' && !requireCsrf(req)) {
+      return json(res, 403, { error: 'CSRF' });
+    }
+    if (url.pathname === '/api/cred' && req.method === 'POST') {
+      const body = JSON.parse(await readBody(req)) as { user?: string; token?: string; clear?: boolean };
+      if (body.clear) { clearCred(); return json(res, 200, { set: false }); }
+      saveCred(String(body.user || ''), String(body.token || ''));
+      return json(res, 200, credStatus());
+    }
+    if (url.pathname === '/api/save' && req.method === 'POST') {
+      const body = JSON.parse(await readBody(req)) as { path?: string; doc: import('../domain/types.js').GedDocument; pick?: boolean };
+      const filePath = body.pick || !body.path ? await pickFile(true, body.doc?.fileName || 'untitled.gedrel') : body.path;
+      const out = writeGedrel(filePath, body.doc);
+      return json(res, 200, out);
+    }
+    if (url.pathname === '/api/open' && req.method === 'POST') {
+      const body = JSON.parse(await readBody(req) || '{}') as { path?: string; pick?: boolean };
+      const filePath = body.pick || !body.path ? await pickFile(false, '') : body.path;
+      const doc = readGedrel(filePath);
+      return json(res, 200, { path: filePath, doc });
+    }
+    if (url.pathname === '/api/push' && req.method === 'POST') {
+      const body = JSON.parse(await readBody(req)) as Parameters<typeof triggerUat>[0];
+      const result = await triggerUat(body);
+      return json(res, result.ok ? 200 : result.status, result);
+    }
+    if (url.pathname === '/api/open-folder' && req.method === 'POST') {
+      const body = JSON.parse(await readBody(req)) as { path?: string };
+      const dir = body.path && fs.existsSync(body.path) ? body.path : tplDir();
+      exec(`explorer.exe "${dir}"`);
+      return json(res, 200, { ok: true, path: dir });
+    }
+
+    let file = url.pathname === '/' ? '/index.html' : url.pathname;
+    const abs = path.resolve(appDir, '.' + file);
+    if (!abs.startsWith(appDir)) { res.writeHead(403); res.end(); return; }
+    if (!fs.existsSync(abs) || fs.statSync(abs).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
+    const ext = path.extname(abs);
+    res.writeHead(200, {
+      'Content-Type': MIME[ext] || 'application/octet-stream',
+      'X-Content-Type-Options': 'nosniff',
+      'Cache-Control': 'no-store',
+      'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'"
+    });
+    fs.createReadStream(abs).pipe(res);
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    if (msg === 'cancelled') return json(res, 400, { error: '已取消' });
+    json(res, 500, { error: msg });
+  }
+});
+
+const listen = (port: number) => {
+  server.listen(port, '127.0.0.1', () => {
+    const url = `http://127.0.0.1:${port}/`;
+    console.log('GED 上版工具 ' + url);
+    if (process.env.GED_NO_BROWSER !== '1') exec(`cmd /c start ${url}`);
+  });
+  server.on('error', (err: NodeJS.ErrnoException) => {
+    if (err.code === 'EADDRINUSE' && port < 4190) listen(port + 1);
+    else {
+      console.error(err);
+      process.exit(1);
+    }
+  });
+};
+
+listen(Number(process.env.PORT) || 4173);

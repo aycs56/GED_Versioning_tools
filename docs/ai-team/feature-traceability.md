@@ -1,0 +1,18 @@
+# 功能追溯矩陣（第一可用版）
+
+對照日期：2026-12-01。範圍：本機模擬推送、不含真實 Jenkins／Lark／xlsx 重匯。
+
+| 產品面 | User Story／需求 | 實作位置 | 第一版狀態 |
+| --- | --- | --- | --- |
+| QA ReleaseTRM 貼上／F 欄 | US-01、US-02、D8、D9、D18、D25、D28、D29、D34 | `app/index.html`、`src/domain/releaseTrm.ts`、`jiraWiki.ts` | 已接。`302.0` 取 `302`。vanilla 表格，無 Handsontable。 |
+| SIT_UAT、缺漏、推送對話框 | US-03、US-04、US-05、D17、D20–D24、D32、D40、D41 | `app/index.html`、`src/domain/gaps.ts`、`src/server/jenkins.ts` | 已接。推送只模擬；401 不寫 UAT No.。 |
+| 環境表 | US-06、D16、D20、D35 | `app/index.html`、`src/domain/envName.ts` | 已接（設計稿行為）。 |
+| 輸出預覽／複製 | US-07、US-08、D17、D22、D36、U12 | `app/index.html`、`src/domain/output.ts` | 已接。尚未用黃金樣本逐字比對。 |
+| 存檔／開檔／.bak | US-09、FR-7、D27、D33 | `src/server/files.ts`、`schema.ts`、`app/index.html` | 已接。系統檔案對話框。 |
+| 憑證與本機服務 | US-04、D10、L1 | `src/server/credentials.ts`、`index.ts`、`security.ts` | 已接。僅 127.0.0.1；CSRF。 |
+| 一次性匯入 | US-11、FR-9、D19 | 內建去識別化種子；匯入對話框說明尚未接 xlsx | **未完成**（誠實標示）。 |
+| Lark | US-10、D12 | 設定頁標示延後 | **不做**（D12）。 |
+| 真實 Jenkins | U3b | `triggerUat` 的 `live` 路徑被環境變數擋住 | **不做**，直到工作規範已確認流程。 |
+| 模板整包 | D26、D31、D39 | `app/index.html`；開啟資料夾走 `/api/open-folder` | 記憶體模板；資料夾開到 AppData。 |
+
+未對應到規劃文件的新功能：無。未實作且已排除或延後者已列於上表，不視為本版交付缺口以外的隱藏功能。

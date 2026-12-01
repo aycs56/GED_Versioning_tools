@@ -1,0 +1,68 @@
+export type ReleaseRow = {
+  a: string;
+  b: string;
+  c: string;
+  d: string;
+  e: string;
+};
+
+export type PushRecord = {
+  uat: string;
+  rb: string;
+  at: string;
+  result: string;
+};
+
+export type SitUatRow = {
+  alias: string;
+  sit: string;
+  uat: string;
+  wl: boolean;
+  incl: boolean;
+  uatNo: string;
+  p: PushRecord | null;
+  scriptEnvs: Record<string, string>;
+};
+
+export type EnvMachineRow = {
+  bind: number;
+  group: string;
+  prod: string;
+  wl: string;
+  vn: string;
+  remark: string;
+  upload: string;
+  sort: number;
+  manual: string;
+  noRb: boolean;
+};
+
+export type EnvTable = {
+  name: string;
+  url: string;
+  wlL: string;
+  vnL: string;
+  wlS: string;
+  vnS: string;
+  rows: EnvMachineRow[];
+};
+
+export type OutSel = Record<string, { on: boolean; sort: number }>;
+
+export type GedDocument = {
+  schemaVersion: number;
+  fileName: string;
+  jiraSrc: string;
+  rt: ReleaseRow[];
+  su: SitUatRow[];
+  envs: EnvTable[];
+  outSel: OutSel;
+  colWidths: Record<string, Record<string, number>>;
+  tplApprove: string;
+  tplDev: string;
+  charLimit: number;
+  bakKeep: number;
+};
+
+export type GapItem = { i: number; kind: string; t: string };
+export type GapResult = { block: GapItem[]; warn: GapItem[]; total: number };

@@ -6,7 +6,7 @@
 | 版本 | **v1.1**（內容雜湊 SHA-256 前 16 碼：`DA4F833B8E0AC572`，若之後修改此檔，需重新計算並記錄）。v1.1 變更：視覺改為 Glassmorphism（官方示例 DataPulse）；功能、畫面 ID、需求錨點維持 v1.0。v1.0 變更：HarmonyOS 視覺（雜湊 `792D94C120F54D6C`，已由本次取代）。v0.11 變更：D33（標題列檔名可編輯）。v0.10 變更：D32（UAT No. 可手動輸入＋SIT 有值時空缺標紅）。v0.9 變更：D28～D30 紅標與來源 Jira；D31 模板清單「開啟資料夾」。v0.7 變更：三個資料表格欄寬可拖曳自訂、雙擊還原（D27）。v0.6 變更：ReleaseTRM「複製為 Jira 格式」（D25）、模板清單、儲存可覆蓋或另存（D26）。v0.5 變更：DB 類列沒有腳本時警示（D23）；「上版日期」改為核取方塊「此次需上版」，預設勾選（D24）。v0.4 變更：勾選的環境可編輯該環境要上的腳本文字，只上一部分（D22）。v0.3 變更：移除 SIT_UAT「不退版」「本次不上版」欄，環境表每列新增「支援退版」，腳本環境選項改為只列環境表有對應機器的 Farm（D20、D21）。v0.2 變更：ReleaseTRM 預設模板與貼上取代整區（D18）、腳本依 Farm 勾選環境（D17）、SIT_UAT 96 列與 36 個環境表 1,001 列改用指定 Sheet 的真實內容（D19，主機網址已遮罩、不含帳密） |
 | 風格 | Glassmorphism（`pro-max-glassmorphism`）＋ DataPulse 極光底；表格區資料密集、推送區防誤觸（見 `../ui-ux-spec.md`） |
 | 需求版本 | `request-prompt.md` v1.3、`functional-requirements.md` v0.2、`user-stories.md` |
-| 狀態 | **`awaiting-user-confirmation`**（v1.1 視覺重繪；PM 功能覆蓋沿用下方對照表，見第 3 節補充） |
+| 狀態 | **`confirmed`**（v1.1 Glassmorphism；PM 功能覆蓋沿用下方對照表） |
 | 渲染環境 | Microsoft Edge（Chromium）1440×900；v1.1 截圖檔名以 `v11-` 開頭，放在 `screenshots/`。舊檔為 v1.0／更早歷史證據 |
 | 目標框架 | 純 HTML／CSS／TypeScript（本機服務＋瀏覽器介面）；設計稿以 vanilla JS 模擬行為 |
 
@@ -157,6 +157,7 @@ v1.1（Glassmorphism，1440×900，Edge）：
 
 | 項目 | 內容 |
 | --- | --- |
-| 確認狀態 | **等待確認 v1.1**（v1.0 HarmonyOS 曾於 2026-11-23 確認，已由本次風格重選取代） |
-| 確認訊息／日期 | 待使用者確認本則 Glassmorphism 畫面 |
-| 確認版本雜湊 | （確認後填入 `DA4F833B8E0AC572`） |
+| 確認狀態 | **已確認 v1.1** |
+| 確認訊息／日期 | 使用者於 2026-12-01 以 `/team` 回覆「這個版本可以」 |
+| 確認版本雜湊 | `DA4F833B8E0AC572` |
+| 確認範圍 | 全部畫面與狀態（S01～S12）；功能與 v1.0 相同，僅視覺改為 Glassmorphism |

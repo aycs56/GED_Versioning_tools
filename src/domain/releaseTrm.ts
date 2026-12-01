@@ -1,0 +1,47 @@
+import type { ReleaseRow } from './types.js';
+
+export const normalizeBuildCell = (value: string): string => {
+  const parts = String(value || '')
+    .replace(/\u3000/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(token => {
+      const t = token.replace(/^#/, '');
+      if (/^\d+\.0+$/.test(t)) return String(parseInt(t, 10));
+      if (/^\d+$/.test(t)) return t.replace(/^0+(?=\d)/, '') || '0';
+      return token;
+    });
+  return parts.join(' ');
+};
+
+export const lastBuildNumber = (value: string): string => {
+  const normalized = normalizeBuildCell(value);
+  const tokens = normalized.split(/\s+/).filter(Boolean);
+  for (let i = tokens.length - 1; i >= 0; i--) {
+    const t = tokens[i].replace(/^#/, '');
+    if (/^\d+$/.test(t)) return t;
+    const m = t.match(/\d+/g);
+    if (m) return m[m.length - 1];
+  }
+  return '';
+};
+
+export const isHeaderRow = (row: ReleaseRow): boolean => (row.a || '').trim() === 'DEV job';
+
+export const isSectionRow = (row: ReleaseRow): boolean =>
+  !!row.a && !isHeaderRow(row) && !row.b && !row.c && !row.d && !row.e;
+
+export const hasScript = (script: string): boolean => {
+  const t = String(script || '').trim();
+  return t !== '' && t.toUpperCase() !== 'N/A';
+};
+
+export const isDbToken = (value: string): boolean =>
+  /(^|[^A-Za-z])DB([^A-Za-z]|$)/i.test(value || '');
+
+export const isDbReleaseRow = (row: ReleaseRow): boolean =>
+  [row.a, row.d].some(isDbToken);
+
+export const isDbSitRow = (row: { alias: string; sit: string; uat: string }): boolean =>
+  [row.alias, row.sit, row.uat].some(isDbToken);

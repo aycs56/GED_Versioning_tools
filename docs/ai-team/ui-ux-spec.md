@@ -1,7 +1,7 @@
 # UI/UX 規格（上版工具）
 
 - 版本：v0.3（2026-12-01）
-- 狀態：風格已由使用者選定為 Glassmorphism（官方示例 DataPulse）；HTML 設計 v1.1 `awaiting-user-confirmation`（見 `design/README.md`）
+- 狀態：風格已由使用者選定為 Glassmorphism（官方示例 DataPulse）；HTML 設計 v1.1 **已確認**（見 `design/README.md`）
 
 ## 1. 風格選擇紀錄
 

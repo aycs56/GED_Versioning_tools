@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest';
+import { loadDocument, saveDocument, SCHEMA_VERSION } from '../../src/domain/schema.js';
+
+describe('gedrel schema', () => {
+  it('round-trips a document without credentials', () => {
+    const doc = {
+      schemaVersion: SCHEMA_VERSION,
+      fileName: 'TRM-42634.gedrel',
+      jiraSrc: 'TRM-42634',
+      rt: [{ a: 'DEV-210', b: '74', c: 'N/A', d: 'SIT LGS', e: '76' }],
+      su: [{ alias: 'LGS', sit: 'SIT LGS', uat: 'UAT LGS', wl: true, incl: true, uatNo: '', p: null, scriptEnvs: {} }],
+      envs: [{ name: 'CN Farm1', url: 'https://jenkins-uat.example.local/', wlL: 'TCG LGS Weblogic', vnL: '', wlS: '', vnS: '', rows: [] }],
+      outSel: { Farm1: { on: true, sort: 20 } },
+      colWidths: {},
+      tplApprove: 'Hi {TRM單號}',
+      tplDev: 'check {環境順序}',
+      charLimit: 32767,
+      bakKeep: 3
+    };
+    const json = saveDocument(doc);
+    expect(json).not.toMatch(/token|password|secret/i);
+    const back = loadDocument(json);
+    expect(back.jiraSrc).toBe('TRM-42634');
+    expect(back.rt[0].d).toBe('SIT LGS');
+    expect(back.schemaVersion).toBe(SCHEMA_VERSION);
+  });
+
+  it('rejects a newer schema', () => {
+    expect(() => loadDocument(JSON.stringify({ schemaVersion: 99 }))).toThrow(/較新/);
+  });
+
+  it('rejects damaged JSON', () => {
+    expect(() => loadDocument('{')).toThrow(/損毀/);
+  });
+});
