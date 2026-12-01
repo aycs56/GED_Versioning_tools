@@ -1,0 +1,1999 @@
+{
+  "valid": true,
+  "index_fingerprint": "sha256:d3154cfb1958e6464974e771fa76b7273f573090c8f74bddedab517b769414d6",
+  "reference_base": "C:\\Users\\User\\.cursor\\skills\\ui-ux-designer\\references",
+  "path_resolution": "Resolve relative preview, source, contract and gallery paths from reference_base, not from the packet directory. Keep URL query strings and fragments when opening links.",
+  "brief": "GED 上版工具：內部、非商業，Windows 桌面以 Chrome／Edge 使用的本機網頁。核心任務是在高密度表格（ReleaseTRM 約 78 job、SIT_UAT 96 列、約 36 張環境表近千列）完成貼上、比對、推送 UAT（需防誤觸）與產出 Jira 文字。已有 GED 藍標識別與既有 HarmonyOS 設計稿；本次使用者要求重新挑選視覺方向。限制：不做手機版、最小寬度 1280、繁中為主、後期維護成本要低、不得把行銷大留白硬套進表格工作區。",
+  "source_review": [
+    {
+      "source_skill": "brandkit",
+      "record_count": 8,
+      "kinds": {
+        "visual": 8
+      },
+      "statuses": {
+        "unspecified": 8
+      },
+      "candidate_ids": [
+        "brandkit-dark-developer-builder",
+        "brandkit-dark-product-operator",
+        "brandkit-dark-nature-calm-system",
+        "brandkit-dark-security-threat-intelligence",
+        "brandkit-light-editorial-compliance",
+        "brandkit-luxury-beauty-fashion",
+        "brandkit-voice-communication",
+        "brandkit-cultural-experimental"
+      ],
+      "supporting_ids": [],
+      "reason": "八筆皆為 visual。深色營運（operator）與開發者（builder）可轉成內部工具識別；淺色編輯合規可支援 Jira 輸出與文件感。精品時尚、語音球、自然平靜、文化實驗與本工具的千列表格、Windows 生產力情境不符，不獨立占選單。"
+    },
+    {
+      "source_skill": "guizang-ppt-skill",
+      "record_count": 11,
+      "kinds": {
+        "visual": 2,
+        "variant": 9
+      },
+      "statuses": {
+        "unspecified": 11
+      },
+      "candidate_ids": [
+        "guizang-editorial-magazine",
+        "guizang-swiss-grid"
+      ],
+      "supporting_ids": [
+        "guizang-editorial-monocle",
+        "guizang-editorial-indigo-porcelain",
+        "guizang-editorial-forest-ink",
+        "guizang-editorial-kraft-paper",
+        "guizang-editorial-dune",
+        "guizang-swiss-ikb",
+        "guizang-swiss-lemon",
+        "guizang-swiss-lemon-green",
+        "guizang-swiss-safety-orange"
+      ],
+      "reason": "兩筆 visual：瑞士網格適合資料對齊與比較；編輯雜誌偏向敘事攝影。九筆為主題變體，依規則不占獨立席次，僅可補充選定方向的色票。"
+    },
+    {
+      "source_skill": "taste-skill",
+      "record_count": 27,
+      "kinds": {
+        "visual": 26,
+        "method": 1
+      },
+      "statuses": {
+        "unspecified": 27
+      },
+      "candidate_ids": [
+        "taste-name-as-monument",
+        "taste-sentence-as-layout",
+        "taste-pinned-poster",
+        "taste-colour-chapters",
+        "taste-place-carries-it",
+        "taste-page-is-the-object",
+        "taste-one-motif",
+        "taste-product-performs",
+        "taste-quiet-instrument",
+        "taste-hero-object",
+        "taste-specimen-catalogue",
+        "taste-contact-sheet",
+        "taste-editorial-report",
+        "taste-loud-flat-poster",
+        "taste-split-stage",
+        "taste-dense-tiles",
+        "taste-uneven-photographs",
+        "taste-dark-room",
+        "taste-type-only-statement",
+        "taste-app-achromatic-ledger",
+        "taste-app-framed-sheet",
+        "taste-app-accent-ladder",
+        "taste-app-editorial-greeting",
+        "taste-app-pastel-consumer",
+        "taste-app-true-black-flat",
+        "taste-app-data-terminal"
+      ],
+      "supporting_ids": [
+        "taste-borrowed-category"
+      ],
+      "reason": "二十六筆 visual。App 方向中，框內工作紙、黑白帳本、資料終端、安靜工具與本案工作台最接近。名稱紀念碑、海報釘選、場所照片、產品特寫等行銷構圖無法承載千列環境表，不獨立入選。方法紀錄不占風格席。"
+    },
+    {
+      "source_skill": "ui-ux-designer",
+      "record_count": 58,
+      "kinds": {
+        "visual": 43,
+        "motion": 15
+      },
+      "statuses": {
+        "unspecified": 58
+      },
+      "candidate_ids": [
+        "casper-app-android-holo",
+        "casper-app-cassette-futurism",
+        "casper-app-claymorphism",
+        "casper-app-fluent",
+        "casper-app-glassmorphism",
+        "casper-app-harmonyos",
+        "casper-app-ios-dark",
+        "casper-app-ios-hig",
+        "casper-app-ios6-skeuomorphic",
+        "casper-app-material-you",
+        "casper-app-memphis",
+        "casper-app-neobrutalism",
+        "casper-app-one-ui",
+        "casper-app-pixel-arcade",
+        "casper-app-riso",
+        "casper-app-wireframe",
+        "casper-app-y2k",
+        "casper-design-american-retro-print",
+        "casper-design-ascii-terminal",
+        "casper-design-bauhaus",
+        "casper-design-brutalism",
+        "casper-design-chinoiserie",
+        "casper-design-constructivism",
+        "casper-design-cyberpunk",
+        "casper-design-dark-mode",
+        "casper-design-editorial",
+        "casper-design-glassmorphism",
+        "casper-design-glitch",
+        "casper-design-gradient-mesh",
+        "casper-design-hand-drawn",
+        "casper-design-isometric-3d",
+        "casper-design-material-3",
+        "casper-design-minimalism",
+        "casper-design-neumorphism",
+        "casper-design-persona5",
+        "casper-design-scandinavian",
+        "casper-design-swiss-international",
+        "casper-design-synthwave",
+        "casper-design-taiwan-temple",
+        "casper-design-vaporwave",
+        "casper-design-wabi-sabi",
+        "casper-design-web1",
+        "casper-design-y2k"
+      ],
+      "supporting_ids": [
+        "casper-motion-aurora-flow",
+        "casper-motion-counter-burst",
+        "casper-motion-cursor-spotlight",
+        "casper-motion-fade-stagger",
+        "casper-motion-floating-orbs",
+        "casper-motion-horizontal-scroll",
+        "casper-motion-magnetic-cta",
+        "casper-motion-marquee-band",
+        "casper-motion-noise-grain",
+        "casper-motion-parallax-layers",
+        "casper-motion-scroll-progress",
+        "casper-motion-scroll-snap-acts",
+        "casper-motion-sticky-stack",
+        "casper-motion-tilt-cards",
+        "casper-motion-typewriter"
+      ],
+      "reason": "四十三筆 visual。Fluent、HarmonyOS（目前稿）、Material、瑞士、iOS HIG、ASCII 終端、編輯、北歐可轉成桌面工作台。Y2K、孟菲斯、黏土、野獸、廟會、蒸氣波、像素機等消費／娛樂方向會干擾表格掃讀，不占選單。十五筆動效僅能補充選定方向。"
+    },
+    {
+      "source_skill": "ui-ux-pro-max",
+      "record_count": 89,
+      "kinds": {
+        "visual": 80,
+        "redirect": 9
+      },
+      "statuses": {
+        "active": 51,
+        "deprecated": 9,
+        "supplemental": 29
+      },
+      "candidate_ids": [
+        "pro-max-minimalism-and-swiss-style",
+        "pro-max-neumorphism",
+        "pro-max-glassmorphism",
+        "pro-max-brutalism",
+        "pro-max-3d-and-hyperrealism",
+        "pro-max-vibrant-and-block-based",
+        "pro-max-dark-mode-oled",
+        "pro-max-accessible-and-ethical",
+        "pro-max-claymorphism",
+        "pro-max-aurora-ui",
+        "pro-max-retro-futurism",
+        "pro-max-flat-design",
+        "pro-max-skeuomorphism",
+        "pro-max-liquid-glass",
+        "pro-max-motion-driven",
+        "pro-max-micro-interactions",
+        "pro-max-inclusive-design",
+        "pro-max-zero-interface",
+        "pro-max-soft-ui-evolution",
+        "pro-max-data-dense-dashboard",
+        "pro-max-heat-map-and-heatmap-style",
+        "pro-max-executive-dashboard",
+        "pro-max-real-time-monitoring",
+        "pro-max-drill-down-analytics",
+        "pro-max-comparative-analysis-dashboard",
+        "pro-max-predictive-analytics",
+        "pro-max-user-behavior-analytics",
+        "pro-max-financial-dashboard",
+        "pro-max-sales-intelligence-dashboard",
+        "pro-max-neubrutalism",
+        "pro-max-bento-box-grid",
+        "pro-max-y2k-aesthetic",
+        "pro-max-cyberpunk-ui",
+        "pro-max-organic-biophilic",
+        "pro-max-ai-native-ui",
+        "pro-max-memphis-design",
+        "pro-max-vaporwave",
+        "pro-max-dimensional-layering",
+        "pro-max-exaggerated-minimalism",
+        "pro-max-kinetic-typography",
+        "pro-max-parallax-storytelling",
+        "pro-max-swiss-modernism-2-0",
+        "pro-max-hud-sci-fi-fui",
+        "pro-max-pixel-art",
+        "pro-max-spatial-ui-visionos",
+        "pro-max-e-ink-paper",
+        "pro-max-gen-z-chaos-maximalism",
+        "pro-max-biomimetic-organic-2-0",
+        "pro-max-anti-polish-raw-aesthetic",
+        "pro-max-tactile-digital-deformable-ui",
+        "pro-max-nature-distilled",
+        "pro-max-interactive-cursor-design",
+        "pro-max-voice-first-multimodal",
+        "pro-max-3d-product-preview",
+        "pro-max-gradient-mesh-aurora-evolved",
+        "pro-max-editorial-grid-magazine",
+        "pro-max-chromatic-aberration-rgb-split",
+        "pro-max-vintage-analog-retro-film",
+        "pro-max-bauhaus",
+        "pro-max-minimalist-monochrome",
+        "pro-max-modern-dark-cinema-mobile",
+        "pro-max-saas-mobile-high-tech-boutique",
+        "pro-max-terminal-cli-mobile",
+        "pro-max-kinetic-brutalism-mobile",
+        "pro-max-flat-design-mobile-touch-first",
+        "pro-max-material-you-md3-mobile",
+        "pro-max-neo-brutalism-mobile",
+        "pro-max-bold-typography-mobile-poster",
+        "pro-max-academia-scholarly-mobile",
+        "pro-max-cyberpunk-mobile-hud",
+        "pro-max-bitcoin-defi-mobile",
+        "pro-max-claymorphism-mobile",
+        "pro-max-enterprise-saas-mobile",
+        "pro-max-sketch-hand-drawn-mobile",
+        "pro-max-neumorphism-mobile",
+        "pro-max-fluent-2",
+        "pro-max-shopify-polaris",
+        "pro-max-spectrum-design-system",
+        "pro-max-spectrum-2",
+        "pro-max-apple-native-experience"
+      ],
+      "supporting_ids": [
+        "pro-max-hero-centric-design",
+        "pro-max-conversion-optimized",
+        "pro-max-feature-rich-showcase",
+        "pro-max-minimal-and-direct",
+        "pro-max-social-proof-focused",
+        "pro-max-interactive-product-demo",
+        "pro-max-trust-and-authority",
+        "pro-max-storytelling-driven",
+        "pro-max-bento-grids"
+      ],
+      "reason": "八十筆 visual。Fluent 2、Spectrum、Polaris、資料密集儀表、可近用、OLED 深色、平面、企業 SaaS、瑞士 2.0、Apple 原生適合本案。熱圖／高階／銷售等儀表變體併入資料密集；動能字、視差、游標、3D、Gen Z、賽博、Y2K 等會傷害表格可讀性，不獨立入選。九筆 redirect 不占席。"
+    },
+    {
+      "source_skill": "unslop",
+      "record_count": 4,
+      "kinds": {
+        "variant": 3,
+        "method": 1
+      },
+      "statuses": {
+        "unspecified": 4
+      },
+      "candidate_ids": [],
+      "supporting_ids": [
+        "unslop-palette-graphite",
+        "unslop-palette-warm",
+        "unslop-palette-ink",
+        "unslop-craft-method"
+      ],
+      "reason": "無可評估 visual。三筆配色變體與一筆修整方法只支援已選方向，不可當獨立風格。"
+    },
+    {
+      "source_skill": "video-shotcraft",
+      "record_count": 9,
+      "kinds": {
+        "visual": 1,
+        "variant": 8
+      },
+      "statuses": {
+        "unspecified": 9
+      },
+      "candidate_ids": [
+        "shotcraft-ink-press"
+      ],
+      "supporting_ids": [
+        "shotcraft-vintage-kraft",
+        "shotcraft-deep-ocean",
+        "shotcraft-obsidian-violet",
+        "shotcraft-modern-light",
+        "shotcraft-midnight",
+        "shotcraft-solar-pop",
+        "shotcraft-coral-burst",
+        "shotcraft-color-play"
+      ],
+      "reason": "一筆 visual（紙墨琥珀）可與編輯合規合併；八筆主題變體不占席。本工具不是影片專案，不把 Shotcraft 當獨立產品風格。"
+    },
+    {
+      "source_skill": "video-use",
+      "record_count": 4,
+      "kinds": {
+        "variant": 4
+      },
+      "statuses": {
+        "unspecified": 4
+      },
+      "candidate_ids": [],
+      "supporting_ids": [
+        "manim-palette-classic-3b1b",
+        "manim-palette-warm-academic",
+        "manim-palette-neon-tech",
+        "manim-palette-monochrome"
+      ],
+      "reason": "無可評估 visual，四筆 Manim 色票變體只可補充選定方向。"
+    }
+  ],
+  "ranked_groups": [
+    {
+      "rank": 1,
+      "direction": "Windows Fluent 2 生產力工作台",
+      "members": [
+        "casper-app-fluent",
+        "pro-max-fluent-2"
+      ],
+      "reason": "目標使用者在 Windows 上以 Chrome／Edge 操作內部上版工具。Fluent 的中性底、克制藍、清單選取與分段陰影，最接近系統設定與 Office 的熟悉感，也與既有 GED 藍標相容。",
+      "tradeoff": "Casper 預覽是音樂 App 與 Mica／Acrylic 模擬，模糊層不宜套進千列表格；需轉成實色表面、固定表頭與鍵盤焦點。Fluent 2 合約字體含 Segoe UI／微軟正黑體，維護成本低。",
+      "preview_review": "casper-app-fluent：淺灰 Mica 底、白卡、系統藍 #0067C0 播放鈕與底部分頁，清單與排行清楚，但圓角卡片與迷你播放器是消費型密度。pro-max-fluent-2：淺灰畫布、白工作卡、核取列淺藍選取、深藍主按鈕與線型進度，已是桌面工作清單而非行銷頁。",
+      "contract_review": "casper-app-fluent tokens：accent #0067C0、mica／acrylic 模糊、Reveal 亮邊；限制寫明 CSS 模糊≠原生材質，hover 不得當唯一狀態。pro-max-fluent-2 tokens：bg #E9EBEE、accent #0F548C、radius 8px、Segoe UI。本案表格區改用實色、列高約 32px，焦點框需自補。",
+      "attribution": [
+        {
+          "id": "casper-app-fluent",
+          "name": "Fluent / Microsoft Fluent",
+          "source_skill": "ui-ux-designer",
+          "source_key": "app-fluent",
+          "source_file": "styles/app-fluent/guide.md",
+          "preview_local": "../assets/previews/app-fluent.webp",
+          "preview_url": "https://www.casper.tw/claude-skill-design-gallery/works/app-fluent/index.html",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "casper-app-fluent",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/previews/app-fluent.webp",
+            "url": "https://www.casper.tw/claude-skill-design-gallery/works/app-fluent/index.html"
+          }
+        },
+        {
+          "id": "pro-max-fluent-2",
+          "name": "Fluent 2",
+          "source_skill": "ui-ux-pro-max",
+          "source_key": "fluent-2",
+          "source_file": "../../ui-ux-pro-max/data/styles.csv",
+          "status": "active",
+          "preview_local": "../assets/style-gallery/previews/pro-max-fluent-2.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=pro-max-fluent-2",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "pro-max-fluent-2",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/style-gallery/previews/pro-max-fluent-2.jpg",
+            "url": "../assets/style-gallery/demo.html?style=pro-max-fluent-2"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "direction": "資料密集儀表與工作紙",
+      "members": [
+        "pro-max-data-dense-dashboard",
+        "taste-app-framed-sheet",
+        "taste-app-achromatic-ledger"
+      ],
+      "reason": "本案核心是掃讀版號、腳本、環境與狀態，不是行銷儀表。此組把 KPI、分頁、列清單與緊密間距當成主語彙，最能承載 ReleaseTRM／SIT_UAT／環境表。",
+      "tradeoff": "官方示例（投資平台、交易所）是行銷首頁加圖表，不是 Excel 式編輯表。實作仍須自補欄寬拖曳、固定表頭、列選取與貼上。圖表只可用在輸出摘要，不可取代主表。",
+      "preview_review": "pro-max-data-dense-dashboard：概覽／明細分頁、三枚數字卡、直條圖與右列清單，深藍 #245b9c、小圓角。taste-app-framed-sheet：淡藍灰外框包白工作紙、底線分頁、青綠強調、無陰影。taste-app-achromatic-ledger：近黑主按鈕、資料藍只出現在圖表、數字對齊。官方 CEX 示例有買賣盤數字列，密度最接近本案；投資平台則偏行銷數字卡。",
+      "contract_review": "data-dense：bg #e9edf2、radius 4px、space 12px、無陰影，限制寫明不要當消費分析行銷。framed-sheet：accent #1b6c80、radius 16px、底線選取。ledger：黑主操作、資料藍僅列、Geist。本案需把 space 再壓到表格列，並保留狀態不只靠顏色。",
+      "attribution": [
+        {
+          "id": "pro-max-data-dense-dashboard",
+          "name": "Data-Dense Dashboard",
+          "source_skill": "ui-ux-pro-max",
+          "source_key": "data-dense-dashboard",
+          "source_file": "../../ui-ux-pro-max/data/styles.csv",
+          "status": "active",
+          "preview_local": "../assets/style-gallery/previews/pro-max-data-dense-dashboard.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=pro-max-data-dense-dashboard",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "pro-max-data-dense-dashboard",
+          "official_demo_ids": [
+            "uupm-28",
+            "uupm-32"
+          ],
+          "official_examples": [
+            {
+              "id": "uupm-28",
+              "name": "Investment Platform",
+              "url": "https://uupm.cc/demo/investment-platform",
+              "thumbnail_url": "https://uupm.cc/thumbnails/investment-platform.png",
+              "style_label": "Dark Mode (OLED) + Data-Dense Dashboard",
+              "style_refs": [
+                {
+                  "label": "Dark Mode (OLED)",
+                  "candidate_id": "pro-max-dark-mode-oled",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Data-Dense Dashboard",
+                  "candidate_id": "pro-max-data-dense-dashboard",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-32",
+              "name": "CEX Trading Platform",
+              "url": "https://uupm.cc/demo/cex-trading",
+              "thumbnail_url": "https://uupm.cc/thumbnails/cex-trading.png",
+              "style_label": "Dark Mode (OLED) + Data-Dense Dashboard",
+              "style_refs": [
+                {
+                  "label": "Dark Mode (OLED)",
+                  "candidate_id": "pro-max-dark-mode-oled",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Data-Dense Dashboard",
+                  "candidate_id": "pro-max-data-dense-dashboard",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            }
+          ],
+          "design_reference": {
+            "kind": "official-example",
+            "id": "uupm-28",
+            "preview": "https://uupm.cc/thumbnails/investment-platform.png",
+            "url": "https://uupm.cc/demo/investment-platform",
+            "fallback_preview": "../assets/style-gallery/previews/pro-max-data-dense-dashboard.jpg",
+            "fallback_url": "../assets/style-gallery/demo.html?style=pro-max-data-dense-dashboard"
+          }
+        },
+        {
+          "id": "taste-app-framed-sheet",
+          "name": "框內工作紙 / Framed sheet",
+          "source_skill": "taste-skill",
+          "source_key": "framed-sheet",
+          "source_file": "../../taste-skill/library/app.json",
+          "preview_local": "../assets/style-gallery/previews/taste-app-framed-sheet.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=taste-app-framed-sheet",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "taste-app-framed-sheet",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/style-gallery/previews/taste-app-framed-sheet.jpg",
+            "url": "../assets/style-gallery/demo.html?style=taste-app-framed-sheet"
+          }
+        },
+        {
+          "id": "taste-app-achromatic-ledger",
+          "name": "黑白帳本 / Achromatic ledger",
+          "source_skill": "taste-skill",
+          "source_key": "achromatic-ledger",
+          "source_file": "../../taste-skill/library/app.json",
+          "preview_local": "../assets/style-gallery/previews/taste-app-achromatic-ledger.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=taste-app-achromatic-ledger",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "taste-app-achromatic-ledger",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/style-gallery/previews/taste-app-achromatic-ledger.jpg",
+            "url": "../assets/style-gallery/demo.html?style=taste-app-achromatic-ledger"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "direction": "Adobe Spectrum 專業工具",
+      "members": [
+        "pro-max-spectrum-design-system",
+        "pro-max-spectrum-2"
+      ],
+      "reason": "Spectrum 來自內容／創意專業軟體：小圓角表單、清楚焦點、灰階層次，適合長時間對表與改欄位。比消費 App 卡片更接近「工具」而非「展示」。",
+      "tradeoff": "Spectrum 2 更圓、更像作品瀏覽，表格區應沿用 Spectrum 1 的 4px 與灰表面，不要把作品縮圖牆搬進環境表。Adobe 品牌語彙不是強制綁定。",
+      "preview_review": "spectrum-design-system：灰底、左說明右表單、輸入框細邊、焦點清楚、藍膠囊「儲存偏好」與線框次按鈕。spectrum-2：大圓角 16px、三張攝影卡、淺紫邊，比較像創作空間而非資料表。",
+      "contract_review": "Spectrum 1：bg #DDDDDD、surface #F5F5F5、accent #175BCC、radius 4px、焦點有 source-defined。Spectrum 2：radius 16px、accent #244EBC、陰影較重。限制：不適合不需要專業工具慣例的消費品牌。本案設定頁與推送對話可直接用 Spectrum 表單密度。",
+      "attribution": [
+        {
+          "id": "pro-max-spectrum-design-system",
+          "name": "Adobe Spectrum",
+          "source_skill": "ui-ux-pro-max",
+          "source_key": "spectrum-design-system",
+          "source_file": "../../ui-ux-pro-max/data/styles.csv",
+          "status": "active",
+          "preview_local": "../assets/style-gallery/previews/pro-max-spectrum-design-system.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=pro-max-spectrum-design-system",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "pro-max-spectrum-design-system",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/style-gallery/previews/pro-max-spectrum-design-system.jpg",
+            "url": "../assets/style-gallery/demo.html?style=pro-max-spectrum-design-system"
+          }
+        },
+        {
+          "id": "pro-max-spectrum-2",
+          "name": "Spectrum 2",
+          "source_skill": "ui-ux-pro-max",
+          "source_key": "spectrum-2",
+          "source_file": "../../ui-ux-pro-max/data/styles.csv",
+          "status": "supplemental",
+          "preview_local": "../assets/style-gallery/previews/pro-max-spectrum-2.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=pro-max-spectrum-2",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "pro-max-spectrum-2",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/style-gallery/previews/pro-max-spectrum-2.jpg",
+            "url": "../assets/style-gallery/demo.html?style=pro-max-spectrum-2"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "direction": "Shopify Polaris 後台營運",
+      "members": [
+        "pro-max-shopify-polaris"
+      ],
+      "reason": "Polaris 是後台管理（清單、狀態、確認）而非商店前台。上版流程同樣是「核對資料 → 危險操作 → 留下紀錄」，黑主按鈕與淺灰畫布能讓推送 UAT 看起來像營運動作而不是裝飾。",
+      "tradeoff": "合約限制寫明不要用在 Shopify 以外的行銷站。本案不是電商，只轉譯後台密度與中性色，不引入商店圖庫或結帳。主色近黑，需另外保留 GED 藍作連結／選取。",
+      "preview_review": "淺灰畫布、白卡、綠灰狀態 chip、數量加減器、近黑主按鈕與線框次按鈕。版面是目錄管理，不是資料表，但層級（標題／狀態／主次按鈕）可直接對應環境表工具列。",
+      "contract_review": "tokens：bg #F1F1F1、ink/accent #303030、radius 12px、細陰影。限制：generic marketing 或非 Shopify 表面。本案把 accent 留給危險確認的對比，表格線用 #A6A6A6。",
+      "attribution": [
+        {
+          "id": "pro-max-shopify-polaris",
+          "name": "Shopify Polaris",
+          "source_skill": "ui-ux-pro-max",
+          "source_key": "shopify-polaris",
+          "source_file": "../../ui-ux-pro-max/data/styles.csv",
+          "status": "active",
+          "preview_local": "../assets/style-gallery/previews/pro-max-shopify-polaris.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=pro-max-shopify-polaris",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "pro-max-shopify-polaris",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/style-gallery/previews/pro-max-shopify-polaris.jpg",
+            "url": "../assets/style-gallery/demo.html?style=pro-max-shopify-polaris"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "direction": "瑞士國際資訊網格",
+      "members": [
+        "casper-design-swiss-international",
+        "pro-max-minimalism-and-swiss-style",
+        "pro-max-swiss-modernism-2-0",
+        "guizang-swiss-grid"
+      ],
+      "reason": "嚴格欄網、無襯線層次、黑白加單一強調色，適合把版號、環境、輸出預覽排成可預期的掃讀結構。Guizang 瑞士網格的數字對齊示範最接近輸出頁。",
+      "tradeoff": "Casper 原站是活動海報大字，不能把超大標題與零圓角硬套進 32px 列高。官方 Developer Tools／Legal 示例其實是行銷頁，不採用其攝影或螢光綠。中文行距需放寬。",
+      "preview_review": "casper swiss：白底、Helvetica 層次、紅點綴大標、十二欄頁尾資料。pro-max swiss：粗黑頂線、大標「本週待辦」、直角核取列、黑主按鈕。swiss 2.0：頂部粗線、紅 CTA、零圓角。guizang-swiss-grid：頂藍條、大數字 24／18／6 對齊、細線分隔，最像資料報告。",
+      "contract_review": "casper：紅 #d4361a 或藍 #003a99、radius 0、12 欄。pro-max swiss：accent 近黑、space 32px。2.0：accent #B52A1B。guizang：accent #002FA7。限制：禁 flex 與過緊中文是範例，不是產品規定。本案表格可用細線與對齊，標題列不要海報級字級。",
+      "attribution": [
+        {
+          "id": "casper-design-swiss-international",
+          "name": "瑞士國際風格 / Swiss International",
+          "source_skill": "ui-ux-designer",
+          "source_key": "design-swiss-international",
+          "source_file": "styles/design-swiss-international/guide.md",
+          "preview_local": "../assets/previews/design-swiss-international.webp",
+          "preview_url": "https://www.casper.tw/claude-skill-design-gallery/works/design-swiss-international/index.html",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "casper-design-swiss-international",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/previews/design-swiss-international.webp",
+            "url": "https://www.casper.tw/claude-skill-design-gallery/works/design-swiss-international/index.html"
+          }
+        },
+        {
+          "id": "pro-max-minimalism-and-swiss-style",
+          "name": "Minimalism & Swiss Style",
+          "source_skill": "ui-ux-pro-max",
+          "source_key": "minimalism-and-swiss-style",
+          "source_file": "../../ui-ux-pro-max/data/styles.csv",
+          "status": "active",
+          "preview_local": "../assets/style-gallery/previews/pro-max-minimalism-and-swiss-style.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=pro-max-minimalism-and-swiss-style",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "pro-max-minimalism-and-swiss-style",
+          "official_demo_ids": [
+            "uupm-2",
+            "uupm-8",
+            "uupm-15",
+            "uupm-17",
+            "uupm-20",
+            "uupm-24",
+            "uupm-29",
+            "uupm-35",
+            "uupm-36",
+            "uupm-39"
+          ],
+          "official_examples": [
+            {
+              "id": "uupm-2",
+              "name": "AI Chatbot Platform",
+              "url": "https://uupm.cc/demo/ai-chatbot-platform",
+              "thumbnail_url": "https://uupm.cc/thumbnails/ai-chatbot-platform.png",
+              "style_label": "AI-Native UI + Minimalism",
+              "style_refs": [
+                {
+                  "label": "AI-Native UI",
+                  "candidate_id": "pro-max-ai-native-ui",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Minimalism",
+                  "candidate_id": "pro-max-minimalism-and-swiss-style",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-8",
+              "name": "Real Estate Luxury",
+              "url": "https://uupm.cc/demo/real-estate",
+              "thumbnail_url": "https://uupm.cc/thumbnails/real-estate.png",
+              "style_label": "Glassmorphism + Minimalism",
+              "style_refs": [
+                {
+                  "label": "Glassmorphism",
+                  "candidate_id": "pro-max-glassmorphism",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Minimalism",
+                  "candidate_id": "pro-max-minimalism-and-swiss-style",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-15",
+              "name": "Developer Tools",
+              "url": "https://uupm.cc/demo/developer-tools",
+              "thumbnail_url": "https://uupm.cc/thumbnails/developer-tools.png",
+              "style_label": "Dark Mode (OLED) + Minimalism",
+              "style_refs": [
+                {
+                  "label": "Dark Mode (OLED)",
+                  "candidate_id": "pro-max-dark-mode-oled",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Minimalism",
+                  "candidate_id": "pro-max-minimalism-and-swiss-style",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-17",
+              "name": "Legal Services",
+              "url": "https://uupm.cc/demo/legal-services",
+              "thumbnail_url": "https://uupm.cc/thumbnails/legal-services.png",
+              "style_label": "Trust & Authority + Minimalism",
+              "style_refs": [
+                {
+                  "label": "Trust & Authority",
+                  "candidate_id": "pro-max-trust-and-authority",
+                  "kind": "redirect",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Minimalism",
+                  "candidate_id": "pro-max-minimalism-and-swiss-style",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-20",
+              "name": "Sustainability Platform",
+              "url": "https://uupm.cc/demo/sustainability-platform",
+              "thumbnail_url": "https://uupm.cc/thumbnails/sustainability-platform.png",
+              "style_label": "Organic Biophilic + Minimalism",
+              "style_refs": [
+                {
+                  "label": "Organic Biophilic",
+                  "candidate_id": "pro-max-organic-biophilic",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Minimalism",
+                  "candidate_id": "pro-max-minimalism-and-swiss-style",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-24",
+              "name": "Medical Clinic Portal",
+              "url": "https://uupm.cc/demo/medical-clinic",
+              "thumbnail_url": "https://uupm.cc/thumbnails/medical-clinic.png",
+              "style_label": "Accessible & Ethical + Minimalism",
+              "style_refs": [
+                {
+                  "label": "Accessible & Ethical",
+                  "candidate_id": "pro-max-accessible-and-ethical",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Minimalism",
+                  "candidate_id": "pro-max-minimalism-and-swiss-style",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-29",
+              "name": "Payment Gateway",
+              "url": "https://uupm.cc/demo/payment-gateway",
+              "thumbnail_url": "https://uupm.cc/thumbnails/payment-gateway.png",
+              "style_label": "Minimalism + Trust & Authority",
+              "style_refs": [
+                {
+                  "label": "Minimalism",
+                  "candidate_id": "pro-max-minimalism-and-swiss-style",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Trust & Authority",
+                  "candidate_id": "pro-max-trust-and-authority",
+                  "kind": "redirect",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-35",
+              "name": "NFT Art Gallery",
+              "url": "https://uupm.cc/demo/nft-art-gallery",
+              "thumbnail_url": "https://uupm.cc/thumbnails/nft-art-gallery.png",
+              "style_label": "Minimalism + Motion-Driven",
+              "style_refs": [
+                {
+                  "label": "Minimalism",
+                  "candidate_id": "pro-max-minimalism-and-swiss-style",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Motion-Driven",
+                  "candidate_id": "pro-max-motion-driven",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-36",
+              "name": "Generative Art Platform",
+              "url": "https://uupm.cc/demo/generative-art-platform",
+              "thumbnail_url": "https://uupm.cc/thumbnails/generative-art-platform.png",
+              "style_label": "Minimalism + Gen Z Chaos",
+              "style_refs": [
+                {
+                  "label": "Minimalism",
+                  "candidate_id": "pro-max-minimalism-and-swiss-style",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Gen Z Chaos",
+                  "candidate_id": "pro-max-gen-z-chaos-maximalism",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-39",
+              "name": "AI Writing Assistant",
+              "url": "https://uupm.cc/demo/ai-writing-assistant",
+              "thumbnail_url": "https://uupm.cc/thumbnails/ai-writing-assistant.png",
+              "style_label": "AI-Native UI + Minimalism",
+              "style_refs": [
+                {
+                  "label": "AI-Native UI",
+                  "candidate_id": "pro-max-ai-native-ui",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Minimalism",
+                  "candidate_id": "pro-max-minimalism-and-swiss-style",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            }
+          ],
+          "design_reference": {
+            "kind": "official-example",
+            "id": "uupm-2",
+            "preview": "https://uupm.cc/thumbnails/ai-chatbot-platform.png",
+            "url": "https://uupm.cc/demo/ai-chatbot-platform",
+            "fallback_preview": "../assets/style-gallery/previews/pro-max-minimalism-and-swiss-style.jpg",
+            "fallback_url": "../assets/style-gallery/demo.html?style=pro-max-minimalism-and-swiss-style"
+          }
+        },
+        {
+          "id": "pro-max-swiss-modernism-2-0",
+          "name": "Swiss Modernism 2.0",
+          "source_skill": "ui-ux-pro-max",
+          "source_key": "swiss-modernism-2-0",
+          "source_file": "../../ui-ux-pro-max/data/styles.csv",
+          "status": "supplemental",
+          "preview_local": "../assets/style-gallery/previews/pro-max-swiss-modernism-2-0.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=pro-max-swiss-modernism-2-0",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "pro-max-swiss-modernism-2-0",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/style-gallery/previews/pro-max-swiss-modernism-2-0.jpg",
+            "url": "../assets/style-gallery/demo.html?style=pro-max-swiss-modernism-2-0"
+          }
+        },
+        {
+          "id": "guizang-swiss-grid",
+          "name": "Swiss grid",
+          "source_skill": "guizang-ppt-skill",
+          "source_key": "Design and production",
+          "source_file": "../../guizang-ppt-skill/SKILL.md",
+          "preview_local": "../assets/style-gallery/previews/guizang-swiss-grid.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=guizang-swiss-grid",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "guizang-swiss-grid",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/style-gallery/previews/guizang-swiss-grid.jpg",
+            "url": "../assets/style-gallery/demo.html?style=guizang-swiss-grid"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "direction": "HarmonyOS 鴻蒙卡片（目前方向）",
+      "members": [
+        "casper-app-harmonyos"
+      ],
+      "reason": "這是現有已套用的方向：科技藍 #007DFF、通透卡片、模組柵格，且已有完整 HTML 與 GED 標誌。若重選後仍想最少改動，可維持此項，只加強表格密度與防誤觸。",
+      "tradeoff": "來源示範是生活／控制中心大留白，先前已需另加「資料密集＋防誤觸」輔助。卡片圓角 16–20px 在千列上容易浪費垂直空間；淺灰陰影可能讓區塊糊在一起。",
+      "preview_review": "淺藍灰底、大圓角白卡、主視覺藍漸層卡、藥丸 chip、底部導覽。資訊以卡牆為主，不是表格式工作台。現有產品稿已把此語彙轉到桌面，但表格仍偏消費 App 留白。",
+      "contract_review": "tokens：accent #007DFF、canvas #F1F3F5、card radius 20px、控制 10–14px。限制：淺陰影易糊、兩欄卡牆需隨寬度重排。若選此項，表格列高與固定表頭仍須維持既有密度輔助，不回到手機殼。",
+      "attribution": [
+        {
+          "id": "casper-app-harmonyos",
+          "name": "鴻蒙 HarmonyOS / HarmonyOS",
+          "source_skill": "ui-ux-designer",
+          "source_key": "app-harmonyos",
+          "source_file": "styles/app-harmonyos/guide.md",
+          "preview_local": "../assets/previews/app-harmonyos.webp",
+          "preview_url": "https://www.casper.tw/claude-skill-design-gallery/works/app-harmonyos/index.html",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "casper-app-harmonyos",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/previews/app-harmonyos.webp",
+            "url": "https://www.casper.tw/claude-skill-design-gallery/works/app-harmonyos/index.html"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "direction": "高對比可近用企業介面",
+      "members": [
+        "pro-max-accessible-and-ethical",
+        "pro-max-inclusive-design",
+        "pro-max-soft-ui-evolution"
+      ],
+      "reason": "推送 UAT、覆蓋存檔、清除憑證都是高代價動作。此組強調大標籤、可見焦點環、鍵盤可走完、對比足夠，能降低看錯列、按錯鈕的風險。",
+      "tradeoff": "官方醫療／美容示例是行銷首頁，字級與留白偏大，直接套會讓 96 列 SIT_UAT 變長。Soft UI 陰影若過重會讓表格發霧。需在「夠清楚」與「夠密」之間取表格式折衷。",
+      "preview_review": "accessible：深藍框包住表單、大標「選擇舒服的顯示方式」、輸入與下拉間距寬、主按鈕對比高。inclusive：米黃提示條、虛線焦點框包住開關、欄位分卡。soft-ui：淺藍底、柔和雙層陰影、表面仍可讀。官方 Medical Clinic 有緊急紅與預約藍對比，可轉譯「危險 vs 一般」但不採用照片英雄區。",
+      "contract_review": "accessible：ink #122235、accent #163d66、focus 與 invalid 有定義、space 28px。inclusive：暖紙底 #f8f6ee、focus 4px 級。soft-ui：陰影較重、radius 10px。限制幾乎寫 none for a11y。本案仍要 32px 列高，焦點環不可被圖示遮住。",
+      "attribution": [
+        {
+          "id": "pro-max-accessible-and-ethical",
+          "name": "Accessible & Ethical",
+          "source_skill": "ui-ux-pro-max",
+          "source_key": "accessible-and-ethical",
+          "source_file": "../../ui-ux-pro-max/data/styles.csv",
+          "status": "active",
+          "preview_local": "../assets/style-gallery/previews/pro-max-accessible-and-ethical.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=pro-max-accessible-and-ethical",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "pro-max-accessible-and-ethical",
+          "official_demo_ids": [
+            "uupm-22",
+            "uupm-24",
+            "uupm-26"
+          ],
+          "official_examples": [
+            {
+              "id": "uupm-22",
+              "name": "Veterinary Clinic",
+              "url": "https://uupm.cc/demo/veterinary-clinic",
+              "thumbnail_url": "https://uupm.cc/thumbnails/veterinary-clinic.png",
+              "style_label": "Soft UI Evolution + Accessible & Ethical",
+              "style_refs": [
+                {
+                  "label": "Soft UI Evolution",
+                  "candidate_id": "pro-max-soft-ui-evolution",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Accessible & Ethical",
+                  "candidate_id": "pro-max-accessible-and-ethical",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-24",
+              "name": "Medical Clinic Portal",
+              "url": "https://uupm.cc/demo/medical-clinic",
+              "thumbnail_url": "https://uupm.cc/thumbnails/medical-clinic.png",
+              "style_label": "Accessible & Ethical + Minimalism",
+              "style_refs": [
+                {
+                  "label": "Accessible & Ethical",
+                  "candidate_id": "pro-max-accessible-and-ethical",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Minimalism",
+                  "candidate_id": "pro-max-minimalism-and-swiss-style",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-26",
+              "name": "Mental Health App",
+              "url": "https://uupm.cc/demo/mental-health",
+              "thumbnail_url": "https://uupm.cc/thumbnails/mental-health.png",
+              "style_label": "Neumorphism + Accessible & Ethical",
+              "style_refs": [
+                {
+                  "label": "Neumorphism",
+                  "candidate_id": "pro-max-neumorphism",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Accessible & Ethical",
+                  "candidate_id": "pro-max-accessible-and-ethical",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            }
+          ],
+          "design_reference": {
+            "kind": "official-example",
+            "id": "uupm-22",
+            "preview": "https://uupm.cc/thumbnails/veterinary-clinic.png",
+            "url": "https://uupm.cc/demo/veterinary-clinic",
+            "fallback_preview": "../assets/style-gallery/previews/pro-max-accessible-and-ethical.jpg",
+            "fallback_url": "../assets/style-gallery/demo.html?style=pro-max-accessible-and-ethical"
+          }
+        },
+        {
+          "id": "pro-max-inclusive-design",
+          "name": "Inclusive Design",
+          "source_skill": "ui-ux-pro-max",
+          "source_key": "inclusive-design",
+          "source_file": "../../ui-ux-pro-max/data/styles.csv",
+          "status": "active",
+          "preview_local": "../assets/style-gallery/previews/pro-max-inclusive-design.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=pro-max-inclusive-design",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "pro-max-inclusive-design",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/style-gallery/previews/pro-max-inclusive-design.jpg",
+            "url": "../assets/style-gallery/demo.html?style=pro-max-inclusive-design"
+          }
+        },
+        {
+          "id": "pro-max-soft-ui-evolution",
+          "name": "Soft UI Evolution",
+          "source_skill": "ui-ux-pro-max",
+          "source_key": "soft-ui-evolution",
+          "source_file": "../../ui-ux-pro-max/data/styles.csv",
+          "status": "active",
+          "preview_local": "../assets/style-gallery/previews/pro-max-soft-ui-evolution.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=pro-max-soft-ui-evolution",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "pro-max-soft-ui-evolution",
+          "official_demo_ids": [
+            "uupm-5",
+            "uupm-14",
+            "uupm-18",
+            "uupm-22",
+            "uupm-25",
+            "uupm-38"
+          ],
+          "official_examples": [
+            {
+              "id": "uupm-5",
+              "name": "Health & Wellness App",
+              "url": "https://uupm.cc/demo/health-wellness",
+              "thumbnail_url": "https://uupm.cc/thumbnails/health-wellness.png",
+              "style_label": "Neumorphism + Soft UI Evolution",
+              "style_refs": [
+                {
+                  "label": "Neumorphism",
+                  "candidate_id": "pro-max-neumorphism",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Soft UI Evolution",
+                  "candidate_id": "pro-max-soft-ui-evolution",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-14",
+              "name": "Beauty & Spa Service",
+              "url": "https://uupm.cc/demo/beauty-spa",
+              "thumbnail_url": "https://uupm.cc/thumbnails/beauty-spa.png",
+              "style_label": "Soft UI Evolution + Neumorphism",
+              "style_refs": [
+                {
+                  "label": "Soft UI Evolution",
+                  "candidate_id": "pro-max-soft-ui-evolution",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Neumorphism",
+                  "candidate_id": "pro-max-neumorphism",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-18",
+              "name": "Wedding & Events",
+              "url": "https://uupm.cc/demo/wedding-events",
+              "thumbnail_url": "https://uupm.cc/thumbnails/wedding-events.png",
+              "style_label": "Soft UI Evolution + Aurora UI",
+              "style_refs": [
+                {
+                  "label": "Soft UI Evolution",
+                  "candidate_id": "pro-max-soft-ui-evolution",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Aurora UI",
+                  "candidate_id": "pro-max-aurora-ui",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-22",
+              "name": "Veterinary Clinic",
+              "url": "https://uupm.cc/demo/veterinary-clinic",
+              "thumbnail_url": "https://uupm.cc/thumbnails/veterinary-clinic.png",
+              "style_label": "Soft UI Evolution + Accessible & Ethical",
+              "style_refs": [
+                {
+                  "label": "Soft UI Evolution",
+                  "candidate_id": "pro-max-soft-ui-evolution",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Accessible & Ethical",
+                  "candidate_id": "pro-max-accessible-and-ethical",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-25",
+              "name": "Telemedicine Platform",
+              "url": "https://uupm.cc/demo/telemedicine",
+              "thumbnail_url": "https://uupm.cc/thumbnails/telemedicine.png",
+              "style_label": "Soft UI Evolution + AI-Native UI",
+              "style_refs": [
+                {
+                  "label": "Soft UI Evolution",
+                  "candidate_id": "pro-max-soft-ui-evolution",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "AI-Native UI",
+                  "candidate_id": "pro-max-ai-native-ui",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-38",
+              "name": "Customer Support CRM",
+              "url": "https://uupm.cc/demo/customer-support-crm",
+              "thumbnail_url": "https://uupm.cc/thumbnails/customer-support-crm.png",
+              "style_label": "Soft UI Evolution + Feature-Rich Showcase",
+              "style_refs": [
+                {
+                  "label": "Soft UI Evolution",
+                  "candidate_id": "pro-max-soft-ui-evolution",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Feature-Rich Showcase",
+                  "candidate_id": "pro-max-feature-rich-showcase",
+                  "kind": "redirect",
+                  "match": "source name or declared alias"
+                }
+              ]
+            }
+          ],
+          "design_reference": {
+            "kind": "official-example",
+            "id": "uupm-5",
+            "preview": "https://uupm.cc/thumbnails/health-wellness.png",
+            "url": "https://uupm.cc/demo/health-wellness",
+            "fallback_preview": "../assets/style-gallery/previews/pro-max-soft-ui-evolution.jpg",
+            "fallback_url": "../assets/style-gallery/demo.html?style=pro-max-soft-ui-evolution"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "direction": "Material 3 語意色階",
+      "members": [
+        "casper-app-material-you",
+        "casper-design-material-3",
+        "pro-max-material-you-md3-mobile"
+      ],
+      "reason": "Tonal 色階、藥丸選取、狀態層可把「已推送／缺 UAT／DB 無腳本」做成系統化容器，不必每次自創顏色。適合設定頁與狀態徽章。",
+      "tradeoff": "來源紫／琥珀種子色與 GED 藍標衝突，必須改種子色。大圓角 28px、FAB、手機底欄不適合桌面千列表。casper-design-material-3 預覽是活動官網，不是工具。",
+      "preview_review": "app-material-you：淺紫底、tonal 推薦卡、藥丸 chip、大圓角。design-material-3：暖琥珀標題與圓形攝影，偏行銷。md3-mobile：淺紫偏好表單、膠囊主按鈕、28px 圓角。三者都偏消費，轉譯時要抽色階與狀態層，不抽卡牆。",
+      "contract_review": "You：primary #6750a4、大圓角、state layer。M3 網頁：琥珀種子、radius 28–36px。md3-mobile：accent #6750A4、radius 28px。限制：固定色碼≠動態配色；FAB 易遮底部。本案種子改 GED 藍，表格用較小圓角。",
+      "attribution": [
+        {
+          "id": "casper-app-material-you",
+          "name": "Material You / Material You",
+          "source_skill": "ui-ux-designer",
+          "source_key": "app-material-you",
+          "source_file": "styles/app-material-you/guide.md",
+          "preview_local": "../assets/previews/app-material-you.webp",
+          "preview_url": "https://www.casper.tw/claude-skill-design-gallery/works/app-material-you/index.html",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "casper-app-material-you",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/previews/app-material-you.webp",
+            "url": "https://www.casper.tw/claude-skill-design-gallery/works/app-material-you/index.html"
+          }
+        },
+        {
+          "id": "casper-design-material-3",
+          "name": "Material You / Material 3",
+          "source_skill": "ui-ux-designer",
+          "source_key": "design-material-3",
+          "source_file": "styles/design-material-3/guide.md",
+          "preview_local": "../assets/previews/design-material-3.webp",
+          "preview_url": "https://www.casper.tw/claude-skill-design-gallery/works/design-material-3/index.html",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "casper-design-material-3",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/previews/design-material-3.webp",
+            "url": "https://www.casper.tw/claude-skill-design-gallery/works/design-material-3/index.html"
+          }
+        },
+        {
+          "id": "pro-max-material-you-md3-mobile",
+          "name": "Material 3 Expressive (Mobile)",
+          "source_skill": "ui-ux-pro-max",
+          "source_key": "material-you-md3-mobile",
+          "source_file": "../../ui-ux-pro-max/data/styles.csv",
+          "status": "active",
+          "preview_local": "../assets/style-gallery/previews/pro-max-material-you-md3-mobile.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=pro-max-material-you-md3-mobile",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "pro-max-material-you-md3-mobile",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/style-gallery/previews/pro-max-material-you-md3-mobile.jpg",
+            "url": "../assets/style-gallery/demo.html?style=pro-max-material-you-md3-mobile"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "direction": "深色營運監控台",
+      "members": [
+        "pro-max-dark-mode-oled",
+        "casper-design-dark-mode",
+        "brandkit-dark-product-operator",
+        "pro-max-modern-dark-cinema-mobile"
+      ],
+      "reason": "上版常在夜間、長時間對數字。深色可降低眩光，營運／監控語彙也符合 Jenkins 狀態、警示與流程。",
+      "tradeoff": "純黑 OLED 在明亮辦公室對比刺眼；粉紅演唱會光（immersive dark）與電影紫（cinema）不適合表格。紅底缺欄在深色上需另測對比。列印／投影輸出頁仍建議淺色。",
+      "preview_review": "OLED：純黑、等寬綠字程式區塊、薄荷綠開關與主按鈕。immersive dark：近黑底、粉紅光暈與活動大標，屬展示而非工具。operator：黑褐底、琥珀 chip 與流程列。cinema：霧紫卡、低光插圖，密度低。官方 DevKit 是螢光綠行銷首頁，只取深底高對比，不取英雄區。",
+      "contract_review": "OLED：bg #000、accent #7de5ba、等寬字。dark-mode：accent #ff2e88 光暈，本案應改薄荷或琥珀。operator：accent #f4b655。cinema：accent #A5AFFA、限制含高可近用情境。表格用 #101214 表面而非純黑，紅標需加圖示＋文字。",
+      "attribution": [
+        {
+          "id": "pro-max-dark-mode-oled",
+          "name": "Dark Mode (OLED)",
+          "source_skill": "ui-ux-pro-max",
+          "source_key": "dark-mode-oled",
+          "source_file": "../../ui-ux-pro-max/data/styles.csv",
+          "status": "active",
+          "preview_local": "../assets/style-gallery/previews/pro-max-dark-mode-oled.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=pro-max-dark-mode-oled",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "pro-max-dark-mode-oled",
+          "official_demo_ids": [
+            "uupm-4",
+            "uupm-11",
+            "uupm-15",
+            "uupm-16",
+            "uupm-28",
+            "uupm-30",
+            "uupm-32",
+            "uupm-40"
+          ],
+          "official_examples": [
+            {
+              "id": "uupm-4",
+              "name": "Fintech Crypto Dashboard",
+              "url": "https://uupm.cc/demo/fintech-crypto",
+              "thumbnail_url": "https://uupm.cc/thumbnails/fintech-crypto.png",
+              "style_label": "Glassmorphism + Dark Mode (OLED)",
+              "style_refs": [
+                {
+                  "label": "Glassmorphism",
+                  "candidate_id": "pro-max-glassmorphism",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Dark Mode (OLED)",
+                  "candidate_id": "pro-max-dark-mode-oled",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-11",
+              "name": "Fitness & Gym App",
+              "url": "https://uupm.cc/demo/fitness-gym",
+              "thumbnail_url": "https://uupm.cc/thumbnails/fitness-gym.png",
+              "style_label": "Vibrant & Block-based + Dark Mode (OLED)",
+              "style_refs": [
+                {
+                  "label": "Vibrant & Block-based",
+                  "candidate_id": "pro-max-vibrant-and-block-based",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Dark Mode (OLED)",
+                  "candidate_id": "pro-max-dark-mode-oled",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-15",
+              "name": "Developer Tools",
+              "url": "https://uupm.cc/demo/developer-tools",
+              "thumbnail_url": "https://uupm.cc/thumbnails/developer-tools.png",
+              "style_label": "Dark Mode (OLED) + Minimalism",
+              "style_refs": [
+                {
+                  "label": "Dark Mode (OLED)",
+                  "candidate_id": "pro-max-dark-mode-oled",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Minimalism",
+                  "candidate_id": "pro-max-minimalism-and-swiss-style",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-16",
+              "name": "Music Streaming",
+              "url": "https://uupm.cc/demo/music-streaming",
+              "thumbnail_url": "https://uupm.cc/thumbnails/music-streaming.png",
+              "style_label": "Dark Mode (OLED) + Vibrant & Block-based",
+              "style_refs": [
+                {
+                  "label": "Dark Mode (OLED)",
+                  "candidate_id": "pro-max-dark-mode-oled",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Vibrant & Block-based",
+                  "candidate_id": "pro-max-vibrant-and-block-based",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-28",
+              "name": "Investment Platform",
+              "url": "https://uupm.cc/demo/investment-platform",
+              "thumbnail_url": "https://uupm.cc/thumbnails/investment-platform.png",
+              "style_label": "Dark Mode (OLED) + Data-Dense Dashboard",
+              "style_refs": [
+                {
+                  "label": "Dark Mode (OLED)",
+                  "candidate_id": "pro-max-dark-mode-oled",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Data-Dense Dashboard",
+                  "candidate_id": "pro-max-data-dense-dashboard",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-30",
+              "name": "Crypto Wallet",
+              "url": "https://uupm.cc/demo/crypto-wallet",
+              "thumbnail_url": "https://uupm.cc/thumbnails/crypto-wallet.png",
+              "style_label": "Glassmorphism + Dark Mode (OLED)",
+              "style_refs": [
+                {
+                  "label": "Glassmorphism",
+                  "candidate_id": "pro-max-glassmorphism",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Dark Mode (OLED)",
+                  "candidate_id": "pro-max-dark-mode-oled",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-32",
+              "name": "CEX Trading Platform",
+              "url": "https://uupm.cc/demo/cex-trading",
+              "thumbnail_url": "https://uupm.cc/thumbnails/cex-trading.png",
+              "style_label": "Dark Mode (OLED) + Data-Dense Dashboard",
+              "style_refs": [
+                {
+                  "label": "Dark Mode (OLED)",
+                  "candidate_id": "pro-max-dark-mode-oled",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Data-Dense Dashboard",
+                  "candidate_id": "pro-max-data-dense-dashboard",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            },
+            {
+              "id": "uupm-40",
+              "name": "AI Image Generator",
+              "url": "https://uupm.cc/demo/ai-image-generator",
+              "thumbnail_url": "https://uupm.cc/thumbnails/ai-image-generator.png",
+              "style_label": "Dark Mode (OLED) + Bento Box Grid",
+              "style_refs": [
+                {
+                  "label": "Dark Mode (OLED)",
+                  "candidate_id": "pro-max-dark-mode-oled",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Bento Box Grid",
+                  "candidate_id": "pro-max-bento-box-grid",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            }
+          ],
+          "design_reference": {
+            "kind": "official-example",
+            "id": "uupm-4",
+            "preview": "https://uupm.cc/thumbnails/fintech-crypto.png",
+            "url": "https://uupm.cc/demo/fintech-crypto",
+            "fallback_preview": "../assets/style-gallery/previews/pro-max-dark-mode-oled.jpg",
+            "fallback_url": "../assets/style-gallery/demo.html?style=pro-max-dark-mode-oled"
+          }
+        },
+        {
+          "id": "casper-design-dark-mode",
+          "name": "沉浸暗黑 / Immersive Dark",
+          "source_skill": "ui-ux-designer",
+          "source_key": "design-dark-mode",
+          "source_file": "styles/design-dark-mode/guide.md",
+          "preview_local": "../assets/previews/design-dark-mode.webp",
+          "preview_url": "https://www.casper.tw/claude-skill-design-gallery/works/design-dark-mode/index.html",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "casper-design-dark-mode",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/previews/design-dark-mode.webp",
+            "url": "https://www.casper.tw/claude-skill-design-gallery/works/design-dark-mode/index.html"
+          }
+        },
+        {
+          "id": "brandkit-dark-product-operator",
+          "name": "Dark Product / Operator",
+          "source_skill": "brandkit",
+          "source_key": "Dark Product / Operator",
+          "source_file": "../../brandkit/SKILL.md",
+          "preview_local": "../assets/style-gallery/previews/brandkit-dark-product-operator.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=brandkit-dark-product-operator",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "brandkit-dark-product-operator",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/style-gallery/previews/brandkit-dark-product-operator.jpg",
+            "url": "../assets/style-gallery/demo.html?style=brandkit-dark-product-operator"
+          }
+        },
+        {
+          "id": "pro-max-modern-dark-cinema-mobile",
+          "name": "Modern Dark (Cinema Mobile)",
+          "source_skill": "ui-ux-pro-max",
+          "source_key": "modern-dark-cinema-mobile",
+          "source_file": "../../ui-ux-pro-max/data/styles.csv",
+          "status": "supplemental",
+          "preview_local": "../assets/style-gallery/previews/pro-max-modern-dark-cinema-mobile.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=pro-max-modern-dark-cinema-mobile",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "pro-max-modern-dark-cinema-mobile",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/style-gallery/previews/pro-max-modern-dark-cinema-mobile.jpg",
+            "url": "../assets/style-gallery/demo.html?style=pro-max-modern-dark-cinema-mobile"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 10,
+      "direction": "終端資料台",
+      "members": [
+        "casper-design-ascii-terminal",
+        "taste-app-data-terminal",
+        "brandkit-dark-developer-builder"
+      ],
+      "reason": "等寬數字、格線、狀態列符合版號／job 名稱掃讀，也接近工程人員日常。taste 資料終端已有凹入卡與列清單，比純 ASCII 藝術更可當產品。",
+      "tradeoff": "CRT 掃描、磷光綠、閃爍游標會妨礙中文與無障礙。中文雙寬會打壞 box-drawing。不應把命令列偽裝成可執行功能。維護者若非工程背景可能覺得冷。",
+      "preview_review": "ascii-terminal：黑底磷綠、等寬表、系統提示與區塊框線，活動文案仍可掃讀。data-terminal：深凹卡、藍長條圖、底線選取、列對齊。builder：微網格、青藍主按鈕、等寬偏好表單。三者都是深色資料，不是霓虹 HUD。",
+      "contract_review": "ascii：綠 #33ff66、琥珀 #ffaa00、零圓角、Plex Mono；限制含中文雙寬與減動。data-terminal：accent #4a8ad6、1px 底線選取。builder：accent #74dce2、等寬。本案可用等寬於版號欄，介面標籤仍用正黑體。",
+      "attribution": [
+        {
+          "id": "casper-design-ascii-terminal",
+          "name": "ASCII 終端機 / ASCII Terminal",
+          "source_skill": "ui-ux-designer",
+          "source_key": "design-ascii-terminal",
+          "source_file": "styles/design-ascii-terminal/guide.md",
+          "preview_local": "../assets/previews/design-ascii-terminal.webp",
+          "preview_url": "https://www.casper.tw/claude-skill-design-gallery/works/design-ascii-terminal/index.html",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "casper-design-ascii-terminal",
+          "official_demo_ids": [
+            "unslop-official-unslop-hero-after"
+          ],
+          "official_examples": [
+            {
+              "id": "unslop-official-unslop-hero-after",
+              "name": "Ember 發票主視覺",
+              "url": "https://github.com/heydamir/unslop/blob/620163eedb3529d9cd23a3994ed8d287d06f760d/skills/unslop/references/refs/unslop-hero-after.webp",
+              "thumbnail_url": "../../unslop/references/refs/unslop-hero-after.webp",
+              "style_label": "字元紙飛機與產品畫面",
+              "style_refs": [
+                {
+                  "candidate_id": "unslop-craft-method",
+                  "label": "字元紙飛機與產品畫面"
+                },
+                {
+                  "candidate_id": "casper-design-ascii-terminal",
+                  "label": "字元紙飛機與產品畫面"
+                }
+              ],
+              "availability": "bundled-official",
+              "author": "Damir Sokolovsky (@heydamir)",
+              "license": "CC-BY-4.0"
+            }
+          ],
+          "design_reference": {
+            "kind": "official-example",
+            "id": "unslop-official-unslop-hero-after",
+            "preview": "../../unslop/references/refs/unslop-hero-after.webp",
+            "url": "https://github.com/heydamir/unslop/blob/620163eedb3529d9cd23a3994ed8d287d06f760d/skills/unslop/references/refs/unslop-hero-after.webp",
+            "fallback_preview": "../assets/previews/design-ascii-terminal.webp",
+            "fallback_url": "https://www.casper.tw/claude-skill-design-gallery/works/design-ascii-terminal/index.html"
+          }
+        },
+        {
+          "id": "taste-app-data-terminal",
+          "name": "資料終端 / Data terminal",
+          "source_skill": "taste-skill",
+          "source_key": "data-terminal",
+          "source_file": "../../taste-skill/library/app.json",
+          "preview_local": "../assets/style-gallery/previews/taste-app-data-terminal.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=taste-app-data-terminal",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "taste-app-data-terminal",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/style-gallery/previews/taste-app-data-terminal.jpg",
+            "url": "../assets/style-gallery/demo.html?style=taste-app-data-terminal"
+          }
+        },
+        {
+          "id": "brandkit-dark-developer-builder",
+          "name": "Dark Developer / Builder",
+          "source_skill": "brandkit",
+          "source_key": "Dark Developer / Builder",
+          "source_file": "../../brandkit/SKILL.md",
+          "preview_local": "../assets/style-gallery/previews/brandkit-dark-developer-builder.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=brandkit-dark-developer-builder",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "brandkit-dark-developer-builder",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/style-gallery/previews/brandkit-dark-developer-builder.jpg",
+            "url": "../assets/style-gallery/demo.html?style=brandkit-dark-developer-builder"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 11,
+      "direction": "Apple 原生清單與分組",
+      "members": [
+        "casper-app-ios-hig",
+        "pro-max-apple-native-experience"
+      ],
+      "reason": "分組清單、大標題、系統藍，對設定、憑證、確認對話很熟悉。環境表左側清單也可做成內縮群組。",
+      "tradeoff": "HIG 預覽是音樂 App，大封面不利千列。Liquid Glass 合約明示不適合密集閱讀層，故不併入。Windows 上過度 iOS 化會像套殼。不做手機底部 Tab。",
+      "preview_review": "ios-hig：淺灰 grouped 底、白卡、大標題、系統藍連結、細分隔。apple-native：左說明右表單、淺灰底、16px 圓角、藍主按鈕與開關，已是桌面偏好視窗。",
+      "contract_review": "HIG：#007AFF、grouped #F2F2F7、卡片 10px。apple-native：accent #075EB5、radius 16px、限制寫明不預設玻璃模糊。本案設定與對話用分組清單；三張主表仍用真正表格，不用 iOS 列表列高。",
+      "attribution": [
+        {
+          "id": "casper-app-ios-hig",
+          "name": "iOS 淺色 HIG / iOS HIG",
+          "source_skill": "ui-ux-designer",
+          "source_key": "app-ios-hig",
+          "source_file": "styles/app-ios-hig/guide.md",
+          "preview_local": "../assets/previews/app-ios-hig.webp",
+          "preview_url": "https://www.casper.tw/claude-skill-design-gallery/works/app-ios-hig/index.html",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "casper-app-ios-hig",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/previews/app-ios-hig.webp",
+            "url": "https://www.casper.tw/claude-skill-design-gallery/works/app-ios-hig/index.html"
+          }
+        },
+        {
+          "id": "pro-max-apple-native-experience",
+          "name": "Apple Native Experience",
+          "source_skill": "ui-ux-pro-max",
+          "source_key": "apple-native-experience",
+          "source_file": "../../ui-ux-pro-max/data/styles.csv",
+          "status": "active",
+          "preview_local": "../assets/style-gallery/previews/pro-max-apple-native-experience.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=pro-max-apple-native-experience",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "pro-max-apple-native-experience",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/style-gallery/previews/pro-max-apple-native-experience.jpg",
+            "url": "../assets/style-gallery/demo.html?style=pro-max-apple-native-experience"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 12,
+      "direction": "平面色塊系統 UI",
+      "members": [
+        "pro-max-flat-design",
+        "pro-max-flat-design-mobile-touch-first"
+      ],
+      "reason": "無陰影、色塊狀態、快速載入，後期維護最低：少材質、少動效、少瀏覽器模糊。狀態列可用淡綠／淡藍底表達已處理，不必靠光澤。",
+      "tradeoff": "過平會讓「可點／不可點」變弱，危險按鈕要靠尺寸與文案補。官方 DataPulse 是漸層行銷儀表，不採用其紫漸層英雄區。",
+      "preview_review": "flat-design：淡藍頁首、綠底已完成列、直角小圓角 3px、實心藍按鈕。flat-mobile：色塊頁首與表單區、無陰影、立即按下回饋。兩者都清楚，密度中等。",
+      "contract_review": "flat：accent #1d63a7、radius 3px、無陰影、selected 有定義。mobile：radius 12px、pressed scale。限制：不適合要奢華深度的產品。本案可用色塊標狀態，焦點框仍要 3px。",
+      "attribution": [
+        {
+          "id": "pro-max-flat-design",
+          "name": "Flat Design",
+          "source_skill": "ui-ux-pro-max",
+          "source_key": "flat-design",
+          "source_file": "../../ui-ux-pro-max/data/styles.csv",
+          "status": "active",
+          "preview_local": "../assets/style-gallery/previews/pro-max-flat-design.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=pro-max-flat-design",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "pro-max-flat-design",
+          "official_demo_ids": [
+            "uupm-1"
+          ],
+          "official_examples": [
+            {
+              "id": "uupm-1",
+              "name": "SaaS Analytics Dashboard",
+              "url": "https://uupm.cc/demo/saas-analytics-dashboard",
+              "thumbnail_url": "https://uupm.cc/thumbnails/saas-analytics-dashboard.png",
+              "style_label": "Glassmorphism + Flat Design",
+              "style_refs": [
+                {
+                  "label": "Glassmorphism",
+                  "candidate_id": "pro-max-glassmorphism",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                },
+                {
+                  "label": "Flat Design",
+                  "candidate_id": "pro-max-flat-design",
+                  "kind": "visual",
+                  "match": "source name or declared alias"
+                }
+              ]
+            }
+          ],
+          "design_reference": {
+            "kind": "official-example",
+            "id": "uupm-1",
+            "preview": "https://uupm.cc/thumbnails/saas-analytics-dashboard.png",
+            "url": "https://uupm.cc/demo/saas-analytics-dashboard",
+            "fallback_preview": "../assets/style-gallery/previews/pro-max-flat-design.jpg",
+            "fallback_url": "../assets/style-gallery/demo.html?style=pro-max-flat-design"
+          }
+        },
+        {
+          "id": "pro-max-flat-design-mobile-touch-first",
+          "name": "Flat Design Mobile (Touch-First)",
+          "source_skill": "ui-ux-pro-max",
+          "source_key": "flat-design-mobile-touch-first",
+          "source_file": "../../ui-ux-pro-max/data/styles.csv",
+          "status": "supplemental",
+          "preview_local": "../assets/style-gallery/previews/pro-max-flat-design-mobile-touch-first.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=pro-max-flat-design-mobile-touch-first",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "pro-max-flat-design-mobile-touch-first",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/style-gallery/previews/pro-max-flat-design-mobile-touch-first.jpg",
+            "url": "../assets/style-gallery/demo.html?style=pro-max-flat-design-mobile-touch-first"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 13,
+      "direction": "企業 SaaS 靛青工作台",
+      "members": [
+        "pro-max-enterprise-saas-mobile",
+        "pro-max-saas-mobile-high-tech-boutique"
+      ],
+      "reason": "B2B 後台常見的靛青／電藍、膠囊 CTA、摘要卡，能讓工具看起來像正式內部系統，也方便做狀態徽章。",
+      "tradeoff": "兩個來源都是手機直式，大圓角與底部滿寬 CTA 不適合 1440 桌面表。boutique 還用襯線標題，表格會顯華麗。電藍可能與 GED 標衝突，需統一。",
+      "preview_review": "enterprise-saas：淺紫底、紫主按鈕、清單卡、進度條。boutique：電藍數字卡、線圖、膠囊主按鈕。都是摘要導向，不是編輯表。",
+      "contract_review": "enterprise：accent #4F46C9、radius 16px、紫陰影。boutique：accent #0052D4、襯線 display。限制：娛樂／Gen Z 不宜。本案轉譯到桌面要改橫向工具列，去掉 FAB。",
+      "attribution": [
+        {
+          "id": "pro-max-enterprise-saas-mobile",
+          "name": "Enterprise SaaS (Mobile)",
+          "source_skill": "ui-ux-pro-max",
+          "source_key": "enterprise-saas-mobile",
+          "source_file": "../../ui-ux-pro-max/data/styles.csv",
+          "status": "supplemental",
+          "preview_local": "../assets/style-gallery/previews/pro-max-enterprise-saas-mobile.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=pro-max-enterprise-saas-mobile",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "pro-max-enterprise-saas-mobile",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/style-gallery/previews/pro-max-enterprise-saas-mobile.jpg",
+            "url": "../assets/style-gallery/demo.html?style=pro-max-enterprise-saas-mobile"
+          }
+        },
+        {
+          "id": "pro-max-saas-mobile-high-tech-boutique",
+          "name": "SaaS Mobile (High-Tech Boutique)",
+          "source_skill": "ui-ux-pro-max",
+          "source_key": "saas-mobile-high-tech-boutique",
+          "source_file": "../../ui-ux-pro-max/data/styles.csv",
+          "status": "supplemental",
+          "preview_local": "../assets/style-gallery/previews/pro-max-saas-mobile-high-tech-boutique.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=pro-max-saas-mobile-high-tech-boutique",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "pro-max-saas-mobile-high-tech-boutique",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/style-gallery/previews/pro-max-saas-mobile-high-tech-boutique.jpg",
+            "url": "../assets/style-gallery/demo.html?style=pro-max-saas-mobile-high-tech-boutique"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 14,
+      "direction": "編輯合規與文件工作",
+      "members": [
+        "brandkit-light-editorial-compliance",
+        "casper-design-editorial",
+        "taste-editorial-report",
+        "guizang-editorial-magazine",
+        "shotcraft-ink-press"
+      ],
+      "reason": "最終產出是給人讀的 Jira／審批文字。紙色、印章、欄網與襯線標題能讓輸出預覽像正式文件，也呼應合規與變更紀錄。",
+      "tradeoff": "雜誌大圖與年刊留白會犧牲表格密度。主工作區（三張表）仍需網格式，文件語彙留給輸出頁與審批訊息。襯線標題在 32px 列上易糊。",
+      "preview_review": "compliance：象牙紙、頂部細紅線、深藍標題、印章式 chip。casper editorial：雜誌跨頁、襯線大標、圖片說明。taste printed annual：全幅建築圖＋襯線。guizang editorial：頂線、書本照片、黑主按鈕。ink-press：紙色、琥珀重點、細邊框筆記。",
+      "contract_review": "compliance：bg #dcd8ce、surface #f3efe3、serif display、radius 0。其餘編輯來源同樣紙色／襯線／細線。ink-press 琥珀可作次強調，不取代錯誤紅。主表用無襯線。",
+      "attribution": [
+        {
+          "id": "brandkit-light-editorial-compliance",
+          "name": "Light Editorial / Compliance",
+          "source_skill": "brandkit",
+          "source_key": "Light Editorial / Compliance",
+          "source_file": "../../brandkit/SKILL.md",
+          "preview_local": "../assets/style-gallery/previews/brandkit-light-editorial-compliance.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=brandkit-light-editorial-compliance",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "brandkit-light-editorial-compliance",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/style-gallery/previews/brandkit-light-editorial-compliance.jpg",
+            "url": "../assets/style-gallery/demo.html?style=brandkit-light-editorial-compliance"
+          }
+        },
+        {
+          "id": "casper-design-editorial",
+          "name": "雜誌排版 / Editorial Magazine",
+          "source_skill": "ui-ux-designer",
+          "source_key": "design-editorial",
+          "source_file": "styles/design-editorial/guide.md",
+          "preview_local": "../assets/previews/design-editorial.webp",
+          "preview_url": "https://www.casper.tw/claude-skill-design-gallery/works/design-editorial/index.html",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "casper-design-editorial",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/previews/design-editorial.webp",
+            "url": "https://www.casper.tw/claude-skill-design-gallery/works/design-editorial/index.html"
+          }
+        },
+        {
+          "id": "taste-editorial-report",
+          "name": "The printed annual",
+          "source_skill": "taste-skill",
+          "source_key": "editorial-report",
+          "source_file": "../../taste-skill/library/directions.json",
+          "preview_local": "../assets/style-gallery/previews/taste-editorial-report.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=taste-editorial-report",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "taste-editorial-report",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/style-gallery/previews/taste-editorial-report.jpg",
+            "url": "../assets/style-gallery/demo.html?style=taste-editorial-report"
+          }
+        },
+        {
+          "id": "guizang-editorial-magazine",
+          "name": "editorial magazine",
+          "source_skill": "guizang-ppt-skill",
+          "source_key": "Design and production",
+          "source_file": "../../guizang-ppt-skill/SKILL.md",
+          "preview_local": "../assets/style-gallery/previews/guizang-editorial-magazine.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=guizang-editorial-magazine",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "guizang-editorial-magazine",
+          "official_demo_ids": [
+            "unslop-official-beacon-engraving"
+          ],
+          "official_examples": [
+            {
+              "id": "unslop-official-beacon-engraving",
+              "name": "Beacon 雕版示例",
+              "url": "https://github.com/heydamir/unslop/blob/620163eedb3529d9cd23a3994ed8d287d06f760d/skills/unslop/references/refs/beacon-engraving.webp",
+              "thumbnail_url": "../../unslop/references/refs/beacon-engraving.webp",
+              "style_label": "單色印刷與留白",
+              "style_refs": [
+                {
+                  "candidate_id": "guizang-editorial-magazine",
+                  "label": "單色印刷與留白"
+                }
+              ],
+              "availability": "bundled-official",
+              "author": "Damir Sokolovsky (@heydamir)",
+              "license": "CC-BY-4.0"
+            }
+          ],
+          "design_reference": {
+            "kind": "official-example",
+            "id": "unslop-official-beacon-engraving",
+            "preview": "../../unslop/references/refs/beacon-engraving.webp",
+            "url": "https://github.com/heydamir/unslop/blob/620163eedb3529d9cd23a3994ed8d287d06f760d/skills/unslop/references/refs/beacon-engraving.webp",
+            "fallback_preview": "../assets/style-gallery/previews/guizang-editorial-magazine.jpg",
+            "fallback_url": "../assets/style-gallery/demo.html?style=guizang-editorial-magazine"
+          }
+        },
+        {
+          "id": "shotcraft-ink-press",
+          "name": "紙墨琥珀 / Ink Press",
+          "source_skill": "video-shotcraft",
+          "source_key": "ink-press",
+          "source_file": "../../video-shotcraft/template/TEMPLATE.md",
+          "preview_local": "../assets/style-gallery/previews/shotcraft-ink-press.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=shotcraft-ink-press",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "shotcraft-ink-press",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/style-gallery/previews/shotcraft-ink-press.jpg",
+            "url": "../assets/style-gallery/demo.html?style=shotcraft-ink-press"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 15,
+      "direction": "北歐安靜工作台",
+      "members": [
+        "casper-design-scandinavian",
+        "taste-quiet-instrument"
+      ],
+      "reason": "低彩度、木材／森林綠、少裝飾，可讓長時間對表較不疲勞，也與「單一維護者、低維護」策略一致。quiet-instrument 的窄欄表單適合設定與確認。",
+      "tradeoff": "Casper 預覽是自然活動官網大留白，直接套會讓環境表過疏。綠主色與 GED 藍需二選一當強調，避免兩套品牌色互搶。",
+      "preview_review": "scandinavian：米白、森林綠膠囊、自然光攝影、寬鬆標題。quiet-instrument：窄單欄、綠主按鈕、精準表單、幾乎無裝飾。後者更接近工具。",
+      "contract_review": "scandinavian：亞麻／森林綠／海藍、中等圓角。quiet-instrument：綠開關與主按鈕、少字級。本案若選此項，表格用米白表面與深綠 CTA，錯誤狀態另用琥珀／紅，不靠風景圖。",
+      "attribution": [
+        {
+          "id": "casper-design-scandinavian",
+          "name": "北歐極簡 / Scandinavian",
+          "source_skill": "ui-ux-designer",
+          "source_key": "design-scandinavian",
+          "source_file": "styles/design-scandinavian/guide.md",
+          "preview_local": "../assets/previews/design-scandinavian.webp",
+          "preview_url": "https://www.casper.tw/claude-skill-design-gallery/works/design-scandinavian/index.html",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "casper-design-scandinavian",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/previews/design-scandinavian.webp",
+            "url": "https://www.casper.tw/claude-skill-design-gallery/works/design-scandinavian/index.html"
+          }
+        },
+        {
+          "id": "taste-quiet-instrument",
+          "name": "The quiet instrument",
+          "source_skill": "taste-skill",
+          "source_key": "quiet-instrument",
+          "source_file": "../../taste-skill/library/directions.json",
+          "preview_local": "../assets/style-gallery/previews/taste-quiet-instrument.jpg",
+          "preview_html": "../assets/style-gallery/demo.html?style=taste-quiet-instrument",
+          "frontend_contract_file": "frontend-style-contracts.json",
+          "frontend_contract_id": "taste-quiet-instrument",
+          "official_demo_ids": [],
+          "design_reference": {
+            "kind": "local-preview",
+            "preview": "../assets/style-gallery/previews/taste-quiet-instrument.jpg",
+            "url": "../assets/style-gallery/demo.html?style=taste-quiet-instrument"
+          }
+        }
+      ]
+    }
+  ],
+  "menu_counts": {
+    "entrypoint_requested": 15,
+    "verified_options": 15,
+    "options_with_preview": 15
+  },
+  "shortfall": null,
+  "validation_scope": "Structure and local files checked; ranking, visual review and semantic deduplication require designer judgment."
+}

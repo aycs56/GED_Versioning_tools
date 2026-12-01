@@ -50,7 +50,7 @@
 | 需求整合提示已確認 | 已確認 v0.1；D4~D9 已由使用者回覆；v0.3 尚待 U3b／U8／U10／U11／U12 |
 | CEO 報告 | `usable`（v1.0） |
 | User Story／條件式需求 | 已撰寫（本輪） |
-| 設計基線 | **尚無**：需先做 UI/UX Top 5 風格選擇、HTML 設計、使用者確認 → 工程尚不得開始 UI 實作 |
+| 設計基線 | HTML v1.1 Glassmorphism（雜湊 `DA4F833B8E0AC572`）`awaiting-user-confirmation`；確認前不得實作產品 UI |
 | 真實黃金樣本 | **已有 2 份**（TRM-42634、TRM-43491）：本機 `參考文件/golden/`（被 git 忽略，入庫前須去識別化）；比對規則待 U10 |
 | Jenkins 參數 | 已知 `BUILD_NUMBER`、`LIST_FILE`；驗證／crumb／多腳本格式待 U3b |
 | Lark 應用資料 | **尚無**（U8） |
@@ -109,7 +109,8 @@
 | U8 | 誰建立 Lark 自建應用（App ID／Secret、redirect 白名單）、資安是否許可、同名檔案預設另存新檔 | Lark 保存 |
 | U10 | 黃金樣本比對採「統一換行、移除重複空白行」，並修正 `U1` 前置空格 | 輸出驗收 |
 | U11 | 有版號但未推 UAT 的列（如 LGS Patch DB）：已依 D21 移除「本次不上版」勾選，保留警示與輸出阻擋 | SIT_UAT 與輸出 |
-| U12 | Jira 描述欄字元上限（預設 32,767）與是否接受依環境分別複製 | 輸出長度 || UI | UI/UX 風格 Top 5 選擇 | UI 設計 |
+| U12 | Jira 描述欄字元上限（預設 32,767）與是否接受依環境分別複製 | 輸出長度 |
+| UI | 確認設計稿 v1.1 Glassmorphism 畫面 | 確認前不得實作產品 UI |
 
 ## 9. 紀錄
 
@@ -131,3 +132,5 @@
 | 2026-11-23 | 設計稿 v0.11：D33；待使用者視覺確認。 |
 | 2026-11-23 | 使用者選定 HarmonyOS（casper-app-harmonyos）；已 export 參考並重做設計稿 v1.0；待視覺確認。 |
 | 2026-11-23 | 使用者確認設計；SIT_UAT「再次推送…」改為 .btn.republish 藍框淺藍底。設計狀態 confirmed。 |
+| 2026-12-01 | 使用者要求風格重選。沿用 CEO 報告 v1.0。已產出全來源 Top 15（`style-selection.json`／`style-selection-checked.json`，15／15 通過）。 |
+| 2026-12-01 | 使用者選定 Glassmorphism＋官方示例 DataPulse。設計稿 v1.1 已重繪，待視覺確認。 |

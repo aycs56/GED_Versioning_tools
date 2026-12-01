@@ -2,12 +2,12 @@
 
 | 項目 | 內容 |
 | --- | --- |
-| 設計檔 | [`release-tool-design.html`](release-tool-design.html)（單一檔案，無外部資源，可直接用瀏覽器開啟） |
-| 版本 | v1.0（內容雜湊 SHA-256 前 16 碼：`792D94C120F54D6C`，若之後修改此檔，需重新計算並記錄）。v1.0 變更：改採 HarmonyOS 視覺；功能維持。v0.11 變更：D33（標題列檔名可編輯）。v0.10 變更：D32（UAT No. 可手動輸入＋SIT 有值時空缺標紅）。v0.9 變更：D28～D30 紅標與來源 Jira；D31 模板清單「開啟資料夾」。v0.7 變更：三個資料表格欄寬可拖曳自訂、雙擊還原（D27）。v0.6 變更：ReleaseTRM「複製為 Jira 格式」（D25）、模板清單、儲存可覆蓋或另存（D26）。v0.5 變更：DB 類列沒有腳本時警示（D23）；「上版日期」改為核取方塊「此次需上版」，預設勾選（D24）。v0.4 變更：勾選的環境可編輯該環境要上的腳本文字，只上一部分（D22）。v0.3 變更：移除 SIT_UAT「不退版」「本次不上版」欄，環境表每列新增「支援退版」，腳本環境選項改為只列環境表有對應機器的 Farm（D20、D21）。v0.2 變更：ReleaseTRM 預設模板與貼上取代整區（D18）、腳本依 Farm 勾選環境（D17）、SIT_UAT 96 列與 36 個環境表 1,001 列改用指定 Sheet 的真實內容（D19，主機網址已遮罩、不含帳密） |
-| 風格 | Fluent 2 主風格；表格區資料密集、推送區防誤觸（見 `../ui-ux-spec.md`） |
+| 設計檔 | [`release-tool-design.html`](release-tool-design.html)（單一檔案，可直接用瀏覽器開啟；GED 標誌為相對路徑 `assets/ged-mark.svg`） |
+| 版本 | **v1.1**（內容雜湊 SHA-256 前 16 碼：`DA4F833B8E0AC572`，若之後修改此檔，需重新計算並記錄）。v1.1 變更：視覺改為 Glassmorphism（官方示例 DataPulse）；功能、畫面 ID、需求錨點維持 v1.0。v1.0 變更：HarmonyOS 視覺（雜湊 `792D94C120F54D6C`，已由本次取代）。v0.11 變更：D33（標題列檔名可編輯）。v0.10 變更：D32（UAT No. 可手動輸入＋SIT 有值時空缺標紅）。v0.9 變更：D28～D30 紅標與來源 Jira；D31 模板清單「開啟資料夾」。v0.7 變更：三個資料表格欄寬可拖曳自訂、雙擊還原（D27）。v0.6 變更：ReleaseTRM「複製為 Jira 格式」（D25）、模板清單、儲存可覆蓋或另存（D26）。v0.5 變更：DB 類列沒有腳本時警示（D23）；「上版日期」改為核取方塊「此次需上版」，預設勾選（D24）。v0.4 變更：勾選的環境可編輯該環境要上的腳本文字，只上一部分（D22）。v0.3 變更：移除 SIT_UAT「不退版」「本次不上版」欄，環境表每列新增「支援退版」，腳本環境選項改為只列環境表有對應機器的 Farm（D20、D21）。v0.2 變更：ReleaseTRM 預設模板與貼上取代整區（D18）、腳本依 Farm 勾選環境（D17）、SIT_UAT 96 列與 36 個環境表 1,001 列改用指定 Sheet 的真實內容（D19，主機網址已遮罩、不含帳密） |
+| 風格 | Glassmorphism（`pro-max-glassmorphism`）＋ DataPulse 極光底；表格區資料密集、推送區防誤觸（見 `../ui-ux-spec.md`） |
 | 需求版本 | `request-prompt.md` v1.3、`functional-requirements.md` v0.2、`user-stories.md` |
-| 狀態 | **`awaiting-user-confirmation`**（PM 覆蓋檢查已完成，見下方；使用者尚未確認視覺版本） |
-| 渲染環境 | Microsoft Edge（Chromium）1440×900；畫面截圖在 `screenshots/` |
+| 狀態 | **`awaiting-user-confirmation`**（v1.1 視覺重繪；PM 功能覆蓋沿用下方對照表，見第 3 節補充） |
+| 渲染環境 | Microsoft Edge（Chromium）1440×900；v1.1 截圖檔名以 `v11-` 開頭，放在 `screenshots/`。舊檔為 v1.0／更早歷史證據 |
 | 目標框架 | 純 HTML／CSS／TypeScript（本機服務＋瀏覽器介面）；設計稿以 vanilla JS 模擬行為 |
 
 ## 1. 如何檢視
@@ -33,6 +33,14 @@
 ## 3. PM 需求覆蓋檢查
 
 檢查者：PM 角色（此流程由 AI 團隊代行，**請使用者以自己的眼光再檢視**）。檢查對象：目前的 User Stories 與條件式需求。
+
+| 項目 | 內容 |
+| --- | --- |
+| v1.1 覆核日期 | 2026-12-01 |
+| HTML 雜湊 | `DA4F833B8E0AC572` |
+| 範圍 | 視覺重繪（Glassmorphism）；功能／流程／狀態／錨點與 v1.0 相同 |
+| 結果 | **passed**（功能覆蓋不因換皮失效；新增 KPI 摘要卡只反映既有統計，不新增需求） |
+| 視覺 | 待使用者確認本版本畫面 |
 
 | 功能／User Story | 預期結果與必要狀態 | 設計稿畫面／控制項 | 覆蓋／差異 | 後續 |
 | --- | --- | --- | --- | --- |
@@ -79,18 +87,38 @@
 
 | 項目 | 結果 |
 | --- | --- |
-| 主要文字 `#201F1E` 對白底 | 約 16:1 |
-| 次要文字 `#605E5C` 對白底 | 約 6:1 |
-| 弱化文字 `#6F6D6B` 對白底、灰底 | 約 5:1、約 4.6:1 |
-| Accent `#0067C0` 對白底 | 約 5.3:1 |
-| 狀態徽章（成功／警告／錯誤／資訊） | 皆為深色字配淺色底，約 5~8:1；同時有圖示與文字 |
+| 主要文字 `#0B1220` 對白底／實色表格 | 約 17:1 |
+| 次要文字 `#3D4A5C` 對白底 | 約 8.4:1 |
+| 弱化文字 `#6B7789` 對白底 | 約 4.7:1 |
+| 實心主按鈕字 `#fff` 對 `#0058C7` | 約 6.5:1（不用過亮 `#0080FF` 當實心底） |
+| CTA 綠字 `#15803D` 對淺綠底 `#DCFCE7` | 約 4.6:1 |
+| 錯誤 `#B91C1C` 對 `#FEE2E2` | 約 5.5:1 |
+| 狀態徽章（成功／警告／錯誤／資訊） | 皆為深色字配淺色底；同時有圖示與文字 |
 | 輸出預覽 `#E8E8E8` 對 `#1F1F1F` | 約 13:1 |
-| 焦點框 | 3px accent 外框＋2px 白色內隔，所有可操作元件可見 |
+| 焦點框 | 3px `#0058C7` 外框＋2px 白色內隔 |
 | 減少動態 | `prefers-reduced-motion` 時關閉全部過場 |
+| 降低透明度 | `prefers-reduced-transparency` 與不支援 backdrop-filter 時改實色白底 |
 
 以上為依色值計算，尚未使用輔助工具逐像素量測；實作後 QA 會以實際渲染複核。
 
 ## 5. 截圖
+
+v1.1（Glassmorphism，1440×900，Edge）：
+
+| 畫面 | 檔案 |
+| --- | --- |
+| S01／S02 殼層 | `screenshots/v11-S01-S02-shell.png` |
+| S02 ReleaseTRM（貼上範例後） | `screenshots/v11-S02-releasetrm.png` |
+| S03 SIT_UAT | `screenshots/v11-S03-sit-uat.png`、`screenshots/v11-S03-sit-uat-this-release.png` |
+| S09 推送確認 | `screenshots/v11-S09-push-confirm.png` |
+| S04 環境表 | `screenshots/v11-S04-env-tables.png` |
+| S05 輸出 | `screenshots/v11-S05-output.png` |
+| S06 設定 | `screenshots/v11-S06-settings.png` |
+| S08 儲存 | `screenshots/v11-S08-save.png` |
+| S10 畫面流程 | `screenshots/v11-S10-flow.png` |
+| S12 模板 | `screenshots/v11-S12-templates.png` |
+
+以下為 v1.0 及更早的歷史截圖（HarmonyOS／Fluent），不再作為 v1.1 比對基線：
 
 | 畫面 | 檔案 |
 | --- | --- |
@@ -129,6 +157,6 @@
 
 | 項目 | 內容 |
 | --- | --- |
-| 確認狀態 | **已確認** |
-| 確認訊息／日期 | 使用者回覆「確認設計」（2026-11-23）；同則要求調整 SIT_UAT「再次推送…」配色，已改為藍框＋淺藍底（.btn.republish） |
-| 確認版本雜湊 | 044409ED4F06FE9C |
+| 確認狀態 | **等待確認 v1.1**（v1.0 HarmonyOS 曾於 2026-11-23 確認，已由本次風格重選取代） |
+| 確認訊息／日期 | 待使用者確認本則 Glassmorphism 畫面 |
+| 確認版本雜湊 | （確認後填入 `DA4F833B8E0AC572`） |

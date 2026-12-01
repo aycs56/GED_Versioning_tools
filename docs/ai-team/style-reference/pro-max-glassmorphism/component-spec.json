@@ -1,0 +1,28 @@
+{
+  "id": "pro-max-glassmorphism",
+  "family": "settings",
+  "title": "讓工作區更順手",
+  "eyebrow": "工作區偏好",
+  "description": "調整顯示方式，預覽設定的變化。",
+  "signature": [
+    "帶冷暖色光的磨砂玻璃外層",
+    "高透明度正文底確保可讀",
+    "浮起的表單分組與亮邊"
+  ],
+  "tokens": {
+    "bg": "#162b48",
+    "surface": "#f3f7fd",
+    "ink": "#142841",
+    "muted": "#43566c",
+    "accent": "#234faa",
+    "onAccent": "#ffffff",
+    "line": "#8ba1bc",
+    "radius": "22px",
+    "shadow": "0 24px 70px #07122566",
+    "display": "\"Segoe UI\",\"Microsoft JhengHei\",sans-serif",
+    "body": "\"Segoe UI\",\"Microsoft JhengHei\",sans-serif",
+    "space": "28px"
+  },
+  "css": ".demo{background:radial-gradient(ellipse at 12% 15%,#4a769d 0,transparent 48%),radial-gradient(ellipse at 95% 80%,#674a80 0,transparent 50%),#162b48}.demo .specimen{max-width:780px;background:rgba(243,247,253,.9);backdrop-filter:blur(18px);border:1px solid #ffffffc9;padding:34px;box-shadow:inset 0 1px 0 #ffffff,0 24px 70px #07122566}.demo .specimen .intro{max-width:32em}.demo .specimen .title{font-size:34px;letter-spacing:-.03em}.demo .specimen .controls{display:grid;grid-template-columns:1fr 1fr;gap:22px;background:#ffffffa6;border:1px solid #ffffff;padding:24px;border-radius:16px;box-shadow:0 8px 24px #1326400f}.demo .specimen .field{min-width:0}.demo .specimen .actions{justify-content:flex-end;margin-top:28px}.demo .specimen .primary,.demo .specimen .secondary{border-radius:12px}@supports not (backdrop-filter:blur(1px)){.demo .specimen{background:var(--surface)}}@media(prefers-reduced-transparency:reduce){.demo .specimen,.demo .specimen .controls{background:var(--surface);backdrop-filter:none}}@media(max-width:520px){.demo .specimen{padding:24px 18px}.demo .specimen .controls{grid-template-columns:1fr;padding:18px}.demo .specimen .title{font-size:30px}}.demo .specimen>.feedback,.demo .specimen>.detail-panel{grid-column:1/-1}@media(max-width:520px){.demo .specimen .row{gap:8px}.demo .specimen .row>span:first-of-type{min-width:0}}",
+  "sourceNote": "skills/ui-ux-pro-max/data/styles.csv｜No 3｜Style ID glassmorphism。依完整來源列轉譯為原創元件參考。"
+}

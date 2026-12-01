@@ -1,0 +1,28 @@
+{
+  "id": "pro-max-flat-design",
+  "family": "task",
+  "title": "今天想完成什麼",
+  "eyebrow": "日常待辦",
+  "description": "把事情寫下來，完成後勾選。",
+  "signature": [
+    "平面純色、無漸層與陰影",
+    "細邊界與小圓角",
+    "圖示和核取方塊協助快速掃讀"
+  ],
+  "tokens": {
+    "bg": "#edf2f6",
+    "surface": "#ffffff",
+    "ink": "#25364a",
+    "muted": "#4b5c6e",
+    "accent": "#1d63a7",
+    "onAccent": "#ffffff",
+    "line": "#a3b4c4",
+    "radius": "3px",
+    "shadow": "none",
+    "display": "\"Segoe UI\",\"Microsoft JhengHei\",sans-serif",
+    "body": "\"Segoe UI\",\"Microsoft JhengHei\",sans-serif",
+    "space": "24px"
+  },
+  "css": ".demo .specimen{max-width:760px;padding:0;border:1px solid #a3b4c4;box-shadow:none}.demo .specimen .intro{background:#e2eef9;padding:28px;border-bottom:1px solid #a3b4c4}.demo .specimen .title{font-size:32px;font-weight:700}.demo .specimen .meta,.demo .specimen .rows,.demo .specimen .progress,.demo .specimen .actions{margin:24px 28px}.demo .specimen .row{padding:14px 16px;border:1px solid #b5c1ce;border-radius:3px;background:#fff;margin-bottom:10px}.demo .specimen .row:has(input:checked){background:#e6f4eb;border-color:#6c9b81}.demo .specimen .progress{height:8px;border-radius:0;background:#dbe6ef}.demo .specimen button{border-radius:3px;box-shadow:none;transition:background-color 160ms}.demo .specimen .secondary{background:#e6edf5;color:#25364a}.demo .specimen .actions{justify-content:flex-end}@media(max-width:520px){.demo .specimen .intro{padding:24px 20px}.demo .specimen .meta,.demo .specimen .rows,.demo .specimen .progress,.demo .specimen .actions{margin:20px}}.demo .specimen>.feedback,.demo .specimen>.detail-panel{grid-column:1/-1}@media(max-width:520px){.demo .specimen .row{gap:8px}.demo .specimen .row>span:first-of-type{min-width:0}}",
+  "sourceNote": "skills/ui-ux-pro-max/data/styles.csv｜No 12｜Style ID flat-design。依完整來源列轉譯為原創元件參考。"
+}
