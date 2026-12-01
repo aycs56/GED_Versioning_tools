@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="GED上版工具">
+  <defs>
+    <linearGradient id="g" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1A8BFF"/>
+      <stop offset="1" stop-color="#0066D6"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#g)"/>
+  <!-- layered release chevrons -->
+  <path d="M18 28 L32 16 L46 28" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20 34 L32 24 L44 34" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M22 40 L32 32 L42 40" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- GED wordmark -->
+  <text x="32" y="54" text-anchor="middle" font-family="HarmonyOS Sans, Segoe UI, Arial, sans-serif" font-size="15" font-weight="800" fill="#fff" letter-spacing="1.2">GED</text>
+</svg>
