@@ -54,8 +54,9 @@ module.exports = async function outputWeblogicJourney(browser, root) {
           assert.doesNotMatch(text, /\* Execute[^\n]*\n\s*\n/);
           each.push(text);
         }
-        assert.equal(all, each.join('\n\n'), 'copy all and per-environment must use the same formatter');
+        assert.equal(all, each.join(mode === 'W' ? '\n' : '\n\n'), 'copy all and per-environment must use the same formatter');
         if (mode === 'W') {
+          assert.doesNotMatch(all, /\n[\t ]*\n/);
           const panels = panelsOf(each[0]);
           assert.deepEqual(panels.map(p => p.title), ['Machine-A', 'Machine-B']);
           for (const job of ['Service A', 'Service B', 'Both', 'VN Service']) assert.equal(panels[0].body.split('| ' + job + '|').length - 1, 1);

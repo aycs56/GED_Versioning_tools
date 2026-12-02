@@ -218,7 +218,10 @@ pre.out{margin:0;padding:var(--sp-3);background:#1F1F1F;color:#E8E8E8;border-rad
 .modal footer{display:flex;justify-content:flex-end;gap:var(--sp-2);padding:var(--sp-4) var(--sp-6);background:rgba(243,247,253,.72);border-radius:0 0 24px 24px;border-top:1px solid var(--stroke)}
 #scrim:has([data-screen^="S07"]) .modal footer{flex-wrap:wrap}
 #googleSheetError[hidden]{display:none}
-.modal footer.large-actions .btn{width:128px;height:44px;min-height:44px;padding:0 var(--sp-5);border-radius:var(--r)}
+.modal footer.large-actions .btn,.modal [data-screen="S05b-copy-each"] [data-ce]{width:128px;height:44px;min-height:44px;padding:0 var(--sp-5);border-radius:var(--r)}
+.modal [data-screen="S12-script-envs"] .script-env-input{width:100%;min-width:0;height:36px;border:1px solid #718096;border-radius:6px;padding:0 8px;background:#f8fbff}
+.modal [data-screen="S12-script-envs"] .script-env-input:hover{border-color:#475569}
+.modal [data-screen="S12-script-envs"] .script-env-input:focus{border-color:var(--accent-p);background:#fff}
 .file-dialog .modal{width:600px;background:#f8fbff;color:#0b1220}
 .file-dialog .modal header{padding:24px 28px 16px;font-size:20px;font-weight:650}
 .file-dialog .modal .body{padding:0 28px 20px;line-height:1.65}
@@ -1503,7 +1506,7 @@ function scriptEnvDialog(i){
         <span><b>${esc(o.farm)}</b><br><span class="legend">${o.tabs.map(esc).join('、')}</span></span>
         <span class="legend" title="${esc(o.machines.join('、'))}"><b style="color:var(--fg1)">${o.machines.length} 台機器列</b>：${o.machines.slice(0,4).map(esc).join('、')}${o.machines.length>4?'…':''}</span></label>
       <div data-tx style="margin:6px 0 0 30px;${on?'':'display:none'}">
-        <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center"><input type="text" class="mono" data-st="${esc(o.farm)}" value="${esc(on ? cur[o.farm] : full)}" aria-label="${esc(o.farm)} 要上的腳本" style="width:100%;height:28px;border:1px solid var(--stroke);border-radius:3px;padding:0 6px;background:#fff">
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center"><input type="text" class="mono script-env-input" data-st="${esc(o.farm)}" value="${esc(on ? cur[o.farm] : full)}" aria-label="${esc(o.farm)} 要上的腳本">
           <button class="btn sm primary" data-reset="${esc(o.farm)}" title="還原為 ReleaseTRM 的完整腳本">還原完整</button></div>
         <div class="legend" data-hint style="margin-top:3px"></div></div></div>`; }).join('');
   modal('腳本要上的環境：' + row.alias,
@@ -1803,7 +1806,7 @@ function genEnv(farm, m){
   keys.forEach(g => {
     const rs = groups[g], db = rs.filter(x => x.db), nd = rs.filter(x => !x.db);
     const gv = { group: g };
-    if (db.length) { L.push(applyWiki(wiki.deployDb, gv), applyWiki(wiki.group, gv), wiki.header, ...db.map(rowLine), ''); }
+    if (db.length) { L.push(applyWiki(wiki.deployDb, gv), applyWiki(wiki.group, gv), wiki.header, ...db.map(rowLine)); if (m === 'V') L.push(''); }
     if (!nd.length) return;
     if (m === 'V') {
       const w = [...new Set(nd.map(x => x.r.wl).filter(Boolean))].join(','), v = [...new Set(nd.map(x => x.r.vn).filter(Boolean))].join(',');
@@ -1815,7 +1818,6 @@ function genEnv(farm, m){
     } else {
       /* Matching targets share one panel across all groups in this output environment. */
       const plain = nd.filter(x => !x.r.wl.trim() && !x.r.vn.trim());
-      const blockStart = L.length;
       [...new Set(nd.flatMap(x => [x.r.wl.trim(), x.r.vn.trim()]))].forEach(name => {
         const b = buckets.get(name);
         if (!b || emitted.has(name)) return;
@@ -1826,13 +1828,12 @@ function genEnv(farm, m){
           ...labels.reverse().map(label => wlLine(label, 'Start', b.names)), '{panel}');
       });
       if (plain.length) L.push(applyWiki(wiki.deploy, gv), applyWiki(wiki.group, gv), wiki.header, ...plain.map(rowLine));
-      if (L.length > blockStart) L.push('');
     }
   });
   return L.join('\n').replace(/\n+$/, '');
 }
 const picked = () => OUT_ENVS.filter(n => outSel[n].on).sort((a, b) => outSel[a].sort - outSel[b].sort || a.localeCompare(b));
-function genAll(){ return picked().map(n => genEnv(n, mode)).filter(Boolean).join('\n\n'); }
+function genAll(){ return picked().map(n => genEnv(n, mode)).filter(Boolean).join(mode === 'W' ? '\n' : '\n\n'); }
 function renderOut(){
   const box = $('#outEnvs'); box.innerHTML = '';
   const ordered = [...OUT_ENVS].sort((a, b) => outSel[a].sort - outSel[b].sort || a.localeCompare(b));
@@ -1908,7 +1909,7 @@ function copy(t, msg, errorMsg){
 }
 $('#btnCopyAll').addEventListener('click', () => copy(genAll()));
 $('#btnCopyEach').addEventListener('click', () => { const ns = picked().filter(n => rowsOfFarm(n).length);
-  modal('依環境分別複製', '<div data-screen="S05b-copy-each">' + (ns.length ? ns.map(n => { const t = genEnv(n, mode); return `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--stroke-soft)"><span><b>${esc(n)}</b> <span class="legend">${t.length.toLocaleString()} 字元</span></span><button class="btn sm primary" data-ce="${esc(n)}">複製</button></div>`; }).join('') : '<p>尚無可複製的環境。</p>') + '</div>', [{label:'關閉', cls:'danger solid'}],
+  modal('依環境分別複製', '<div data-screen="S05b-copy-each">' + (ns.length ? ns.map(n => { const t = genEnv(n, mode); return `<div class="row" style="justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--stroke-soft)"><span><b>${esc(n)}</b> <span class="legend">${t.length.toLocaleString()} 字元</span></span><button class="btn primary big" data-ce="${esc(n)}">複製</button></div>`; }).join('') : '<p>尚無可複製的環境。</p>') + '</div>', [{label:'關閉', cls:'danger solid big'}],
   () => $$('#mBody [data-ce]').forEach(b => b.addEventListener('click', () => copy(genEnv(b.dataset.ce, mode)))));
 });
 $$('#modeTabs button').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; $$('#modeTabs button').forEach(x => x.setAttribute('aria-selected', x === b)); renderOut(); }));

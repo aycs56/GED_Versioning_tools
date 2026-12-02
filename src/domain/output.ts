@@ -127,7 +127,10 @@ export const generateFarmWiki = (
     const db = rs.filter(x => x.db);
     const nd = rs.filter(x => !x.db);
     const gvars = { group: g };
-    if (db.length) L.push(applyWikiTpl(wiki.deployDb, gvars), applyWikiTpl(wiki.group, gvars), wiki.header, ...db.map(rowLine), '');
+    if (db.length) {
+      L.push(applyWikiTpl(wiki.deployDb, gvars), applyWikiTpl(wiki.group, gvars), wiki.header, ...db.map(rowLine));
+      if (mode === 'V') L.push('');
+    }
     if (!nd.length) continue;
     if (mode === 'V') {
       const w = [...new Set(nd.map(x => x.r.wl).filter(Boolean))].join(',');
@@ -140,7 +143,6 @@ export const generateFarmWiki = (
       if (w) L.push(wlLine(e0?.wlL || '', 'Start', w));
       L.push('');
     } else {
-      const blockStart = L.length;
       const plain = nd.filter(x => !x.r.wl.trim() && !x.r.vn.trim());
       for (const name of new Set(nd.flatMap(x => [x.r.wl.trim(), x.r.vn.trim()]))) {
         const b = buckets.get(name);
@@ -152,7 +154,6 @@ export const generateFarmWiki = (
           ...labels.reverse().map(label => wlLine(label, 'Start', b.names)), '{panel}');
       }
       if (plain.length) L.push(applyWikiTpl(wiki.deploy, gvars), applyWikiTpl(wiki.group, gvars), wiki.header, ...plain.map(rowLine));
-      if (L.length > blockStart) L.push('');
     }
   }
   return L.join('\n').replace(/\n+$/, '');
@@ -162,4 +163,4 @@ export const generateAllWiki = (
   farms: string[],
   mode: 'V' | 'W',
   data: { rt: ReleaseRow[]; su: SitUatRow[]; envs: EnvTable[]; wikiTpl?: Partial<WikiTpl> }
-): string => farms.map(n => generateFarmWiki(n, mode, data)).filter(Boolean).join('\n\n');
+): string => farms.map(n => generateFarmWiki(n, mode, data)).filter(Boolean).join(mode === 'W' ? '\n' : '\n\n');

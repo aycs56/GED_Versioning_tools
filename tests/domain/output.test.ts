@@ -17,6 +17,27 @@ const panelsOf = (text: string) => [...text.matchAll(/\*\* \{panel:title=Deploym
   .map(m => ({ title: m[1], body: m[2] }));
 
 describe('generateFarmWiki', () => {
+  it('keeps independent output blocks and environments adjacent without blank separator lines', () => {
+    const data = outputFixture();
+    data.envs[0].rows = [
+      { ...data.machine('DB Patch', ''), group: 'A' },
+      { ...data.machine('Service A', 'Machine-A'), group: 'A' },
+      { ...data.machine('Plain Job', ''), group: 'B' },
+      { ...data.machine('Service B', 'Machine-B'), group: 'C' }
+    ];
+    data.envs.push({ ...data.envs[0], name: 'CN Farm2' });
+    const one = generateFarmWiki('Farm1', 'W', data);
+    const all = generateAllWiki(['Farm1', 'Farm2'], 'W', data);
+    expect(one).not.toMatch(/\n[\t ]*\n/);
+    expect(all).not.toMatch(/\n[\t ]*\n/);
+    expect(one).toContain('| DB Patch|');
+    expect(one).toContain('| Plain Job|');
+    expect(panelsOf(one).map(panel => panel.title)).toEqual(['Machine-A', 'Machine-B']);
+    expect(all).toBe(one + '\n' + generateFarmWiki('Farm2', 'W', data));
+    expect(generateAllWiki(['Farm1', 'Farm2'], 'V', data)).toBe(
+      generateFarmWiki('Farm1', 'V', data) + '\n\n' + generateFarmWiki('Farm2', 'V', data));
+  });
+
   it.each(['V', 'W'] as const)('omits unchecked machine rows and their Weblogic targets in %s output', mode => {
     const data = outputFixture();
     data.envs[0].rows[1] = { ...data.envs[0].rows[1], incl: true };

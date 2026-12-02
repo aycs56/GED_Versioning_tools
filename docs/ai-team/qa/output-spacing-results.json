@@ -1,0 +1,82 @@
+{
+  "result": "passed",
+  "browser": "158.0.4370.45",
+  "results": [
+    {
+      "kind": "product",
+      "width": 1440,
+      "buttonSizes": [
+        {
+          "width": 128,
+          "height": 44
+        },
+        {
+          "width": 128,
+          "height": 44
+        },
+        {
+          "width": 128,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "kind": "product",
+      "width": 1920,
+      "buttonSizes": [
+        {
+          "width": 128,
+          "height": 44
+        },
+        {
+          "width": 128,
+          "height": 44
+        },
+        {
+          "width": 128,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "kind": "design",
+      "width": 1440,
+      "buttonSizes": [
+        {
+          "width": 128,
+          "height": 44
+        },
+        {
+          "width": 128,
+          "height": 44
+        },
+        {
+          "width": 128,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "kind": "design",
+      "width": 1920,
+      "buttonSizes": [
+        {
+          "width": 128,
+          "height": 44
+        },
+        {
+          "width": 128,
+          "height": 44
+        },
+        {
+          "width": 128,
+          "height": 44
+        }
+      ]
+    }
+  ],
+  "mixedOutputWithoutBlankLines": true,
+  "copyAllAndEachEqual": true,
+  "emptyDialog": true,
+  "externalRequests": 0
+}

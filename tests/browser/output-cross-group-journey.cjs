@@ -49,7 +49,8 @@ module.exports = async function outputCrossGroupJourney(browser, root) {
         await page.locator(`[data-ce="${farm}"]`).click();
         each.push(await page.evaluate(() => window.copied.at(-1)));
       }
-      assert.equal(all, each.join('\n\n'));
+      assert.equal(all, each.join('\n'));
+      assert.doesNotMatch(all, /\n[\t ]*\n/);
       const panels = panelsOf(each[0]);
       assert.deepEqual(panels.map(p => p.title), ['B2B-LGS-GWBO01', 'B2B-LGS-CN01-A']);
       assert.match(panels[0].body, /\| B2B Lotto CN BO Deploy\| Y\| 45\| 16\| 450\|/);

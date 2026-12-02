@@ -14,7 +14,8 @@
     "output-weblogic-acceptance-1",
     "output-cross-group-acceptance-1",
     "env-selection-acceptance-1",
-    "sit-version-gap-acceptance-1"
+    "sit-version-gap-acceptance-1",
+    "output-spacing-acceptance-1"
   ],
   "artifacts": [
     {
@@ -209,7 +210,7 @@
       "files": [
         {
           "path": "docs/ai-team/design/design-handoff.md",
-          "sha256": "41fc8a25d220649bc75e12edc9ea9b60ab33c2e2813d4780761d80944c44a0ac"
+          "sha256": "90e770a87291dbe1f5b0f6660c4b6b8303b0f23f83a7c1aa125aa3dda34bdf6b"
         },
         {
           "path": "docs/ai-team/qa/screenshots/header-main-design-1280.png",
@@ -480,7 +481,7 @@
         },
         {
           "path": "tests/browser/output-weblogic-journey.cjs",
-          "sha256": "ff5ebb4245ecf5cf28dd14431ac84205d3c3775e6a818022191064a82c531d55"
+          "sha256": "94f91f96b2727912930bce12983a9b19e676a89cb805b65ec1eb23f719727442"
         },
         {
           "path": "docs/ai-team/qa/screenshots/output-weblogic-product.png",
@@ -514,7 +515,7 @@
         },
         {
           "path": "tests/browser/output-cross-group-journey.cjs",
-          "sha256": "a0f4360a8c5ea5ca30e917b50f9190c6438d552c084e44944a234c37a9f7b23e"
+          "sha256": "fb3ebea364af163b2c4a5322fa3c24aee1c342330f8f5371ff7ff53fbdeb8a15"
         },
         {
           "path": "docs/ai-team/qa/screenshots/output-cross-group-product.png",
@@ -583,6 +584,76 @@
         {
           "path": "docs/ai-team/qa/screenshots/script-env-states-design.png",
           "sha256": "8f1b6539a8778d31a076638228d20f19443147ed8108458c435c28de9528cd8d"
+        }
+      ],
+      "depends_on": [],
+      "protected_reason": ""
+    },
+    {
+      "id": "output-spacing-acceptance-1",
+      "category": "test",
+      "purpose": "output-spacing",
+      "sequence": 1,
+      "files": [
+        {
+          "path": "docs/ai-team/qa/output-spacing-acceptance.md",
+          "sha256": "b3876a7c46cce0a36aef90c1d4dba5c7c12f137695abcad504498a1cafc5dd36"
+        },
+        {
+          "path": "docs/ai-team/qa/output-spacing-results.json",
+          "sha256": "eb22148896d57653d25cb8a5f2dd78830f78450f60469051c067c7d3c81eb340"
+        },
+        {
+          "path": "docs/ai-team/qa/script-input-results.json",
+          "sha256": "6b99e0fddcb942b952d4c4e8f994a3f34ffcb790503f0784033090d76fa5dfd2"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/output-tight-design.png",
+          "sha256": "8a56b5ed1d2f69a92bd3cbdd9a086226702708c3ee22df9d72d6539198eec61f"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/output-tight-product.png",
+          "sha256": "90851acab174e61ac7a97d645c47710c8147be8ea6a12f8d9ab652031cf447e9"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/copy-each-design-1440.png",
+          "sha256": "f7f3b01e8be298cd600dab2c28f592f809ff1c815f69064f0320deda3b686052"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/copy-each-design-1920.png",
+          "sha256": "eda2e26c668f19276832b9406f916ac00cebe43f66d072127c9e10972672a09e"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/copy-each-product-1440.png",
+          "sha256": "f7f3b01e8be298cd600dab2c28f592f809ff1c815f69064f0320deda3b686052"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/copy-each-product-1920.png",
+          "sha256": "eda2e26c668f19276832b9406f916ac00cebe43f66d072127c9e10972672a09e"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/script-input-design-1440.png",
+          "sha256": "7f1f7e12ed08fa17ffcb377c34be5e21858747d85282bd631e4534c76da56972"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/script-input-design-1920.png",
+          "sha256": "b09e298f0087a6add7f021d9922274a89d0b30e3c82af418d4278a64c8a2435a"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/script-input-focused-design.png",
+          "sha256": "ae365fe8babe18c6dc882166c050b0adb44a6729c31732c3666c58024bce7581"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/script-input-focused-product.png",
+          "sha256": "5d718673662892d286dd0d881ff9c1f4e02b14426f626361d151e75ac509f7ae"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/script-input-product-1440.png",
+          "sha256": "b15a8e777c16393f5cb749b8461169957d094a3ce51dca3c46db899d58e13100"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/script-input-product-1920.png",
+          "sha256": "2c09652d12e347ee556c909b915a0d8ae959eba1c6cc70c8fd22703b23c7372f"
         }
       ],
       "depends_on": [],

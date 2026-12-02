@@ -1,0 +1,78 @@
+{
+  "result": "passed",
+  "browser": "158.0.4370.45",
+  "results": [
+    {
+      "kind": "product",
+      "width": 1440,
+      "idle": {
+        "border": "rgb(113, 128, 150)",
+        "borderWidth": "1px",
+        "background": "rgb(248, 251, 255)",
+        "height": 36,
+        "focused": false
+      },
+      "focused": {
+        "border": "rgb(0, 88, 199)",
+        "outline": "rgb(0, 88, 199)",
+        "outlineWidth": "3px",
+        "background": "rgb(255, 255, 255)"
+      }
+    },
+    {
+      "kind": "product",
+      "width": 1920,
+      "idle": {
+        "border": "rgb(113, 128, 150)",
+        "borderWidth": "1px",
+        "background": "rgb(248, 251, 255)",
+        "height": 36,
+        "focused": false
+      },
+      "focused": {
+        "border": "rgb(0, 88, 199)",
+        "outline": "rgb(0, 88, 199)",
+        "outlineWidth": "3px",
+        "background": "rgb(255, 255, 255)"
+      }
+    },
+    {
+      "kind": "design",
+      "width": 1440,
+      "idle": {
+        "border": "rgb(113, 128, 150)",
+        "borderWidth": "1px",
+        "background": "rgb(248, 251, 255)",
+        "height": 36,
+        "focused": false
+      },
+      "focused": {
+        "border": "rgb(0, 88, 199)",
+        "outline": "rgb(0, 88, 199)",
+        "outlineWidth": "3px",
+        "background": "rgb(255, 255, 255)"
+      }
+    },
+    {
+      "kind": "design",
+      "width": 1920,
+      "idle": {
+        "border": "rgb(113, 128, 150)",
+        "borderWidth": "1px",
+        "background": "rgb(248, 251, 255)",
+        "height": 36,
+        "focused": false
+      },
+      "focused": {
+        "border": "rgb(0, 88, 199)",
+        "outline": "rgb(0, 88, 199)",
+        "outlineWidth": "3px",
+        "background": "rgb(255, 255, 255)"
+      }
+    }
+  ],
+  "editingResetConfirmCancel": "passed",
+  "keyboardFocus": "passed",
+  "selectionVisibility": "passed",
+  "externalRequests": 0
+}
