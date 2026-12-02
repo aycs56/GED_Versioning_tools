@@ -137,3 +137,45 @@
 | 2026-12-01 | 使用者選定 Glassmorphism＋官方示例 DataPulse。設計稿 v1.1 已重繪，待視覺確認。 |
 | 2026-12-01 | 使用者確認 v1.1。T1 採用確認稿的 vanilla 表格（contenteditable＋純文字貼上），不引入 Handsontable。真實 Jenkins 仍須 `工作規範.md` 已確認流程＋授權；本版預設模擬伺服器。Lark 延後（D12）。 |
 | 2026-12-01 | 第一可用版落地：`app/`＋`src/`＋`npm test`。xlsx 匯入、黃金樣本、真實 Jenkins、Lark 仍不在本版。 |
+
+## D39｜Header 檔案操作（2026-12-02）
+
+- 分類：web＋本機檔案 API／medium／standard。固定目錄屬有界持久化調整；覆蓋需確認、保留備份，開發不操作使用者檔案。
+- 範圍：Header 儲存、開啟舊檔、另存新檔及相關 Popup。需求已明確指向同一檔案工作流，沿用原 US-09；不再增加需求提示詞確認。
+- 模型／權限：全域設定 gpt-6-astra、xhigh；執行中模型識別無可讀 metadata，未宣稱已切換。宿主有效權限 danger-full-access／approval never；只修改本專案，無外部模型呼叫、無跨廠商派工。
+- 已讀治理與 CEO：ceo-strategy-risk-report.md v1.0（2026-11-18），PM 判定本次範圍可沿用。市場／策略仍為內部上版人員保存與重用資料；P2/P8 要求資料完整性與可讀回，L1/L5 要求憑證及資料不外洩。本次不沿用瀏覽器 picker 支援或外部法律／平台時效性主張作新決策，不引進外部服務或套件。
+- 選案：共同維護期為未來一年、單機使用。保留系統 picker 仍允許改目錄且需維護 Windows 視窗焦點，不滿足需求；瀏覽器 File System Access 需額外授權及相容分支；採用既有 Node 服務列檔／讀寫＋原生 select／input，無新增產品相依套件，測試與備份可沿用，預期維護成本最低。
+- DoR：D39／US-09 已明確；沿用 Glassmorphism v1.1。新版 S08 HTML v1.2 尚待 PM 渲染檢查及使用者確認，前端依賴範圍保持未實作。
+- Team Route：PM（project-work-governance、pm-expert、requirements-format）；UI/UX（html-mockup-sketcher、ui-component-demo、speak-human-tw、taste-skill）；Frontend／Backend（後續 ponytail）；QA（playwright、後續 verification-before-completion）；Writer 隨階段同步。角色在本會話串行工作，未另派模型。
+- Top 5：PM＝governance、pm-expert、requirements-format、brainstorming、writing-plans（選前三，需求已有明確局部目標）；Designer＝html-mockup-sketcher、ui-component-demo、speak-human-tw、taste-skill、impeccable（前四用於設計，impeccable 留產品覆核）；工程＝ponytail、test-driven-development、verification-before-completion、systematic-debugging、playwright（本階段不實作產品）；QA＝playwright、verification-before-completion、ui-component-demo、taste-skill、security-best-practices（選真實渲染／流程驗證）。CEO 無新增研究，既有四主題涵蓋本次；Release 無部署或打包需求。
+
+| 階段／負責 | 產出及依賴 | 驗證／提交點 |
+| --- | --- | --- |
+| PM／UI/UX | D39、US-09；canonical HTML S08-open/save/overwrite＋流程圖，沿用 GED SVG、既有 tokens | 實際渲染、必要狀態、PM 對照；只提交本輪差異 |
+| 使用者視覺確認 | v1.2 S08 畫面與內容 hash | 未收到確認前不改產品 UI |
+| Backend／Frontend | 固定目錄 API；下拉清單；固定副檔名；衝突回應後才確認覆蓋 | 目錄邊界／檔名／備份／衝突測試、typecheck、必要 smoke；本地提交 |
+| UI/UX／QA／Writer | 同版設計產品覆核、US-09 追溯及文件 | 實機新增→開啟→編輯→儲存→刷新再開；另存同名取消／覆蓋；本地提交 |
+
+- 真實旅程計畫：首次空目錄；建新檔；多檔下拉選取但不自動載入；搜尋無結果；開檔未存提示；另存同名取消後內容不變；確認覆蓋後備份可讀；清單過期衝突；非法路徑／檔名；讀寫失敗仍保留目前資料與 dirty。不觸發 Jenkins。
+- 暫存：`.playwright-cli/history-task-baseline/` 保存本輪前差異基準，用於只提交本輪 hunks；完成並驗證 Git 後清理。專用瀏覽器 session `ged-history`，預覽只服務 design/，127.0.0.1:8765。不對外提供原始碼或參考資料。
+- 舊截圖未完整登錄版本歸屬，保留既有證據；本次只登錄可辨識的 S08 v1.2 批次，不宣稱全庫留存稽核完成。
+
+### D39 設計階段驗證
+
+- 已產出 canonical v1.2、S08 必要狀態及可點選流程；speak-human-tw、Taste、PM 需求覆蓋檢查通過。
+- Playwright Chromium 實際操作下拉選取、明確開啟、未存提示、儲存、同名確認、返回修改、空／無結果／讀取失敗、欄位驗證、模擬讀寫失敗、焦點循環及 1280px 長名稱。畫面證據見 design/design-handoff.md。
+- 已向使用者提出 v1.2 視覺確認，未取得回覆前不實作受影響產品 UI。未執行 npm test/typecheck：此階段只有設計與文件，產品程式無本輪修改；後端測試及實際產品旅程仍待辦。
+- 庫存限制：舊截圖版次／目的未完整登錄，保留原檔；本輪 inventory 僅涵蓋可辨識的 S08 v1.2，不宣稱已完成全庫清理。
+
+2026-12-02 補充：使用者改為只保留 Header 開啟／儲存，另存行為併入儲存，Popup 同名。D39／US-09 與 canonical HTML 已同步 v1.3，30 項設計檢查通過，待視覺確認。非視覺檔案 helper 及測試可獨立進行；API 契約與 UI 必須同時接線，避免破壞舊版使用。
+
+2026-12-02：v1.4 加上儲存名稱即時碰撞提示，33 項設計檢查通過。獨立後端 helper（尚未接 API/UI）：固定目錄與寫入保護相關 22 項測試及 typecheck 通過；v1.4 待使用者確認。
+
+2026-12-02：v1.5 新增檔名快速選單，PM 覆核及 37 項設計檢查通過，awaiting-user-confirmation。後端已補拒絕 hardlink 跳脫，新增案例先紅後綠（18+2 項通過）。
+
+## v1.6｜已確認，直接實作（2026-12-02）
+
+- 使用者確認：「快速選單寬度與輸入框同寬，可以直接實作」。本指示授權精確寬度修正及產品實作，不再重複詢問。
+- HTML SHA-256 `4B502ACA699E578EAEAAE4D522A034602438EB723C0284BDCA2F13614329C614`；status **confirmed**。同一 CSS Grid 第一欄容納 input 與 listbox，suffix 位於第二欄，確保同寬／同左緣。
+- PM 覆核 passed；本次只改指定寬度，v1.5 37 項互動證據適用未改行為。Playwright 已量測寬度／左緣相等並留圖 screenshots/v16-S08-suggestions.png；此為使用者明確要求的修正，不進行額外自主美化。
+- Canonical 實作目標：app/index.html；API src/server/index.ts 接 versionHistory.ts；不帶入任何 historyDemo 或設計工具。下個階段執行實際新增→重開→更新／另名→同名取消／覆蓋與失敗恢復。

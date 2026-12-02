@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GED上版工具｜HTML 設計稿 v1.1（Glassmorphism）</title>
+<title>GED上版工具｜HTML 設計稿 v1.6（已確認檔案流程）</title>
 <link rel="icon" href="assets/ged-mark.svg" type="image/svg+xml">
 <style>
 :root{
@@ -195,6 +195,36 @@ pre.out{margin:0;padding:var(--sp-3);background:#1F1F1F;color:#E8E8E8;border-rad
 .modal header{padding:var(--sp-4) var(--sp-6) var(--sp-2);font-size:18px;font-weight:600}
 .modal .body{padding:0 var(--sp-6) var(--sp-3);overflow:auto}
 .modal footer{display:flex;justify-content:flex-end;gap:var(--sp-2);padding:var(--sp-4) var(--sp-6);background:rgba(243,247,253,.72);border-radius:0 0 24px 24px;border-top:1px solid var(--stroke)}
+.file-dialog .modal{width:600px;background:#f8fbff;color:#0b1220}
+.file-dialog .modal header{padding:24px 28px 16px;font-size:20px;font-weight:650}
+.file-dialog .modal .body{padding:0 28px 20px;line-height:1.65}
+.file-dialog .modal footer{padding:20px 28px;flex-wrap:wrap}
+.file-dialog .btn{min-height:44px;height:auto;min-width:88px}
+.file-dialog .btn.primary:hover{background:#004aab;border-color:#004aab}
+.file-dialog .btn:disabled{opacity:1;background:#e2e8f0;border-color:#718096;color:#475569;box-shadow:none}
+.file-dialog .field{margin:16px 0 6px;font-weight:600}
+.file-dialog .field input,.file-dialog .field select{height:44px;border:1px solid #718096;background:#fff;border-radius:10px;font-weight:400;min-width:0}
+.file-dialog :is(input,select,button):focus-visible{outline:3px solid #0058c7;outline-offset:3px}
+.history-location{display:flex;gap:12px;padding:14px 16px;background:#eaf0f8;border-radius:12px;margin-bottom:20px}
+.history-location .ico{width:22px;height:22px;margin-top:4px;flex-shrink:0;color:#475569}
+.history-location span,.history-location strong,.history-location small{display:block}
+.history-location span,.history-location small{font-size:12px;color:#475569}
+.history-location strong{font-size:15px;font-weight:650}
+.history-location small{font-family:var(--mono);overflow-wrap:anywhere}
+.history-name{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}
+.history-name input{flex:1;min-width:0;height:44px;padding:0 12px;background:#fff;border:1px solid #718096;border-radius:10px}
+.history-name>span{flex:none;font-family:var(--mono);font-size:14px;color:#475569;padding-right:2px}
+.history-help{font-size:13px;color:#475569;margin:8px 0 0}
+.history-error{font-size:13px;color:#991b1b;margin:10px 0 0}
+.history-error[hidden]{display:none}
+.history-warning{font-size:13px;color:#713f12;background:#fef3c7;border-radius:10px;padding:12px 14px}
+.history-target{font-size:17px;font-weight:650;overflow-wrap:anywhere;margin:0 0 12px}
+.history-flow-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.history-flow-row .ico{color:#475569;flex:none}
+.history-suggestions{grid-column:1;margin:8px 0 0;padding:4px;list-style:none;max-height:156px;overflow-y:auto;border:1px solid #718096;border-radius:10px;background:#fff}
+.history-suggestions[hidden]{display:none}
+.history-suggestions li{padding:10px 12px;min-height:44px;border-radius:6px;cursor:pointer;overflow-wrap:anywhere;color:#0b1220}
+.history-suggestions li:hover,.history-suggestions li[aria-selected="true"]{background:#eaf0f8;outline:2px solid #0058c7;outline-offset:-2px}
 .kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:13px;margin:var(--sp-2) 0}
 .kv dt{color:var(--fg2)}.kv dd{margin:0;word-break:break-all}
 .toast{position:fixed;right:24px;bottom:44px;background:rgba(11,18,32,.88);color:#fff;padding:10px 16px;border-radius:var(--r);border:1px solid rgba(255,255,255,.18);box-shadow:var(--shadow-8);z-index:60;opacity:0;transform:translateY(8px);transition:all .18s var(--ease);pointer-events:none;backdrop-filter:blur(16px)}
@@ -248,7 +278,6 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
     <span class="spacer"></span>
     <button class="btn" data-act="open"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg>開啟舊檔</button>
     <button class="btn primary" data-act="save"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg>儲存</button>
-    <button class="btn" data-act="saveas"><svg class="ico" aria-hidden="true"><use href="#i-saveas"/></svg>另存新檔</button>
     <button class="btn" data-act="import"><svg class="ico" aria-hidden="true"><use href="#i-import"/></svg>匯入 Google Sheet</button>
   </div>
 
@@ -482,6 +511,20 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
       <div class="flow" id="flowPush"></div>
       <h2>存檔與匯入</h2>
       <div class="flow" id="flowSave"></div>
+      <section class="card" data-design-only="true" id="historyReview" style="margin:20px 0" data-requirement="D39">
+        <h2>設計說明｜不納入產品 — S08 v1.6</h2>
+        <p class="legend">沿用 Glassmorphism。以下檔案與讀寫結果均為記憶體示範，不會讀寫磁碟。Header 只保留開啟舊檔與儲存。新名稱建立新檔，同名需確認覆蓋。範例檔名在產品中改由 version history 讀取。</p>
+        <div id="historyFlow" aria-label="檔案操作流程"></div>
+        <p class="legend">取消／Escape 回原畫面，保留目前內容；錯誤留在 Popup，可修正後重試。載入中／儲存中停用重複送出。</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <button class="btn folder solid" data-history-state="ready">一般清單</button>
+          <button class="btn folder solid" data-history-state="empty">空目錄</button>
+          <button class="btn folder solid" data-history-state="loading">讀取中</button>
+          <button class="btn folder solid" data-history-state="error">讀取失敗</button>
+          <button class="btn folder solid" id="demoSaveError">儲存失敗</button>
+          <button class="btn folder solid" id="demoOpenError">檔案損毀</button>
+        </div>
+      </section>
       <h2>畫面 ID 對照</h2>
       <table class="plain"><tr><th>ID</th><th>畫面／對話框</th><th>進入方式</th><th>離開／下一步</th></tr>
         <tr><td>S01</td><td>App 外殼（標題列、導覽、狀態列）</td><td>啟動</td><td>切換 S02~S06</td></tr>
@@ -492,7 +535,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <tr><td>S12</td><td>模板（整包載入／儲存）</td><td>導覽「模板」（與設定同區）</td><td>載入後可至 S02～S04 檢視</td></tr>
         <tr><td>S06</td><td>設定</td><td>導覽「設定」</td><td>回原畫面</td></tr>
         <tr><td>S07</td><td>匯入報告</td><td>匯入 Google Sheet</td><td>完成後進 S02</td></tr>
-        <tr><td>S08</td><td>開啟舊檔／另存新檔／覆蓋確認</td><td>標題列按鈕</td><td>回原畫面</td></tr>
+        <tr><td>S08</td><td>開啟舊檔／儲存／覆蓋確認</td><td>標題列按鈕</td><td>回原畫面</td></tr>
         <tr><td>S09</td><td>推送 UAT 確認</td><td>S03 列內按鈕</td><td>成功／失敗（失敗 UAT No. 空白）</td></tr>
         <tr><td>S09b／S09c</td><td>全部推送（缺漏檢查／結果）</td><td>S03「全部推送到 UAT…」</td><td>有阻擋缺漏不可開始；失敗略過</td></tr>
         <tr><td>S03g</td><td>缺漏項目明細</td><td>S03「缺漏 N 項」</td><td>阻擋／提醒清單</td></tr>
@@ -502,7 +545,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
     </section>
   </main>
 
-  <div class="status" id="statusBar"><span id="stMsg">就緒</span><span class="spacer"></span><span>瀏覽器：支援選擇存檔位置（Chrome／Edge）</span><span>本機服務 127.0.0.1:4173</span></div>
+  <div class="status" id="statusBar"><span id="stMsg">就緒</span><span class="spacer"></span><span>檔案位置：專案 version history</span><span>本機服務 127.0.0.1:4173</span></div>
 </div>
 
 <div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -657,7 +700,7 @@ const ENV_TPL = [["CN Farm1","https://jenkins-01.example.local/","TCG LGS Weblog
 ["VN FarmS2","s2 jenkins ap url","S2 LGS Weblogic","S2 LGS VN Weblogic","S2 LGS Weblogic","S2 LGS VN Weblogic",[[19,"LottoVN.FarmS2","TCG Lotto VN UI Deploy","","","TCG LGS VN Upload/TCG LGS VN Release",10,"","",0],[20,"LottoVN.FarmS2","TCG Lotto VN H5 Deploy","","","TCG LGS VN Upload/TCG LGS VN Release",10,"","",0],[22,"LottoVN.FarmS2","LGS VN Patch DB","","","s2 db url",1,"X","",1],[23,"LottoVN.FarmS2","TCG LGS VN01-A Deploy","","S2-LGS-VN01-A","Upload/ Release",1,"","",0],[23,"LottoVN.FarmS2","TCG LGS VN01-B Deploy","","S2-LGS-VN01-B","Upload/ Release",1,"","",0],[23,"LottoVN.FarmS2","TCG LGS VN02-A Deploy","","S2-LGS-VN02-A","Upload/ Release",1,"","",0],[23,"LottoVN.FarmS2","TCG LGS VN02-B Deploy","","S2-LGS-VN02-B","Upload/ Release",1,"","",0],[24,"LottoVN.FarmS2","TCG LPGS VN Deploy","","S2-LPGS-VN01-A","Upload/ Release",1,"","",0],[25,"LottoVN.FarmS2","TCG LGW VN01-A Deploy","","S2-LGS-VN01-A","Upload/ Release",1,"","",0],[25,"LottoVN.FarmS2","TCG LGW VN01-B Deploy","","S2-LGS-VN01-B","Upload/ Release",1,"","",0],[25,"LottoVN.FarmS2","TCG LGW VN02-A Deploy","","S2-LGS-VN02-A","Upload/ Release",1,"","",0],[25,"LottoVN.FarmS2","TCG LGW VN02-B Deploy","","S2-LGS-VN02-B","Upload/ Release",1,"","",0],[26,"LottoVN.FarmS2","TCG LDS VN01-A Deploy","","S2-LDS-VN01-A","Upload/ Release",1,"","",0],[27,"LottoVN.FarmS2","TCG LTS VN01-A Deploy","","S2-LTS-VN01-A","Upload/ Release",1,"","",0],[28,"LottoVN.FarmS2","TCG Lotto Console VN BO Deploy","S2-LGS-BO01-A","","Upload/ Release",1,"","",0],[29,"LottoVN.FarmS2","TCG Lotto VN BO Deploy","","S2-LGS-GWBO01","Upload/ Release",1,"","",0],[30,"LottoVN.FarmS2","TCG LQS VN01-A Deploy","","","Upload/ Release",1,"","",0],[30,"LottoVN.FarmS2","TCG LQS VN01-B Deploy","","","Upload/ Release",1,"","",0],[64,"LottoVN.FarmS2","TCG Mini-Game Deploy","","","Upload/ Release",1,"","",0],[76,"LottoVN.FarmS2","TCG VN LOTT-BOT Deploy","","S2-LOTT-BOT01","Upload/ Release",1,"","",0],[88,"LottoVN.FarmS2","TCG Lotto Console Gateway BO Deploy","","S2-LGS-GWBO01","Upload/ Release",1,"","",0]]],
 ["VN FarmH1","H1 jenkins ap url","H1 LGS Weblogic","H1 LGS VN Weblogic","H1 LGS Weblogic","H1 LGS VN Weblogic",[[19,"LottoVN.FarmH1","TCG Lotto VN UI Deploy","","","TCG LGS VN Upload/TCG LGS VN Release",10,"","",0],[20,"LottoVN.FarmH1","TCG Lotto VN H5 Deploy","","","TCG LGS VN Upload/TCG LGS VN Release",10,"","",0],[22,"LottoVN.FarmH1","LGS VN Patch DB","","","H1 db url",1,"X","",1],[23,"LottoVN.FarmH1","TCG LGS VN01-A Deploy","","H1-LGS-VN01-A","Upload/ Release",1,"","",0],[23,"LottoVN.FarmH1","TCG LGS VN01-B Deploy","","H1-LGS-VN01-B","Upload/ Release",1,"","",0],[23,"LottoVN.FarmH1","TCG LGS VN02-A Deploy","","H1-LGS-VN02-A","Upload/ Release",1,"","",0],[23,"LottoVN.FarmH1","TCG LGS VN02-B Deploy","","H1-LGS-VN02-B","Upload/ Release",1,"","",0],[24,"LottoVN.FarmH1","TCG LPGS VN Deploy","","H1-LPGS-VN01-A","Upload/ Release",1,"","",0],[25,"LottoVN.FarmH1","TCG LGW VN01-A Deploy","","H1-LGS-VN01-A","Upload/ Release",1,"","",0],[25,"LottoVN.FarmH1","TCG LGW VN01-B Deploy","","H1-LGS-VN01-B","Upload/ Release",1,"","",0],[25,"LottoVN.FarmH1","TCG LGW VN02-A Deploy","","H1-LGS-VN02-A","Upload/ Release",1,"","",0],[25,"LottoVN.FarmH1","TCG LGW VN02-B Deploy","","H1-LGS-VN02-B","Upload/ Release",1,"","",0],[26,"LottoVN.FarmH1","TCG LDS VN01-A Deploy","","H1-LDS-VN01-A","Upload/ Release",1,"","",0],[27,"LottoVN.FarmH1","TCG LTS VN01-A Deploy","","H1-LTS-VN01-A","Upload/ Release",1,"","",0],[28,"LottoVN.FarmH1","TCG Lotto Console VN BO Deploy","H1-LGS-BO01-A","","Upload/ Release",1,"","",0],[29,"LottoVN.FarmH1","TCG Lotto VN BO Deploy","","H1-LGS-GWBO01","Upload/ Release",1,"","",0],[30,"LottoVN.FarmH1","TCG LQS VN01-A Deploy","","","Upload/ Release",1,"","",0],[30,"LottoVN.FarmH1","TCG LQS VN01-B Deploy","","","Upload/ Release",1,"","",0],[64,"LottoVN.FarmH1","TCG Mini-Game Deploy","","","Upload/ Release",1,"","",0],[76,"LottoVN.FarmH1","TCG VN LOTT-BOT Deploy","","H1-LOTT-BOT01","Upload/ Release",1,"","",0],[88,"LottoVN.FarmH1","TCG Lotto Console Gateway BO Deploy","","H1-LGS-GWBO01","Upload/ Release",1,"","",0]]],
 ["DCS","https://jenkins-01.example.local/","weblogic name","weblogic vn name","weblogic name","weblogic vn name",[[8,"GED.DCSV2","TCG DCS AC 2.0 Deploy","","","",1,"","",1],[14,"GED.DCS","DCSV2-Draw Center Patch DB","","","",1,"","",1],[43,"GED.DCS","DCS V2 - Draw Admin DB Patch","","","",1,"","",1],[9,"GED.DCS","New DCS-BO01 Deploy","DCS-01-BO","","",1,"","",0],[9,"GED.DCS","New DCS-BO02 Deploy","DCS-02-BO","","",1,"","",0],[9,"GED.DCS","New DCS01-Official Deploy","DCS-01-Official","","",1,"","",0],[9,"GED.DCS","New DCS02-Official Deploy","DCS-02-Official","","",1,"","",0],[9,"GED.DCS","New DCS03-Official Deploy","DCS-03-Official","","",1,"","",0],[9,"GED.DCS","New DCS01-Private Deploy","DCS-01-Private","","",1,"","",0],[9,"GED.DCS","New DCS02-Private Deploy","DCS-02-Private","","",1,"","",0],[9,"GED.DCS","New DCS03-Private Deploy","DCS-03-Private","","",1,"","",0],[9,"GED.DCS","New DCS04-Private Deploy","DCS-04-Private","","",1,"","",0],[9,"GED.DCS","New DCS05-Private Deploy","DCS-05-Private","","",1,"","",0],[9,"GED.DCS","New DCS06-Private Deploy","DCS-06-Private","","",1,"","",0],[9,"GED.DCS","New DCS07-Private Deploy","DCS-07-Private","","",1,"","",0],[9,"GED.DCS","New DCS08-Private Deploy","DCS-08-Private","","",1,"","",0],[10,"GED.DCSV2","DCSV2-DSS Deployment","","","",1,"","",0],[11,"GED.DCSV2","DCSV2-DOS Deployment","","","",1,"","",0],[12,"GED.DCSV2","DCSV2-NMS Deployment","","","",1,"","",0],[13,"GED.DCSV2","DCSV2-DVS Deploy","","","",1,"","",0],[40,"GED.DCSV2","TCG DCS WEB v2 Deployment","","","",1,"","",0],[42,"GED.DCS","TCG WNS Deployment","","","",1,"","",0],[77,"GED.DCSV2","TCG WNP Deploy","","","",1,"","",0],[77,"GED.DCSV2","TCG WNP02 Deploy","","","",1,"the same WNP","",0],[78,"GED.DCSV2","TCG LOFS Deploy","","","",1,"","",0],[89,"GED.DCSV2","TCG LOTT-SCS Deploy","","","Upload/ Deploy",1,"","",0]]],
-["DCS PCSO","PCSO url","weblogic name","weblogic vn name","weblogic name","weblogic vn name",[[44,"DCSV2.PCSO","","","","",1,"","TCG_DRAW_DCS_V2-v1.24.0.lst",0],[45,"DCSV2.PCSO","","","","",1,"","",0],[46,"DCSV2.PCSO","","","","",1,"","",0],[47,"DCSV2.PCSO","","","","",1,"","",0],[48,"DCSV2.PCSO","","","","",1,"","",0],[49,"DCSV2.PCSO","","","","",1,"","",0],[50,"DCSV2.PCSO","","","","",1,"","",0]]],
+["DCS PCSO","PCSO url","weblogic name","weblogic vn name","weblogic name","weblogic vn name",[[44,"DCSV2.PCSO","","","","",1,"","TCG_DRAW_DCS_V2-v1.34.0.lst",0],[45,"DCSV2.PCSO","","","","",1,"","",0],[46,"DCSV2.PCSO","","","","",1,"","",0],[47,"DCSV2.PCSO","","","","",1,"","",0],[48,"DCSV2.PCSO","","","","",1,"","",0],[49,"DCSV2.PCSO","","","","",1,"","",0],[50,"DCSV2.PCSO","","","","",1,"","",0]]],
 ["OTHER Farm1","https://jenkins-01.example.local/","TCG LGS Weblogic","TCG LGS VN Weblogic","TCG LGS Weblogic","TCG LGS VN Weblogic",[[67,"CBS.Farm1","Prod - 10 CBS Frontend Deploy","","","",22,"","",0],[68,"CBS.Farm1","PROD - CBS Server Deployment","","","",21,"","",0],[69,"ICS.Farm1","ICS Server Deployment","","","",1,"","",0],[70,"ICS.Farm1","ICS Live Frontend Deployment","","","",1,"","",0],[71,"USS-AE.Farm1","TCG Old Core USS-AE01 Deploy","","","",1,"","",0],[71,"USS-AE.Farm1","TCG Old Core USS-AE02 Deploy","","","",1,"the same ae01","",0],[71,"USS-AE.Farm1","TCG Old Core USS-AE03 Deploy","","","",1,"the same ae01","",0],[72,"USS-SE.Farm1","TCG Old Core USS-SE01 Deploy","","","",1,"","",0],[72,"USS-SE.Farm1","TCG Old Core USS-SE02 Deploy","","","",1,"","",0],[72,"USS-SE.Farm1","TCG Old Core USS-SE03 Deploy","","","",1,"","",0],[72,"USS-SE.Farm1","TCG Old Core USS-SE04 Deploy","","","",1,"","",0],[73,"USSDB.Farm1","USS DB Patch","","","https://jenkins-02.example.local/",10,"","",0],[60,"","ACS DB Patch","","","https://jenkins-02.example.local/",1,"","",0],[75,"ACSV2.Farm1","TCG ACSv2-01 Deploy","","TCG-ACSv2-01","",1,"","",0],[75,"ACSV2.Farm1","TCG ACSv2-02 Deploy","","TCG-ACSv2-02","",1,"Same 01","",0],[90,"Assets.Farm1","TCG Lotto Assets - FlvPlayer Deploy","","","Upload/ Release",1,"","",0],[91,"USS-REPORT.Farm1","Prod - 10 TCG USS Report 11 Deploy","","","Upload/ Release",1,"","",0],[93,"CBS.Farm1","Prod - 01 TCG CBS Patch MySQL DB","","","https://jenkins-02.example.local/",20,"X","",1]]],
 ["OTHER B2B","https://jenkins-01.example.local/","B2B LGS Weblogic","B2B LGS VN Weblogic","B2B LGS Weblogic","B2B LGS VN Weblogic",[[69,"ICS.B2B","B2B ICS-Server Deploy","","","",1,"","",0],[70,"ICS.B2B","ICS Live Frontend Deployment","","","",1,"","",0],[71,"USS-AE.B2B","B2B USS-AE01 Deploy","","","",1,"","",0],[71,"USS-AE.B2B","B2B USS-AE02 Deploy","","","",1,"","",0],[72,"USS-SE.B2B","B2B USS-SE01 Deploy","","","",1,"","",0],[72,"USS-SE.B2B","B2B USS-SE02 Deploy","","","",1,"","",0],[73,"USSDB.B2B","B2B USS DB Patch","","","https://jenkins-02.example.local/",1,"","",0],[60,"","ICS-Server Deployment","","","",1,"","",0],[75,"ACSV2.B2B","B2B ACSv2-01 Deploy","","B2B-ACSv2-01","",1,"","",0],[75,"ACSV2.B2B","B2B ACSv2-02 Deploy","","B2B-ACSv2-02","",1,"Same 01","",0],[90,"Assets.B2B","B2B Lotto Assets - FlvPlayer Deploy","","","Upload/ Release",1,"","",0],[91,"USS-REPORT.B2B","Prod - 10 B2B USS Report 11 Deploy","","","Upload/ Release",1,"","",0]]],
 ["OTHER Farm2","https://jenkins-03.example.local/","TCG2 LGS Weblogic","TCG LGS VN Weblogic","TCG2 LGS Weblogic","TCG LGS VN Weblogic",[[67,"CBS.Farm2","PROD - CBS Frontend Deployment","","","",22,"","",0],[68,"CBS.Farm2","PROD - CBS Server Deployment","","","",21,"","",0],[71,"USS-AE.Farm2","TCG Old Core USS-AE01-A Deploy","","","",1,"","",0],[71,"USS-AE.Farm2","TCG Old Core USS-AE01-B Deploy","","","",1,"","",0],[71,"USS-AE.Farm2","TCG Old Core USS-AE01-C Deploy","","","",1,"","",0],[71,"USS-AE.Farm2","TCG Old Core USS-AE01-D Deploy","","","",1,"","",0],[72,"USS-SE.Farm2","Prod - 10 TCG Old Core USS-SE01-A Deploy","","","",1,"","",0],[72,"USS-SE.Farm2","Prod - 10 TCG Old Core USS-SE01-B Deploy","","","",1,"","",0],[72,"USS-SE.Farm2","Prod - 10 TCG Old Core USS-SE01-C Deploy","","","",1,"","",0],[72,"USS-SE.Farm2","Prod - 10 TCG Old Core USS-SE01-D Deploy","","","",1,"","",0],[73,"USSDB.Farm2","USS DB Patch","","","https://jenkins-04.example.local/",10,"","",0],[60,"","","","","",1,"","",0],[75,"ACSV2.Farm2","TCG ACSv2-01 Deploy","","TCG2-ACSv2-01","",1,"","",0],[75,"ACSV2.Farm2","TCG ACSv2-02 Deploy","","TCG2-ACSv2-02","",1,"Same 01","",0],[90,"Assets.Farm2","TCG Lotto Assets - FlvPlayer Deploy","","","Upload/ Release",1,"","",0],[91,"USS-REPORT.Farm2","Prod - 10 TCG USS Report 11 Deploy","","","Upload/ Release",1,"","",0],[93,"CBS.Farm2","Prod - 01 TCG CBS Patch MySQL DB","","","https://jenkins-04.example.local/",20,"X","",1]]],
@@ -807,7 +850,19 @@ function modal(title, body, actions, onOpen){
   $('#scrim').classList.add('on'); onOpen && onOpen();
   const first = $('#mFoot .primary, #mFoot .danger') || $('#mFoot .btn'); first && first.focus();
 }
-function closeModal(){ $('#scrim').classList.remove('on'); }
+let fileReturnFocus=null;
+function closeModal(){
+  const isFile=$('#scrim').classList.contains('file-dialog');
+  $('#scrim').classList.remove('on','file-dialog');
+  if(isFile){ $('.app').inert=false; if(fileReturnFocus?.isConnected)fileReturnFocus.focus(); fileReturnFocus=null; }
+}
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Tab'||!$('#scrim').classList.contains('file-dialog'))return;
+  const controls=$$('#scrim input:not(:disabled),#scrim select:not(:disabled),#scrim button:not(:disabled)').filter(x=>x.offsetParent);
+  const first=controls[0],last=controls[controls.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+});
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 $('#scrim').addEventListener('mousedown', e => { if (e.target.id === 'scrim') closeModal(); });
 
@@ -1434,20 +1489,122 @@ $('#btnClearCred').addEventListener('click', () => modal('清除已存憑證？'
 function normFileName(n){ let s = String(n || '').trim().replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_'); if (!s) s = 'untitled'; if (!/\.gedrel$/i.test(s)) s += '.gedrel'; return s; }
 function getFileName(){ return normFileName($('#fileName').value); }
 function setFileName(n){ $('#fileName').value = normFileName(n); }
-function doSave(name){ setFileName(name); cleanMark(); toast('已儲存：' + getFileName() + '（並保留 .bak）'); }
-function saveAs(){ modal('另存新檔', `<div data-screen="S08-save"><label class="field"><span>檔案名稱</span><input id="saveName" value="${esc(getFileName())}"></label>
-  <p class="legend">按「選擇位置並儲存」會開啟系統的存檔視窗，由你選擇資料夾。<br>此瀏覽器不支援選擇位置時，會改為下載到「下載」資料夾。</p>
-  <div class="callout info"><span>ⓘ</span><span>檔案內只有上版資料與設定，<b>不含</b>任何帳號或 Token。</span></div></div>`,
-  [{label:'取消'},{label:'選擇位置並儲存',cls:'primary',fn:() => doSave($('#saveName').value)}]); }
-function save(){ if (getFileName() && !dirty) { toast('沒有變更需要儲存'); return; }
-  modal('覆蓋現有檔案？', `<div data-screen="S08-overwrite"><p>將覆蓋 <b>${esc(getFileName())}</b>。系統會先驗證要寫入的內容，並把舊檔備份為 <span class="mono">.bak</span>（保留最近 3 份）。</p></div>`,
-  [{label:'取消'},{label:'另存新檔…',fn:saveAs},{label:'覆蓋儲存',cls:'primary',fn:() => doSave(getFileName())}]); }
-function openOld(){ modal('開啟舊檔', `<div data-screen="S08-open">${dirty ? '<div class="callout warn"><span>⚠</span><span>目前有未儲存的變更，開啟舊檔會取代目前內容。</span></div>' : ''}
-  <div class="list" style="max-height:200px"><div class="grp">最近開啟</div>
-  <button data-of="TRM-43491.gedrel"><span>TRM-43491.gedrel</span><span class="legend">2026-11-12 18:20</span></button>
-  <button data-of="TRM-42634.gedrel"><span>TRM-42634.gedrel</span><span class="legend">2026-11-05 17:02</span></button></div>
-  <p class="legend">或 <button class="btn sm" id="pickOld">選擇檔案…</button>（開啟後儲存會寫回原檔）</p></div>`,
-  [{label:'取消'}], () => { $$('#mBody [data-of]').forEach(b => b.addEventListener('click', () => { closeModal(); setFileName(b.dataset.of); cleanMark(); toast('已開啟 ' + b.dataset.of); })); $('#pickOld').addEventListener('click', () => { closeModal(); toast('（示範）已選擇檔案'); }); }); }
+// S08 v1.3: design simulation only. Production replaces this list and actions with the local API.
+const historyDemo = {files:['TRM-43491.gedrel','TRM-42634.gedrel'], state:'ready', failSave:false, failOpen:false};
+const historyPath = 'D:\\GED_Versioning_tools\\version history';
+const historyLocation = () => `<div class="history-location"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg><div><span>存放位置</span><strong>version history</strong><small>${esc(historyPath)}</small></div></div>`;
+function fileDialog(title, body, actions, ready){
+  if(!$('#scrim').classList.contains('file-dialog'))fileReturnFocus=document.activeElement;
+  modal(title, body, actions);
+  $('#scrim').classList.add('file-dialog');
+  $('.app').inert = true;
+  ready && ready();
+}
+function historyStem(name){ return String(name || '').trim().replace(/(?:\.gedrel)+$/i,''); }
+function checkHistoryName(name){
+  if (!name) return '請輸入檔案名稱。';
+  if (/[<>:"/\\|?*\u0000-\u001f]/.test(name) || /[. ]$/.test(name) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name) || name==='.' || name==='..') return '請使用有效的檔案名稱，不可包含路徑或 \\ / : * ? " < > |。';
+  if (name.length > 180) return '檔案名稱請勿超過 180 個字元。';
+  return '';
+}
+function save(){ saveDialog('儲存'); }
+function saveDialog(title, draft=historyStem(getFileName())){
+  fileDialog(title, `<div data-screen="S08-save" data-requirement="D39" data-state="ready">${historyLocation()}
+    <label class="field" for="saveName">檔案名稱</label>
+    <div class="history-name" data-component="filename-with-suffix"><input id="saveName" role="combobox" aria-autocomplete="list" aria-controls="historySuggestions" aria-expanded="true" value="${esc(draft)}" placeholder="例如：TRM-43491" autocomplete="off" spellcheck="false" aria-describedby="nameHelp suggestionStatus fileError"><span aria-hidden="true">.gedrel</span>
+    <ul class="history-suggestions" id="historySuggestions" role="listbox" aria-label="既有檔案名稱"></ul></div>
+    <p id="suggestionStatus" class="history-help" role="status"></p>
+    <p id="nameHelp" class="history-help">可輸入新名稱，或選取上方既有檔案。副檔名會自動加上。</p>
+    <p id="nameConflict" class="history-warning" role="status" hidden></p>
+    <p id="fileError" class="history-error" role="alert" hidden></p>
+    <p class="history-help">儲存內容包含上版資料與設定，不含帳號或 Token。</p></div>`,
+    [{label:'取消',cls:'danger solid'}, {label:'儲存',id:'historySave',cls:'primary',keep:true,fn:() => {
+      const name = historyStem($('#saveName').value), error = checkHistoryName(name);
+      if(error){ $('#fileError').textContent=error; $('#fileError').hidden=false; $('#saveName').setAttribute('aria-invalid','true'); $('#saveName').focus(); return; }
+      const file = name+'.gedrel';
+      if(historyDemo.files.some(f=>f.toLowerCase()===file.toLowerCase())) overwriteDialog(file,title);
+      else performHistorySave(file,()=>saveDialog(title,name));
+    }}],()=>{
+      const detectName=()=>{
+        const stem=historyStem($('#saveName').value);
+        const exists=!checkHistoryName(stem)&&historyDemo.files.find(f=>f.toLowerCase()===(stem+'.gedrel').toLowerCase());
+        $('#nameConflict').hidden=!exists;
+        $('#nameConflict').textContent=exists ? exists+' 已存在。儲存時會再確認是否覆蓋。' : '';
+      };
+      const input=$('#saveName'), list=$('#historySuggestions'); let active=-1, candidates=[];
+      const hideSuggestions=()=>{list.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');active=-1;};
+      const choose=name=>{input.value=historyStem(name);detectName();hideSuggestions();$('#suggestionStatus').textContent='已帶入檔名，可繼續修改。';input.focus();};
+      function suggest(query=''){
+        active=-1;input.removeAttribute('aria-activedescendant');
+        candidates=historyDemo.files.filter(f=>f.toLowerCase().includes(query.toLowerCase()));
+        list.innerHTML=candidates.map((f,i)=>`<li id="historySuggestion${i}" role="option" aria-selected="false" data-name="${esc(f)}">${esc(f)}</li>`).join('');
+        list.hidden=!candidates.length;input.setAttribute('aria-expanded',String(!!candidates.length));
+        $('#suggestionStatus').textContent=candidates.length?`${candidates.length} 個既有檔案，點選可帶入名稱。`:'沒有符合的檔案，可繼續輸入新名稱。';
+        list.querySelectorAll('[data-name]').forEach(item=>{item.addEventListener('mousedown',e=>e.preventDefault());item.addEventListener('click',()=>choose(item.dataset.name));});
+      }
+      detectName(); input.focus(); suggest();
+      input.addEventListener('input',()=>{ $('#fileError').hidden=true; input.removeAttribute('aria-invalid'); detectName();suggest(historyStem(input.value)); });
+      input.addEventListener('click',()=>{if(list.hidden)suggest();});
+      input.addEventListener('keydown',e=>{
+        if(e.key==='Escape'&&!list.hidden){e.preventDefault();e.stopPropagation();hideSuggestions();return;}
+        if(e.key==='Tab'){hideSuggestions();return;}
+        if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+          e.preventDefault();if(list.hidden)suggest();if(!candidates.length)return;
+          active=(active+(e.key==='ArrowDown'?1:-1)+candidates.length)%candidates.length;
+          list.querySelectorAll('[role="option"]').forEach((item,i)=>item.setAttribute('aria-selected',String(i===active)));
+          const item=$('#historySuggestion'+active);input.setAttribute('aria-activedescendant',item.id);item.scrollIntoView({block:'nearest'});return;
+        }
+        if(e.key==='Enter'){e.preventDefault();if(!list.hidden&&active>=0)choose(candidates[active]);else $('#historySave').click();}
+      });
+    });
+}
+function overwriteDialog(file,title){
+  fileDialog('檔案已存在，是否覆蓋？',`<div data-screen="S08-overwrite" data-requirement="D39" data-state="confirmation">${historyLocation()}
+    <p class="history-target">${esc(file)}</p><p>此資料夾已有同名檔案。確認後會以目前內容取代舊檔，並先保留一份備份。</p>
+    <p id="fileError" class="history-error" role="alert" hidden></p></div>`,
+    [{label:'返回修改',id:'historyBack',cls:'folder solid',keep:true,fn:()=>saveDialog(title,historyStem(file))},
+     {label:'取消',cls:'danger solid'},
+     {label:'確認覆蓋',id:'historySave',cls:'primary',keep:true,fn:()=>performHistorySave(file,()=>overwriteDialog(file,title))}],()=>$('#historyBack').focus());
+}
+function performHistorySave(file,retry){
+  $('#historySave').disabled=true; $('#historySave').textContent='儲存中…';
+  const screen=$('#mBody [data-screen]'); screen.dataset.state='saving';
+  setTimeout(()=>{
+    if(!screen.isConnected || !$('#scrim').classList.contains('on')) return;
+    if(historyDemo.failSave){ retry(); $('#fileError').hidden=false; $('#fileError').textContent='檔案未儲存。請確認資料夾可寫入，再試一次。'; return; }
+    if(!historyDemo.files.some(f=>f.toLowerCase()===file.toLowerCase())) historyDemo.files.unshift(file);
+    setFileName(file); cleanMark(); closeModal(); toast('已儲存至 version history：'+file);
+  },450);
+}
+function openOld(){
+  const state=historyDemo.state;
+  fileDialog('開啟舊檔',`<div data-screen="S08-open" data-requirement="D39" data-state="${state}">${historyLocation()}
+    ${dirty?'<p class="history-warning">目前有未儲存的變更。開啟前會再確認是否取代。</p>':''}
+    <label class="field" for="historySearch">搜尋檔案<input id="historySearch" type="search" placeholder="輸入檔名關鍵字" autocomplete="off"></label>
+    <label class="field" for="historySelect">檔案<select id="historySelect" aria-describedby="historyStatus"><option value="">請選擇檔案</option></select></label>
+    <p id="historyStatus" class="history-help" role="status"></p><p id="fileError" class="history-error" role="alert" hidden></p></div>`,
+    [{label:'取消',cls:'danger solid'}, {label:'重新整理',id:'historyRefresh',cls:'folder solid',keep:true,fn:()=>{historyDemo.state='ready';openOld();}},
+     {label:'開啟檔案',id:'historyOpen',cls:'primary',keep:true,fn:()=>{
+       const file=$('#historySelect').value; if(!file) return;
+       if(dirty){fileDialog('取代未儲存的內容？',`<div data-screen="S08-discard" data-requirement="D39"><p>開啟 <b>${esc(file)}</b> 會取代目前未儲存的變更。</p><p>若要保留目前內容，請返回並先儲存。</p><p id="fileError" class="history-error" role="alert" hidden></p></div>`,
+         [{label:'返回',id:'historyBack',cls:'folder solid',keep:true,fn:openOld},{label:'取代並開啟',id:'historyOpen',cls:'primary',keep:true,fn:()=>performHistoryOpen(file)}],()=>$('#historyBack').focus());}
+       else performHistoryOpen(file);
+     }}],()=>{
+      const input=$('#historySearch'), select=$('#historySelect'), status=$('#historyStatus');
+      function filter(){
+        const files=(state==='empty'?[]:historyDemo.files).filter(f=>f.toLowerCase().includes(input.value.toLowerCase()));
+        select.innerHTML='<option value="">請選擇檔案</option>'+files.map(f=>`<option value="${esc(f)}">${esc(f)}</option>`).join('');
+        const ready=state==='ready'||state==='empty'; select.disabled=!ready||!files.length; input.disabled=!ready; $('#historyOpen').disabled=true;
+        status.textContent=state==='loading'?'正在讀取檔案清單…':state==='error'?'無法讀取檔案清單。請確認資料夾可存取，再按「重新整理」。':!files.length?(input.value?'沒有符合的檔案，請調整搜尋條件。':'尚無 .gedrel 檔案，請先儲存一份上版檔。'):`共 ${files.length} 個檔案。選好後按「開啟檔案」。`;
+      }
+      filter(); input.addEventListener('input',filter); select.addEventListener('change',()=>$('#historyOpen').disabled=!select.value); select.focus();
+    });
+}
+function performHistoryOpen(file){
+  if(historyDemo.failOpen){ $('#fileError').hidden=false; $('#fileError').textContent='無法開啟檔案，內容損毀或格式不符。目前資料未變更。'; return; }
+  $('#historyOpen').disabled=true; $('#historyOpen').textContent='開啟中…';
+  setTimeout(()=>{ if(!$('#scrim').classList.contains('on'))return; setFileName(file);cleanMark();closeModal();toast('已開啟 '+file); },350);
+}
 $('#fileName').addEventListener('input', () => dirtyMark());
 $('#fileName').addEventListener('change', () => { setFileName($('#fileName').value); dirtyMark(); toast('檔名已改為 ' + getFileName()); });
 $('#fileName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#fileName').blur(); } });
@@ -1461,17 +1618,19 @@ function importDlg(){
   <tr><td>Jenkins 網址</td><td>s1 jenkins ap url、PCSO url 等非空文字</td><td><span class="badge b-ok">✔ 原樣保留；僅空值時輸出前警示</span></td></tr></table>
   <div class="callout warn"><span>⚠</span><span>來源檔含 <b>明文帳號密碼</b>，已全部略過、未匯入。建議到來源系統輪替。</span></div></div>`,
   [{label:'稍後處理'},{label:'完成匯入',cls:'primary',fn:() => { go('releasetrm'); dirtyMark(); toast('已匯入，請檢視各頁'); }}]); }
-$$('[data-act]').forEach(b => b.addEventListener('click', () => ({save, saveas:saveAs, open:openOld, import:importDlg}[b.dataset.act])()));
+$$('[data-act]').forEach(b => b.addEventListener('click', () => ({save, open:openOld, import:importDlg}[b.dataset.act])()));
 $('#jiraSrc').addEventListener('input', () => { dirtyMark(); renderTpl(); });
 
 /* ============ S10 流程 ============ */
 function renderFlow(){
   const N = (go, t, s, d) => `<button class="node ${d?'d':''}" data-fgo="${go}"><b>${t}</b><small>${s}</small></button>`, A = '<span class="arrow">→</span>';
-  $('#flowMain').innerHTML = [N('releasetrm','S02 QA ReleaseTRM','貼上 A2；F 自動算出'),A,N('situat','S03 SIT_UAT','逐列比對、本次上版'),A,N('env','S04 環境表','維護機器、腳本帶入 Comment'),A,N('output','S05 輸出','勾選環境、預覽、複製'),A,N('save','存檔','儲存／另存（S08）',true)].join('');
+  $('#flowMain').innerHTML = [N('releasetrm','S02 QA ReleaseTRM','貼上 A2；F 自動算出'),A,N('situat','S03 SIT_UAT','逐列比對、本次上版'),A,N('env','S04 環境表','維護機器、腳本帶入 Comment'),A,N('output','S05 輸出','勾選環境、預覽、複製'),A,N('save','存檔','輸入名稱與同名確認（S08）',true)].join('');
   $('#flowPush').innerHTML = [N('situat','S03 缺漏檢查','阻擋須先排除'),A,N('situat','單列／全部推送','逐條執行'),A,N('push','S09／S09b','確認',true),A,N('situat','成功','寫入 UAT No.'), '<span class="arrow">｜</span>',N('situat','失敗','UAT No. 空白')].join('');
-  $('#flowSave').innerHTML = [N('import','S07 匯入報告','一次性匯入 Google Sheet',true),A,N('releasetrm','S02','檢視匯入結果'),'<span class="arrow">｜</span>',N('templates','S12 模板','整包載入／儲存',true),'<span class="arrow">｜</span>',N('open','S08 開啟舊檔','最近檔案／選擇檔案',true),'<span class="arrow">｜</span>',N('save','S08 儲存','覆蓋確認、.bak',true),'<span class="arrow">｜</span>',N('saveas','S08 另存新檔','選擇位置',true),'<span class="arrow">｜</span>',N('envname','S11 新增／複製環境表','名稱規則驗證',true)].join('');
+  $('#flowSave').innerHTML = [N('import','S07 匯入報告','一次性匯入 Google Sheet',true),A,N('releasetrm','S02','檢視匯入結果'),'<span class="arrow">｜</span>',N('templates','S12 模板','整包載入／儲存',true),'<span class="arrow">｜</span>',N('open','S08 開啟舊檔','下拉選擇後按開啟',true),'<span class="arrow">｜</span>',N('save','S08 儲存','version history、.bak',true),'<span class="arrow">｜</span>',N('envname','S11 新增／複製環境表','名稱規則驗證',true)].join('');
+  const arrow='<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  $('#historyFlow').innerHTML='<div class="history-flow-row">'+N('open','S08-open','選取 version history 檔案',true)+arrow+N('open','按「開啟檔案」','未存變更先確認',true)+arrow+N('releasetrm','回工作畫面','顯示所選檔名')+'</div><div class="history-flow-row">'+N('save','S08-save','輸入名稱，.gedrel 固定',true)+arrow+N('save','儲存','新檔直接儲存；同名需確認',true)+arrow+N('overwrite','S08-overwrite','返回修改／取消／確認覆蓋',true)+arrow+N('releasetrm','回工作畫面','成功才更新目前檔案')+'</div>';
   $$('[data-fgo]').forEach(b => b.addEventListener('click', () => { const g = b.dataset.fgo;
-    if (g==='save') save(); else if (g==='saveas') saveAs(); else if (g==='open') openOld(); else if (g==='import') importDlg();
+    if (g==='save') save(); else if (g==='open') openOld(); else if(g==='overwrite')overwriteDialog('TRM-43491.gedrel','儲存'); else if (g==='import') importDlg();
     else if (g==='push') { go('situat'); pushAllDialog(); }
     else if (g==='envname') { go('env'); $('#btnAddEnv').click(); } else go(g); }));
 }
@@ -1480,7 +1639,10 @@ function renderFlow(){
 /* 檔名由標題列直接編輯（D33）。設計稿以「已開啟上版檔＋示範版號」呈現；正式版未開檔時改載入 lastTplId 整包。 */
 renderRt(); renderSu(); renderEnv(); renderOut(); setTplState(false); status('就緒（上次開啟模板：' + ((tplById(lastTplId)||{}).name || '—') + '）');
 const h = location.hash.slice(1); if (h) go(h);
-window.__design = {go, pushDialog, openOld, saveAs, importDlg, confirmLoadTpl, applyBundle};
+$$('[data-history-state]').forEach(b=>b.addEventListener('click',()=>{historyDemo.state=b.dataset.historyState;historyDemo.failSave=false;historyDemo.failOpen=false;openOld();}));
+$('#demoSaveError').addEventListener('click',()=>{historyDemo.failSave=true;saveDialog('儲存','TRM-測試新檔');});
+$('#demoOpenError').addEventListener('click',()=>{historyDemo.failOpen=true;historyDemo.state='ready';openOld();});
+window.__design = {go, pushDialog, openOld, save, importDlg, confirmLoadTpl, applyBundle};
 </script>
 </body>
 </html>

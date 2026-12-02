@@ -47,3 +47,27 @@
 ## 5. 畫面清單與要求對應
 
 見 `design/README.md` 的 PM 需求覆蓋對照表。v1.1 為視覺重繪，功能錨點與 v1.0 相同。
+
+## D39｜v1.2 S08 設計決策（2026-12-02）
+
+- 沿用 v1.1 Glassmorphism，不重選風格。只調整 S08 檔案 Popup 及流程；產品框架維持 vanilla HTML/JS＋Node。
+- 元件來源已於 2026-12-02 讀取 canonical Atlas 頁面與本機 catalog：`select` https://huangchiyu.com/Vibe-UI-Atlas/components/select/ → `picker-range`；`text-field` https://huangchiyu.com/Vibe-UI-Atlas/components/text-field/ → `labeled-input`；`confirmation-dialog` https://huangchiyu.com/Vibe-UI-Atlas/components/confirmation-dialog/ → `action-feedback`。彈窗採 `multi-field-dialog` 的阻擋背景、焦點與退出契約。Atlas 頁面可存取，本機 library 已以 Chromium 開啟；不宣稱逐像素複製 Atlas。
+- 選擇契約：原生 select 只可選已存在檔案；搜尋欄縮小檔名選項，避免長清單難找；選取不直接開檔。原生選單使用瀏覽器箭頭與鍵盤模型，不另製選單套件。
+- 檔名契約：文字 input＋外部不可編輯 `.gedrel`，12px 間距；允許貼上完整檔名但只保留一次副檔名。錯誤放欄位旁，不用 toast 代替可恢復錯誤。
+- 對話框：600px 寬、max-width 92vw、max-height 88vh；Header 24/28/16px，Body 左右 28px，Footer 20/28px；欄位及按鈕 44px；字型沿用 Segoe UI／Microsoft JhengHei。參考 1440×900、最低 1280×800、DPR 1。
+- 視覺規則：modal #f8fbff，主文字 #0b1220，輔助／副檔名 #475569，位置底 #eaf0f8，欄位底 #fff／邊線 #718096，focus #0058c7 3px 外框。固定副檔名與圖示不覆蓋欄位邊線／焦點。
+- 狀態：清單 ready/loading/empty/error/no-results/selected；save empty/invalid/saving/success/error；overwrite return/cancel/confirm；dirty-open return/replace；corrupt-file error。取消與 Escape 保持文件狀態並返回觸發點；背景 inert、Tab 留在視窗。覆蓋焦點預設「返回修改」。
+- 素材：位置圖示使用既有 SVG `#i-folder`（22px），Header 使用既有 `assets/ged-mark.svg`。目標產品 `app/index.html`；尚未套用。檔案列表與結果由本機 API 替換示範物件，不能把 historyDemo 打包進產品。
+- 設計專用：`#historyReview`、`#historyFlow`、狀態切換鈕及 historyDemo → exclude；Popup、標籤、提示、狀態與固定位置區 → keep；範例路徑／檔案資料 → replace with server data。正式產品不含「設計說明」或故障模擬鈕。
+- 文案：speak-human-tw 已校對本次所有 Popup 標題、欄位、按鈕、placeholder、aria 提示、錯誤／成功訊息；保留 version history、.gedrel、Token 及動作意義。
+- 網站 SEO：本機內部應用及本機設計預覽，不新增公開索引頁／SEO 文案或部署。
+
+## v1.5｜檔名快速選單（2026-12-02，現行待確認版本）
+
+- 使用者要求：儲存名稱輸入框下方列出 version history 的檔案選項，點選直接修改輸入框文字，仍可手動改名。同名提示及覆蓋確認保留。
+- Canonical HTML SHA-256 `6F8B5895F80C1B5007F15BD0BA92A383BE38A8902600CFEF7C45E67BDF02E659`；PM 新需求覆核 passed。使用者尚未確認此可見版本，不得沿用 v1.4 為已確認。
+- 對應 #saveName（autocomplete／combobox）、#historySuggestions（listbox，max-height 156px）、#suggestionStatus、#nameConflict；點選只填入 stem，不開檔、不儲存；可自行輸入新名稱，方向鍵／Enter 選取，Escape 收合選單，再按 Escape 關 Popup。
+- 元件：Atlas autocomplete（https://huangchiyu.com/Vibe-UI-Atlas/components/autocomplete/，2026-12-02 已讀）→ 本機 catalog picker-range，保留自由輸入與零結果契約，不使用限制既有值的 combobox 語意。Web ARIA 仍以 combobox 呈現自動完成，aria-autocomplete=list。
+- QA：37 項設計斷言通過（含滑鼠帶入、不立即保存、繼續改名、鍵盤帶入、原 33 項）。圖片 v15-S08-suggestions.png／v15-S08-save.png／v15-S08-overwrite.png 等；Designer 已查看完整選單、固定副檔名與同名提示，無重疊。speak-human-tw 已檢查新增提示，主色與可讀性沿用 v1.4。
+- 此為使用者新增功能範圍，保守計入同位置 ledger 第 3/3 次；後續不進行自主美化。必要功能修正／使用者新要求以其授權及實際問題處理，不能用新 ID 重置美化次數。
+- 工程沿用前節尺寸、圖示、焦點及 keep/replace/exclude；候選檔名必須來自真實目錄 API，所有示範資料與狀態工具排除。

@@ -1,0 +1,38 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { loadDocument } from '../../src/domain/schema.js';
+import { readGedrel, writeGedrel } from '../../src/server/files.js';
+
+const sample = (jiraSrc: string) => loadDocument(JSON.stringify({ schemaVersion: 1, fileName: 'release.gedrel', jiraSrc }));
+let dir: string;
+beforeEach(() => {
+  const base = path.resolve('.playwright-cli');
+  fs.mkdirSync(base, { recursive: true });
+  dir = fs.mkdtempSync(path.join(base, 'history-write-'));
+  vi.stubEnv('APPDATA', path.join(dir, 'appdata'));
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+  if (!dir.startsWith(path.resolve('.playwright-cli') + path.sep)) throw new Error('Unexpected test directory');
+  fs.rmSync(dir, { recursive: true });
+});
+
+describe('protected history writes', () => {
+  it('keeps the original bytes when a name already exists without overwrite permission', () => {
+    const file = path.join(dir, 'release.gedrel');
+    writeGedrel(file, sample('TRM-ORIGINAL'));
+    const before = fs.readFileSync(file);
+    expect(() => writeGedrel(file, sample('TRM-REPLACEMENT'), { overwrite: false })).toThrow();
+    expect(fs.readFileSync(file)).toEqual(before);
+  });
+
+  it('creates a new file without overwrite permission and backs up only confirmed replacement', () => {
+    const file = path.join(dir, 'release.gedrel');
+    expect(writeGedrel(file, sample('TRM-ONE'), { overwrite: false }).bak).toBeUndefined();
+    const result = writeGedrel(file, sample('TRM-TWO'), { overwrite: true });
+    expect(readGedrel(result.path).jiraSrc).toBe('TRM-TWO');
+    expect(readGedrel(result.bak!).jiraSrc).toBe('TRM-ONE');
+    expect(fs.readdirSync(dir).filter(f => f.endsWith('.tmp'))).toEqual([]);
+  });
+});
