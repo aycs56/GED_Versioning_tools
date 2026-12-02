@@ -26,11 +26,15 @@ npm start
 
 ## 儲存與開啟上版檔
 
-- Header 只有「儲存」與「開啟舊檔」，統一使用專案根目錄的 `version history/`；首次使用會建立資料夾。
+- Header 的檔案操作為「儲存」與「開啟舊檔」，統一使用專案根目錄的 `version history/`；首次使用會建立資料夾。
 - 「儲存」可輸入新名稱，或從下方同寬快速選單帶入既有名稱後修改。`.gedrel` 顯示在欄位右側，不必輸入。
 - 輸入同名檔案會立即提示；按儲存後仍須確認覆蓋。取消不會寫入，確認後先備份舊檔再儲存。
 - 「開啟舊檔」使用單一關鍵字下拉選單。輸入關鍵字、選定檔案，再按「開啟檔案」；有未儲存的變更時會再確認。
 - 目錄外的舊檔不會自動搬移。要在清單中開啟，可自行把 `.gedrel` 檔放入 `version history/`。此資料夾已排除於 Git。
+
+## 上版服務與功能對照
+
+Header 的「上版服務與功能對照」可在新分頁開啟指定的 [Lark 對照表](https://igxy0zaeo1r.sg.larksuite.com/wiki/DTv4w1WeWiAVfxkZ7IXlXIV4gOh?from=from_copylink)，原頁未儲存的內容保留，可返回繼續編輯。這項入口只開啟參考頁，不會將上版檔存到 Lark。實作與驗收見 [D40 驗收紀錄](docs/ai-team/qa/header-reference-link-acceptance.md)。
 
 ## 這版還沒做、也不要當成已完成
 

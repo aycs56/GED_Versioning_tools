@@ -1,0 +1,36 @@
+> ged-versioning-tools@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 D:/GED_Versioning_tools
+
+ ✓ tests/server/versionHistory.test.ts (18 tests) 58ms
+ ✓ tests/server/xlsxImport.test.ts (2 tests) 50ms
+ ✓ tests/server/historyWrites.test.ts (3 tests) 29ms
+ ✓ tests/server/lastBuild.test.ts (8 tests) 20ms
+ ✓ tests/server/jenkins.test.ts (6 tests) 16ms
+ ✓ tests/server/files.test.ts (3 tests) 22ms
+ ✓ tests/server/templates.test.ts (3 tests) 14ms
+ ✓ tests/server/credentials.test.ts (2 tests) 5ms
+ ✓ tests/domain/sheetImport.test.ts (2 tests) 4ms
+ ✓ tests/server/seed.test.ts (1 test) 7ms
+ ✓ tests/domain/releaseTrm.test.ts (7 tests) 2ms
+ ✓ tests/domain/output.test.ts (2 tests) 2ms
+ ✓ tests/domain/fileName.test.ts (2 tests) 2ms
+ ✓ tests/domain/schema.test.ts (3 tests) 2ms
+ ✓ tests/domain/gaps.test.ts (3 tests) 2ms
+ ✓ tests/domain/envName.test.ts (3 tests) 2ms
+ ✓ tests/server/pickFile.test.ts (1 test) 2ms
+ ✓ tests/domain/secrets.test.ts (1 test) 2ms
+ ✓ tests/domain/jiraWiki.test.ts (2 tests) 2ms
+ ✓ tests/domain/security.test.ts (1 test) 2ms
+
+ Test Files  20 passed (20)
+      Tests  73 passed (73)
+   Start at  13:12:42
+   Duration  5.08s (transform 174ms, setup 0ms, collect 1.06s, tests 243ms, environment 2ms, prepare 1.51s)
+
+
+
+> ged-versioning-tools@0.1.0 typecheck
+> tsc --noEmit

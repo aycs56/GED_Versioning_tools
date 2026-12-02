@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GED上版工具｜HTML 設計稿 v1.7（關鍵字下拉選單）</title>
+<title>GED上版工具｜HTML 設計稿 v1.8（S01 上版服務與功能對照）</title>
 <link rel="icon" href="assets/ged-mark.svg" type="image/svg+xml">
 <style>
 :root{
@@ -57,6 +57,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn:hover{background:rgba(255,255,255,.88);border-color:#fff}.btn:active{background:var(--hover);transform:scale(.98)}
 .btn.primary{background:var(--accent-p);border-color:var(--accent-p);color:var(--on-accent);box-shadow:var(--shadow-float)}
 .btn.primary:hover{background:var(--accent);border-color:var(--accent)}.btn.primary:active{background:#004AAB;border-color:#004AAB}
+.topbar a.btn{text-decoration:none}
+.topbar a.btn.primary:hover{background:#004AAB;border-color:#004AAB}
 .btn.republish{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-p)}
 .btn.republish:hover{background:rgba(0,128,255,.22);border-color:var(--accent-h);color:var(--accent-p)}
 .btn.republish:active{background:var(--accent-p);border-color:var(--accent-p);color:var(--on-accent)}
@@ -284,6 +286,9 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
     <button class="btn" data-act="open"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg>開啟舊檔</button>
     <button class="btn primary" data-act="save"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg>儲存</button>
     <button class="btn" data-act="import"><svg class="ico" aria-hidden="true"><use href="#i-import"/></svg>匯入 Google Sheet</button>
+    <a id="header-service-reference" class="btn primary" data-requirement="R1,R2"
+       href="https://igxy0zaeo1r.sg.larksuite.com/wiki/DTv4w1WeWiAVfxkZ7IXlXIV4gOh?from=from_copylink"
+       target="_blank" rel="noopener noreferrer" aria-description="在新分頁開啟">上版服務與功能對照</a>
   </div>
 
   <nav class="nav" aria-label="主要功能" data-component="nav">

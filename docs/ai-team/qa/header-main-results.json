@@ -1,0 +1,130 @@
+{
+  "date": "2026-12-02",
+  "browser": "158.0.4370.45",
+  "scope": "actual main HTML; memory APIs; no outbound forwarding",
+  "sources": {
+    "app/index.html": "4fb425b10799013885f804c6908701ba1a61788c02195afbaf8a674470c73bff",
+    "docs/ai-team/design/release-tool-design.html": "cacf712ea560f6b699197f8414023e4a3358c5fc70ecce1653be6bd3e8b08930"
+  },
+  "layouts": [
+    {
+      "kind": "product",
+      "viewport": 1280,
+      "x": 1113,
+      "y": 9.5,
+      "width": 147,
+      "height": 36,
+      "right": 1260,
+      "gap": 12,
+      "outline": "3px",
+      "text": "上版服務與功能對照",
+      "href": "https://igxy0zaeo1r.sg.larksuite.com/wiki/DTv4w1WeWiAVfxkZ7IXlXIV4gOh?from=from_copylink",
+      "target": "_blank",
+      "rel": "noopener noreferrer",
+      "scrollWidth": 1280
+    },
+    {
+      "kind": "product",
+      "viewport": 1440,
+      "x": 1273,
+      "y": 9.5,
+      "width": 147,
+      "height": 36,
+      "right": 1420,
+      "gap": 12,
+      "outline": "3px",
+      "text": "上版服務與功能對照",
+      "href": "https://igxy0zaeo1r.sg.larksuite.com/wiki/DTv4w1WeWiAVfxkZ7IXlXIV4gOh?from=from_copylink",
+      "target": "_blank",
+      "rel": "noopener noreferrer",
+      "scrollWidth": 1440
+    },
+    {
+      "kind": "design",
+      "viewport": 1280,
+      "x": 1113,
+      "y": 9.5,
+      "width": 147,
+      "height": 36,
+      "right": 1260,
+      "gap": 12,
+      "outline": "3px",
+      "text": "上版服務與功能對照",
+      "href": "https://igxy0zaeo1r.sg.larksuite.com/wiki/DTv4w1WeWiAVfxkZ7IXlXIV4gOh?from=from_copylink",
+      "target": "_blank",
+      "rel": "noopener noreferrer",
+      "scrollWidth": 1280
+    },
+    {
+      "kind": "design",
+      "viewport": 1440,
+      "x": 1273,
+      "y": 9.5,
+      "width": 147,
+      "height": 36,
+      "right": 1420,
+      "gap": 12,
+      "outline": "3px",
+      "text": "上版服務與功能對照",
+      "href": "https://igxy0zaeo1r.sg.larksuite.com/wiki/DTv4w1WeWiAVfxkZ7IXlXIV4gOh?from=from_copylink",
+      "target": "_blank",
+      "rel": "noopener noreferrer",
+      "scrollWidth": 1440
+    }
+  ],
+  "activations": [
+    {
+      "action": "mouse",
+      "newTabs": 1,
+      "opener": null,
+      "originalPreserved": true,
+      "editable": true
+    },
+    {
+      "action": "Enter",
+      "newTabs": 1,
+      "opener": null,
+      "originalPreserved": true,
+      "editable": true
+    }
+  ],
+  "requests": [
+    {
+      "path": "/api/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/templates",
+      "method": "POST"
+    },
+    {
+      "path": "/api/history",
+      "method": "GET"
+    },
+    {
+      "path": "/api/history",
+      "method": "GET"
+    },
+    {
+      "path": "/api/open",
+      "method": "POST"
+    }
+  ],
+  "errors": [],
+  "save": {
+    "suggestionWidth": 470.578125,
+    "inputWidth": 470.578125,
+    "suffixOutside": true,
+    "editableSuggestion": true,
+    "liveCollision": true,
+    "overwriteCancelledWithoutWrite": true
+  },
+  "open": {
+    "singleKeywordCombo": true,
+    "noMatchDisablesOpen": true,
+    "selectionDoesNotOpen": true,
+    "discardConfirmation": true,
+    "selectedDocumentLoaded": true
+  },
+  "result": "passed"
+}

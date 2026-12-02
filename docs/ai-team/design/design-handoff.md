@@ -1,5 +1,35 @@
 # 設計交接（產品實作用）
 
+<a id="s01-header-v18"></a>
+
+## S01 Header｜v1.8（2026-12-02）
+
+**R1／R2 · owner：frontend**。在 `app/index.html` 的 Header 操作列末端放置原生連結。可見文字與可及名稱均為「上版服務與功能對照」，以可及性描述提示「在新分頁開啟」。沿用既有字型與 `.btn.primary`，新入口只用文字。連結預設白字藍底（對比 6.52:1），移入及按下時使用深藍底（8.18:1）。去底線與移入樣式僅套用於 Header 連結。
+
+| 畫面／定位 | 處理 | 實作與驗收 |
+| --- | --- | --- |
+| S01 `#header-service-reference` | 保留 | 接在 `[data-act=import]` 後面，只出現一次。保留 canonical 的完整 `href`（含查詢字串）、`target="_blank"` 與 `rel="noopener noreferrer"`。Tab 依畫面順序聚焦，Enter 啟用，Shift+Tab 可回到匯入。 |
+| S01 `#fileName`、`#fileState`、`#dot`、`[data-act=open]`、`[data-act=save]`、`[data-act=import]` | 保留 | 檔名可編輯，狀態可讀。開啟舊檔、儲存、匯入 Google Sheet 仍各自可用。開啟與儲存沿用 D39／S08 v1.7，包括單一關鍵字選單、固定 version history 及同名確認。 |
+| S01 `#fileName` 的示例檔名、`#fileState` 的示例狀態 | 替換 | frontend 接上目前檔名與真實的未儲存狀態，保留控制項。Lark 目標是使用者指定的正式網址，照原值交付。 |
+| S10 `#historyReview[data-design-only="true"]` | 移除 | 顯示「設計說明｜不納入產品」的區塊供審閱。QA 在產品確認已排除該區塊，並確認 Header 的四個正式操作都可使用。 |
+
+空白工作區、已儲存或未儲存時都可查閱對照表。新分頁處理載入、成功、網路錯誤與 Lark 權限不足；使用者可以在該頁重試，或關閉分頁返回原本的編輯位置。本機工具無須顯示載入或成功訊息。此連結不啟動存檔流程，也不涉及 US-10 雲端存送。
+
+### 設計實測與版本
+
+- Edge 158.0.4370.45，1440×900 與 1280×800，裝置縮放因子 1。兩個寬度下，唯一連結都在操作列末端，無重疊。實測與「儲存」同為 13px／600、行高 19.5px、按鈕高 36px、水平內距 14px；與匯入按鈕相距 12px。Tab 聚焦後有 3px 藍色外框。可及性樹辨識為具名連結，尚未實測螢幕閱讀器朗讀。[1280×56 焦點截圖](screenshots/header-reference-link-v1.png)
+- Playwright 在瀏覽器 context 層攔截 HTTP(S)。點擊與 Enter 各新增一個分頁，每次都只攔截到以下完整網址，兩次的 `window.opener` 均為 `null`。`https://igxy0zaeo1r.sg.larksuite.com/wiki/DTv4w1WeWiAVfxkZ7IXlXIV4gOh?from=from_copylink`
+- 關閉新分頁後，原頁網址與載入時間戳相同，欄位仍為 `S01-未儲存編輯.gedrel`，標示仍為「未儲存的變更」，且可繼續輸入。這次使用設計稿的記憶體資料與本機攔截回應。產品比對、產品操作及版本綁定交叉審查待 runner 驗證。
+- R4 產物用途為 `header-reference-link`。本版 [canonical HTML](release-tool-design.html) 的 SHA-256 為 `386DB22AFF910722E6CF1D7F9C26FAA4EF97746D5230D5A320E8CBB1631691F8`，上述 PNG 為 `93D8C6AE7CF8C7B62551688208E0605F50F12866C0B10CF6BB75339D1FC0FABC`。Release 以交付版本的實際位元組登錄產物與依賴，並執行保留檢查。
+
+### 主專案整合與驗收來源
+
+2026-12-02 使用者要求由 GPT 接手收尾。上述 `386DB22A…` 為隔離分支已審設計的歷史雜湊；主專案原有實心操作鈕與其他修改均保留，因此現行完整 HTML 位元組不同，並非回退已審入口。新增連結的完整網址、原生新分頁、樣式與鍵盤規則均沿用。現行工作區來源雜湊見 `docs/ai-team/qa/header-main-results.json`，證據保留清單見 `docs/ai-team/artifacts.json`；主專案新版產品與 canonical 畫面比較、D39 回歸及驗證範圍見 [D40 驗收紀錄](../qa/header-reference-link-acceptance.md)。
+
+上方設計階段「待 runner」為當時狀態；隔離產品及視覺交檢其後已通過。文件、產物與主專案最終驗證由本對話 GPT 完成，不將此收尾冒稱為原 runner 的跨模型結案。
+
+## v1.1 風格基線
+
 | 項目 | 內容 |
 | --- | --- |
 | 需求／計畫 | `request-prompt.md` v0.3、`functional-requirements.md` v0.2、`user-stories.md` |

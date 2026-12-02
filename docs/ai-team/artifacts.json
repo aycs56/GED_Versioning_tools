@@ -2,7 +2,9 @@
   "schema_version": 1,
   "master": "專案功能主檔.md",
   "master_dependencies": [
-    "history-design-17"
+    "history-design-17",
+    "header-reference-design-2",
+    "header-reference-acceptance-2"
   ],
   "artifacts": [
     {
@@ -171,6 +173,111 @@
         }
       ],
       "depends_on": [
+        "history-design-17"
+      ],
+      "protected_reason": ""
+    },
+    {
+      "id": "header-reference-design-1",
+      "category": "design",
+      "purpose": "header-reference-link",
+      "sequence": 1,
+      "files": [
+        {
+          "path": "docs/ai-team/design/screenshots/header-reference-link-v1.png",
+          "sha256": "93d8c6ae7cf8c7b62551688208e0605f50f12866c0b10cf6bb75339d1fc0fabc"
+        }
+      ],
+      "depends_on": [],
+      "protected_reason": ""
+    },
+    {
+      "id": "header-reference-design-2",
+      "category": "design",
+      "purpose": "header-reference-link",
+      "sequence": 2,
+      "files": [
+        {
+          "path": "docs/ai-team/design/design-handoff.md",
+          "sha256": "6655f4d901ddda45557378cabac2697a4b1295e943c2b5ad2961efaca6ceef34"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/header-main-design-1280.png",
+          "sha256": "21ad037a01c774dc8b00a3f8197b6c589b31394f5b197f0f2d9f33182e4b3465"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/header-main-design-1440.png",
+          "sha256": "c9497abc3e19fb040884a8246d754e8f59505bf42c4eb769909bd65affd6e2dd"
+        }
+      ],
+      "depends_on": [],
+      "protected_reason": ""
+    },
+    {
+      "id": "header-reference-acceptance-1",
+      "category": "test",
+      "purpose": "header-reference-link",
+      "sequence": 1,
+      "files": [
+        {
+          "path": "docs/ai-team/qa/header-reference-dispatch-qa.md",
+          "sha256": "eac1e01ce7c2bca686b987bcbbba01754420da8d2b851b7ec3c173df3a4a418e"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/header-dispatch-product-1280.png",
+          "sha256": "28c946ab32597444853f19219cd7d86500174c999245b1073d2c6c4bacf120e5"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/header-dispatch-product-1440.png",
+          "sha256": "349de457bcad6269de7e33ca2047d8ea9602be96e8a48d6148cabaac9db3ad84"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/header-dispatch-design-1280.png",
+          "sha256": "c0b790659ba30c966120927906c67f43cdf501c995ca01bfc702aefc2e8c5f6a"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/header-dispatch-design-1440.png",
+          "sha256": "edaca49a02ecc7f7d038b5c25696441bae567db018449a2dcd18485278f2d48b"
+        }
+      ],
+      "depends_on": [
+        "header-reference-design-1"
+      ],
+      "protected_reason": ""
+    },
+    {
+      "id": "header-reference-acceptance-2",
+      "category": "test",
+      "purpose": "header-reference-link",
+      "sequence": 2,
+      "files": [
+        {
+          "path": "docs/ai-team/qa/header-reference-link-acceptance.md",
+          "sha256": "6232c283913185d363447a276c5e9a0a42e8c70da292f78ffd94f115ade0d1af"
+        },
+        {
+          "path": "docs/ai-team/qa/header-main-results.json",
+          "sha256": "1974da60b6f929334d3172cd7a37066a0bcc239730b0c1c5e42cd636d014bd20"
+        },
+        {
+          "path": "docs/ai-team/qa/header-main-checks.txt",
+          "sha256": "bb8976ee8cb43246f7efde5b32b8069d767a58aef42e5e78a1302ae296bf90c0"
+        },
+        {
+          "path": "tests/browser/header-reference-journey.cjs",
+          "sha256": "3aaf3489b57d8d297811d01be56137706991db753bbfaff3377227bcd132e524"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/header-main-product-1280.png",
+          "sha256": "ad92b5f6a5396d4a492e29f1520de4293784796fdb30b7a8a5a0c938ec2809f3"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/header-main-product-1440.png",
+          "sha256": "5342f2885a25220e4f471a34fccc3a62e7840ebfd13fbd6f7b14bb0b077259c8"
+        }
+      ],
+      "depends_on": [
+        "header-reference-design-2",
         "history-design-17"
       ],
       "protected_reason": ""

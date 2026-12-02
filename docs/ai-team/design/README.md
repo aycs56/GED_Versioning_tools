@@ -1,5 +1,13 @@
 # HTML 設計稿交接紀錄
 
+## 現行 S01 Header｜v1.8（2026-12-02）
+
+「上版服務與功能對照」位於「匯入 Google Sheet」右側。滑鼠或 Enter 會在新分頁開啟指定的 Lark Wiki，原分頁可繼續編輯。已審設計來源為 `dd2bf8f`，產品來源為 `1fb208d9`，視覺交檢為 `2e3fb0ab`。本次整合保留主專案原有的實心按鈕，只加入此入口。US-10 雲端存送仍依 D12 延後。
+
+目前主專案的操作驗收與兩種尺寸畫面見 [D40 驗收紀錄](../qa/header-reference-link-acceptance.md)；[設計交接](design-handoff.md#s01-header-v18)說明標籤、網址、鍵盤與保留控制項。[原已審 Header 焦點圖](screenshots/header-reference-link-v1.png)作為歷史來源；現行工作區 canonical 的位元組雜湊見 `../qa/header-main-results.json`，證據保留清單見 `../artifacts.json`。
+
+## v1.1 風格基線與歷史交接
+
 | 項目 | 內容 |
 | --- | --- |
 | 設計檔 | [`release-tool-design.html`](release-tool-design.html)（單一檔案，可直接用瀏覽器開啟；GED 標誌為相對路徑 `assets/ged-mark.svg`） |
@@ -15,7 +23,7 @@
 1. 用 Edge 或 Chrome 直接開啟 `release-tool-design.html`。
 2. 左側導覽可切換 ①ReleaseTRM ②SIT_UAT ③環境表 ④輸出、設定，以及「畫面流程」（設計審閱專用，正式產品不會有這一頁）。
 3. 建議的操作順序：ReleaseTRM「貼上範例資料」→ SIT_UAT 看狀態，對 `Mini-Game SEA` 按「推送到 UAT…」，在對話框下拉選「模擬觸發成功」→ 環境表看 Comment 欄 → 輸出看預覽、阻擋與複製。
-4. 對話框：標題列的「開啟舊檔／儲存／另存新檔／匯入 Google Sheet」。
+4. 標題列的「開啟舊檔」、「儲存」、「匯入 Google Sheet」各有對話框。「上版服務與功能對照」直接開啟新分頁。
 
 ## 2. 模擬與限制（設計稿 ≠ 最終功能）
 
@@ -164,7 +172,7 @@ v1.1（Glassmorphism，1440×900，Edge）：
 
 ## 現行 S08 檔案流程：v1.7
 
-2026-12-02：v1.6 已由使用者確認直接實作；v1.7 依後續「移除輸入框、改關鍵字下拉選單」指示直接替換開啟舊檔的控制項。未變更區域沿用 v1.1。Canonical HTML SHA-256：`80491154707A3AE56D626520DF46501BDA437B81A435D1154112A648B41E4C3E`。
+2026-12-02：v1.6 已由使用者確認直接實作；v1.7 依後續「移除輸入框、改關鍵字下拉選單」指示直接替換開啟舊檔的控制項。未變更區域沿用 v1.1。v1.7 當時的 HTML SHA-256：`80491154707A3AE56D626520DF46501BDA437B81A435D1154112A648B41E4C3E`。
 
 - Header 移除另存新檔；「儲存」含同寬名稱建議、固定副檔名與同名確認。
 - 開啟舊檔只有一個可輸入關鍵字的下拉選單，選好後按「開啟檔案」。
