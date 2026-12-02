@@ -6,7 +6,8 @@
     "header-reference-design-2",
     "header-reference-acceptance-2",
     "db-gap-acceptance-1",
-    "manual-rollback-acceptance-1"
+    "manual-rollback-acceptance-1",
+    "uat-version-warning-acceptance-1"
   ],
   "artifacts": [
     {
@@ -201,7 +202,7 @@
       "files": [
         {
           "path": "docs/ai-team/design/design-handoff.md",
-          "sha256": "0d3487506fa2da7ca836a013ee30101b7c5f759177b25fbb177b05633ec4b798"
+          "sha256": "5fe59f14ecbfcf3337952a08243d3b0b7710747941404c854da3aa22c5d35258"
         },
         {
           "path": "docs/ai-team/qa/screenshots/header-main-design-1280.png",
@@ -327,6 +328,32 @@
         {
           "path": "tests/browser/manual-rollback-journey.cjs",
           "sha256": "c987247ef0613beb83a6ca0e902b7f7a6b460c8175cf69a2419e29c70b62634d"
+        }
+      ],
+      "depends_on": [],
+      "protected_reason": ""
+    },
+    {
+      "id": "uat-version-warning-acceptance-1",
+      "category": "test",
+      "purpose": "uat-version-warning",
+      "sequence": 1,
+      "files": [
+        {
+          "path": "docs/ai-team/qa/uat-version-warning-acceptance.md",
+          "sha256": "eec259b07cc92801755375b161a957aa459ae32f6170b17b229ebe9046bbb692"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/uat-version-warning-product.png",
+          "sha256": "17b995b352d2b56fc2f8c780d5327676bf8114b3a3ab12cb84dbfe30f99984a9"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/uat-version-warning-design.png",
+          "sha256": "1176b10d5f46b6dcc90515ade1e42a0c89951424bd9c515428011ca5e8500dcc"
+        },
+        {
+          "path": "tests/browser/uat-version-warning-journey.cjs",
+          "sha256": "ff5376d51a48e71d1692220e3886de019a4837e788301e2fecd282b621ee173a"
         }
       ],
       "depends_on": [],

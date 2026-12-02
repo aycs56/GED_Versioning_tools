@@ -392,7 +392,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
           <tbody></tbody>
         </table>
       </div>
-      <p class="legend">狀態一律「圖示＋文字」呈現；灰字＝本次無版號。「只看本次上版」仍會顯示 DB 阻擋缺漏列（例如有腳本但無版本號）。UAT No. 可手動輸入；SIT No. 有值但 UAT No. 空白時該欄標紅。各表格可<strong>拖曳欄位右緣</strong>調整欄寬，雙擊右緣還原預設。</p>
+      <p class="legend">狀態一律「圖示＋文字」呈現；灰字＝本次無版號。「只看本次上版」仍會顯示 DB 阻擋缺漏列（例如有腳本但無版本號）。UAT No. 可手動輸入；UAT No. 空白且 SIT No. 有值，或退版號高於 UAT No. 時，G 欄標紅。各表格可<strong>拖曳欄位右緣</strong>調整欄寬，雙擊右緣還原預設。</p>
     </section>
 
     <!-- S04 環境表 -->
@@ -884,8 +884,26 @@ function rollbackView(row){
     title: state?.message || '手動填寫 UAT No. 後，離開欄位或按 Enter 讀取最新 UAT 的上一筆建置號'
   };
 }
+function uatNoWarning(i){
+  const row = su[i], uat = uatNoOf(row), rb = rollbackNoOf(row).trim();
+  if (derive(i).ver && !uat) return 'SIT No. 有值但 UAT No. 空白';
+  if (/^\d+$/.test(uat) && /^\d+$/.test(rb) &&
+      Number.isSafeInteger(Number(uat)) && Number.isSafeInteger(Number(rb)) && Number(rb) > Number(uat)) {
+    return '退版號（H）' + rb + ' 高於 UAT No.（G）' + uat + '，請確認 UAT 版號';
+  }
+  return '';
+}
+function paintUatWarning(i){
+  const input = $('#suGrid tr[data-i="' + i + '"] [data-f="uatNo"]');
+  if (!input) return;
+  const warning = uatNoWarning(i), td = input.closest('td');
+  td.classList.toggle('miss', !!warning);
+  if (warning) td.title = warning; else td.removeAttribute('title');
+  input.setAttribute('aria-invalid', String(!!warning));
+}
 function paintRollback(row){
   const i = su.indexOf(row), td = $('#suGrid tr[data-i="' + i + '"] [data-rollback]');
+  paintUatWarning(i);
   if (!td) return;
   const view = rollbackView(row); td.textContent = view.text; td.title = view.title;
 }
@@ -1301,7 +1319,7 @@ function renderSu(){
     const d = derive(i), s = rowState(i); if (s.k==='pending') pend++; if (s.k==='done') done++; if (d.has) thisN++;
     /* 「只看本次上版」仍保留 DB 阻擋缺漏列（有腳本無版本／無腳本），避免列表上看不到 */
     if (only && !d.has && !isGapVisible(i)) return;
-    const rb = rollbackView(row);
+    const rb = rollbackView(row), warning = uatNoWarning(i);
     const tr = document.createElement('tr'); tr.dataset.i = i;
     tr.className = row.incl === false && d.ver ? 'skip' : (s.k === 'block' ? 'gap-block' : (d.has ? '' : 'dim'));
     tr.innerHTML = `<td class="rn">${i+2}</td>
@@ -1311,7 +1329,7 @@ function renderSu(){
       <td style="text-align:center"><input type="checkbox" data-f="wl" ${row.wl?'checked':''} aria-label="weblogic"></td>
       <td><input type="text" data-f="alias" value="${esc(row.alias)}" style="min-width:150px"></td><td><input type="text" data-f="sit" value="${esc(row.sit)}" style="min-width:250px"></td>
       <td class="ro mono">${d.ver||'—'}</td><td><input type="text" data-f="uat" value="${esc(row.uat)}" style="min-width:220px"></td>
-      <td class="${d.ver && !uatNoOf(row) ? 'miss' : ''}" title="${d.ver && !uatNoOf(row) ? 'SIT No. 有值但 UAT No. 空白' : ''}"><input type="text" class="mono" data-f="uatNo" value="${esc(uatNoOf(row))}" placeholder="可手動輸入" aria-label="UAT No." style="min-width:72px;width:100%"></td><td class="ro mono" data-rollback title="${esc(rb.title)}">${esc(rb.text)}</td>
+      <td class="${warning ? 'miss' : ''}" title="${esc(warning)}"><input type="text" class="mono" data-f="uatNo" value="${esc(uatNoOf(row))}" placeholder="可手動輸入" aria-label="UAT No." aria-invalid="${!!warning}" style="min-width:72px;width:100%"></td><td class="ro mono" data-rollback title="${esc(rb.title)}">${esc(rb.text)}</td>
       <td class="ro mono" title="${esc(d.script)}" style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${d.script?esc(d.script):(d.has && isDbName(row) ? '<span class="badge b-warn" title="名稱帶有 DB，但 ReleaseTRM 的 Script List 為' + (d.scriptRaw ? ' ' + esc(d.scriptRaw) : '空白') + '">⚠ DB 類但無腳本</span>' : '—')}</td>
       <td class="mono" style="font-size:12px">${esc(U + encodeURIComponent(row.uat))}</td>`;
     tb.appendChild(tr);
@@ -1345,8 +1363,6 @@ $('#suGrid').addEventListener('change', e => { const el = e.target.closest('[dat
   su[i][f] = el.type === 'checkbox' ? el.checked : el.value; dirtyMark(); renderSu(); });
 $('#suGrid').addEventListener('input', e => { const el = e.target.closest('[data-f=uatNo]'); if (!el) return;
   const i = +el.closest('tr').dataset.i, tr = el.closest('tr'); editManualUat(su[i], el.value); dirtyMark(); paintRollback(su[i]);
-  const miss = !!derive(i).ver && !String(el.value).trim(); const td = el.closest('td');
-  td.classList.toggle('miss', miss); if (miss) td.title = 'SIT No. 有值但 UAT No. 空白'; else td.removeAttribute('title');
   paintSuStatus(tr, i); refreshSuSummary(); refreshPushAllBtn(); });
 $('#suGrid').addEventListener('keydown', e => {
   const el = e.target.closest('[data-f=uatNo]');
