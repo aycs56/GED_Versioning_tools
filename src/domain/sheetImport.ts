@@ -167,6 +167,7 @@ export const importGedSheet = (wb: WorkbookCells): SheetImportResult => {
       const sortRaw = text(r, 24) || text(r, 16);
       const sort = Number(sortRaw);
       rows.push({
+        incl: true,
         bind: bind < 0 ? 0 : bind,
         group,
         prod,

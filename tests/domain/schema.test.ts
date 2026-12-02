@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { loadDocument, saveDocument, SCHEMA_VERSION } from '../../src/domain/schema.js';
 
 describe('gedrel schema', () => {
+  it('round-trips per-machine release selection and accepts legacy rows without it', () => {
+    const row = { bind: 0, group: 'Service', prod: 'Service', wl: '', vn: '', remark: '', upload: '', sort: 1, manual: '', noRb: false };
+    const doc = loadDocument(JSON.stringify({ schemaVersion: 1, envs: [{ name: 'CN Farm1', rows: [row, { ...row, incl: false }, { ...row, incl: true }] }] }));
+    const reopened = loadDocument(saveDocument(doc));
+    expect(reopened.envs[0].rows.map(r => r.incl !== false)).toEqual([true, false, true]);
+  });
+
   it('preserves a manual rollback number while keeping legacy files readable', () => {
     const base = { alias: 'Alpha', sit: 'SIT Alpha', uat: 'UAT Alpha', wl: false, incl: true, uatNo: '302', p: null, scriptEnvs: {} };
     const doc = loadDocument(JSON.stringify({ schemaVersion: 1, su: [{ ...base, rollbackNo: '298' }, base] }));

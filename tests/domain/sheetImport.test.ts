@@ -44,6 +44,7 @@ describe('importGedSheet', () => {
     expect(r.envs[0].rows[0].bind).toBe(0);
     expect(r.envs[0].rows[0].noRb).toBe(true);
     expect(r.envs[0].rows[1].bind).toBe(1);
+    expect(r.envs[0].rows.every(row => row.incl === true)).toBe(true);
     const blob = JSON.stringify(r);
     expect(blob).not.toMatch(/s3cret-token/);
     expect(blob).not.toMatch(/bot\.user/);

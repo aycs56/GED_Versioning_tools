@@ -17,6 +17,20 @@ const panelsOf = (text: string) => [...text.matchAll(/\*\* \{panel:title=Deploym
   .map(m => ({ title: m[1], body: m[2] }));
 
 describe('generateFarmWiki', () => {
+  it.each(['V', 'W'] as const)('omits unchecked machine rows and their Weblogic targets in %s output', mode => {
+    const data = outputFixture();
+    data.envs[0].rows[1] = { ...data.envs[0].rows[1], incl: true };
+    data.envs[0].rows[2] = { ...data.envs[0].rows[2], incl: false };
+    const text = generateAllWiki(['Farm1'], mode, data);
+    expect(text).toContain('| Service A|'); // Legacy rows default to included.
+    expect(text).toContain('| Service B|'); // Same SIT binding remains independently selectable.
+    expect(text).not.toContain('Service C');
+    expect(text).not.toContain('Machine-B');
+    data.envs[0].rows.forEach(r => { r.incl = false; });
+    expect(generateFarmWiki('Farm1', mode, data)).toBe('');
+    expect(generateAllWiki(['Farm1'], mode, data)).toBe('');
+  });
+
   it('merges matching B2B Weblogic names across CN and VN groups while keeping row versions', () => {
     const data = outputFixture();
     data.rt.push({ a: 'DEV VN', b: '31', c: 'N/A', d: 'SIT VN', e: '37' });

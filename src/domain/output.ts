@@ -61,6 +61,7 @@ const rowsOfFarm = (farm: string, rt: ReleaseRow[], su: SitUatRow[], envs: EnvTa
   const out: FarmRow[] = [];
   for (const e of envs.filter(x => farmOf(x.name) === farm)) {
     for (const r of e.rows) {
+      if (r.incl === false) continue;
       const row = su[r.bind];
       if (!row || row.incl === false) continue;
       const matched = map.get((row.sit || '').trim());

@@ -12,7 +12,8 @@
     "uat-link-actions-acceptance-1",
     "jira-google-import-acceptance-1",
     "output-weblogic-acceptance-1",
-    "output-cross-group-acceptance-1"
+    "output-cross-group-acceptance-1",
+    "env-selection-acceptance-1"
   ],
   "artifacts": [
     {
@@ -207,7 +208,7 @@
       "files": [
         {
           "path": "docs/ai-team/design/design-handoff.md",
-          "sha256": "1a78ae7273c29165eff56f473992fe83ec833593c489abc328e677e92187c4f9"
+          "sha256": "5963418542fa92758156a906001e3b5f63be7f545d8264e31bd754e6c1a15147"
         },
         {
           "path": "docs/ai-team/qa/screenshots/header-main-design-1280.png",
@@ -521,6 +522,32 @@
         {
           "path": "docs/ai-team/qa/screenshots/output-cross-group-design.png",
           "sha256": "65b40bf86843bff11398a9eaae91b672cf7fe7ba356d503be3077a04c3e8ad5a"
+        }
+      ],
+      "depends_on": [],
+      "protected_reason": ""
+    },
+    {
+      "id": "env-selection-acceptance-1",
+      "category": "test",
+      "purpose": "env-selection",
+      "sequence": 1,
+      "files": [
+        {
+          "path": "docs/ai-team/qa/env-selection-acceptance.md",
+          "sha256": "5320ada2fc21ec4de78d1041137683be6f64e445cb3dc7aebd432c0e3711552a"
+        },
+        {
+          "path": "tests/browser/env-selection-journey.cjs",
+          "sha256": "ba7997848884ca20fcd7d7cbb193796468615b85e75239ac4beb68449fdcacc1"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/env-selection-product.png",
+          "sha256": "ca61668678d99857440b8d0b99a815041dfbf22e79708f66196f0561f3fbba29"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/env-selection-design.png",
+          "sha256": "ca61668678d99857440b8d0b99a815041dfbf22e79708f66196f0561f3fbba29"
         }
       ],
       "depends_on": [],

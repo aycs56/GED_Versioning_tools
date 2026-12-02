@@ -26,6 +26,8 @@ export type SitUatRow = {
 };
 
 export type EnvMachineRow = {
+  /** Missing in legacy documents means included. */
+  incl?: boolean;
   bind: number;
   group: string;
   prod: string;

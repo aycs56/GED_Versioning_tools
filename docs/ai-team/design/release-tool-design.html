@@ -403,7 +403,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
     <!-- S04 環境表 -->
     <section class="screen" id="env" data-screen="S04-env-tables" data-requirement="FR-5,US-06">
       <h1>環境表</h1>
-      <p class="sub">維護 UAT 對應的正式機器。左側可新增、複製、重新命名、刪除環境表；版號、退版號、腳本由「指向的 SIT_UAT 列」帶入。表格列若呈<strong>灰階</strong>，代表對應的 SIT_UAT 列<strong>本次沒有版號</strong>（ReleaseTRM 無 SIT Latest #，或未勾「此次需上版」），不會進入本次輸出。</p>
+      <p class="sub">維護 UAT 對應的正式機器；版號、退版號、腳本由「指向的 SIT_UAT 列」帶入。每列預設勾選<strong>此次需上板</strong>，取消勾選就不輸出該列。灰階列代表未勾選或本次沒有 SIT 版號，不會輸出；腳本仍須選擇要上的環境。</p>
       <div class="split">
         <div>
           <div class="env-actions" data-requirement="D35">
@@ -417,12 +417,14 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <div>
           <div class="card" id="envSettings" data-component="env-settings"></div>
           <div class="toolbar">
+            <label class="check"><input type="checkbox" id="envOnlyThis" aria-describedby="envFilterHelp">只看本次上板</label>
             <button class="btn cta" id="btnAddEnvRow"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增機器列</button>
             <span class="spacer"></span><span id="envStat" class="badge b-mute"></span>
           </div>
+          <p class="legend" id="envFilterHelp">「只看本次上板」顯示已勾選且 SIT 或 Comment（M）有值的列；篩選不會變更勾選狀態。</p>
           <div class="gridwrap" style="max-height:calc(100vh - 470px)" data-component="grid-env">
             <table class="grid" id="envGrid">
-              <thead><tr><th style="width:40px">#</th><th>指向的 SIT_UAT 列</th><th>群組</th><th>Weblogic 名稱</th><th>VN Weblogic</th><th>PROD 子系統名稱</th><th title="不勾＝這台機器不能退版，輸出時退版號顯示 X（例如 DB Patch）">支援退版</th>
+              <thead><tr><th style="width:40px">#</th><th data-width-key="incl">此次需上板</th><th>指向的 SIT_UAT 列</th><th>群組</th><th>Weblogic 名稱</th><th>VN Weblogic</th><th>PROD 子系統名稱</th><th title="不勾＝這台機器不能退版，輸出時退版號顯示 X（例如 DB Patch）">支援退版</th>
                 <th>SIT</th><th>退版</th><th>UAT</th><th style="min-width:200px">Comment（M，腳本自動帶入）</th><th>Upload</th><th style="min-width:180px">Remark</th><th>排序</th></tr></thead>
               <tbody></tbody>
             </table>
@@ -768,8 +770,8 @@ const ENV_TPL = [["CN Farm1","https://jenkins-01.example.local/","TCG LGS Weblog
 
 const suFromTpl = () => SU_TPL.map(a => ({alias:a[0],sit:a[1],uat:a[2],wl:!!a[3],incl:true,p:null,scriptEnvs:{}}));
 const envsFromTpl = () => ENV_TPL.map(x => ({name:x[0],url:x[1],wlL:x[2],vnL:x[3],wlS:x[4],vnS:x[5],
-  rows:x[6].map(r => ({bind:r[0],group:r[1],prod:r[2],wl:r[3],vn:r[4],remark:r[5],sort:r[6],upload:r[7],manual:r[8],noRb:!!r[9]}))}));
-const R = (bind,group,prod,wl,vn,remark,sort,upload='') => ({bind,group,prod,wl,vn,remark,sort,upload,manual:'',noRb:false});
+  rows:x[6].map(r => ({incl:true,bind:r[0],group:r[1],prod:r[2],wl:r[3],vn:r[4],remark:r[5],sort:r[6],upload:r[7],manual:r[8],noRb:!!r[9]}))}));
+const R = (bind,group,prod,wl,vn,remark,sort,upload='') => ({incl:true,bind,group,prod,wl,vn,remark,sort,upload,manual:'',noRb:false});
 const U = 'https://jenkins-uat.example.local/job/';
 const RT_JOB_BASE = 'https://jenkins-dev.example.local/job/';
 let su = suFromTpl();
@@ -1033,7 +1035,9 @@ function applyColWidths(table){
   const ths = table.tHead.rows[0].cells;
   for (let i = 0; i < ths.length; i++){
     const th = ths[i];
-    if (w[i] != null){ th.style.width = w[i] + 'px'; th.style.minWidth = w[i] + 'px'; th.style.maxWidth = w[i] + 'px'; }
+    // Keep legacy environment column indices stable after inserting the selection column.
+    const key = th.dataset.widthKey ?? (id === 'envGrid' && i > 1 ? i - 1 : i);
+    if (w[key] != null){ th.style.width = w[key] + 'px'; th.style.minWidth = w[key] + 'px'; th.style.maxWidth = w[key] + 'px'; }
     else { th.style.width = th.style.minWidth = th.style.maxWidth = ''; }
     if (!th.querySelector('.rsz')){
       th.style.position = 'sticky';
@@ -1041,11 +1045,11 @@ function applyColWidths(table){
       h.addEventListener('mousedown', e => {
         e.preventDefault(); e.stopPropagation();
         const startX = e.clientX, startW = th.getBoundingClientRect().width; h.classList.add('on'); document.body.classList.add('col-resizing');
-        const move = ev => { const nw = Math.max(MIN_COL, Math.round(startW + (ev.clientX - startX))); (colW[id] = colW[id] || {})[i] = nw; th.style.width = th.style.minWidth = th.style.maxWidth = nw + 'px'; };
+        const move = ev => { const nw = Math.max(MIN_COL, Math.round(startW + (ev.clientX - startX))); (colW[id] = colW[id] || {})[key] = nw; th.style.width = th.style.minWidth = th.style.maxWidth = nw + 'px'; };
         const up = () => { h.classList.remove('on'); document.body.classList.remove('col-resizing'); document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); dirtyMark(); toast('已調整欄寬（會保存在上版檔案）'); };
         document.addEventListener('mousemove', move); document.addEventListener('mouseup', up);
       });
-      h.addEventListener('dblclick', e => { e.preventDefault(); e.stopPropagation(); if (colW[id]) delete colW[id][i]; th.style.width = th.style.minWidth = th.style.maxWidth = ''; dirtyMark(); toast('已還原此欄預設寬度'); });
+      h.addEventListener('dblclick', e => { e.preventDefault(); e.stopPropagation(); if (colW[id]) delete colW[id][key]; th.style.width = th.style.minWidth = th.style.maxWidth = ''; dirtyMark(); toast('已還原此欄預設寬度'); });
       th.appendChild(h);
     }
   }
@@ -1167,7 +1171,7 @@ function applyBundle(x, {remember} = {remember:true}){
   rt = (x.rt || []).map(a => ({a:a[0]||'', b:a[1]||'', c:a[2]||'', d:a[3]||'', e:a[4]||''}));
   su = (x.su || []).map(r => ({alias:r.alias||'', sit:r.sit||'', uat:r.uat||'', wl:!!r.wl, incl:true, p:null, scriptEnvs:{}}));
   su.forEach(r => { if (!last[r.uat]) last[r.uat] = {n:0, r:'SUCCESS'}; });
-  envs = clone(x.envs || []);
+  envs = clone(x.envs || []).map(e => ({...e, rows:e.rows.map(r => ({...r, incl:true}))}));
   envIdx = 0; curTpl = x.id;
   if (remember) rememberLastTpl(x.id);
   setTplState(true); dirtyMark();
@@ -1487,8 +1491,11 @@ function renderEnv(){
   const tb = $('#envGrid tbody'); tb.innerHTML = '';
   e.rows.forEach((r, i) => {
     const d = derive(r.bind), row = su[r.bind], scr = d.script;
-    const tr = document.createElement('tr'); tr.dataset.i = i; if (!d.has) tr.className = 'dim';
+    const comment = scr ? (row.scriptEnvs[farmOf(e.name)] ?? scr) : r.manual;
+    if ($('#envOnlyThis').checked && (r.incl === false || !(d.has || String(comment || '').trim()))) return;
+    const tr = document.createElement('tr'); tr.dataset.i = i; if (r.incl === false || !d.has) tr.className = 'dim';
     tr.innerHTML = `<td class="rn">${i+1}</td>
+      <td style="text-align:center"><input type="checkbox" data-ef="incl" ${r.incl!==false?'checked':''} aria-label="此次需上板，第 ${i+1} 列"></td>
       <td><select data-ef="bind" style="min-width:250px">${su.map((s, k) => `<option value="${k}" ${k===r.bind?'selected':''}>${esc(s.alias)} – ${esc(s.sit.replace('TCG SIT - ',''))}</option>`).join('')}</select></td>
       <td><input type="text" data-ef="group" value="${esc(r.group)}" style="min-width:140px"></td><td><input type="text" data-ef="wl" value="${esc(r.wl)}"></td><td><input type="text" data-ef="vn" value="${esc(r.vn)}"></td>
       <td><input type="text" data-ef="prod" value="${esc(r.prod)}" style="min-width:200px"></td>
@@ -1500,13 +1507,15 @@ function renderEnv(){
     tb.appendChild(tr);
   });
   applyColWidths($('#envGrid'));
-  const dimN = e.rows.filter(r => !derive(r.bind).has).length;
-  $('#envStat').textContent = e.rows.length + ' 列' + (dimN ? '｜灰階 ' + dimN + '（本次無版號）' : '');
+  const shown = tb.rows.length, dimN = tb.querySelectorAll('tr.dim').length;
+  if (!shown) tb.innerHTML = '<tr><td colspan="15" class="legend">' + ($('#envOnlyThis').checked ? '沒有符合條件的列；取消「只看本次上板」可檢視全部。' : '尚無機器列，請按「新增機器列」。') + '</td></tr>';
+  $('#envStat').textContent = '顯示 ' + shown + '／' + e.rows.length + ' 列' + (dimN ? '｜灰階 ' + dimN + '（未勾選或無 SIT 版號）' : '');
   $('#envStat').className = 'badge ' + (dimN ? 'b-mute' : 'b-info');
 }
 $('#envSettings').addEventListener('input', e => { const k = e.target.dataset.es; if (k) { envs[envIdx][k] = e.target.value; dirtyMark(); } });
-$('#envGrid').addEventListener('change', e => { const f = e.target.dataset.ef; if (!f) return; const i = +e.target.closest('tr').dataset.i; const rr = envs[envIdx].rows[i]; if (f==='rbOk') rr.noRb = !e.target.checked; else rr[f] = f==='bind' ? +e.target.value : e.target.value; dirtyMark(); renderEnv(); });
-$('#btnAddEnvRow').addEventListener('click', () => { envs[envIdx].rows.push(R(0,'','','','','',1)); dirtyMark(); renderEnv(); });
+$('#envOnlyThis').addEventListener('change', renderEnv);
+$('#envGrid').addEventListener('change', e => { const f = e.target.dataset.ef; if (!f) return; const i = +e.target.closest('tr').dataset.i; const rr = envs[envIdx].rows[i]; if (f==='incl') rr.incl = e.target.checked; else if (f==='rbOk') rr.noRb = !e.target.checked; else rr[f] = f==='bind' ? +e.target.value : e.target.value; dirtyMark(); renderEnv(); });
+$('#btnAddEnvRow').addEventListener('click', () => { envs[envIdx].rows.push(R(0,'','','','','',1)); $('#envOnlyThis').checked = false; dirtyMark(); renderEnv(); });
 function envNameDialog(title, init, ok, opts){
   const okLabel = (opts && opts.okLabel) || '建立';
   const excludeIdx = opts && opts.excludeIdx != null ? opts.excludeIdx : -1;
@@ -1535,7 +1544,7 @@ const gkey = g => /Front|TAC/.test(g) ? 10 : /IMS/.test(g) ? 20 : /CBS/.test(g) 
 function rowsOfFarm(farm){
   const out = [];
   envs.filter(e => farmOf(e.name) === farm).forEach(e => e.rows.forEach(r => {
-    const d = derive(r.bind), row = su[r.bind]; if (!d.has) return;
+    const d = derive(r.bind), row = su[r.bind]; if (r.incl === false || !d.has) return;
     const st = (row.scriptEnvs[farm] || '').trim();
     if (d.script && !st) return;   // D17：腳本只輸出到有勾選的 Farm
     out.push({tab:e.name, e, r, sit:d.ver, rb: r.noRb ? 'X' : (rollbackNoOf(row) || '?'), uat: uatNoOf(row) || '?', comment: d.script ? st : r.manual, db: /DB/.test(r.prod) && !r.wl && !r.vn});
@@ -1635,7 +1644,8 @@ function renderOut(){
   $('#outPre').textContent = txt || '（尚未勾選有內容的環境）';
   $('#charStat').textContent = (over ? '⚠ ' : '') + txt.length.toLocaleString() + ' 字元／上限 ' + lim.toLocaleString(); $('#charStat').className = 'badge ' + (over ? 'b-warn' : 'b-ok');
   const c = []; let block = 0;
-  const unpushed = su.map((s, i) => ({s, i, st: rowState(i)})).filter(x => x.st.k === 'pending');
+  const outputBinds = new Set(picked().flatMap(farm => rowsOfFarm(farm).map(x => x.r.bind)));
+  const unpushed = su.map((s, i) => ({s, i, st: rowState(i)})).filter(x => outputBinds.has(x.i) && x.st.k === 'pending');
   if (unpushed.length) { block++; c.push(`<div class="callout err" data-requirement="US-07"><span>✖</span><span><b>阻擋：${unpushed.length} 列有版號但尚未有 UAT No.（${unpushed.map(x => esc(x.s.alias)).join('、')}）。</b>到 SIT_UAT 推送或手動填入後才能複製。　<button class="btn sm" data-goto="situat">前往 SIT_UAT</button></span></div>`); }
   const dbw2 = dbNoScript();
   if (dbw2.length) c.push(`<div class="callout warn" data-requirement="D23"><span>⚠</span><span><b>${dbw2.length} 列名稱帶有 DB 但沒有腳本（${dbw2.map(x => esc(x.r.alias)).join('、')}）。</b>輸出不會帶出 Comment 腳本，請確認是否漏填。　<button class="btn sm" data-goto="releasetrm">前往 QA ReleaseTRM</button></span></div>`);
