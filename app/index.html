@@ -155,6 +155,8 @@ body.col-resizing *{cursor:col-resize!important;user-select:none}
 #rtGrid td[data-k=a],#rtGrid td[data-k=d]{max-width:230px}
 #rtGrid td[data-k=c]{max-width:190px}#rtGrid td[data-k=b]{max-width:70px}#rtGrid td[data-k=e]{max-width:110px}
 .grid td.ro{background:#F7FAFF;color:var(--fg2)}
+.grid td.sit-gap{background:var(--warn-bg)!important;box-shadow:inset 0 0 0 1.5px #E8C873;color:var(--warn)}
+.sit-check-message{display:block;max-width:180px;white-space:normal;font-family:var(--font);font-size:12px;line-height:1.5}
 .grid td.miss{background:var(--err-bg)!important;box-shadow:inset 0 0 0 1.5px #EBA0A8;color:var(--err)}
 .grid td.miss:focus{outline-color:var(--err);background:#fff!important;color:var(--fg1)}
 .grid td.miss input{background:transparent;color:var(--err);font-weight:600}
@@ -383,6 +385,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <label><input type="checkbox" id="onlyThis"> 只看本次上版</label>
         <button class="btn cta" id="btnAddSu"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增一列</button>
         <button class="btn warn solid" id="btnGaps" data-requirement="D41" title="檢視阻擋與提醒缺漏">缺漏 <span id="gapCount">0</span> 項</button>
+        <button class="btn primary" id="btnCheckSitVersion" title="讀取目前顯示列的最新 UAT 主控台版本 X；上版版號 E − X ≥ 5 或小於 1 時標黃，不阻擋複製">檢查版本差距</button>
         <button class="btn primary" id="btnPushAll" data-requirement="D40,D41" title="缺漏通過後逐條推送；失敗略過，UAT No. 維持空白">全部推送到 UAT…</button>
         <span id="pushAllProg" class="badge b-mute" hidden></span>
         <span class="spacer"></span>
@@ -397,7 +400,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
           <tbody></tbody>
         </table>
       </div>
-      <p class="legend">狀態一律「圖示＋文字」呈現；灰字＝本次無版號。「只看本次上版」仍會顯示 DB 阻擋缺漏列（例如有腳本但無版本號）。UAT No. 可手動輸入；UAT No. 空白且 SIT No. 有值，或退版號高於 UAT No. 時，G 欄標紅。各表格可<strong>拖曳欄位右緣</strong>調整欄寬，雙擊右緣還原預設。</p>
+      <p class="legend">狀態一律「圖示＋文字」呈現；灰字＝本次無版號。「只看本次上版」仍會顯示 DB 阻擋缺漏列（例如有腳本但無版本號）。UAT No. 可手動輸入；UAT No. 空白且 SIT No. 有值，或退版號高於 UAT No. 時，G 欄標紅。E 欄黃色為版本差距提醒，不阻擋輸出複製；滑鼠停留可看比較值。各表格可<strong>拖曳欄位右緣</strong>調整欄寬，雙擊右緣還原預設。</p>
     </section>
 
     <!-- S04 環境表 -->
@@ -885,6 +888,88 @@ const uatNoOf = row => { const v = row.uatNo != null && String(row.uatNo).trim()
 
 const queryManualRollback = url => api('/api/last-build', { url, previous: true });
 
+let sitVersionCheck = false;
+const querySitVersion = url => api('/api/sit-version', { url });
+const sitVersionUnavailable = () => !sitVersionCheck ? '版本檢查服務需更新，請重新啟動工具並重新整理頁面' : (!$('#credState').classList.contains('b-ok') ? '請先在設定頁儲存 Jenkins 憑證，再重新檢查' : '');
+
+/* E 欄主控台版本檢查：只讀取；不加入缺漏／輸出阻擋或存檔。 */
+const sitVersionStates = new WeakMap(), sitVersionQueue = [];
+let sitVersionActive = 0;
+const sitVersionGap = (current, sit) => {
+  if (!Number.isSafeInteger(current) || current < 0 || !/^\d+$/.test(sit.trim()) || !Number.isSafeInteger(Number(sit))) return undefined;
+  const delta = Number(sit) - current;
+  return { delta, warning: delta >= 5 || delta < 1 };
+};
+function sitVersionInput(row){
+  const i = su.indexOf(row);
+  if (i < 0) return null;
+  const ver = derive(i).ver, job = (row.uat || '').trim(), url = U + encodeURIComponent(job);
+  return { i, ver, job, url, key: url + '\n' + row.sit + '\n' + ver };
+}
+function paintSitVersion(row){
+  const input = sitVersionInput(row);
+  if (!input) return;
+  const td = $('#suGrid tr[data-i="' + input.i + '"] [data-sit-version]');
+  if (!td) return;
+  td.classList.remove('sit-gap'); td.removeAttribute('title');
+  const message = $('[data-sit-check]', td); message.textContent = '';
+  const state = sitVersionStates.get(row);
+  if (!input.ver || !state || state.key !== input.key) return;
+  td.title = state.message || '';
+  if (state.status === 'loading') message.textContent = '檢查中…';
+  else if (state.status === 'unavailable') message.textContent = '尚未檢查';
+  else if (state.status === 'error') message.textContent = state.error || '未完成檢查';
+  else if (state.status === 'done') {
+    const gap = sitVersionGap(state.version, input.ver);
+    if (gap?.warning) {
+      td.classList.add('sit-gap');
+      message.textContent = '⚠ 版本差距過大，請與開發確認';
+    }
+  }
+}
+function queueSitVersion(row, force){
+  const input = sitVersionInput(row);
+  if (!input || !/^\d+$/.test(input.ver)) { sitVersionStates.delete(row); paintSitVersion(row); return; }
+  const unavailable = sitVersionUnavailable() || (!input.job || /^\(待填/.test(input.job) ? '請先填寫這一列的 UAT job' : '');
+  if (unavailable) {
+    sitVersionStates.set(row, { key:input.key, status:'unavailable', message:unavailable }); paintSitVersion(row); return;
+  }
+  const prior = sitVersionStates.get(row);
+  if (prior?.key === input.key && (prior.status === 'loading' || (!force && Date.now() - prior.at < 30000))) { paintSitVersion(row); return; }
+  const state = { key:input.key, status:'loading', message:'正在讀取最新 UAT 主控台的 description-setter 版本', at:Date.now() };
+  sitVersionStates.set(row, state); paintSitVersion(row);
+  sitVersionQueue.push({ row, input, state });
+  pumpSitVersionChecks();
+}
+function pumpSitVersionChecks(){
+  while (sitVersionActive < 3 && sitVersionQueue.length) {
+    const { row, input, state } = sitVersionQueue.shift();
+    const current = () => sitVersionStates.get(row) === state && sitVersionInput(row)?.key === input.key;
+    if (!current()) continue;
+    sitVersionActive++;
+    (async () => {
+      try {
+        const result = await querySitVersion(input.url, input.job);
+        if (!current()) return;
+        if (!result.ok) throw new Error(result.msg || '無法讀取主控台版本');
+        const gap = sitVersionGap(result.sitVersion, input.ver);
+        if (!gap) throw new Error('主控台版本號無效');
+        state.status = 'done'; state.version = result.sitVersion;
+        state.message = 'UAT 最新建置 #' + result.buildNumber + '；主控台 X=' + result.sitVersion + '；E=' + input.ver + '；E − X=' + gap.delta + (gap.warning ? '。版本差距過大，請與開發確認' : '（1～4 版，不提示）');
+      } catch (e) {
+        if (current()) { state.status = 'error'; state.error = String(e.message || e); state.message = state.error + '；可按「檢查版本差距」重試，不阻擋輸出複製'; }
+      } finally {
+        if (current()) { state.at = Date.now(); paintSitVersion(row); }
+        sitVersionActive--; pumpSitVersionChecks();
+      }
+    })();
+  }
+}
+function refreshSitVersionChecks(force = false){
+  if (!$('#situat').classList.contains('on')) return;
+  $$('#suGrid tbody tr[data-i]').forEach(tr => queueSitVersion(su[+tr.dataset.i], force));
+}
+
 const isDbName = r => [r.alias, r.sit, r.uat].some(s => /(^|[^A-Za-z])DB([^A-Za-z]|$)/i.test(s || ''));
 const rollbackNoOf = row => isDbName(row) ? 'X' : String(row.rollbackNo ?? (row.p ? row.p.rb : '') ?? '');
 const manualRollbackState = new WeakMap();
@@ -1336,6 +1421,10 @@ $('#btnClearRt').addEventListener('click', () => modal('清空 ReleaseTRM？', '
 setTplState(false);
 
 /* ============ S03 SIT_UAT ============ */
+function scriptEnvButtonClass(i){
+  const available = FARMS_FOR(i), selected = Object.keys(su[i].scriptEnvs).filter(farm => available.includes(farm)).length;
+  return selected === 0 ? 'danger solid' : selected === available.length ? 'cta' : 'warn solid';
+}
 function renderSu(){
   const only = $('#onlyThis').checked, tb = $('#suGrid tbody'); tb.innerHTML = '';
   let pend = 0, done = 0, thisN = 0;
@@ -1350,10 +1439,10 @@ function renderSu(){
     tr.innerHTML = `<td class="rn">${i+2}</td>
       <td><span class="badge ${s.cls}">${s.t}</span> ${d.has?`<button class="btn sm ${s.k==='done'?'republish':'primary'}" data-push="${i}">${s.k==='done'?'再次推送…':'推送到 UAT…'}</button>`:(s.k==='block'?`<button class="btn sm" data-goto-rt="1">前往 ReleaseTRM</button>`:'')}</td>
       <td style="text-align:center"><input type="checkbox" data-f="incl" ${row.incl!==false?'checked':''} aria-label="此次需上版"></td>
-      <td>${d.script ? `<button class="btn sm" data-scr="${i}">${(() => { const c = FARMS_FOR(i), sel = Object.keys(row.scriptEnvs).filter(f => c.includes(f)), n = sel.length, ed = sel.filter(f => row.scriptEnvs[f].trim() !== d.script).length; return c.length ? (n ? '☑ ' + n + ' / ' + c.length + ' 個環境' + (ed ? '（✎ ' + ed + ' 個已改）' : '') : '⚠ 尚未選擇（可選 ' + c.length + ' 個）') : '⚠ 環境表無對應機器'; })()}</button>` : '<span class="legend">（無腳本）</span>'}</td>
+      <td>${d.script ? `<button class="btn sm ${scriptEnvButtonClass(i)}" data-scr="${i}">${(() => { const c = FARMS_FOR(i), sel = Object.keys(row.scriptEnvs).filter(f => c.includes(f)), n = sel.length, ed = sel.filter(f => row.scriptEnvs[f].trim() !== d.script).length; return c.length ? (n ? '☑ ' + n + ' / ' + c.length + ' 個環境' + (ed ? '（✎ ' + ed + ' 個已改）' : '') : '⚠ 尚未選擇（可選 ' + c.length + ' 個）') : '⚠ 環境表無對應機器'; })()}</button>` : '<span class="legend">（無腳本）</span>'}</td>
       <td style="text-align:center"><input type="checkbox" data-f="wl" ${row.wl?'checked':''} aria-label="weblogic"></td>
       <td><input type="text" data-f="alias" value="${esc(row.alias)}" style="min-width:150px"></td><td><input type="text" data-f="sit" value="${esc(row.sit)}" style="min-width:250px"></td>
-      <td class="ro mono">${d.ver||'—'}</td><td><input type="text" data-f="uat" value="${esc(row.uat)}" style="min-width:220px"></td>
+      <td class="ro mono" data-sit-version><span>${d.ver||'—'}</span><span class="sit-check-message" data-sit-check></span></td><td><input type="text" data-f="uat" value="${esc(row.uat)}" style="min-width:220px"></td>
       <td class="${warning ? 'miss' : ''}" title="${esc(warning)}"><input type="text" class="mono" data-f="uatNo" value="${esc(uatNoOf(row))}" placeholder="可手動輸入" aria-label="UAT No." aria-invalid="${!!warning}" style="min-width:72px;width:100%"></td><td class="ro mono" data-rollback title="${esc(rb.title)}">${esc(rb.text)}</td>
       <td class="ro mono" title="${esc(d.script)}" style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${d.script?esc(d.script):(d.has && isDbName(row) ? '<span class="badge b-warn" title="名稱帶有 DB，但 ReleaseTRM 的 Script List 為' + (d.scriptRaw ? ' ' + esc(d.scriptRaw) : '空白') + '">⚠ DB 類但無腳本</span>' : '—')}</td>
       <td><div class="uat-links">${jobUrl
@@ -1376,10 +1465,12 @@ function renderSu(){
   if (needEnv.length) html += `<div class="callout warn" data-requirement="D17"><span>⚠</span><span><b>${needEnv.length} 份腳本尚未選擇要上的環境（${needEnv.map(x => esc(x.r.alias)).join('、')}）。</b>未選擇的腳本不會出現在任何環境的輸出。請按該列「腳本要上的環境」（只會列出環境表中有對應機器的環境）。</span></div>`;
   if (pend) html += `<div class="callout warn" data-requirement="US-04"><span>⚠</span><span><b>${pend} 列有版號但尚未有 UAT No.</b>可推送到 UAT，或直接手動填入 UAT No. 後即可輸出。</span></div>`;
   $('#suCallouts').innerHTML = html;
+  refreshSitVersionChecks();
   $$('#suCallouts [data-goto]').forEach(b => b.addEventListener('click', () => go(b.dataset.goto)));
   $$('#suGrid [data-goto-rt]').forEach(b => b.addEventListener('click', () => go('releasetrm')));
   const b = $('#btnAddUnmatched'); if (b) b.addEventListener('click', () => { unmatched.forEach(u => su.push({alias:'(待填)',sit:u.d,uat:'(待填 UAT job)',wl:false,incl:true,p:null,scriptEnvs:{}})); last['(待填 UAT job)']={n:0,r:'SUCCESS'}; renderSu(); dirtyMark(); toast('已新增 ' + unmatched.length + ' 列，請補上別稱與 UAT job'); });
 }
+$('#btnCheckSitVersion').addEventListener('click', () => refreshSitVersionChecks(true));
 $('#onlyThis').addEventListener('change', renderSu);
 $('#btnAddSu').addEventListener('click', () => { su.push({alias:'',sit:'',uat:'',wl:false,incl:true,p:null,scriptEnvs:{}}); renderSu(); dirtyMark(); });
 $('#btnPushAll').addEventListener('click', pushAllDialog);
@@ -2165,6 +2256,7 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
     const s = await api('/api/session');
     csrf = s.csrf || '';
     googleSheetUrlImport = s.googleSheetUrlImport === true;
+    sitVersionCheck = s.sitVersionCheck === true && s.sitVersionCheckVersion >= 2;
     if(s.historyDir) historyPath=s.historyDir;
     if (s.tplDir) TPL_ROOT = s.tplDir;
     if (s.templates && Array.isArray(s.templates.tpls) && s.templates.tpls.length) {

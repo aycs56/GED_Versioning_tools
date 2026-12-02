@@ -64,8 +64,8 @@ module.exports = async function manualRollbackJourney(browser, root) {
     assert.equal(requests.length, 2, 'Enter followed by blur must not duplicate a successful lookup');
     assert.equal(await h(0).textContent(), '298');
     await page.locator('[data-nav="env"]').click();
-    assert.equal(await page.locator('#envGrid tbody tr').first().locator('td').nth(8).textContent(), '298');
-    assert.equal(await page.locator('#envGrid tbody tr').nth(1).locator('td').nth(8).textContent(), 'X');
+    assert.equal(await page.locator('#envGrid tbody tr').first().locator('td.ro.mono').nth(1).textContent(), '298');
+    assert.equal(await page.locator('#envGrid tbody tr').nth(1).locator('td.ro.mono').nth(1).textContent(), 'X');
     assert.match(await page.evaluate(() => genEnv('DCS', 'V')), /\| Service0\| Y\| 12\| 298\| 123\|/);
     const doc = await page.evaluate(() => JSON.parse(JSON.stringify(snapshot())));
     await page.evaluate(doc => applyDoc(doc), doc);

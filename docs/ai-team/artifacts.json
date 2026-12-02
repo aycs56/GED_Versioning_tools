@@ -13,7 +13,8 @@
     "jira-google-import-acceptance-1",
     "output-weblogic-acceptance-1",
     "output-cross-group-acceptance-1",
-    "env-selection-acceptance-1"
+    "env-selection-acceptance-1",
+    "sit-version-gap-acceptance-1"
   ],
   "artifacts": [
     {
@@ -208,7 +209,7 @@
       "files": [
         {
           "path": "docs/ai-team/design/design-handoff.md",
-          "sha256": "5963418542fa92758156a906001e3b5f63be7f545d8264e31bd754e6c1a15147"
+          "sha256": "41fc8a25d220649bc75e12edc9ea9b60ab33c2e2813d4780761d80944c44a0ac"
         },
         {
           "path": "docs/ai-team/qa/screenshots/header-main-design-1280.png",
@@ -333,7 +334,7 @@
         },
         {
           "path": "tests/browser/manual-rollback-journey.cjs",
-          "sha256": "c987247ef0613beb83a6ca0e902b7f7a6b460c8175cf69a2419e29c70b62634d"
+          "sha256": "dcc8acd1411154352c8f7a72b6facba0fa209009fd9cd202d0c4824a1c34e1c1"
         }
       ],
       "depends_on": [],
@@ -385,7 +386,7 @@
         },
         {
           "path": "tests/browser/rollback-compatibility-journey.cjs",
-          "sha256": "557364ca567fca85cf1a3227989cb094eb5527868e36e5559c0f47e7ec5e2261"
+          "sha256": "9feb3e34c78c800da565ccdcd826fff497586c61021bdda77a921469ee5ca212"
         }
       ],
       "depends_on": [],
@@ -548,6 +549,40 @@
         {
           "path": "docs/ai-team/qa/screenshots/env-selection-design.png",
           "sha256": "ca61668678d99857440b8d0b99a815041dfbf22e79708f66196f0561f3fbba29"
+        }
+      ],
+      "depends_on": [],
+      "protected_reason": ""
+    },
+    {
+      "id": "sit-version-gap-acceptance-1",
+      "category": "test",
+      "purpose": "sit-version-gap",
+      "sequence": 1,
+      "files": [
+        {
+          "path": "docs/ai-team/qa/sit-version-gap-acceptance.md",
+          "sha256": "7e6c56d7c31a22f8e091adf2f6b7e6855512978f41602e1dee1c3fb0a80cf3e0"
+        },
+        {
+          "path": "tests/browser/sit-version-gap-journey.cjs",
+          "sha256": "e256a325447e9f8e125e77a8a182aeb8164ee0460cc8a0c5ab682adf9214db60"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/sit-version-gap-product.png",
+          "sha256": "4513c7aa715111cf08161711ef434db00f14c9d6db99a5abf8f7765c515de6ab"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/sit-version-gap-design.png",
+          "sha256": "25730059739a68395e46c1923718e1ff45fe54fbf1b506b03e0be8dc388a9f1a"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/script-env-states-product.png",
+          "sha256": "11e5a30c734fcaf77b796d059e8e75236563b1b38d73ade4c443391f7a77d64c"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/script-env-states-design.png",
+          "sha256": "8f1b6539a8778d31a076638228d20f19443147ed8108458c435c28de9528cd8d"
         }
       ],
       "depends_on": [],

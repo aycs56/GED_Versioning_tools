@@ -65,7 +65,7 @@ module.exports = async function rollbackCompatibilityJourney(browser, root) {
       if (kind === 'product') await page.waitForFunction(() => !document.querySelector('#toast').classList.contains('on'));
       await page.screenshot({ path: path.join(root, `docs/ai-team/qa/screenshots/rollback-compatibility-${kind}.png`), animations: 'disabled' });
       await page.locator('[data-nav="env"]').click();
-      assert.equal(await page.locator('#envGrid tbody tr').first().locator('td').nth(8).textContent(), 'X');
+      assert.equal(await page.locator('#envGrid tbody tr').first().locator('td.ro.mono').nth(1).textContent(), 'X');
       assert.match(await page.evaluate(() => genEnv('DCS', 'V')), /\| Service0\| Y\| 64\| X\| 25\|/);
       results.push({ kind, dbNoLookup: true, oldNumbersIgnored: true, normalRollback: '12', output: true });
       await page.close();

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { exec } from 'node:child_process';
 import { clearCred, credStatus, saveCred } from './credentials.js';
 import { HistoryError, listHistory, openHistory, saveHistory } from './versionHistory.js';
-import { fetchLastBuild, resolveJobUrl, triggerUat } from './jenkins.js';
+import { fetchDeployedSitVersion, fetchLastBuild, resolveJobUrl, triggerUat } from './jenkins.js';
 import { pickFile } from './pickFile.js';
 import { isLoopback, newCsrf } from './security.js';
 import { tplDir } from './paths.js';
@@ -69,6 +69,8 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, {
         csrf,
         googleSheetUrlImport: true,
+        sitVersionCheck: true,
+        sitVersionCheckVersion: 2,
         credSet: c.set,
         credUser: c.user,
         live: process.env.GED_JENKINS_LIVE !== '0',
@@ -123,6 +125,12 @@ const server = http.createServer(async (req, res) => {
       const body = JSON.parse(await readBody(req) || '{}') as { url?: string; base?: string; job?: string; previous?: boolean };
       const jobUrl = body.url || resolveJobUrl(body.base || loadSettings().jenkinsBase, body.job || '');
       const result = await fetchLastBuild(jobUrl, { previous: body.previous === true });
+      return json(res, result.ok ? 200 : (result.status || 400), result);
+    }
+    if (url.pathname === '/api/sit-version' && req.method === 'POST') {
+      const body = JSON.parse(await readBody(req) || '{}') as { url?: string; base?: string; job?: string };
+      const jobUrl = body.url || resolveJobUrl(body.base || loadSettings().jenkinsBase, body.job || '');
+      const result = await fetchDeployedSitVersion(jobUrl);
       return json(res, result.ok ? 200 : (result.status || 400), result);
     }
     if (url.pathname === '/api/push' && req.method === 'POST') {

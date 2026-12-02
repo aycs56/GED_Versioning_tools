@@ -1,6 +1,7 @@
 import http from 'node:http';
 import https from 'node:https';
 import { readCred } from './credentials.js';
+import { parseDescriptionSitVersion } from '../domain/sitVersionGap.js';
 
 export type TriggerInput = {
   url: string;
@@ -236,6 +237,38 @@ export const fetchLastBuild = async (jobUrl: string, options: { previous?: boole
     result: j.result == null ? undefined : String(j.result),
     url
   };
+};
+
+export type DeployedSitVersionResult = {
+  ok: boolean;
+  status: number;
+  msg: string;
+  buildNumber?: number;
+  sitVersion?: number;
+};
+
+export const fetchDeployedSitVersion = async (jobUrl: string): Promise<DeployedSitVersionResult> => {
+  try {
+    const latest = await fetchLastBuild(jobUrl);
+    if (!latest.ok) return { ok: false, status: latest.status, msg: latest.msg };
+    const buildNumber = latest.number;
+    if (!Number.isSafeInteger(buildNumber) || buildNumber! <= 0) return { ok: false, status: 502, msg: '最新 UAT 建置號無效' };
+    const cred = readCred();
+    if (!cred) return { ok: false, status: 401, msg: '尚未設定 Jenkins 憑證' };
+    const auth = Buffer.from(`${cred.user}:${cred.token}`).toString('base64');
+    // Pin the resolved build: lastBuild may advance while its console is being read.
+    const url = jobUrl.replace(/\/+$/, '') + '/' + buildNumber + '/consoleText';
+    const got = await jenkinsGet(url, auth, { Accept: 'text/plain' }, /未驗證憑證/.test(latest.msg));
+    const res = got.res;
+    if (!res.ok) return { ok: false, status: res.status, buildNumber, msg: '無法讀取 UAT 主控台（HTTP ' + res.status + '）' };
+    if (!/text\/plain/i.test(res.headers.get('content-type') || '')) return { ok: false, status: 502, buildNumber, msg: '主控台回應不是純文字，可能需要登入' };
+    const sitVersion = parseDescriptionSitVersion(await res.text());
+    if (sitVersion === undefined) return { ok: false, status: 422, buildNumber, msg: '最新 UAT 主控台未找到 description-setter 的版本號' };
+    // Console output can contain secrets. Never return or persist it.
+    return { ok: true, status: 200, buildNumber, sitVersion, msg: '已讀取最新 UAT #' + buildNumber + ' 的主控台版本' };
+  } catch {
+    return { ok: false, status: 502, msg: '無法讀取 UAT 主控台，請確認 Jenkins 連線後重試' };
+  }
 };
 
 const fetchCrumb = async (jobUrl: string, auth: string, tlsUnverified: boolean) => {
