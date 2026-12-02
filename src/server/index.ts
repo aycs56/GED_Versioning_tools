@@ -123,9 +123,9 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, saveSettings({ jenkinsBase: body.jenkinsBase }));
     }
     if (url.pathname === '/api/last-build' && req.method === 'POST') {
-      const body = JSON.parse(await readBody(req) || '{}') as { url?: string; base?: string; job?: string };
+      const body = JSON.parse(await readBody(req) || '{}') as { url?: string; base?: string; job?: string; previous?: boolean };
       const jobUrl = body.url || resolveJobUrl(body.base || loadSettings().jenkinsBase, body.job || '');
-      const result = await fetchLastBuild(jobUrl);
+      const result = await fetchLastBuild(jobUrl, { previous: body.previous === true });
       return json(res, result.ok ? 200 : (result.status || 400), result);
     }
     if (url.pathname === '/api/push' && req.method === 'POST') {

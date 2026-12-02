@@ -5,7 +5,8 @@
     "history-design-17",
     "header-reference-design-2",
     "header-reference-acceptance-2",
-    "db-gap-acceptance-1"
+    "db-gap-acceptance-1",
+    "manual-rollback-acceptance-1"
   ],
   "artifacts": [
     {
@@ -200,7 +201,7 @@
       "files": [
         {
           "path": "docs/ai-team/design/design-handoff.md",
-          "sha256": "45b0509de2384172153de2004742d3775c470fe6720085441f925029cb972bc9"
+          "sha256": "0d3487506fa2da7ca836a013ee30101b7c5f759177b25fbb177b05633ec4b798"
         },
         {
           "path": "docs/ai-team/qa/screenshots/header-main-design-1280.png",
@@ -300,6 +301,32 @@
         {
           "path": "docs/ai-team/qa/screenshots/db-gap-design.png",
           "sha256": "1ba4ea18c43471da88ac07db46bf14dadfd89b257160cd36eb422d40e317320f"
+        }
+      ],
+      "depends_on": [],
+      "protected_reason": ""
+    },
+    {
+      "id": "manual-rollback-acceptance-1",
+      "category": "test",
+      "purpose": "manual-uat-rollback",
+      "sequence": 1,
+      "files": [
+        {
+          "path": "docs/ai-team/qa/manual-rollback-acceptance.md",
+          "sha256": "96d864246a77c6105cdb7b22c83ef0e2f4c25aad9750c5f8b9c7a3ce8570779a"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/manual-rollback-product.png",
+          "sha256": "9845605000d5de927146f651548518de1704c3d42c8499f65c927144863219a6"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/manual-rollback-design.png",
+          "sha256": "988815fae8bb940c4d1e8e911b8fd77544f6ae36dc9a4db97b59f36183930b71"
+        },
+        {
+          "path": "tests/browser/manual-rollback-journey.cjs",
+          "sha256": "c987247ef0613beb83a6ca0e902b7f7a6b460c8175cf69a2419e29c70b62634d"
         }
       ],
       "depends_on": [],

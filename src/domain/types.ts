@@ -20,6 +20,7 @@ export type SitUatRow = {
   wl: boolean;
   incl: boolean;
   uatNo: string;
+  rollbackNo?: string;
   p: PushRecord | null;
   scriptEnvs: Record<string, string>;
 };

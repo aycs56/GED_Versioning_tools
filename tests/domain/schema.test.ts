@@ -2,6 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { loadDocument, saveDocument, SCHEMA_VERSION } from '../../src/domain/schema.js';
 
 describe('gedrel schema', () => {
+  it('preserves a manual rollback number while keeping legacy files readable', () => {
+    const base = { alias: 'Alpha', sit: 'SIT Alpha', uat: 'UAT Alpha', wl: false, incl: true, uatNo: '302', p: null, scriptEnvs: {} };
+    const doc = loadDocument(JSON.stringify({ schemaVersion: 1, su: [{ ...base, rollbackNo: '298' }, base] }));
+    const reopened = loadDocument(saveDocument(doc));
+    expect(reopened.su[0].rollbackNo).toBe('298');
+    expect(reopened.su[0].p).toBeNull();
+    expect(reopened.su[1].rollbackNo).toBeUndefined();
+  });
+
   it('round-trips a document without credentials', () => {
     const doc = {
       schemaVersion: SCHEMA_VERSION,

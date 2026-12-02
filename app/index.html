@@ -628,7 +628,7 @@ const applyDoc = doc => {
   rt = Array.isArray(doc.rt) ? doc.rt : [];
   su = Array.isArray(doc.su) ? doc.su.map(r => ({
     alias: r.alias || '', sit: r.sit || '', uat: r.uat || '', wl: !!r.wl,
-    incl: r.incl !== false, uatNo: r.uatNo || '', p: r.p || null, scriptEnvs: r.scriptEnvs || {}
+    incl: r.incl !== false, uatNo: r.uatNo || '', rollbackNo: r.rollbackNo == null ? undefined : String(r.rollbackNo), p: r.p || null, scriptEnvs: r.scriptEnvs || {}
   })) : [];
   envs = Array.isArray(doc.envs) ? doc.envs : [];
   if (doc.outSel) outSel = doc.outSel;
@@ -872,6 +872,65 @@ function derive(i){
   return {ver, script, scriptRaw: r ? (r.c || '').trim() : '', has, hasReleaseData, inRt: !!r, p: row.p};
 }
 const uatNoOf = row => { const v = row.uatNo != null && String(row.uatNo).trim() !== '' ? String(row.uatNo).trim() : (row.p ? String(row.p.uat) : ''); return v; };
+
+const queryManualRollback = url => api('/api/last-build', { url, previous: true });
+
+const rollbackNoOf = row => String(row.rollbackNo ?? (row.p ? row.p.rb : '') ?? '');
+const manualRollbackState = new WeakMap();
+function rollbackView(row){
+  const state = manualRollbackState.get(row);
+  return {
+    text: state?.status === 'loading' ? '讀取中…' : state?.status === 'error' ? '讀取失敗' : (rollbackNoOf(row) || '—'),
+    title: state?.message || '手動填寫 UAT No. 後，離開欄位或按 Enter 讀取最新 UAT 的上一筆建置號'
+  };
+}
+function paintRollback(row){
+  const i = su.indexOf(row), td = $('#suGrid tr[data-i="' + i + '"] [data-rollback]');
+  if (!td) return;
+  const view = rollbackView(row); td.textContent = view.text; td.title = view.title;
+}
+function editManualUat(row, value){
+  if (row.uatNo === value) return;
+  row.uatNo = value; row.p = null; delete row.rollbackNo;
+  manualRollbackState.delete(row);
+}
+async function loadManualRollback(i, force = false){
+  const row = su[i], value = String(row?.uatNo || '').trim();
+  if (!row || !value) return;
+  const job = (row.uat || '').trim(), url = U + encodeURIComponent(job);
+  const prior = manualRollbackState.get(row);
+  if (prior && prior.value === value && prior.url === url &&
+      (prior.status === 'loading' || (prior.status === 'done' && !force))) return;
+  const state = { value, url, status: 'loading', message: '正在讀取最新 UAT 與上一筆建置號' };
+  const current = () => manualRollbackState.get(row) === state && su.includes(row) &&
+    String(row.uatNo || '').trim() === value && (row.uat || '').trim() === job && U + encodeURIComponent(job) === url;
+  row.p = null; delete row.rollbackNo; manualRollbackState.set(row, state);
+  dirtyMark(); paintRollback(row);
+  try {
+    if (!job || /^\(待填/.test(job)) throw new Error('請先填寫這一列的 UAT job');
+    const r = await queryManualRollback(url, job);
+    if (!current()) return;
+    if (!r.ok) throw new Error(r.msg || '無法讀取上一筆建置號');
+    if (!Number.isSafeInteger(r.number) || !Number.isSafeInteger(r.previousNumber) ||
+        r.previousNumber <= 0 || r.previousNumber >= r.number) throw new Error('沒有可用的上一筆建置號');
+    row.rollbackNo = String(r.previousNumber);
+    state.status = 'done'; state.message = '最新 UAT #' + r.number + '；上一筆建置 #' + r.previousNumber;
+    dirtyMark();
+  } catch (e) {
+    if (!current()) return;
+    state.status = 'error'; state.message = String(e.message || e) + '；在 G 欄按 Enter 可重試';
+    toast((row.alias || job) + '：' + state.message);
+  } finally {
+    if (current()) {
+      paintRollback(row);
+      const tr = $('#suGrid tr[data-i="' + su.indexOf(row) + '"]');
+      if (tr) paintSuStatus(tr, su.indexOf(row));
+      refreshSuSummary(); refreshPushAllBtn();
+      if ($('#env').classList.contains('on')) renderEnv();
+      if ($('#output').classList.contains('on')) renderOut();
+    }
+  }
+}
 
 /* 名稱帶有 DB 的列（別稱、SIT job 或 UAT job），本次要上版卻沒有腳本 → 警示（D23） */
 const isDbName = r => [r.alias, r.sit, r.uat].some(s => /(^|[^A-Za-z])DB([^A-Za-z]|$)/i.test(s || ''));
@@ -1242,7 +1301,7 @@ function renderSu(){
     const d = derive(i), s = rowState(i); if (s.k==='pending') pend++; if (s.k==='done') done++; if (d.has) thisN++;
     /* 「只看本次上版」仍保留 DB 阻擋缺漏列（有腳本無版本／無腳本），避免列表上看不到 */
     if (only && !d.has && !isGapVisible(i)) return;
-    const rb = row.p ? row.p.rb : '—';
+    const rb = rollbackView(row);
     const tr = document.createElement('tr'); tr.dataset.i = i;
     tr.className = row.incl === false && d.ver ? 'skip' : (s.k === 'block' ? 'gap-block' : (d.has ? '' : 'dim'));
     tr.innerHTML = `<td class="rn">${i+2}</td>
@@ -1252,7 +1311,7 @@ function renderSu(){
       <td style="text-align:center"><input type="checkbox" data-f="wl" ${row.wl?'checked':''} aria-label="weblogic"></td>
       <td><input type="text" data-f="alias" value="${esc(row.alias)}" style="min-width:150px"></td><td><input type="text" data-f="sit" value="${esc(row.sit)}" style="min-width:250px"></td>
       <td class="ro mono">${d.ver||'—'}</td><td><input type="text" data-f="uat" value="${esc(row.uat)}" style="min-width:220px"></td>
-      <td class="${d.ver && !uatNoOf(row) ? 'miss' : ''}" title="${d.ver && !uatNoOf(row) ? 'SIT No. 有值但 UAT No. 空白' : ''}"><input type="text" class="mono" data-f="uatNo" value="${esc(uatNoOf(row))}" placeholder="可手動輸入" aria-label="UAT No." style="min-width:72px;width:100%"></td><td class="ro mono">${rb}</td>
+      <td class="${d.ver && !uatNoOf(row) ? 'miss' : ''}" title="${d.ver && !uatNoOf(row) ? 'SIT No. 有值但 UAT No. 空白' : ''}"><input type="text" class="mono" data-f="uatNo" value="${esc(uatNoOf(row))}" placeholder="可手動輸入" aria-label="UAT No." style="min-width:72px;width:100%"></td><td class="ro mono" data-rollback title="${esc(rb.title)}">${esc(rb.text)}</td>
       <td class="ro mono" title="${esc(d.script)}" style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${d.script?esc(d.script):(d.has && isDbName(row) ? '<span class="badge b-warn" title="名稱帶有 DB，但 ReleaseTRM 的 Script List 為' + (d.scriptRaw ? ' ' + esc(d.scriptRaw) : '空白') + '">⚠ DB 類但無腳本</span>' : '—')}</td>
       <td class="mono" style="font-size:12px">${esc(U + encodeURIComponent(row.uat))}</td>`;
     tb.appendChild(tr);
@@ -1281,13 +1340,18 @@ $('#btnAddSu').addEventListener('click', () => { su.push({alias:'',sit:'',uat:''
 $('#btnPushAll').addEventListener('click', pushAllDialog);
 $('#btnGaps').addEventListener('click', showGapsDialog);
 $('#suGrid').addEventListener('change', e => { const el = e.target.closest('[data-f]'); if (!el) return; const i = +el.closest('tr').dataset.i, f = el.dataset.f;
-  if (f === 'uatNo') { su[i].uatNo = el.value; dirtyMark(); refreshSuSummary(); return; }
+  if (f === 'uatNo') { editManualUat(su[i], el.value); dirtyMark(); refreshSuSummary(); loadManualRollback(i); return; }
+  if (f === 'uat') { su[i].p = null; delete su[i].rollbackNo; manualRollbackState.delete(su[i]); }
   su[i][f] = el.type === 'checkbox' ? el.checked : el.value; dirtyMark(); renderSu(); });
 $('#suGrid').addEventListener('input', e => { const el = e.target.closest('[data-f=uatNo]'); if (!el) return;
-  const i = +el.closest('tr').dataset.i, tr = el.closest('tr'); su[i].uatNo = el.value; dirtyMark();
+  const i = +el.closest('tr').dataset.i, tr = el.closest('tr'); editManualUat(su[i], el.value); dirtyMark(); paintRollback(su[i]);
   const miss = !!derive(i).ver && !String(el.value).trim(); const td = el.closest('td');
   td.classList.toggle('miss', miss); if (miss) td.title = 'SIT No. 有值但 UAT No. 空白'; else td.removeAttribute('title');
-  paintSuStatus(tr, i); refreshSuSummary(); });
+  paintSuStatus(tr, i); refreshSuSummary(); refreshPushAllBtn(); });
+$('#suGrid').addEventListener('keydown', e => {
+  const el = e.target.closest('[data-f=uatNo]');
+  if (el && e.key === 'Enter') { e.preventDefault(); editManualUat(su[+el.closest('tr').dataset.i], el.value); loadManualRollback(+el.closest('tr').dataset.i, true); }
+});
 $('#suGrid').addEventListener('click', e => { const b = e.target.closest('[data-push]'); if (b) pushDialog(+b.dataset.push); const s = e.target.closest('[data-scr]'); if (s) scriptEnvDialog(+s.dataset.scr); });
 const scriptRowsNeedingEnv = () => su.map((r, i) => ({r, i, d: derive(i), cand: FARMS_FOR(i)})).filter(x => x.d.has && x.d.script && !Object.keys(x.r.scriptEnvs).some(f => x.cand.includes(f) && x.r.scriptEnvs[f].trim()));
 /* 腳本要上的環境（D17）：以 Farm 為單位勾選；預設全不勾（D17） */
@@ -1345,6 +1409,7 @@ async function applyPushResult(i){
     });
     if (r.ok) {
       const n = r.newBuild, rb = r.rollback;
+      delete row.rollbackNo; manualRollbackState.delete(row);
       row.p = {uat: n, rb, at: new Date().toISOString(), result: r.msg};
       row.uatNo = String(n);
       last[row.uat] = {n, r: 'SUCCESS'};
@@ -1486,14 +1551,14 @@ function renderEnv(){
     <label class="field"><span>VN Weblogic 標籤（獨立）</span><input data-es="vnS" value="${esc(e.vnS)}"></label></div>`;
   const tb = $('#envGrid tbody'); tb.innerHTML = '';
   e.rows.forEach((r, i) => {
-    const d = derive(r.bind), row = su[r.bind], p = row.p, scr = d.script;
+    const d = derive(r.bind), row = su[r.bind], scr = d.script;
     const tr = document.createElement('tr'); tr.dataset.i = i; if (!d.has) tr.className = 'dim';
     tr.innerHTML = `<td class="rn">${i+1}</td>
       <td><select data-ef="bind" style="min-width:250px">${su.map((s, k) => `<option value="${k}" ${k===r.bind?'selected':''}>${esc(s.alias)} – ${esc(s.sit.replace('TCG SIT - ',''))}</option>`).join('')}</select></td>
       <td><input type="text" data-ef="group" value="${esc(r.group)}" style="min-width:140px"></td><td><input type="text" data-ef="wl" value="${esc(r.wl)}"></td><td><input type="text" data-ef="vn" value="${esc(r.vn)}"></td>
       <td><input type="text" data-ef="prod" value="${esc(r.prod)}" style="min-width:200px"></td>
       <td style="text-align:center"><input type="checkbox" data-ef="rbOk" ${r.noRb?'':'checked'} aria-label="支援退版"></td>
-      <td class="ro mono">${d.has?d.ver:'—'}</td><td class="ro mono">${r.noRb?'X':(p?p.rb:'—')}</td><td class="ro mono">${uatNoOf(row)||'—'}</td>
+      <td class="ro mono">${d.has?d.ver:'—'}</td><td class="ro mono">${r.noRb?'X':esc(rollbackNoOf(row)||'—')}</td><td class="ro mono">${uatNoOf(row)||'—'}</td>
       <td>${scr ? (farmOf(e.name) in row.scriptEnvs ? `<span class="mono" title="${esc(row.scriptEnvs[farmOf(e.name)])}" style="display:inline-block;max-width:200px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle">${esc(row.scriptEnvs[farmOf(e.name)])}</span> ${row.scriptEnvs[farmOf(e.name)].trim() === scr ? '<span class="badge b-info">來自腳本</span>' : '<span class="badge b-info">✎ 已修改</span>'}` : `<span class="mono" style="color:var(--fg3);display:inline-block;max-width:150px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle" title="${esc(scr)}">${esc(scr)}</span> <span class="badge b-warn">⚠ 此環境未勾選，不輸出</span>`) : `<input type="text" data-ef="manual" value="${esc(r.manual)}" placeholder="（備註）">`}</td>
       <td><input type="text" data-ef="upload" value="${esc(r.upload)}" style="width:50px"></td><td><input type="text" data-ef="remark" value="${esc(r.remark)}"></td>
       <td><input type="text" data-ef="sort" value="${esc(r.sort)}" style="width:44px"></td>`;
@@ -1560,7 +1625,7 @@ function rowsOfFarm(farm){
     const d = derive(r.bind), row = su[r.bind]; if (!d.has) return;
     const st = (row.scriptEnvs[farm] || '').trim();
     if (d.script && !st) return;   // D17：腳本只輸出到有勾選的 Farm
-    out.push({tab:e.name, e, r, sit:d.ver, rb: r.noRb ? 'X' : (row.p ? row.p.rb : '?'), uat: uatNoOf(row) || '?', comment: d.script ? st : r.manual, db: /DB/.test(r.prod) && !r.wl && !r.vn});
+    out.push({tab:e.name, e, r, sit:d.ver, rb: r.noRb ? 'X' : (rollbackNoOf(row) || '?'), uat: uatNoOf(row) || '?', comment: d.script ? st : r.manual, db: /DB/.test(r.prod) && !r.wl && !r.vn});
   }));
   return out;
 }

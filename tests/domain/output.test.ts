@@ -3,6 +3,19 @@ import { generateFarmWiki } from '../../src/domain/output.js';
 import type { EnvTable, ReleaseRow, SitUatRow } from '../../src/domain/types.js';
 
 describe('generateFarmWiki', () => {
+  it('outputs a manually fetched rollback number without claiming a push', () => {
+    const rt: ReleaseRow[] = [{ a: 'DEV LGS', b: '74', c: 'N/A', d: 'SIT LGS', e: '76' }];
+    const su = [{ alias: 'LGS', sit: 'SIT LGS', uat: 'UAT LGS', wl: false, incl: true,
+      uatNo: '302', rollbackNo: '298', p: null, scriptEnvs: {} }];
+    const envs: EnvTable[] = [{ name: 'CN Farm1', url: 'https://jenkins.example.test/', wlL: '', vnL: '', wlS: '', vnS: '', rows: [
+      { bind: 0, group: 'LottoCN.Farm1', prod: 'LGS1', wl: '', vn: '', remark: '', upload: '', sort: 1, manual: '', noRb: false },
+      { bind: 0, group: 'LottoCN.Farm1', prod: 'LGS2', wl: '', vn: '', remark: '', upload: '', sort: 2, manual: '', noRb: true }
+    ] }];
+    const text = generateFarmWiki('Farm1', 'V', { rt, su, envs });
+    expect(text).toContain('| LGS1| Y| 76| 298| 302|');
+    expect(text).toContain('| LGS2| Y| 76| X| 302|');
+    expect(su[0].p).toBeNull();
+  });
   it('emits Execute on, panel header and a data row for a farm with content', () => {
     const rt: ReleaseRow[] = [
       { a: 'DEV-210 LGS', b: '74', c: 'N/A', d: 'TCG SIT - 10 LGS Deployment', e: '76' }

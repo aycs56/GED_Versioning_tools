@@ -24,6 +24,7 @@ export type LastBuildResult = {
   status: number;
   msg: string;
   number?: number;
+  previousNumber?: number;
   result?: string;
   url?: string;
 };
@@ -181,7 +182,7 @@ const jenkinsGet = async (startUrl: string, auth: string, extra: ExtraHeaders = 
   return { res: new Response('too-many-redirects', { status: 508 }), tlsUnverified: unverified };
 };
 
-export const fetchLastBuild = async (jobUrl: string): Promise<LastBuildResult> => {
+export const fetchLastBuild = async (jobUrl: string, options: { previous?: boolean } = {}): Promise<LastBuildResult> => {
   if (!/^https?:\/\//i.test(jobUrl)) return { ok: false, status: 400, msg: '網址必須是 http(s)' };
   if (/example\.local/i.test(jobUrl)) {
     return { ok: false, status: 400, msg: '這是遮罩用的示範網址，請在設定填入真實 Jenkins 基底網址' };
@@ -192,7 +193,9 @@ export const fetchLastBuild = async (jobUrl: string): Promise<LastBuildResult> =
   const cred = readCred();
   if (!cred) return { ok: false, status: 401, msg: '尚未設定 Jenkins 憑證' };
   const auth = Buffer.from(`${cred.user}:${cred.token}`).toString('base64');
-  const url = lastBuildApiUrl(jobUrl);
+  const url = options.previous
+    ? jobUrl.replace(/\/+$/, '') + '/api/json?tree=builds[number,result]{0,2}'
+    : lastBuildApiUrl(jobUrl);
   if (WRITE_API.test(url)) return { ok: false, status: 400, msg: '只允許讀取 lastBuild，拒絕會觸發建置的網址' };
   let got: JenkinsCall;
   try {
@@ -214,14 +217,22 @@ export const fetchLastBuild = async (jobUrl: string): Promise<LastBuildResult> =
   if (!res.ok) return { ok: false, status: res.status, msg: 'Jenkins 回應 ' + res.status + note };
   const ct = res.headers.get('content-type') || '';
   if (!/json/i.test(ct)) return { ok: false, status: res.status, msg: '回應不是 JSON（可能是登入頁）' + note };
-  const j = await res.json() as { number?: number; result?: string | null };
+  type Build = { number?: number; result?: string | null };
+  const data = await res.json() as Build & { builds?: Build[] };
+  const j = options.previous ? (data.builds?.[0] || {}) : data;
   const number = Number(j.number);
   if (!Number.isFinite(number)) return { ok: false, status: res.status, msg: '回應沒有建置號' + note };
+  const previousNumber = options.previous ? Number(data.builds?.[1]?.number) : undefined;
+  if (options.previous && (!Number.isSafeInteger(number) || number <= 0 ||
+    !Number.isSafeInteger(previousNumber) || previousNumber! <= 0 || previousNumber! >= number)) {
+    return { ok: false, status: 404, number, msg: '最新 UAT 建置 #' + number + ' 沒有可用的上一筆建置號' + note };
+  }
   return {
     ok: true,
     status: res.status,
     msg: '最新建置 #' + number + (j.result ? '　' + j.result : '') + note,
     number,
+    ...(options.previous ? { previousNumber } : {}),
     result: j.result == null ? undefined : String(j.result),
     url
   };

@@ -33,6 +33,31 @@ describe('fetchLastBuild', () => {
     vi.unstubAllGlobals();
   });
 
+  it('reads the latest UAT build and its actual predecessor for manual entry', async () => {
+    const fetch = vi.fn(async (url: string, init?: RequestInit) => {
+      expect(String(init?.method || 'GET').toUpperCase()).toBe('GET');
+      expect(new URL(url).searchParams.get('tree')).toBe('builds[number,result]{0,2}');
+      return new Response(JSON.stringify({ builds: [
+        { number: 302, result: 'SUCCESS' }, { number: 298, result: 'FAILURE' }
+      ] }), { headers: { 'Content-Type': 'application/json' } });
+    });
+    vi.stubGlobal('fetch', fetch);
+    const r = await fetchLastBuild('https://jenkins.example.com/job/UAT%20LGS', { previous: true });
+    expect(r).toMatchObject({ ok: true, number: 302, previousNumber: 298 });
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it.each([null, { number: 0 }, { number: 302 }, { number: 'bad' }])('does not invent a previous build from %j', previous => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ builds: [
+      { number: 302, result: 'SUCCESS' }, ...(previous ? [previous] : [])
+    ] }), { headers: { 'Content-Type': 'application/json' } })));
+    return fetchLastBuild('https://jenkins.example.com/job/UAT', { previous: true }).then(r => {
+      expect(r.ok).toBe(false);
+      expect(r.previousNumber).toBeUndefined();
+      expect(r.msg).toMatch(/上一筆/);
+    });
+  });
+
   it('GETs the latest build number and does not POST', async () => {
     const fetch = vi.fn(async (url: string, init?: RequestInit) => {
       expect(String(init?.method || 'GET').toUpperCase()).toBe('GET');

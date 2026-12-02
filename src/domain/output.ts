@@ -74,7 +74,7 @@ const rowsOfFarm = (farm: string, rt: ReleaseRow[], su: SitUatRow[], envs: EnvTa
         e,
         r,
         sit: ver,
-        rb: r.noRb ? 'X' : (row.p ? row.p.rb : '?'),
+        rb: r.noRb ? 'X' : (row.rollbackNo || (row.p ? row.p.rb : '?')),
         uat: uatNoOf(row) || '?',
         comment: script ? st : r.manual,
         db: /DB/.test(r.prod) && !r.wl && !r.vn
