@@ -103,7 +103,7 @@ export const generateFarmWiki = (
     prod: x.r.prod, sit: x.sit, rb: x.rb, uat: x.uat, comment: x.comment, upload: x.r.upload, remark: x.r.remark
   });
   const wlLine = (label: string, kind: string, names: string) => applyWikiTpl(wiki.wl, { label, kind, names });
-  const L = [applyWikiTpl(wiki.executeOn, { farm, url }), ''];
+  const L = [applyWikiTpl(wiki.executeOn, { farm, url })];
   for (const g of keys) {
     const rs = groups[g];
     const db = rs.filter(x => x.db);
@@ -122,25 +122,25 @@ export const generateFarmWiki = (
       if (w) L.push(wlLine(e0?.wlL || '', 'Start', w));
       L.push('');
     } else {
-      const plain = nd.filter(x => !x.r.wl && !x.r.vn);
-      const buckets = new Map<string, { label: string; names: string[]; rows: FarmRow[]; seen: Set<string> }>();
+      const plain = nd.filter(x => !x.r.wl.trim() && !x.r.vn.trim());
+      const buckets = new Map<string, { names: string; labels: Set<string>; rows: FarmRow[]; seen: Set<FarmRow> }>();
       const addTo = (lb: string, machine: string, row: FarmRow) => {
-        const key = (lb || '').trim() || '(未設定標籤)';
-        const b = buckets.get(key) || { label: key, names: [], rows: [], seen: new Set<string>() };
-        if (machine && !b.names.includes(machine)) b.names.push(machine);
-        const id = row.tab + '|' + row.r.prod + '|' + row.r.wl + '|' + row.r.vn + '|' + row.sit;
-        if (!b.seen.has(id)) { b.seen.add(id); b.rows.push(row); }
+        const key = machine.trim();
+        if (!key) return;
+        const b = buckets.get(key) || { names: key, labels: new Set<string>(), rows: [], seen: new Set<FarmRow>() };
+        b.labels.add(lb.trim() || '(未設定標籤)');
+        if (!b.seen.has(row)) { b.seen.add(row); b.rows.push(row); }
         buckets.set(key, b);
       };
       for (const x of nd) {
-        const e = envs.find(ev => ev.name === x.tab) || e0;
-        if (x.r.wl) addTo(e?.wlS || '', x.r.wl, x);
-        if (x.r.vn) addTo(e?.vnS || '', x.r.vn, x);
+        addTo(x.e.wlS, x.r.wl, x);
+        addTo(x.e.vnS, x.r.vn, x);
       }
       for (const b of buckets.values()) {
-        const names = b.names.join(',');
-        const title = b.names.length === 1 ? b.names[0] : b.label;
-        L.push(applyWikiTpl(wiki.panel, { title }), wiki.header, wlLine(b.label, 'Stop', names), ...b.rows.map(rowLine), wlLine(b.label, 'Start', names), '{panel}');
+        const labels = [...b.labels];
+        L.push(applyWikiTpl(wiki.panel, { title: b.names }), wiki.header,
+          ...labels.map(label => wlLine(label, 'Stop', b.names)), ...b.rows.map(rowLine),
+          ...labels.reverse().map(label => wlLine(label, 'Start', b.names)), '{panel}');
       }
       if (plain.length) L.push(applyWikiTpl(wiki.deploy, gvars), applyWikiTpl(wiki.group, gvars), wiki.header, ...plain.map(rowLine));
       L.push('');

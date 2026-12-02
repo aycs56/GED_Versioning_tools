@@ -450,7 +450,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
             <div class="row" style="justify-content:space-between;margin-bottom:8px">
               <div class="tabs" id="modeTabs" style="margin:0;border:0">
                 <button role="tab" aria-selected="true" data-mode="V">一般（含 Weblogic 混排）</button>
-                <button role="tab" aria-selected="false" data-mode="W" title="獨立輸出標籤同名時，Job 會併入同一個 panel">獨立 Weblogic</button>
+                <button role="tab" aria-selected="false" data-mode="W" title="Job 列的 Weblogic／VN Weblogic 名稱相同時才合併 panel">獨立 Weblogic</button>
               </div>
               <div class="row" style="gap:8px">
                 <span id="charStat" class="badge b-mute"></span>
@@ -1682,7 +1682,7 @@ function genEnv(farm, m){
   const e0 = envs.find(e => farmOf(e.name) === farm);
   const rowLine = x => applyWiki(wiki.row, { prod:x.r.prod, sit:x.sit, rb:x.rb, uat:x.uat, comment:x.comment, upload:x.r.upload, remark:x.r.remark });
   const wlLine = (label, kind, names) => applyWiki(wiki.wl, { label, kind, names });
-  const L = [applyWiki(wiki.executeOn, { farm, url }), ''];
+  const L = [applyWiki(wiki.executeOn, { farm, url })];
   keys.forEach(g => {
     const rs = groups[g], db = rs.filter(x => x.db), nd = rs.filter(x => !x.db);
     const gv = { group: g };
@@ -1696,26 +1696,26 @@ function genEnv(farm, m){
       if (v) L.push(wlLine(e0.vnL, 'Start', v)); if (w) L.push(wlLine(e0.wlL, 'Start', w));
       L.push('');
     } else {
-      /* D36：獨立輸出依「Weblogic／VN 獨立標籤」字串分組；同名標籤（含 wlS===vnS 或跨環境表同名）→ 同一 {panel} */
-      const plain = nd.filter(x => !x.r.wl && !x.r.vn);
+      /* Independent panels compare complete per-row WL/VN values within each group. */
+      const plain = nd.filter(x => !x.r.wl.trim() && !x.r.vn.trim());
       const buckets = new Map();
       const addTo = (lb, machine, row) => {
-        const key = (lb || '').trim() || '(未設定標籤)';
-        const b = buckets.get(key) || {label: key, names: [], rows: [], seen: new Set()};
-        if (machine && !b.names.includes(machine)) b.names.push(machine);
-        const id = row.tab + '|' + row.r.prod + '|' + row.r.wl + '|' + row.r.vn + '|' + row.sit;
-        if (!b.seen.has(id)) { b.seen.add(id); b.rows.push(row); }
+        const key = machine.trim();
+        if (!key) return;
+        const b = buckets.get(key) || {names: key, labels: new Set(), rows: [], seen: new Set()};
+        b.labels.add(lb.trim() || '(未設定標籤)');
+        if (!b.seen.has(row)) { b.seen.add(row); b.rows.push(row); }
         buckets.set(key, b);
       };
       nd.forEach(x => {
-        const e = envs.find(ev => ev.name === x.tab) || e0;
-        if (x.r.wl) addTo(e.wlS, x.r.wl, x);
-        if (x.r.vn) addTo(e.vnS, x.r.vn, x);
+        addTo(x.e.wlS, x.r.wl, x);
+        addTo(x.e.vnS, x.r.vn, x);
       });
       [...buckets.values()].forEach(b => {
-        const names = b.names.join(',');
-        const title = b.names.length === 1 ? b.names[0] : b.label;
-        L.push(applyWiki(wiki.panel, { title }), wiki.header, wlLine(b.label, 'Stop', names), ...b.rows.map(rowLine), wlLine(b.label, 'Start', names), '{panel}');
+        const labels = [...b.labels];
+        L.push(applyWiki(wiki.panel, { title: b.names }), wiki.header,
+          ...labels.map(label => wlLine(label, 'Stop', b.names)), ...b.rows.map(rowLine),
+          ...labels.reverse().map(label => wlLine(label, 'Start', b.names)), '{panel}');
       });
       if (plain.length) L.push(applyWiki(wiki.deploy, gv), applyWiki(wiki.group, gv), wiki.header, ...plain.map(rowLine));
       L.push('');
@@ -1768,7 +1768,7 @@ function renderOut(){
   const ph = picked().filter(n => rowsOfFarm(n).length && envs.filter(e => farmOf(e.name) === n).every(e => !(e.url || '').trim()));
   if (ph.length) c.push(`<div class="callout warn"><span>⚠</span><span>${ph.map(esc).join('、')} 的 Jenkins 網址尚未填寫，輸出會顯示「(未設定)」。</span></div>`);
   if (over) c.push(`<div class="callout warn"><span>⚠</span><span>總長度超過警示門檻，Jira 可能無法儲存；請用「依環境分別複製」。</span></div>`);
-  if (mode === 'W') c.push(`<div class="callout" data-requirement="D36"><span>ℹ</span><span><b>獨立 Weblogic：</b>「Weblogic 標籤（獨立輸出）」與「VN Weblogic 標籤（獨立）」字串相同（或跨環境表同名）時，對應 Job 會併入同一個 <code>{panel}</code>；Stop／Start 機器清單為該標籤下全部機器。</span></div>`);
+  if (mode === 'W') c.push(`<div class="callout" data-requirement="D36"><span>ℹ</span><span><b>獨立 Weblogic：</b>同一群組內，Job 列的「Weblogic 名稱」或「VN Weblogic」欄位內容相同，才合併至同一個 <code>{panel}</code>；內容不同就分開，即使獨立輸出標籤相同也一樣。</span></div>`);
   $('#outChecks').innerHTML = c.join(''); $('#btnCopyAll').disabled = !!block || !txt;
   $$('#outChecks [data-goto]').forEach(b => b.addEventListener('click', () => go(b.dataset.goto)));
   renderTpl();
@@ -2075,7 +2075,7 @@ function googleSheetDlg(value = '', error = ''){
   };
   modal('從 Google Sheet 網址匯入', `<div data-screen="S07-import-url" data-requirement="US-11">
     <label class="field" for="googleSheetUrl"><span>Google Sheet 網址</span><input id="googleSheetUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://docs.google.com/spreadsheets/d/…/edit" aria-describedby="googleSheetHelp googleSheetError"></label>
-    <p id="googleSheetHelp" class="legend">貼上試算表的分享網址，將匯入整份試算表。若需要登入才能下載，請先在 Google Sheet 下載為 xlsx，再用「選擇 xlsx…」匯入。</p>
+    <p id="googleSheetHelp" class="legend">請先將 Google Sheet 文件權限設為「知道連結的所有人可檢視」，再貼上分享網址；將匯入整份試算表。若仍無法下載，可先在 Google Sheet 下載為 xlsx，再用「選擇 xlsx…」匯入。</p>
     <div id="googleSheetError" class="callout err" role="alert" ${error ? '' : 'hidden'}>${esc(error)}</div>
     <p class="legend">讀取完成後會先顯示匯入報告，按「套用到目前檔案」才會取代資料。</p></div>`,
     [{label:'取消'},{label:'匯入',cls:'primary',keep:true,fn:submit}]);

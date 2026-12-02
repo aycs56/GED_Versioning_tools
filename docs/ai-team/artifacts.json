@@ -10,7 +10,8 @@
     "uat-version-warning-acceptance-1",
     "rollback-compatibility-acceptance-1",
     "uat-link-actions-acceptance-1",
-    "jira-google-import-acceptance-1"
+    "jira-google-import-acceptance-1",
+    "output-weblogic-acceptance-1"
   ],
   "artifacts": [
     {
@@ -205,7 +206,7 @@
       "files": [
         {
           "path": "docs/ai-team/design/design-handoff.md",
-          "sha256": "afc1f08028f3c676ed326ec9cbb9642ba04ef28942e7e25ff662805c63f30d3f"
+          "sha256": "2d7f743ec0c4da40c1b5f19bb72a9f0aedfdfb6a5d4d1e91c680092f806dece6"
         },
         {
           "path": "docs/ai-team/qa/screenshots/header-main-design-1280.png",
@@ -459,6 +460,40 @@
         {
           "path": "docs/ai-team/qa/screenshots/google-import-url-product.png",
           "sha256": "5a79ba4dbd91933aa40ef71e1069999b6b2fbc98e5257ff7853e6e15e9285386"
+        }
+      ],
+      "depends_on": [],
+      "protected_reason": ""
+    },
+    {
+      "id": "output-weblogic-acceptance-1",
+      "category": "test",
+      "purpose": "output-weblogic",
+      "sequence": 1,
+      "files": [
+        {
+          "path": "docs/ai-team/qa/output-weblogic-acceptance.md",
+          "sha256": "0856e740f65c02a6dcd8a50b9197054180cdaafd38773c0426acc6cdfbe40747"
+        },
+        {
+          "path": "tests/browser/output-weblogic-journey.cjs",
+          "sha256": "ff5ebb4245ecf5cf28dd14431ac84205d3c3775e6a818022191064a82c531d55"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/output-weblogic-product.png",
+          "sha256": "978fe3a4d099ded09e926f685c38d5e1466fcc5216f6ae080dbf8fb7ec60ea34"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/output-weblogic-design.png",
+          "sha256": "c1be8ef14c814e0949723095d1d324ef511065750ab3dcbb431fb82eaf6f4491"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/output-sharing-help-product.png",
+          "sha256": "a6f76b7dcbd4c44a548ed93d77e472564a3ce734541882f6c19472fa4257ad28"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/output-sharing-help-design.png",
+          "sha256": "a6f76b7dcbd4c44a548ed93d77e472564a3ce734541882f6c19472fa4257ad28"
         }
       ],
       "depends_on": [],

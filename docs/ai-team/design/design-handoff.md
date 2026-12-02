@@ -1,5 +1,12 @@
 # 設計交接（產品實作用）
 
+## S05／S07｜輸出分組與匯入權限說明（2026-12-02）
+
+- 使用者確認 Execute 與 Deployment 為相鄰兩行，移除中間空白行。獨立 Weblogic 按 Job 列實際 Weblogic／VN Weblogic 欄位值分面板；頁面提示及模式 tooltip 同步，不再描述按獨立標籤合併。沿用預覽與複製控制項，無新版型。
+- Google Sheet 網址輸入框下補上「知道連結的所有人可檢視」權限說明，保留本機 xlsx 替代方式；由使用者明確指定文案，不操作其 Google 分享設定。
+- Canonical SHA-256：`C13F64F85DF4D5FA3FD1C6A5FEDEECF8FDA78A16CF0B6AAA9DB328F6E90401E6`。產品／設計實際旅程和配對渲染通過；範圍內文字完整、無遮擋。產品保留可編輯 Wiki 模板，canonical 繼續使用原示範模板。
+- [驗收及畫面](../qa/output-weblogic-acceptance.md)。以下雜湊屬歷史版本。
+
 ## S02／S07｜Jira 複製與 Google Sheet 網址匯入（2026-12-02）
 
 - Jira 輸出不含來源 Jira 首列；一般列 A、D 為名稱＋DEV Jenkins 連結。A 有文字且 B～F 全空白（含空白字元）時用表頭語法，涵蓋 Else 及未來區段；F 由 E 計算，仍不輸出。複製提示列數與實際輸出一致。
