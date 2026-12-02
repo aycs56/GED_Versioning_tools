@@ -55,3 +55,5 @@ npx.cmd --yes --package @playwright/cli playwright-cli -s=history-qa run-code --
 測試會建立指定的 `.gedrel` 與隔離 AppData 備份。結束先停自己的服務、確認路徑與測試檔內容，再清理自己的副本。原專案既有未提交工作、正式檔案與 AppData 不在清理範圍。
 
 此批設計產物只保留 v1.5／v1.6／v1.7，退休 44 張 v1.2～v1.4 截圖可從本地提交 `1e5ba38` 還原。既有更早設計圖的依賴盤點不在本次範圍，未刪除。最新清單由 `docs/ai-team/artifacts.json` 管理。
+
+收尾：產品差異已提交本地 `main` 的 `ade8cdf`；前一階段為 `1e5ba38`，未推送遠端。只提交本次差異，原工作區其他變更仍留在工作區。測試服務 4187／4188、設計伺服器與本次瀏覽器已關閉；確認邊界後移除三個具名暫存區 history-fixture-project、history-runtime、history-task-baseline。原專案測試檔已清除，version history 保留空資料夾；EPERM 測試檔於服務停止後亦可清除。保留計畫複驗 remove_files／over_limit 均為空。
