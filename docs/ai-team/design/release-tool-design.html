@@ -1551,6 +1551,23 @@ function genEnv(farm, m){
   const groups = {}; rows.forEach(x => (groups[x.r.group] = groups[x.r.group] || []).push(x));
   const keys = Object.keys(groups).sort((a, b) => (gkey(a) - gkey(b)) || a.localeCompare(b));
   const e0 = envs.find(e => farmOf(e.name) === farm);
+  const buckets = new Map();
+  if (m === 'W') {
+    const addTo = (lb, machine, row) => {
+      const key = machine.trim();
+      if (!key) return;
+      const b = buckets.get(key) || {names: key, labels: new Set(), rows: [], seen: new Set()};
+      b.labels.add(lb.trim() || '(未設定標籤)');
+      if (!b.seen.has(row)) { b.seen.add(row); b.rows.push(row); }
+      buckets.set(key, b);
+    };
+    keys.forEach(g => groups[g].forEach(x => {
+      if (x.db) return;
+      addTo(x.e.wlS, x.r.wl, x);
+      addTo(x.e.vnS, x.r.vn, x);
+    }));
+  }
+  const emitted = new Set();
   const L = [`* Execute on ${farm} Jenkins（${url}）`];
   keys.forEach(g => {
     const rs = groups[g], db = rs.filter(x => x.db), nd = rs.filter(x => !x.db);
@@ -1564,29 +1581,20 @@ function genEnv(farm, m){
       if (v) L.push(wlLine(e0.vnL, 'Start', v)); if (w) L.push(wlLine(e0.wlL, 'Start', w));
       L.push('');
     } else {
-      /* Independent panels compare complete per-row WL/VN values within each group. */
+      /* Matching targets share one panel across all groups in this output environment. */
       const plain = nd.filter(x => !x.r.wl.trim() && !x.r.vn.trim());
-      const buckets = new Map();
-      const addTo = (lb, machine, row) => {
-        const key = machine.trim();
-        if (!key) return;
-        const b = buckets.get(key) || {names: key, labels: new Set(), rows: [], seen: new Set()};
-        b.labels.add(lb.trim() || '(未設定標籤)');
-        if (!b.seen.has(row)) { b.seen.add(row); b.rows.push(row); }
-        buckets.set(key, b);
-      };
-      nd.forEach(x => {
-        addTo(x.e.wlS, x.r.wl, x);
-        addTo(x.e.vnS, x.r.vn, x);
-      });
-      [...buckets.values()].forEach(b => {
+      const blockStart = L.length;
+      [...new Set(nd.flatMap(x => [x.r.wl.trim(), x.r.vn.trim()]))].forEach(name => {
+        const b = buckets.get(name);
+        if (!b || emitted.has(name)) return;
+        emitted.add(name);
         const labels = [...b.labels];
         L.push(`** {panel:title=Deployment ${b.names} Start}`, HEADER,
           ...labels.map(label => wlLine(label, 'Stop', b.names)), ...b.rows.map(rowLine),
           ...labels.reverse().map(label => wlLine(label, 'Start', b.names)), '{panel}');
       });
       if (plain.length) L.push(`* Deployment ${g} Start`, `** ||${g}||`, HEADER, ...plain.map(rowLine));
-      L.push('');
+      if (L.length > blockStart) L.push('');
     }
   });
   return L.join('\n').replace(/\n+$/, '');
@@ -1636,7 +1644,7 @@ function renderOut(){
   const ph = picked().filter(n => rowsOfFarm(n).length && envs.filter(e => farmOf(e.name) === n).every(e => !(e.url || '').trim()));
   if (ph.length) c.push(`<div class="callout warn"><span>⚠</span><span>${ph.map(esc).join('、')} 的 Jenkins 網址尚未填寫，輸出會顯示「(未設定)」。</span></div>`);
   if (over) c.push(`<div class="callout warn"><span>⚠</span><span>總長度超過警示門檻，Jira 可能無法儲存；請用「依環境分別複製」。</span></div>`);
-  if (mode === 'W') c.push(`<div class="callout" data-requirement="D36"><span>ℹ</span><span><b>獨立 Weblogic：</b>同一群組內，Job 列的「Weblogic 名稱」或「VN Weblogic」欄位內容相同，才合併至同一個 <code>{panel}</code>；內容不同就分開，即使獨立輸出標籤相同也一樣。</span></div>`);
+  if (mode === 'W') c.push(`<div class="callout" data-requirement="D36"><span>ℹ</span><span><b>獨立 Weblogic：</b>同一輸出環境內（可跨環境表與群組），Job 列的「Weblogic 名稱」或「VN Weblogic」欄位內容相同，才合併至同一個 <code>{panel}</code>；內容不同就分開，即使獨立輸出標籤相同也一樣。</span></div>`);
   $('#outChecks').innerHTML = c.join(''); $('#btnCopyAll').disabled = !!block || !txt;
   $$('#outChecks [data-goto]').forEach(b => b.addEventListener('click', () => go(b.dataset.goto)));
   renderTpl();

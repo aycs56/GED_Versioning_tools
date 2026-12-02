@@ -17,6 +17,61 @@ const panelsOf = (text: string) => [...text.matchAll(/\*\* \{panel:title=Deploym
   .map(m => ({ title: m[1], body: m[2] }));
 
 describe('generateFarmWiki', () => {
+  it('merges matching B2B Weblogic names across CN and VN groups while keeping row versions', () => {
+    const data = outputFixture();
+    data.rt.push({ a: 'DEV VN', b: '31', c: 'N/A', d: 'SIT VN', e: '37' });
+    data.su.push({ ...data.su[0], alias: 'VN', sit: 'SIT VN', uat: 'UAT VN', uatNo: '10', rollbackNo: '9' });
+    data.envs = [
+      { ...data.envs[0], name: 'CN B2B', vnS: 'B2B LGS VN Weblogic', rows: [
+        { ...data.machine('B2B Lotto CN BO Deploy', '', 'B2B-LGS-GWBO01'), group: 'LottoCN.B2B' }
+      ] },
+      { ...data.envs[0], name: 'VN B2B', vnS: 'B2B LGS VN Weblogic', rows: [
+        { ...data.machine('B2B Lotto VN BO Deploy', '', 'B2B-LGS-GWBO01'), group: 'LottoVN.B2B', bind: 1 },
+        { ...data.machine('Other Target', '', 'B2B-LGS-CN01-A'), group: 'LottoVN.B2B', bind: 1 }
+      ] }
+    ];
+    const panels = panelsOf(generateFarmWiki('B2B', 'W', data));
+    expect(panels.map(p => p.title)).toEqual(['B2B-LGS-GWBO01', 'B2B-LGS-CN01-A']);
+    expect(panels[0].body).toContain('| B2B Lotto CN BO Deploy| Y| 20| 29| 30|');
+    expect(panels[0].body).toContain('| B2B Lotto VN BO Deploy| Y| 37| 9| 10|');
+    expect(panels[0].body.match(/B2B LGS VN Weblogic Stop/g)).toHaveLength(1);
+    expect(panels[0].body.match(/B2B LGS VN Weblogic Start/g)).toHaveLength(1);
+    expect(panels[0].body).not.toContain('| Other Target|');
+    const general = generateFarmWiki('B2B', 'V', data);
+    expect(general).toContain('* Deployment LottoCN.B2B Start');
+    expect(general).toContain('* Deployment LottoVN.B2B Start');
+  });
+
+  it('keeps same-named targets in different output environments separate', () => {
+    const data = outputFixture();
+    data.envs[0].rows = [data.machine('Farm1 Job', 'Shared-machine')];
+    data.envs.push({ ...data.envs[0], name: 'CN Farm2', rows: [data.machine('Farm2 Job', 'Shared-machine')] });
+    const panels = panelsOf(generateAllWiki(['Farm1', 'Farm2'], 'W', data));
+    expect(panels).toHaveLength(2);
+    expect(panels[0].body).toContain('| Farm1 Job|');
+    expect(panels[0].body).not.toContain('| Farm2 Job|');
+    expect(panels[1].body).toContain('| Farm2 Job|');
+    expect(panels[1].body).not.toContain('| Farm1 Job|');
+  });
+
+  it('keeps plain and DB rows in their original groups when matching WL rows cross groups', () => {
+    const data = outputFixture();
+    data.envs[0].rows = [
+      { ...data.machine('WL A', 'Machine-A'), group: 'A' },
+      { ...data.machine('DB Patch', ''), group: 'B' },
+      { ...data.machine('Plain', ''), group: 'B' },
+      { ...data.machine('WL B', '', 'Machine-A'), group: 'B' }
+    ];
+    const text = generateFarmWiki('Farm1', 'W', data), panels = panelsOf(text);
+    expect(panels).toHaveLength(1);
+    expect(panels[0].body).toContain('| WL A|');
+    expect(panels[0].body).toContain('| WL B|');
+    expect(panels[0].body).not.toContain('| Plain|');
+    expect(panels[0].body).not.toContain('| DB Patch|');
+    expect(text).toContain('* Deployment B DB Start\n** ||B||');
+    expect(text).toContain('* Deployment B Start\n** ||B||');
+  });
+
   it.each(['V', 'W'] as const)('places the Execute line directly before deployment in %s output, including copy-all', mode => {
     const data = outputFixture();
     data.envs.push({ ...data.envs[0], name: 'CN Farm2' });

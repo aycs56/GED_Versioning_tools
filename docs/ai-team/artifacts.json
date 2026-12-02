@@ -11,7 +11,8 @@
     "rollback-compatibility-acceptance-1",
     "uat-link-actions-acceptance-1",
     "jira-google-import-acceptance-1",
-    "output-weblogic-acceptance-1"
+    "output-weblogic-acceptance-1",
+    "output-cross-group-acceptance-1"
   ],
   "artifacts": [
     {
@@ -206,7 +207,7 @@
       "files": [
         {
           "path": "docs/ai-team/design/design-handoff.md",
-          "sha256": "2d7f743ec0c4da40c1b5f19bb72a9f0aedfdfb6a5d4d1e91c680092f806dece6"
+          "sha256": "1a78ae7273c29165eff56f473992fe83ec833593c489abc328e677e92187c4f9"
         },
         {
           "path": "docs/ai-team/qa/screenshots/header-main-design-1280.png",
@@ -494,6 +495,32 @@
         {
           "path": "docs/ai-team/qa/screenshots/output-sharing-help-design.png",
           "sha256": "a6f76b7dcbd4c44a548ed93d77e472564a3ce734541882f6c19472fa4257ad28"
+        }
+      ],
+      "depends_on": [],
+      "protected_reason": ""
+    },
+    {
+      "id": "output-cross-group-acceptance-1",
+      "category": "test",
+      "purpose": "output-cross-group",
+      "sequence": 1,
+      "files": [
+        {
+          "path": "docs/ai-team/qa/output-cross-group-acceptance.md",
+          "sha256": "6c7a85cddb69224b20588553a048397cab3ce965321526adff57ca13ef33485a"
+        },
+        {
+          "path": "tests/browser/output-cross-group-journey.cjs",
+          "sha256": "a0f4360a8c5ea5ca30e917b50f9190c6438d552c084e44944a234c37a9f7b23e"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/output-cross-group-product.png",
+          "sha256": "556c040883a66429d38274223efdccab2e8f6c74e99b6430d1ec1ecb51b1aa87"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/output-cross-group-design.png",
+          "sha256": "65b40bf86843bff11398a9eaae91b672cf7fe7ba356d503be3077a04c3e8ad5a"
         }
       ],
       "depends_on": [],
