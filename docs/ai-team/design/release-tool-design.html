@@ -80,6 +80,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.big{height:44px;min-height:44px;padding:0 var(--sp-5);border-radius:var(--r)}
 .btn.sm{height:32px;min-height:32px;padding:0 10px;font-size:12px;border-radius:10px;font-weight:600}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
+.uat-links{display:flex;align-items:center;gap:6px}
+.uat-links a.btn{text-decoration:none}
 .env-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 var(--sp-3)}
 .env-actions .btn{width:100%;min-width:0;padding:0 8px}
 .btn.copy{background:var(--cta);border-color:var(--cta);color:#fff;box-shadow:0 8px 20px rgba(21,128,61,.28)}
@@ -211,6 +213,7 @@ pre.out{margin:0;padding:var(--sp-3);background:#1F1F1F;color:#E8E8E8;border-rad
 .modal header{padding:var(--sp-4) var(--sp-6) var(--sp-2);font-size:18px;font-weight:600}
 .modal .body{padding:0 var(--sp-6) var(--sp-3);overflow:auto}
 .modal footer{display:flex;justify-content:flex-end;gap:var(--sp-2);padding:var(--sp-4) var(--sp-6);background:rgba(243,247,253,.72);border-radius:0 0 24px 24px;border-top:1px solid var(--stroke)}
+.modal footer.large-actions .btn{width:128px;height:44px;min-height:44px;padding:0 var(--sp-5);border-radius:var(--r)}
 .file-dialog .modal{width:600px;background:#f8fbff;color:#0b1220}
 .file-dialog .modal header{padding:24px 28px 16px;font-size:20px;font-weight:650}
 .file-dialog .modal .body{padding:0 28px 20px;line-height:1.65}
@@ -988,6 +991,7 @@ function modalActionCls(a){
 function modal(title, body, actions, onOpen){
   $('#mTitle').textContent = title; $('#mBody').innerHTML = body;
   const f = $('#mFoot'); f.innerHTML = '';
+  f.classList.toggle('large-actions', (actions || []).some(a => /(^|\s)big(\s|$)/.test(a.cls || '')));
   (actions || []).forEach(a => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -1248,6 +1252,7 @@ function renderSu(){
     /* 「只看本次上版」仍保留 DB 阻擋缺漏列（有腳本無版本／無腳本），避免列表上看不到 */
     if (only && !d.has && !isGapVisible(i)) return;
     const rb = rollbackView(row), warning = uatNoWarning(i);
+    const jobUrl = (row.uat || '').trim() && !/^\(待填/.test(row.uat) && /^https?:\/\//i.test(U) ? U + encodeURIComponent(row.uat) : '';
     const tr = document.createElement('tr'); tr.dataset.i = i;
     tr.className = row.incl === false && d.ver ? 'skip' : (s.k === 'block' ? 'gap-block' : (d.has ? '' : 'dim'));
     tr.innerHTML = `<td class="rn">${i+2}</td>
@@ -1259,7 +1264,9 @@ function renderSu(){
       <td class="ro mono">${d.ver||'—'}</td><td><input type="text" data-f="uat" value="${esc(row.uat)}" style="min-width:220px"></td>
       <td class="${warning ? 'miss' : ''}" title="${esc(warning)}"><input type="text" class="mono" data-f="uatNo" value="${esc(uatNoOf(row))}" placeholder="可手動輸入" aria-label="UAT No." aria-invalid="${!!warning}" style="min-width:72px;width:100%"></td><td class="ro mono" data-rollback title="${esc(rb.title)}">${esc(rb.text)}</td>
       <td class="ro mono" title="${esc(d.script)}" style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${d.script?esc(d.script):(d.has && isDbName(row) ? '<span class="badge b-warn" title="名稱帶有 DB，但 ReleaseTRM 的 Script List 為' + (d.scriptRaw ? ' ' + esc(d.scriptRaw) : '空白') + '">⚠ DB 類但無腳本</span>' : '—')}</td>
-      <td class="mono" style="font-size:12px">${esc(U + encodeURIComponent(row.uat))}</td>`;
+      <td><div class="uat-links">${jobUrl
+        ? `<a class="btn sm primary" href="${esc(jobUrl)}" target="_blank" rel="noopener noreferrer" title="新分頁開啟：${esc(jobUrl)}">開啟連結</a><button class="btn sm copy" type="button" data-copy-uat="${esc(jobUrl)}" title="${esc(jobUrl)}">複製連結</button>`
+        : '<button class="btn sm primary" type="button" disabled title="請先填寫 UAT job 與有效的 Jenkins 基底網址">開啟連結</button><button class="btn sm copy" type="button" disabled title="請先填寫 UAT job 與有效的 Jenkins 基底網址">複製連結</button>'}</div></td>`;
     tb.appendChild(tr);
   });
   applyColWidths($('#suGrid'));
@@ -1297,6 +1304,10 @@ $('#suGrid').addEventListener('keydown', e => {
   if (el && e.key === 'Enter') { e.preventDefault(); editManualUat(su[+el.closest('tr').dataset.i], el.value); loadManualRollback(+el.closest('tr').dataset.i, true); }
 });
 $('#suGrid').addEventListener('click', e => { const b = e.target.closest('[data-push]'); if (b) pushDialog(+b.dataset.push); const s = e.target.closest('[data-scr]'); if (s) scriptEnvDialog(+s.dataset.scr); });
+$('#suGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-copy-uat]');
+  if (b) copy(b.dataset.copyUat, '已複製連結', '無法複製連結，請開啟連結後從網址列複製');
+});
 const scriptRowsNeedingEnv = () => su.map((r, i) => ({r, i, d: derive(i), cand: FARMS_FOR(i)})).filter(x => x.d.has && x.d.script && !Object.keys(x.r.scriptEnvs).some(f => x.cand.includes(f) && x.r.scriptEnvs[f].trim()));
 /* 腳本要上的環境（D17）：以 Farm 為單位勾選；預設全不勾（D17） */
 const scriptTokens = s => s.split(',').map(x => x.trim()).filter(Boolean);
@@ -1367,7 +1378,7 @@ function pushDialog(i){
   const row = su[i], d = derive(i), lb = last[row.uat] || {n:0,r:'SUCCESS'}, again = !!row.p || !!uatNoOf(row), bad = lb.r !== 'SUCCESS';
   const url = U + encodeURIComponent(row.uat) + '/buildWithParameters';
   const params = [`BUILD_NUMBER=${d.ver}`].concat(d.script ? [`LIST_FILE=${d.script}`] : []);
-  const rbv = lb.n;
+  const rbv = isDbName(row) ? 'X' : lb.n;
   modal('推送到 UAT：' + row.alias,
    `<div data-screen="S09-push-confirm" data-requirement="US-04,US-05,D41">
     <dl class="kv">
@@ -1375,7 +1386,7 @@ function pushDialog(i){
       <dt>請求</dt><dd class="mono">POST ${esc(url)}</dd>
       <dt>參數</dt><dd class="mono">${params.map(esc).join('<br>')}${d.script ? '' : '<br><span style="color:var(--fg2)">（腳本為 N/A，不傳 LIST_FILE）</span>'}</dd>
       <dt>觸發前最新建置</dt><dd><b>#${lb.n}</b> ${bad ? '<span class="badge b-err">✖ ' + lb.r + '</span>' : '<span class="badge b-ok">✔ ' + lb.r + '</span>'}</dd>
-      <dt>將記錄的退版號</dt><dd><b>${rbv}</b> <span class="legend">（環境表標示「不支援退版」的機器列，輸出時仍顯示 X）</span></dd>
+      <dt>將記錄的退版號</dt><dd><b>${rbv}</b> <span class="legend">${isDbName(row) ? '（DB 類 Job 不需退版號）' : '（環境表標示「不支援退版」的機器列，輸出時仍顯示 X）'}</span></dd>
     </dl>
     ${bad ? '<div class="callout warn"><span>⚠</span><span>上一次建置不是成功狀態，退版後可能不是可用版本。仍可繼續，請確認。</span></div>' : ''}
     ${again ? '<label class="callout err" style="display:flex"><input type="checkbox" id="againOk"> <span><b>這一列已有 UAT No.（' + esc(uatNoOf(row) || (row.p && row.p.uat)) + '）。</b>確認要再次觸發，才能按下方按鈕。</span></label>' : ''}
@@ -1625,7 +1636,21 @@ const order = () => picked().filter(n => rowsOfFarm(n).length).join(' > ') || '�
 function renderTpl(){ const f = t => t.replace(/\{TRM單號\}/g, $('#jiraSrc').value).replace(/\{環境順序\}/g, order()); $('#tplPre').textContent = f($('#tplApprove').value) + '\n\n———\n\n' + f($('#tplDev').value); }
 ['tplApprove','tplDev'].forEach(id => $('#' + id).addEventListener('input', () => { renderTpl(); dirtyMark(); }));
 $$('[data-copytpl]').forEach(b => b.addEventListener('click', () => { const t = $('#' + b.dataset.copytpl).value.replace(/\{TRM單號\}/g, $('#jiraSrc').value).replace(/\{環境順序\}/g, order()); copy(t); }));
-function copy(t){ (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.resolve()).catch(() => {}); toast('已複製 ' + t.length.toLocaleString() + ' 字元'); }
+function fallbackCopy(t){
+  const ta = document.createElement('textarea');
+  ta.value = t; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.left='-9999px';
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  ta.remove();
+  return ok;
+}
+function copy(t, msg, errorMsg){
+  const done = ok => toast(ok ? (msg || ('已複製 ' + t.length.toLocaleString() + ' 字元')) : (errorMsg || '無法複製，請手動選取預覽內容'));
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(() => done(true)).catch(() => done(fallbackCopy(t)));
+  } else done(fallbackCopy(t));
+}
 $('#btnCopyAll').addEventListener('click', () => copy(genAll()));
 $('#btnCopyEach').addEventListener('click', () => { const ns = picked().filter(n => rowsOfFarm(n).length);
   modal('依環境分別複製', '<div data-screen="S05b-copy-each">' + (ns.length ? ns.map(n => { const t = genEnv(n, mode); return `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--stroke-soft)"><span><b>${esc(n)}</b> <span class="legend">${t.length.toLocaleString()} 字元</span></span><button class="btn sm primary" data-ce="${esc(n)}">複製</button></div>`; }).join('') : '<p>尚無可複製的環境。</p>') + '</div>', [{label:'關閉', cls:'danger solid'}],

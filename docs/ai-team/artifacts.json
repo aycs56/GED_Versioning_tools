@@ -8,7 +8,8 @@
     "db-gap-acceptance-1",
     "manual-rollback-acceptance-1",
     "uat-version-warning-acceptance-1",
-    "rollback-compatibility-acceptance-1"
+    "rollback-compatibility-acceptance-1",
+    "uat-link-actions-acceptance-1"
   ],
   "artifacts": [
     {
@@ -203,7 +204,7 @@
       "files": [
         {
           "path": "docs/ai-team/design/design-handoff.md",
-          "sha256": "21b95aad01136e95ae9bc601b4a39531ae1a6deecb47b98318365accccb12dbc"
+          "sha256": "e23d7c9acfb905d7b92acf717a359dd46bf6fe6566bc789e7066390951b38f48"
         },
         {
           "path": "docs/ai-team/qa/screenshots/header-main-design-1280.png",
@@ -368,7 +369,7 @@
       "files": [
         {
           "path": "docs/ai-team/qa/rollback-compatibility-acceptance.md",
-          "sha256": "98683fc32848f3e003cf62feb723ed69b4458a5b6fcfcfced0902a155e64b238"
+          "sha256": "b458a86c5e72147947f47f48f7505a9b7ba15524de50c5012bd2b869171b1f34"
         },
         {
           "path": "docs/ai-team/qa/screenshots/rollback-compatibility-product.png",
@@ -381,6 +382,44 @@
         {
           "path": "tests/browser/rollback-compatibility-journey.cjs",
           "sha256": "557364ca567fca85cf1a3227989cb094eb5527868e36e5559c0f47e7ec5e2261"
+        }
+      ],
+      "depends_on": [],
+      "protected_reason": ""
+    },
+    {
+      "id": "uat-link-actions-acceptance-1",
+      "category": "test",
+      "purpose": "uat-link-actions",
+      "sequence": 1,
+      "files": [
+        {
+          "path": "docs/ai-team/qa/uat-link-actions-acceptance.md",
+          "sha256": "0c515f830b127d3cec36ccba0d68c1013b4897f9a72b8c2514608384600f7625"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/uat-links-product-1440.png",
+          "sha256": "4e1aa814213757237b245cd197cd26652fd185f4969c5a80ca38bbddb6e110e6"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/uat-links-product-1920.png",
+          "sha256": "92f65da66c5369f30575e2806fa8eac6a31b23a888435d2f49b3c2bd5a07da78"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/uat-links-design-1440.png",
+          "sha256": "4e1aa814213757237b245cd197cd26652fd185f4969c5a80ca38bbddb6e110e6"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/uat-links-design-1920.png",
+          "sha256": "742ce24d0c52c7c310e5842dfba2dbd5b6aa1c1a52f9bfbad15fad9e79235b0f"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/push-actions-product.png",
+          "sha256": "fe9d101b8cc879ea331d8df0e2423e70e3c89c10214d37d13cee23f1970b968b"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/push-actions-design.png",
+          "sha256": "02a20f804c012abeb9a400b6f8c023e662f702066b8c7774399a08898c8be519"
         }
       ],
       "depends_on": [],
