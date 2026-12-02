@@ -13,12 +13,24 @@ beforeEach(() => {
   vi.stubEnv('APPDATA', path.join(dir, 'appdata'));
 });
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllEnvs();
   if (!dir.startsWith(path.resolve('.playwright-cli') + path.sep)) throw new Error('Unexpected test directory');
   fs.rmSync(dir, { recursive: true });
 });
 
 describe('protected history writes', () => {
+  it('does not clobber a file that appears during a new-file write', () => {
+    const file = path.join(dir, 'race.gedrel');
+    const link = fs.linkSync;
+    vi.spyOn(fs, 'linkSync').mockImplementationOnce((from, to) => {
+      fs.writeFileSync(file, 'concurrent content');
+      return link(from, to);
+    });
+    expect(() => writeGedrel(file, sample('REPLACEMENT'), { overwrite: false })).toThrow(expect.objectContaining({ code: 'EEXIST' }));
+    expect(fs.readFileSync(file, 'utf8')).toBe('concurrent content');
+    expect(fs.readdirSync(dir).filter(f => f.endsWith('.tmp'))).toEqual([]);
+  });
   it('keeps the original bytes when a name already exists without overwrite permission', () => {
     const file = path.join(dir, 'release.gedrel');
     writeGedrel(file, sample('TRM-ORIGINAL'));

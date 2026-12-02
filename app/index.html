@@ -195,6 +195,40 @@ pre.out{margin:0;padding:var(--sp-3);background:#1F1F1F;color:#E8E8E8;border-rad
 .modal header{padding:var(--sp-4) var(--sp-6) var(--sp-2);font-size:18px;font-weight:600}
 .modal .body{padding:0 var(--sp-6) var(--sp-3);overflow:auto}
 .modal footer{display:flex;justify-content:flex-end;gap:var(--sp-2);padding:var(--sp-4) var(--sp-6);background:rgba(243,247,253,.72);border-radius:0 0 24px 24px;border-top:1px solid var(--stroke)}
+.file-dialog .modal{width:600px;background:#f8fbff;color:#0b1220}
+.file-dialog .modal header{padding:24px 28px 16px;font-size:20px;font-weight:650}
+.file-dialog .modal .body{padding:0 28px 20px;line-height:1.65}
+.file-dialog .modal footer{padding:20px 28px;flex-wrap:wrap}
+.file-dialog .btn{min-height:44px;height:auto;min-width:88px}
+.file-dialog .btn.primary:hover:not(:disabled){background:#004aab;border-color:#004aab}
+.file-dialog .btn:disabled{opacity:1;background:#e2e8f0;border-color:#718096;color:#475569;box-shadow:none}
+.file-dialog .field{margin:16px 0 6px;font-weight:600}
+.file-dialog .field input,.file-dialog .field select{height:44px;border:1px solid #718096;background:#fff;border-radius:10px;font-weight:400;min-width:0}
+.file-dialog :is(input,select,button):focus-visible{outline:3px solid #0058c7;outline-offset:3px}
+.history-picker{position:relative}
+.history-picker input{width:100%;height:44px;padding:0 52px 0 12px;background:#fff;border:1px solid #718096;border-radius:10px}
+.history-picker .history-toggle{position:absolute;right:1px;top:1px;width:44px;min-width:44px;height:42px;min-height:42px;padding:0;border:0;border-radius:0 10px 10px 0;background:transparent;color:#475569;box-shadow:none}
+.history-picker .history-toggle:focus-visible{outline-offset:-4px}
+.history-location{display:flex;gap:12px;padding:14px 16px;background:#eaf0f8;border-radius:12px;margin-bottom:20px}
+.history-location .ico{width:22px;height:22px;margin-top:4px;flex-shrink:0;color:#475569}
+.history-location span,.history-location strong,.history-location small{display:block}
+.history-location span,.history-location small{font-size:12px;color:#475569}
+.history-location strong{font-size:15px;font-weight:650}
+.history-location small{font-family:var(--mono);overflow-wrap:anywhere}
+.history-name{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}
+.history-name input{flex:1;min-width:0;height:44px;padding:0 12px;background:#fff;border:1px solid #718096;border-radius:10px}
+.history-name>span{flex:none;font-family:var(--mono);font-size:14px;color:#475569;padding-right:2px}
+.history-help{font-size:13px;color:#475569;margin:8px 0 0}
+.history-error{font-size:13px;color:#991b1b;margin:10px 0 0}
+.history-error[hidden]{display:none}
+.history-warning{font-size:13px;color:#713f12;background:#fef3c7;border-radius:10px;padding:12px 14px}
+.history-target{font-size:17px;font-weight:650;overflow-wrap:anywhere;margin:0 0 12px}
+.history-flow-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.history-flow-row .ico{color:#475569;flex:none}
+.history-suggestions{grid-column:1;margin:8px 0 0;padding:4px;list-style:none;max-height:156px;overflow-y:auto;border:1px solid #718096;border-radius:10px;background:#fff}
+.history-suggestions[hidden]{display:none}
+.history-suggestions li{padding:10px 12px;min-height:44px;border-radius:6px;cursor:pointer;overflow-wrap:anywhere;color:#0b1220}
+.history-suggestions li:hover,.history-suggestions li[aria-selected="true"]{background:#eaf0f8;outline:2px solid #0058c7;outline-offset:-2px}
 .kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:13px;margin:var(--sp-2) 0}
 .kv dt{color:var(--fg2)}.kv dd{margin:0;word-break:break-all}
 .toast{position:fixed;right:24px;bottom:44px;background:rgba(11,18,32,.88);color:#fff;padding:10px 16px;border-radius:var(--r);border:1px solid rgba(255,255,255,.18);box-shadow:var(--shadow-8);z-index:60;opacity:0;transform:translateY(8px);transition:all .18s var(--ease);pointer-events:none;backdrop-filter:blur(16px)}
@@ -228,6 +262,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l4 4v12H5z"/><path d="M8 4v5h8"/><path d="M8 20v-7h8v7"/></symbol>
+  <symbol id="i-history-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-saveas" viewBox="0 0 24 24"><path d="M4 4h10l4 4v12H4z"/><path d="M16 14v6M13 17h6"/></symbol>
   <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M4 19h16"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -248,7 +283,6 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
     <span class="spacer"></span>
     <button class="btn" data-act="open"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg>開啟舊檔</button>
     <button class="btn primary" data-act="save"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg>儲存</button>
-    <button class="btn" data-act="saveas"><svg class="ico" aria-hidden="true"><use href="#i-saveas"/></svg>另存新檔</button>
     <button class="btn" data-act="import"><svg class="ico" aria-hidden="true"><use href="#i-import"/></svg>匯入 Google Sheet</button>
   </div>
 
@@ -492,7 +526,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <tr><td>S12</td><td>模板（整包載入／儲存）</td><td>導覽「模板」（與設定同區）</td><td>載入後可至 S02～S04 檢視</td></tr>
         <tr><td>S06</td><td>設定</td><td>導覽「設定」</td><td>回原畫面</td></tr>
         <tr><td>S07</td><td>匯入報告</td><td>匯入 Google Sheet</td><td>完成後進 S02</td></tr>
-        <tr><td>S08</td><td>開啟舊檔／另存新檔／覆蓋確認</td><td>標題列按鈕</td><td>回原畫面</td></tr>
+        <tr><td>S08</td><td>開啟舊檔／儲存／覆蓋確認</td><td>標題列按鈕</td><td>回原畫面</td></tr>
         <tr><td>S09</td><td>推送 UAT 確認</td><td>S03 列內按鈕</td><td>成功／失敗（失敗 UAT No. 空白）</td></tr>
         <tr><td>S09b／S09c</td><td>全部推送（缺漏檢查／結果）</td><td>S03「全部推送到 UAT…」</td><td>有阻擋缺漏不可開始；失敗略過</td></tr>
         <tr><td>S03g</td><td>缺漏項目明細</td><td>S03「缺漏 N 項」</td><td>阻擋／提醒清單</td></tr>
@@ -502,7 +536,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
     </section>
   </main>
 
-  <div class="status" id="statusBar"><span id="stMsg">就緒</span><span class="spacer"></span><span>瀏覽器：支援選擇存檔位置（Chrome／Edge）</span><span>本機服務 127.0.0.1:4173</span></div>
+  <div class="status" id="statusBar"><span id="stMsg">就緒</span><span class="spacer"></span><span>檔案位置：專案 version history</span><span>本機服務 127.0.0.1:4173</span></div>
 </div>
 
 <div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -520,7 +554,7 @@ const api = async (path, body) => {
     body: body === undefined ? undefined : JSON.stringify(body)
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok && j.ok !== false) throw new Error(j.error || ('HTTP ' + r.status));
+  if (!r.ok && j.ok !== false) throw Object.assign(new Error(j.error || ('HTTP ' + r.status)), {status:r.status, code:j.code, fileName:j.fileName});
   return j;
 };
 const snapshot = () => ({
@@ -550,8 +584,8 @@ const applyDoc = doc => {
   }
   if (doc.jiraSrc != null) $('#jiraSrc').value = doc.jiraSrc;
   if (doc.fileName) setFileName(doc.fileName);
-  if (doc.tplApprove) $('#tplApprove').value = doc.tplApprove;
-  if (doc.tplDev) $('#tplDev').value = doc.tplDev;
+  if (doc.tplApprove != null) $('#tplApprove').value = doc.tplApprove;
+  if (doc.tplDev != null) $('#tplDev').value = doc.tplDev;
   if (doc.charLimit && $('#charLimit')) $('#charLimit').value = doc.charLimit;
   if (doc.bakKeep && $('#bakKeep')) $('#bakKeep').value = doc.bakKeep;
   su.forEach(r => { if (r.uat && !last[r.uat]) last[r.uat] = { n: 0, r: 'SUCCESS' }; });
@@ -863,7 +897,21 @@ function modal(title, body, actions, onOpen){
   $('#scrim').classList.add('on'); onOpen && onOpen();
   const first = $('#mFoot .primary, #mFoot .danger') || $('#mFoot .btn'); first && first.focus();
 }
-function closeModal(){ $('#scrim').classList.remove('on'); }
+let fileReturnFocus=null, fileOperationBusy=false;
+function closeModal(){
+  if(fileOperationBusy)return;
+  const isFile=$('#scrim').classList.contains('file-dialog');
+  $('#scrim').classList.remove('on','file-dialog');
+  if(isFile){ $('.app').inert=false; if(fileReturnFocus?.isConnected)fileReturnFocus.focus(); fileReturnFocus=null; }
+}
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Tab'||!$('#scrim').classList.contains('file-dialog'))return;
+  const controls=$$('#scrim input:not(:disabled),#scrim select:not(:disabled),#scrim button:not(:disabled)').filter(x=>x.offsetParent);
+  const first=controls[0],last=controls[controls.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+});
+
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 $('#scrim').addEventListener('mousedown', e => { if (e.target.id === 'scrim') closeModal(); });
 
@@ -1523,39 +1571,203 @@ $('#btnClearCred').addEventListener('click', () => modal('清除已存憑證？'
 function normFileName(n){ let s = String(n || '').trim().replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_'); if (!s) s = 'untitled'; if (!/\.gedrel$/i.test(s)) s += '.gedrel'; return s; }
 function getFileName(){ return normFileName($('#fileName').value); }
 function setFileName(n){ $('#fileName').value = normFileName(n); }
-async function doSave(name, pick){
-  setFileName(name);
-  try {
-    const out = await api('/api/save', { path: pick ? undefined : currentPath, pick: !!pick || !currentPath, doc: snapshot() });
-    currentPath = out.path;
-    setFileName(out.path.split(/[/\\]/).pop());
-    cleanMark();
-    toast('已儲存：' + getFileName() + (out.bak ? '（並保留 .bak）' : ''));
-  } catch (e) {
-    if (e.message === '已取消') return;
-    toast('檔案未儲存：' + e.message);
+let historyPath = 'version history';
+const historyLocation = () => `<div class="history-location"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg><div><span>存放位置</span><strong>version history</strong><small>${esc(historyPath)}</small></div></div>`;
+function fileDialog(title, body, actions, ready){
+  if(!$('#scrim').classList.contains('file-dialog'))fileReturnFocus=document.activeElement;
+  modal(title, body, actions);
+  $('#scrim').classList.add('file-dialog');
+  $('.app').inert = true;
+  ready && ready();
+}
+function historyStem(name){ return String(name || '').trim().replace(/(?:\.gedrel)+$/i,''); }
+function checkHistoryName(name){
+  if (!name) return '請輸入檔案名稱。';
+  if (/[<>:"/\\|?*\u0000-\u001f]/.test(name) || /[. ]$/.test(name) || /^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/i.test(name) || name==='.' || name==='..') return '請使用有效的檔案名稱，不可包含路徑或 \\ / : * ? " < > |。';
+  if (name.length > 180) return '檔案名稱請勿超過 180 個字元。';
+  return '';
+}
+function save(){ saveDialog(); }
+function saveDialog(draft=historyStem(getFileName())){
+  let files=[];
+  fileDialog('儲存', `<div data-screen="S08-save" data-requirement="D39" data-state="loading">${historyLocation()}
+    <label class="field" for="saveName">檔案名稱</label>
+    <div class="history-name" data-component="filename-with-suffix"><input id="saveName" role="combobox" aria-autocomplete="list" aria-controls="historySuggestions" aria-expanded="false" value="${esc(draft)}" placeholder="例如：TRM-43491" autocomplete="off" spellcheck="false" aria-describedby="nameHelp suggestionStatus nameConflict fileError"><span aria-hidden="true">.gedrel</span>
+    <ul class="history-suggestions" id="historySuggestions" role="listbox" aria-label="既有檔案名稱" hidden></ul></div>
+    <p id="suggestionStatus" class="history-help" role="status">正在讀取檔案清單…</p>
+    <p id="nameHelp" class="history-help">可輸入新名稱，或選取上方既有檔案。副檔名會自動加上。</p>
+    <p id="nameConflict" class="history-warning" role="status" hidden></p>
+    <p id="fileError" class="history-error" role="alert" hidden></p>
+    <p class="history-help">儲存內容包含上版資料與設定，不含帳號或 Token。</p></div>`,
+    [{label:'取消',cls:'danger solid'}, {label:'儲存',id:'historySave',cls:'primary',keep:true,fn:() => {
+      const name=historyStem($('#saveName').value), error=checkHistoryName(name);
+      if(error){ showHistoryError(error); $('#saveName').setAttribute('aria-invalid','true'); $('#saveName').focus(); return; }
+      const file=name+'.gedrel', exists=files.find(f=>f.toLowerCase()===file.toLowerCase());
+      if(exists) overwriteDialog(exists);
+      else performHistorySave(file);
+    }}],()=>{
+      const screen=$('#mBody [data-screen]'), input=$('#saveName'), list=$('#historySuggestions'), hint=$('#suggestionStatus');
+      let active=-1, candidates=[], loaded=false, edited=false;
+      $('#historySave').disabled=true;
+      const detectName=()=>{
+        const stem=historyStem(input.value), exists=!checkHistoryName(stem)&&files.find(f=>f.toLowerCase()===(stem+'.gedrel').toLowerCase());
+        $('#nameConflict').hidden=!exists;
+        $('#nameConflict').textContent=exists ? exists+' 已存在。儲存時會再確認是否覆蓋。' : '';
+      };
+      const hideSuggestions=()=>{list.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');active=-1;};
+      const choose=name=>{input.value=historyStem(name);input.removeAttribute('aria-invalid');$('#fileError').hidden=true;detectName();hideSuggestions();hint.textContent='已帶入檔名，可繼續修改。';input.focus();};
+      function suggest(query=''){
+        if(!loaded)return;
+        active=-1;input.removeAttribute('aria-activedescendant');
+        candidates=files.filter(f=>f.toLowerCase().includes(query.toLowerCase()));
+        list.innerHTML=candidates.map((f,i)=>`<li id="historySuggestion${i}" role="option" aria-selected="false" data-name="${esc(f)}">${esc(f)}</li>`).join('');
+        list.hidden=!candidates.length;input.setAttribute('aria-expanded',String(!!candidates.length));
+        hint.textContent=candidates.length?`${candidates.length} 個既有檔案，點選可帶入名稱。`:'沒有符合的檔案，可繼續輸入新名稱。';
+        list.querySelectorAll('[data-name]').forEach(item=>{item.addEventListener('mousedown',e=>e.preventDefault());item.addEventListener('click',()=>choose(item.dataset.name));});
+      }
+      input.focus();
+      input.addEventListener('input',()=>{edited=true;$('#fileError').hidden=true;input.removeAttribute('aria-invalid');detectName();suggest(historyStem(input.value));});
+      input.addEventListener('click',()=>{if(list.hidden)suggest();});
+      input.addEventListener('keydown',e=>{
+        if(e.key==='Escape'&&!list.hidden){e.preventDefault();e.stopPropagation();hideSuggestions();return;}
+        if(e.key==='Tab'){hideSuggestions();return;}
+        if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+          e.preventDefault();if(list.hidden)suggest();if(!candidates.length)return;
+          active=active<0?(e.key==='ArrowDown'?0:candidates.length-1):(active+(e.key==='ArrowDown'?1:-1)+candidates.length)%candidates.length;
+          list.querySelectorAll('[role="option"]').forEach((item,i)=>item.setAttribute('aria-selected',String(i===active)));
+          const item=$('#historySuggestion'+active);input.setAttribute('aria-activedescendant',item.id);item.scrollIntoView({block:'nearest'});return;
+        }
+        if(e.key==='Enter'){e.preventDefault();if(!list.hidden&&active>=0)choose(candidates[active]);else $('#historySave').click();}
+      });
+      api('/api/history').then(out=>{
+        if(!screen.isConnected)return;
+        historyPath=out.directory;screen.querySelector('.history-location small').textContent=historyPath;
+        files=out.files.map(f=>f.name);loaded=true;screen.dataset.state='ready';$('#historySave').disabled=false;
+        detectName();suggest(edited?historyStem(input.value):'');
+      }).catch(()=>{
+        if(!screen.isConnected)return;
+        screen.dataset.state='error';hint.textContent='無法讀取檔案清單。請關閉此視窗後再開啟「儲存」重試。';
+      });
+    });
+}
+function overwriteDialog(file){
+  fileDialog('檔案已存在，是否覆蓋？',`<div data-screen="S08-overwrite" data-requirement="D39" data-state="confirmation">${historyLocation()}
+    <p class="history-target">${esc(file)}</p><p>此資料夾已有同名檔案。確認後會以目前內容取代舊檔，並先保留一份備份。</p>
+    <p id="fileError" class="history-error" role="alert" hidden></p></div>`,
+    [{label:'返回修改',id:'historyBack',cls:'folder solid',keep:true,fn:()=>saveDialog(historyStem(file))},
+     {label:'取消',cls:'danger solid'},
+     {label:'確認覆蓋',id:'historySave',cls:'primary',keep:true,fn:()=>performHistorySave(file,true)}],()=>$('#historyBack').focus());
+}
+function showHistoryError(message){
+  $('#fileError').textContent=message;$('#fileError').hidden=false;
+}
+function historyBusy(buttonId,label){
+  fileOperationBusy=true;
+  const button=$('#'+buttonId), text=button.textContent, screen=$('#mBody [data-screen]'), state=screen.dataset.state;
+  const controls=$$('#scrim input,#scrim select,#scrim button').map(el=>[el,el.disabled]);
+  $$('#scrim [role="listbox"]').forEach(el=>el.hidden=true);
+  $$('#scrim [role="combobox"]').forEach(el=>el.setAttribute('aria-expanded','false'));
+  controls.forEach(([el])=>el.disabled=true);button.textContent=label;screen.setAttribute('aria-busy','true');screen.dataset.state='pending';
+  $('#fileError').hidden=true;
+  return ()=>{fileOperationBusy=false;controls.forEach(([el,disabled])=>el.disabled=disabled);button.textContent=text;screen.removeAttribute('aria-busy');screen.dataset.state=state||'ready';};
+}
+async function performHistorySave(file,overwrite=false){
+  if(fileOperationBusy)return;
+  const restore=historyBusy('historySave','儲存中…');
+  try{
+    const out=await api('/api/save',{name:file,doc:snapshot(),overwrite});
+    restore();currentPath=out.path;setFileName(out.path.split(/[/\\]/).pop());cleanMark();closeModal();toast('已儲存至 version history：'+getFileName());
+  }catch(e){
+    restore();
+    if(e.status===409&&e.code==='FILE_EXISTS'){overwriteDialog(e.fileName||file);return;}
+    showHistoryError('檔案未儲存。請確認檔名與資料夾可寫入，再試一次。');
   }
 }
-function saveAs(){ modal('另存新檔', `<div data-screen="S08-save"><label class="field"><span>檔案名稱</span><input id="saveName" value="${esc(getFileName())}"></label>
-  <p class="legend">按「選擇位置並儲存」會開啟系統的存檔視窗，由你選擇資料夾。</p>
-  <div class="callout info"><span>ⓘ</span><span>檔案內只有上版資料與設定，<b>不含</b>任何帳號或 Token。</span></div></div>`,
-  [{label:'取消'},{label:'選擇位置並儲存',cls:'primary',fn:() => doSave($('#saveName').value, true)}]); }
-function save(){ if (getFileName() && !dirty && currentPath) { toast('沒有變更需要儲存'); return; }
-  if (!currentPath) { saveAs(); return; }
-  modal('覆蓋現有檔案？', `<div data-screen="S08-overwrite"><p>將覆蓋 <b>${esc(getFileName())}</b>。系統會先驗證要寫入的內容，並把舊檔備份為 <span class="mono">.bak</span>（保留最近 3 份）。</p></div>`,
-  [{label:'取消'},{label:'另存新檔…',fn:saveAs},{label:'覆蓋儲存',cls:'primary',fn:() => doSave(getFileName(), false)}]); }
-function openOld(){ modal('開啟舊檔', `<div data-screen="S08-open">${dirty ? '<div class="callout warn"><span>⚠</span><span>目前有未儲存的變更，開啟舊檔會取代目前內容。</span></div>' : ''}
-  <p class="legend"><button class="btn sm" id="pickOld">選擇檔案…</button>（開啟後儲存會寫回原檔）</p></div>`,
-  [{label:'取消'}], () => { $('#pickOld').addEventListener('click', async () => {
-    closeModal();
-    try {
-      const out = await api('/api/open', { pick: true });
-      currentPath = out.path;
-      applyDoc(out.doc);
-      cleanMark();
-      toast('已開啟 ' + getFileName());
-    } catch (e) { if (e.message !== '已取消') toast('無法開啟：' + e.message); }
-  }); }); }
+function createHistoryPicker(onSelect){
+  const input=$('#historySelect'),list=$('#historyOptions'),toggle=$('#historyToggle');
+  let files=[],matches=[],active=-1,selected='';
+  const hide=()=>{list.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');active=-1;};
+  const choose=name=>{selected=name;input.value=name;input.focus();hide();onSelect(name);};
+  function show(query=''){
+    if(input.disabled)return;
+    matches=files.filter(f=>f.toLowerCase().includes(query.toLowerCase()));active=-1;input.removeAttribute('aria-activedescendant');
+    list.innerHTML=matches.map((f,i)=>`<li id="historyOption${i}" role="option" aria-selected="false" data-name="${esc(f)}">${esc(f)}</li>`).join('');
+    list.hidden=!matches.length;input.setAttribute('aria-expanded',String(!!matches.length));
+    $('#historyStatus').textContent=matches.length?`共 ${matches.length} 個檔案。選好後按「開啟檔案」。`:files.length?'沒有符合的檔案，請調整關鍵字。':'尚無 .gedrel 檔案，請先儲存一份上版檔。';
+    list.querySelectorAll('[data-name]').forEach(item=>{item.addEventListener('mousedown',e=>e.preventDefault());item.addEventListener('click',()=>choose(item.dataset.name));});
+  }
+  input.addEventListener('input',()=>{selected='';onSelect('');show(input.value);});
+  input.addEventListener('click',()=>show(selected?'':input.value));
+  // Close after a body click, so collapsing the list cannot move a footer button
+  // between its pointer-down and click events.
+  $('#mBody [data-screen]').addEventListener('click',e=>{if(!e.target.closest('.history-picker,#historyOptions'))hide();});
+  toggle.addEventListener('mousedown',e=>e.preventDefault());
+  toggle.addEventListener('click',()=>{if(!list.hidden){hide();return;}input.focus();show(selected?'':input.value);});
+  input.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!list.hidden){e.preventDefault();e.stopPropagation();hide();return;}
+    if(e.key==='Tab'){hide();return;}
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();if(list.hidden)show(selected?'':input.value);if(!matches.length)return;
+      active=active<0?(e.key==='ArrowDown'?0:matches.length-1):(active+(e.key==='ArrowDown'?1:-1)+matches.length)%matches.length;
+      list.querySelectorAll('[role="option"]').forEach((item,i)=>item.setAttribute('aria-selected',String(i===active)));
+      const item=$('#historyOption'+active);input.setAttribute('aria-activedescendant',item.id);item.scrollIntoView({block:'nearest'});
+    }
+    if(e.key==='Enter'){e.preventDefault();if(active>=0&&!list.hidden)choose(matches[active]);}
+  });
+  return {
+    value:()=>selected,
+    loading:()=>{input.disabled=true;toggle.disabled=true;selected='';input.value='';hide();onSelect('');},
+    setFiles:names=>{files=names;selected='';input.value='';input.disabled=!files.length;toggle.disabled=!files.length;onSelect('');show();hide();}
+  };
+}
+
+function openOld(){
+  let picker;
+  fileDialog('開啟舊檔',`<div data-screen="S08-open" data-requirement="D39" data-state="loading">${historyLocation()}
+    ${dirty?'<p class="history-warning">目前有未儲存的變更。開啟前會再確認是否取代。</p>':''}
+    <label class="field" for="historySelect">檔案</label>
+    <div class="history-picker"><input id="historySelect" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="historyOptions" aria-describedby="historyStatus" placeholder="請選擇檔案，或輸入關鍵字" autocomplete="off" spellcheck="false"><button id="historyToggle" type="button" class="btn history-toggle" aria-label="展開檔案選單" aria-controls="historyOptions"><svg class="ico" aria-hidden="true"><use href="#i-history-chevron"/></svg></button></div>
+    <ul class="history-suggestions" id="historyOptions" role="listbox" aria-label="可開啟的檔案" hidden></ul>
+    <p id="historyStatus" class="history-help" role="status"></p><p id="fileError" class="history-error" role="alert" hidden></p></div>`,
+    [{label:'取消',cls:'danger solid'}, {label:'重新整理',id:'historyRefresh',cls:'folder solid',keep:true,fn:()=>load()},
+     {label:'開啟檔案',id:'historyOpen',cls:'primary',keep:true,fn:()=>{
+       const file=picker.value();if(!file)return;
+       if(dirty){fileDialog('取代未儲存的內容？',`<div data-screen="S08-discard" data-requirement="D39"><p>開啟 <b>${esc(file)}</b> 會取代目前未儲存的變更。</p><p>若要保留目前內容，請返回並先儲存。</p><p id="fileError" class="history-error" role="alert" hidden></p></div>`,
+         [{label:'返回',id:'historyBack',cls:'folder solid',keep:true,fn:openOld},{label:'取代並開啟',id:'historyOpen',cls:'primary',keep:true,fn:()=>performHistoryOpen(file)}],()=>$('#historyBack').focus());}
+       else performHistoryOpen(file);
+     }}]);
+  const screen=$('#mBody [data-screen]'),status=$('#historyStatus');
+  picker=createHistoryPicker(name=>$('#historyOpen').disabled=!name);
+  async function load(){
+    screen.dataset.state='loading';picker.loading();$('#historyRefresh').disabled=true;
+    $('#fileError').hidden=true;status.textContent='正在讀取檔案清單…';
+    try{
+      const out=await api('/api/history');if(!screen.isConnected)return;
+      historyPath=out.directory;screen.querySelector('.history-location small').textContent=historyPath;
+      picker.setFiles(out.files.map(f=>f.name));screen.dataset.state=out.files.length?'ready':'empty';
+    }catch(e){
+      if(!screen.isConnected)return;
+      screen.dataset.state='error';status.textContent='無法讀取檔案清單。請確認資料夾可存取，再按「重新整理」。';
+    }finally{if(screen.isConnected)$('#historyRefresh').disabled=false;}
+  }
+  load();$('#mFoot button').focus();
+}
+async function performHistoryOpen(file){
+  if(fileOperationBusy)return;
+  const restore=historyBusy('historyOpen','開啟中…');
+  try{
+    const out=await api('/api/open',{name:file});
+    // A readable schema can still contain data the table renderer cannot apply.
+    // Keep the entire current document until all affected views have rendered.
+    const previous=snapshot(), previousEnvIdx=envIdx;
+    try{envIdx=0;applyDoc(out.doc);}
+    catch(e){envIdx=previousEnvIdx;applyDoc(previous);throw e;}
+    restore();currentPath=out.path;setFileName(out.path.split(/[/\\]/).pop());cleanMark();closeModal();toast('已開啟 '+getFileName());
+  }catch(e){
+    restore();showHistoryError(e.code==='FILE_NOT_FOUND'?'檔案不存在，請返回清單重新整理。目前資料未變更。':'無法開啟檔案，內容損毀、格式不符或無法讀取。目前資料未變更。');
+  }
+}
+
 $('#fileName').addEventListener('input', () => dirtyMark());
 $('#fileName').addEventListener('change', () => { setFileName($('#fileName').value); dirtyMark(); toast('檔名已改為 ' + getFileName()); });
 $('#fileName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#fileName').blur(); } });
@@ -1564,17 +1776,17 @@ function importDlg(){
   <div class="callout info"><span>ⓘ</span><span>目前工作區已載入<b>去識別化內建種子</b>（36 個環境表、96 列 SIT_UAT 對應）。從本機 xlsx 重匯尚未接上，因為真實樣本含內部網址與帳密、且不進版本庫。</span></div>
   <p class="legend">帳號、密碼、Token 不會寫進上版檔。若要從空白模板開始，請到「模板」載入整包。</p></div>`,
   [{label:'關閉',cls:'primary'}]); }
-$$('[data-act]').forEach(b => b.addEventListener('click', () => ({save, saveas:saveAs, open:openOld, import:importDlg}[b.dataset.act])()));
+$$('[data-act]').forEach(b => b.addEventListener('click', () => ({save, open:openOld, import:importDlg}[b.dataset.act])()));
 $('#jiraSrc').addEventListener('input', () => { dirtyMark(); renderTpl(); });
 
 /* ============ S10 流程 ============ */
 function renderFlow(){
   const N = (go, t, s, d) => `<button class="node ${d?'d':''}" data-fgo="${go}"><b>${t}</b><small>${s}</small></button>`, A = '<span class="arrow">→</span>';
-  $('#flowMain').innerHTML = [N('releasetrm','S02 QA ReleaseTRM','貼上 A2；F 自動算出'),A,N('situat','S03 SIT_UAT','逐列比對、本次上版'),A,N('env','S04 環境表','維護機器、腳本帶入 Comment'),A,N('output','S05 輸出','勾選環境、預覽、複製'),A,N('save','存檔','儲存／另存（S08）',true)].join('');
+  $('#flowMain').innerHTML = [N('releasetrm','S02 QA ReleaseTRM','貼上 A2；F 自動算出'),A,N('situat','S03 SIT_UAT','逐列比對、本次上版'),A,N('env','S04 環境表','維護機器、腳本帶入 Comment'),A,N('output','S05 輸出','勾選環境、預覽、複製'),A,N('save','存檔','儲存（S08）',true)].join('');
   $('#flowPush').innerHTML = [N('situat','S03 缺漏檢查','阻擋須先排除'),A,N('situat','單列／全部推送','逐條執行'),A,N('push','S09／S09b','確認',true),A,N('situat','成功','寫入 UAT No.'), '<span class="arrow">｜</span>',N('situat','失敗','UAT No. 空白')].join('');
-  $('#flowSave').innerHTML = [N('import','S07 匯入報告','一次性匯入 Google Sheet',true),A,N('releasetrm','S02','檢視匯入結果'),'<span class="arrow">｜</span>',N('templates','S12 模板','整包載入／儲存',true),'<span class="arrow">｜</span>',N('open','S08 開啟舊檔','最近檔案／選擇檔案',true),'<span class="arrow">｜</span>',N('save','S08 儲存','覆蓋確認、.bak',true),'<span class="arrow">｜</span>',N('saveas','S08 另存新檔','選擇位置',true),'<span class="arrow">｜</span>',N('envname','S11 新增／複製環境表','名稱規則驗證',true)].join('');
+  $('#flowSave').innerHTML = [N('import','S07 匯入報告','一次性匯入 Google Sheet',true),A,N('releasetrm','S02','檢視匯入結果'),'<span class="arrow">｜</span>',N('templates','S12 模板','整包載入／儲存',true),'<span class="arrow">｜</span>',N('open','S08 開啟舊檔','version history 下拉清單',true),'<span class="arrow">｜</span>',N('save','S08 儲存','覆蓋確認、.bak',true),'<span class="arrow">｜</span>',N('envname','S11 新增／複製環境表','名稱規則驗證',true)].join('');
   $$('[data-fgo]').forEach(b => b.addEventListener('click', () => { const g = b.dataset.fgo;
-    if (g==='save') save(); else if (g==='saveas') saveAs(); else if (g==='open') openOld(); else if (g==='import') importDlg();
+    if (g==='save') save(); else if (g==='open') openOld(); else if (g==='import') importDlg();
     else if (g==='push') { go('situat'); pushAllDialog(); }
     else if (g==='envname') { go('env'); $('#btnAddEnv').click(); } else go(g); }));
 }
@@ -1587,6 +1799,7 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
   try {
     const s = await api('/api/session');
     csrf = s.csrf || '';
+    if(s.historyDir) historyPath=s.historyDir;
     if (s.tplDir) {
       TPL_ROOT = s.tplDir;
       tpls.forEach(x => { if (!x.folder || /GED上版工具/.test(x.folder)) x.folder = TPL_ROOT + '\\' + (x.id === 't2' ? 'bf-dcs' : 'google-sheet-default'); });
@@ -1610,7 +1823,7 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
     status('無法連到本機服務，請用「啟動.bat」開啟');
   }
 })();
-window.__design = {go, pushDialog, openOld, saveAs, importDlg, confirmLoadTpl, applyBundle};
+window.__design = {go, pushDialog, openOld, save, importDlg, confirmLoadTpl, applyBundle};
 </script>
 </body>
 </html>

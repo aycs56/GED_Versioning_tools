@@ -6,3 +6,6 @@ release/
 coverage/
 *.local.json
 
+# Local release files may contain internal host names and release data.
+/version history/
+

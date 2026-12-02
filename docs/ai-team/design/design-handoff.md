@@ -76,3 +76,13 @@
 - HTML SHA-256 `4B502ACA699E578EAEAAE4D522A034602438EB723C0284BDCA2F13614329C614`；status **confirmed**。同一 CSS Grid 第一欄容納 input 與 listbox，suffix 位於第二欄，確保同寬／同左緣。
 - PM 覆核 passed；本次只改指定寬度，v1.5 37 項互動證據適用未改行為。Playwright 已量測寬度／左緣相等並留圖 screenshots/v16-S08-suggestions.png；此為使用者明確要求的修正，不進行額外自主美化。
 - Canonical 實作目標：app/index.html；API src/server/index.ts 接 versionHistory.ts；不帶入任何 historyDemo 或設計工具。下個階段執行實際新增→重開→更新／另名→同名取消／覆蓋與失敗恢復。
+
+## v1.7｜關鍵字下拉選單，依使用者指示直接替換
+
+- 指示：「開啟舊檔畫面，輸入框移除，下拉選單改為關鍵字下拉選單用這個取代即可」。承接已授權的直接實作，不重開風格或例行核准。
+- PM 覆核：保留單一選檔、關鍵字篩選、明確開啟、未儲存內容保護及空／載入／錯誤／無結果；移除獨立 #historySearch。設計 6 項互動檢查通過，實際查看 v17-S08-keyword-open.png。
+- Canonical hash `80491154707A3AE56D626520DF46501BDA437B81A435D1154112A648B41E4C3E`；S08-open #historySelect 為 editable combobox，#historyOptions 為 listbox，#historyToggle 使用 SVG #i-history-chevron。沿用既有搜尋型 combobox 元件契約與色票，不新增視覺方向。
+- 選單寬 542 CSS px、輸入高 44px、選項至少 44px、最大清單高 156px；關鍵字大小寫不拘，修改選定值即取消選取，必須再選檔才啟用開啟。方向鍵／Enter 選取，Escape 先收合、再關視窗。
+- 文案已以 speak-human-tw 檢查；同位置 Taste ledger 維持 3/3，本次是使用者明確新增指示，沒有自主美化。disabled 主鈕排除 hover 覆寫，保留可讀對比。
+- Designer 使用 impeccable 檢查產品對照、控制項與列表對齊、主次操作、SVG、焦點及錯誤回復。必改清單及回驗見 qa/history-acceptance.md；不以設計模擬取代真實磁碟驗收。
+- v1.2～v1.4 以上歷史段落中的截圖名稱屬已退休版本，復原來源為本地 Git `1e5ba38:docs/ai-team/design/screenshots/<檔名>`，不再指向現行檔案。

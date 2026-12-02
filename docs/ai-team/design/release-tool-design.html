@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GED上版工具｜HTML 設計稿 v1.6（已確認檔案流程）</title>
+<title>GED上版工具｜HTML 設計稿 v1.7（關鍵字下拉選單）</title>
 <link rel="icon" href="assets/ged-mark.svg" type="image/svg+xml">
 <style>
 :root{
@@ -200,11 +200,15 @@ pre.out{margin:0;padding:var(--sp-3);background:#1F1F1F;color:#E8E8E8;border-rad
 .file-dialog .modal .body{padding:0 28px 20px;line-height:1.65}
 .file-dialog .modal footer{padding:20px 28px;flex-wrap:wrap}
 .file-dialog .btn{min-height:44px;height:auto;min-width:88px}
-.file-dialog .btn.primary:hover{background:#004aab;border-color:#004aab}
+.file-dialog .btn.primary:hover:not(:disabled){background:#004aab;border-color:#004aab}
 .file-dialog .btn:disabled{opacity:1;background:#e2e8f0;border-color:#718096;color:#475569;box-shadow:none}
 .file-dialog .field{margin:16px 0 6px;font-weight:600}
 .file-dialog .field input,.file-dialog .field select{height:44px;border:1px solid #718096;background:#fff;border-radius:10px;font-weight:400;min-width:0}
 .file-dialog :is(input,select,button):focus-visible{outline:3px solid #0058c7;outline-offset:3px}
+.history-picker{position:relative}
+.history-picker input{width:100%;height:44px;padding:0 52px 0 12px;background:#fff;border:1px solid #718096;border-radius:10px}
+.history-picker .history-toggle{position:absolute;right:1px;top:1px;width:44px;min-width:44px;height:42px;min-height:42px;padding:0;border:0;border-radius:0 10px 10px 0;background:transparent;color:#475569;box-shadow:none}
+.history-picker .history-toggle:focus-visible{outline-offset:-4px}
 .history-location{display:flex;gap:12px;padding:14px 16px;background:#eaf0f8;border-radius:12px;margin-bottom:20px}
 .history-location .ico{width:22px;height:22px;margin-top:4px;flex-shrink:0;color:#475569}
 .history-location span,.history-location strong,.history-location small{display:block}
@@ -258,6 +262,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l4 4v12H5z"/><path d="M8 4v5h8"/><path d="M8 20v-7h8v7"/></symbol>
+  <symbol id="i-history-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-saveas" viewBox="0 0 24 24"><path d="M4 4h10l4 4v12H4z"/><path d="M16 14v6M13 17h6"/></symbol>
   <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M4 19h16"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -1576,28 +1581,64 @@ function performHistorySave(file,retry){
     setFileName(file); cleanMark(); closeModal(); toast('已儲存至 version history：'+file);
   },450);
 }
+function createHistoryPicker(onSelect){
+  const input=$('#historySelect'),list=$('#historyOptions'),toggle=$('#historyToggle');
+  let files=[],matches=[],active=-1,selected='';
+  const hide=()=>{list.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');active=-1;};
+  const choose=name=>{selected=name;input.value=name;input.focus();hide();onSelect(name);};
+  function show(query=''){
+    if(input.disabled)return;
+    matches=files.filter(f=>f.toLowerCase().includes(query.toLowerCase()));active=-1;input.removeAttribute('aria-activedescendant');
+    list.innerHTML=matches.map((f,i)=>`<li id="historyOption${i}" role="option" aria-selected="false" data-name="${esc(f)}">${esc(f)}</li>`).join('');
+    list.hidden=!matches.length;input.setAttribute('aria-expanded',String(!!matches.length));
+    $('#historyStatus').textContent=matches.length?`共 ${matches.length} 個檔案。選好後按「開啟檔案」。`:files.length?'沒有符合的檔案，請調整關鍵字。':'尚無 .gedrel 檔案，請先儲存一份上版檔。';
+    list.querySelectorAll('[data-name]').forEach(item=>{item.addEventListener('mousedown',e=>e.preventDefault());item.addEventListener('click',()=>choose(item.dataset.name));});
+  }
+  input.addEventListener('input',()=>{selected='';onSelect('');show(input.value);});
+  input.addEventListener('click',()=>show(selected?'':input.value));
+  // Close after a body click, so collapsing the list cannot move a footer button
+  // between its pointer-down and click events.
+  $('#mBody [data-screen]').addEventListener('click',e=>{if(!e.target.closest('.history-picker,#historyOptions'))hide();});
+  toggle.addEventListener('mousedown',e=>e.preventDefault());
+  toggle.addEventListener('click',()=>{if(!list.hidden){hide();return;}input.focus();show(selected?'':input.value);});
+  input.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!list.hidden){e.preventDefault();e.stopPropagation();hide();return;}
+    if(e.key==='Tab'){hide();return;}
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();if(list.hidden)show(selected?'':input.value);if(!matches.length)return;
+      active=active<0?(e.key==='ArrowDown'?0:matches.length-1):(active+(e.key==='ArrowDown'?1:-1)+matches.length)%matches.length;
+      list.querySelectorAll('[role="option"]').forEach((item,i)=>item.setAttribute('aria-selected',String(i===active)));
+      const item=$('#historyOption'+active);input.setAttribute('aria-activedescendant',item.id);item.scrollIntoView({block:'nearest'});
+    }
+    if(e.key==='Enter'){e.preventDefault();if(active>=0&&!list.hidden)choose(matches[active]);}
+  });
+  return {
+    value:()=>selected,
+    loading:()=>{input.disabled=true;toggle.disabled=true;selected='';input.value='';hide();onSelect('');},
+    setFiles:names=>{files=names;selected='';input.value='';input.disabled=!files.length;toggle.disabled=!files.length;onSelect('');show();hide();}
+  };
+}
+
 function openOld(){
-  const state=historyDemo.state;
+  const state=historyDemo.state;let picker;
   fileDialog('開啟舊檔',`<div data-screen="S08-open" data-requirement="D39" data-state="${state}">${historyLocation()}
     ${dirty?'<p class="history-warning">目前有未儲存的變更。開啟前會再確認是否取代。</p>':''}
-    <label class="field" for="historySearch">搜尋檔案<input id="historySearch" type="search" placeholder="輸入檔名關鍵字" autocomplete="off"></label>
-    <label class="field" for="historySelect">檔案<select id="historySelect" aria-describedby="historyStatus"><option value="">請選擇檔案</option></select></label>
+    <label class="field" for="historySelect">檔案</label>
+    <div class="history-picker"><input id="historySelect" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="historyOptions" aria-describedby="historyStatus" placeholder="請選擇檔案，或輸入關鍵字" autocomplete="off" spellcheck="false"><button id="historyToggle" type="button" class="btn history-toggle" aria-label="展開檔案選單" aria-controls="historyOptions"><svg class="ico" aria-hidden="true"><use href="#i-history-chevron"/></svg></button></div>
+    <ul class="history-suggestions" id="historyOptions" role="listbox" aria-label="可開啟的檔案" hidden></ul>
     <p id="historyStatus" class="history-help" role="status"></p><p id="fileError" class="history-error" role="alert" hidden></p></div>`,
     [{label:'取消',cls:'danger solid'}, {label:'重新整理',id:'historyRefresh',cls:'folder solid',keep:true,fn:()=>{historyDemo.state='ready';openOld();}},
      {label:'開啟檔案',id:'historyOpen',cls:'primary',keep:true,fn:()=>{
-       const file=$('#historySelect').value; if(!file) return;
+       const file=picker.value(); if(!file) return;
        if(dirty){fileDialog('取代未儲存的內容？',`<div data-screen="S08-discard" data-requirement="D39"><p>開啟 <b>${esc(file)}</b> 會取代目前未儲存的變更。</p><p>若要保留目前內容，請返回並先儲存。</p><p id="fileError" class="history-error" role="alert" hidden></p></div>`,
          [{label:'返回',id:'historyBack',cls:'folder solid',keep:true,fn:openOld},{label:'取代並開啟',id:'historyOpen',cls:'primary',keep:true,fn:()=>performHistoryOpen(file)}],()=>$('#historyBack').focus());}
        else performHistoryOpen(file);
      }}],()=>{
-      const input=$('#historySearch'), select=$('#historySelect'), status=$('#historyStatus');
-      function filter(){
-        const files=(state==='empty'?[]:historyDemo.files).filter(f=>f.toLowerCase().includes(input.value.toLowerCase()));
-        select.innerHTML='<option value="">請選擇檔案</option>'+files.map(f=>`<option value="${esc(f)}">${esc(f)}</option>`).join('');
-        const ready=state==='ready'||state==='empty'; select.disabled=!ready||!files.length; input.disabled=!ready; $('#historyOpen').disabled=true;
-        status.textContent=state==='loading'?'正在讀取檔案清單…':state==='error'?'無法讀取檔案清單。請確認資料夾可存取，再按「重新整理」。':!files.length?(input.value?'沒有符合的檔案，請調整搜尋條件。':'尚無 .gedrel 檔案，請先儲存一份上版檔。'):`共 ${files.length} 個檔案。選好後按「開啟檔案」。`;
-      }
-      filter(); input.addEventListener('input',filter); select.addEventListener('change',()=>$('#historyOpen').disabled=!select.value); select.focus();
+      picker=createHistoryPicker(name=>$('#historyOpen').disabled=!name);
+      if(state==='loading'||state==='error'){
+        picker.loading();$('#historyStatus').textContent=state==='loading'?'正在讀取檔案清單…':'無法讀取檔案清單。請確認資料夾可存取，再按「重新整理」。';
+      }else picker.setFiles(state==='empty'?[]:historyDemo.files);
+      $('#mFoot button').focus();
     });
 }
 function performHistoryOpen(file){

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exec } from 'node:child_process';
 import { clearCred, credStatus, saveCred } from './credentials.js';
-import { readGedrel, writeGedrel } from './files.js';
+import { HistoryError, listHistory, openHistory, saveHistory } from './versionHistory.js';
 import { triggerUat } from './jenkins.js';
 import { pickFile } from './pickFile.js';
 import { isLoopback, newCsrf } from './security.js';
@@ -58,7 +58,7 @@ const server = http.createServer(async (req, res) => {
   try {
     if (url.pathname === '/api/session' && req.method === 'GET') {
       const c = credStatus();
-      return json(res, 200, { csrf, credSet: c.set, credUser: c.user, live: process.env.GED_JENKINS_LIVE === '1', tplDir: tplDir() });
+      return json(res, 200, { csrf, credSet: c.set, credUser: c.user, live: process.env.GED_JENKINS_LIVE === '1', tplDir: tplDir(), historyDir: path.join(root, 'version history') });
     }
     if (url.pathname.startsWith('/api/') && req.method !== 'GET' && !requireCsrf(req)) {
       return json(res, 403, { error: 'CSRF' });
@@ -69,17 +69,16 @@ const server = http.createServer(async (req, res) => {
       saveCred(String(body.user || ''), String(body.token || ''));
       return json(res, 200, credStatus());
     }
+    if (url.pathname === '/api/history' && req.method === 'GET') {
+      return json(res, 200, listHistory(root));
+    }
     if (url.pathname === '/api/save' && req.method === 'POST') {
-      const body = JSON.parse(await readBody(req)) as { path?: string; doc: import('../domain/types.js').GedDocument; pick?: boolean };
-      const filePath = body.pick || !body.path ? await pickFile(true, body.doc?.fileName || 'untitled.gedrel') : body.path;
-      const out = writeGedrel(filePath, body.doc);
-      return json(res, 200, out);
+      const body = JSON.parse(await readBody(req)) as { name: string; doc: import('../domain/types.js').GedDocument; overwrite?: boolean };
+      return json(res, 200, saveHistory(root, body.name, body.doc, body.overwrite === true));
     }
     if (url.pathname === '/api/open' && req.method === 'POST') {
-      const body = JSON.parse(await readBody(req) || '{}') as { path?: string; pick?: boolean };
-      const filePath = body.pick || !body.path ? await pickFile(false, '') : body.path;
-      const doc = readGedrel(filePath);
-      return json(res, 200, { path: filePath, doc });
+      const body = JSON.parse(await readBody(req) || '{}') as { name: string };
+      return json(res, 200, openHistory(root, body.name));
     }
     if (url.pathname === '/api/push' && req.method === 'POST') {
       const body = JSON.parse(await readBody(req)) as Parameters<typeof triggerUat>[0];
@@ -106,6 +105,7 @@ const server = http.createServer(async (req, res) => {
     });
     fs.createReadStream(abs).pipe(res);
   } catch (e) {
+    if (e instanceof HistoryError) return json(res, e.status, { error: e.message, code: e.code, fileName: e.fileName });
     const msg = e instanceof Error ? e.message : String(e);
     if (msg === 'cancelled') return json(res, 400, { error: '已取消' });
     json(res, 500, { error: msg });

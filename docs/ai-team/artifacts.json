@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "master": "專案功能主檔.md",
+  "master_dependencies": [
+    "history-design-17"
+  ],
+  "artifacts": [
+    {
+      "id": "history-design-15",
+      "category": "design",
+      "purpose": "history-file-workflow",
+      "sequence": 15,
+      "files": [
+        {
+          "path": "docs/ai-team/design/screenshots/v15-S01-header.png",
+          "sha256": "ef2d9f058bc54eac5fbbba0d89f2706decd6e43d62a282d642ad008d1b48e868"
+        },
+        {
+          "path": "docs/ai-team/design/screenshots/v15-S08-discard.png",
+          "sha256": "a4a833e4a6fa51ba5be486120a1155c829142ec963886797c11fd091f46a6fb3"
+        },
+        {
+          "path": "docs/ai-team/design/screenshots/v15-S08-empty.png",
+          "sha256": "9ce8dbb72ab78c4da2b2002cb2a84fb711233325463fab3279494644937125d7"
+        },
+        {
+          "path": "docs/ai-team/design/screenshots/v15-S08-error.png",
+          "sha256": "a28d3a7c53674eb4711bb5870be793268a7d0b9a1381d70eb24b332620089454"
+        },
+        {
+          "path": "docs/ai-team/design/screenshots/v15-S08-flow.png",
+          "sha256": "aebd938601ad00a3d7c9e30d85b832de2c22e37cff7bef67829a8009dd112047"
+        },
+        {
+          "path": "docs/ai-team/design/screenshots/v15-S08-loading.png",
+          "sha256": "c0f48ec53420c12b9258c4b05d703de6956f909ce6ac333f96213c756d50e65f"
+        },
+        {
+          "path": "docs/ai-team/design/screenshots/v15-S08-name-error.png",
+          "sha256": "aef7facd129d89163a3219576d6ff81d43fed5805fd5e0fb3d1b5c11c109ed8b"
+        },
+        {
+          "path": "docs/ai-team/design/screenshots/v15-S08-no-results.png",
+          "sha256": "3147690f260816f3c269c3d83a7c1529e947305926b89f0e44d9c33deaf67bf6"
+        },
+        {
+          "path": "docs/ai-team/design/screenshots/v15-S08-open-failure.png",
+          "sha256": "ed213ceade7940df6f396df456b8a387ae6a03282da36ee7cfc217db943a725e"
+        },
+        {
+          "path": "docs/ai-team/design/screenshots/v15-S08-open.png",
+          "sha256": "cdc53e968de89224e5e6bf941cf928d57365bd181904e211b664b76e9758f616"
+        },
+        {
+          "path": "docs/ai-team/design/screenshots/v15-S08-overwrite.png",
+          "sha256": "8513261ad1b4c45bc1ff913600a1c141bf4a5d71da3364cefca9bada5ecab9cc"
+        },
+        {
+          "path": "docs/ai-team/design/screenshots/v15-S08-save-1280.png",
+          "sha256": "acd67ec70a56064ff8eb8d347e02ad1a355e57bfad13b8b96b2e52c0640e78b0"
+        },
+        {
+          "path": "docs/ai-team/design/screenshots/v15-S08-save-failure.png",
+          "sha256": "53853b74f41911ef7fac25642c1649a6a723dcfdca1374ee8eae05700624d801"
+        },
+        {
+          "path": "docs/ai-team/design/screenshots/v15-S08-save.png",
+          "sha256": "08fdf3a44286a2094133653d7281a7d8298621ea17ca88d12dce5da431875bcc"
+        },
+        {
+          "path": "docs/ai-team/design/screenshots/v15-S08-selected.png",
+          "sha256": "a2b29e4bac6d955f5db5db7cb0244430b4f161b97162b4f890f847fe3ebcf027"
+        },
+        {
+          "path": "docs/ai-team/design/screenshots/v15-S08-suggestions.png",
+          "sha256": "9d6c674431dfe8092280e0f38863a9c92140a753c5070e14dde8630ef75589c0"
+        }
+      ],
+      "depends_on": [],
+      "protected_reason": ""
+    },
+    {
+      "id": "history-design-16",
+      "category": "design",
+      "purpose": "history-file-workflow",
+      "sequence": 16,
+      "files": [
+        {
+          "path": "docs/ai-team/design/screenshots/v16-S08-suggestions.png",
+          "sha256": "b35390fd0d24bee3bf8426057c78af106d13fdf3c989de219498a49eda486f64"
+        }
+      ],
+      "depends_on": [],
+      "protected_reason": ""
+    },
+    {
+      "id": "history-design-17",
+      "category": "design",
+      "purpose": "history-file-workflow",
+      "sequence": 17,
+      "files": [
+        {
+          "path": "docs/ai-team/design/screenshots/v17-S08-keyword-open.png",
+          "sha256": "a52782f5115d3df8058994738abc9e9a2f7497e7130998f7e61132495c249ca3"
+        },
+        {
+          "path": "docs/ai-team/design/screenshots/v17-S08-keyword-selected.png",
+          "sha256": "67d1e035121819fe3679d77928e57938411876c570b6a6422fecb0e8c67df01a"
+        }
+      ],
+      "depends_on": [],
+      "protected_reason": ""
+    },
+    {
+      "id": "history-product-acceptance-1",
+      "category": "test",
+      "purpose": "history-file-workflow",
+      "sequence": 1,
+      "files": [
+        {
+          "path": "docs/ai-team/qa/history-acceptance.md",
+          "sha256": "fb7493556bb9135e5b95151c4f203f8c09f03db90dcb581aee33c4fc125e3963"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/history-discard.png",
+          "sha256": "bbf8e7c47e04b350691c88669526357bbb716ba3a40ec53e6f6c51204491b5c6"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/history-list-error.png",
+          "sha256": "beb60294b1714356c6b600cfb33a2ad083b8156ac1ad719ac032c514bb87436d"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/history-list-loading.png",
+          "sha256": "a3a0fbf4b42c837ffa7099298a5ebd98db6752c39a552d017aa97a8a6ef84ceb"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/history-open-empty.png",
+          "sha256": "26113de31d1c7b85940ae203e39f9c29fe7e423fca58038d0eae9d209cb778e5"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/history-open-invalid.png",
+          "sha256": "b0bb04bea0f95ca8c68eebfca376f44518793f8dc1caa511a6edec628eaa7215"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/history-open-keyword.png",
+          "sha256": "09934e9900f02d75fced87eec44d681d46a041e9d303e228223601fe9cc167b0"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/history-open-no-results.png",
+          "sha256": "9f79da0096db88b26ea74427659f28bf236abfca49bb244052a18ae08f26b873"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/history-open-selected.png",
+          "sha256": "aa3fce219590e4d8f34cecce02c16246ba9d69ca8621a5e7586fc79613a720d9"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/history-overwrite.png",
+          "sha256": "2250cad8668f5d7bc28e33245ab3a110c2589bbadc33a590d1d970ee1024f322"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/history-save-1280.png",
+          "sha256": "91f9992e0ef9b4ac17e8bd487866c30a99a4a3a158d3dfb2221f70f7039840c5"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/history-save-error.png",
+          "sha256": "06e4df3b034f3d2ca88af997796bfa7ea5c192d7d4344cd4ce10451197c8f81c"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/history-save-suggestions.png",
+          "sha256": "d579931aa54cea455e4c323ecb2acb64721557f5ac080ba721ce248872ea4ea1"
+        }
+      ],
+      "depends_on": [
+        "history-design-17"
+      ],
+      "protected_reason": ""
+    }
+  ],
+  "inventory_gaps": [
+    "Pre-task design screenshots (v11 and unversioned) retained: ownership/dependencies not fully audited in D39 scope."
+  ],
+  "retired_recovery_commit": "1e5ba38"
+}

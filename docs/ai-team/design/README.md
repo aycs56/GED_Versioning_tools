@@ -162,22 +162,12 @@ v1.1（Glassmorphism，1440×900，Edge）：
 | 確認版本雜湊 | `DA4F833B8E0AC572` |
 | 確認範圍 | 全部畫面與狀態（S01～S12）；功能與 v1.0 相同，僅視覺改為 Glassmorphism |
 
-## v1.2 D39 檔案 Popup — 待使用者確認
+## 現行 S08 檔案流程：v1.7
 
-2026-12-02：`release-tool-design.html` 的 S08 與相關流程已更新為 v1.2（SHA-256 前 16 碼 `257014842FCB3301`）。未變更部分沿用 v1.1；本次不得沿用舊的 confirmed 狀態作為 S08 核准。
+2026-12-02：v1.6 已由使用者確認直接實作；v1.7 依後續「移除輸入框、改關鍵字下拉選單」指示直接替換開啟舊檔的控制項。未變更區域沿用 v1.1。Canonical HTML SHA-256：`80491154707A3AE56D626520DF46501BDA437B81A435D1154112A648B41E4C3E`。
 
-- 開啟舊檔：固定 version history，搜尋／下拉選單，選好後按「開啟檔案」。
-- 儲存／另存新檔：只輸入名稱，右側固定 .gedrel。
-- 同名檔案：顯示覆蓋確認，返回修改保留輸入。
-- 預覽只模擬資料，不讀寫磁碟。用 Header 三個按鈕操作，或「畫面流程」的 S08 區檢視空目錄、載入與錯誤。
-- PM 已檢查需求覆蓋；完整同版證據與工程契約見 `design-handoff.md` 的 v1.2 節。產品實作與真實磁碟驗收尚未完成。
-
-代表畫面：[開啟](screenshots/v12-S08-open.png)、[檔名輸入](screenshots/v12-S08-save.png)、[覆蓋](screenshots/v12-S08-overwrite.png)、[流程](screenshots/v12-S08-flow.png)。
-
-目前待確認版本為 **v1.3**：移除 Header「另存新檔」，全部併入標題為「儲存」的 Popup。最新圖使用 screenshots/v13-S08-*；詳細 hash 與 PM 覆核見 design-handoff.md 最後一節。
-
-目前版本更新為 **v1.4**：儲存 Popup 即時顯示同名提示；使用 screenshots/v14-S08-*。PM 覆核通過，待使用者確認。
-
-現行 **v1.5** 增加檔名快速選單；請使用 [最新預覽](screenshots/v15-S08-suggestions.png)。完整交接與 hash 見 design-handoff.md 的 v1.5 節，待使用者確認。
-
-現行 **v1.6 confirmed**：使用者指定快速選單與輸入框同寬並明確要求直接實作。最新預覽 screenshots/v16-S08-suggestions.png；其餘互動沿用 v1.5。
+- Header 移除另存新檔；「儲存」含同寬名稱建議、固定副檔名與同名確認。
+- 開啟舊檔只有一個可輸入關鍵字的下拉選單，選好後按「開啟檔案」。
+- 設計圖：[關鍵字選單](screenshots/v17-S08-keyword-open.png)、[已選定](screenshots/v17-S08-keyword-selected.png)、[儲存同寬選單](screenshots/v16-S08-suggestions.png)。
+- 真實產品與故障恢復見 [驗收紀錄](../qa/history-acceptance.md)。HTML 的示範清單／錯誤切換只供設計檢視，不帶入產品。
+- 本次設計截圖只保留 v1.5／v1.6／v1.7；v1.2～v1.4 可用 `git show 1e5ba38:docs/ai-team/design/screenshots/<原檔名>` 還原。v1.1 以前的既有輸出未由本次建立，維持原位，另列盤點缺口。

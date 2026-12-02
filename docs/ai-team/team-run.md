@@ -179,3 +179,13 @@
 - HTML SHA-256 `4B502ACA699E578EAEAAE4D522A034602438EB723C0284BDCA2F13614329C614`；status **confirmed**。同一 CSS Grid 第一欄容納 input 與 listbox，suffix 位於第二欄，確保同寬／同左緣。
 - PM 覆核 passed；本次只改指定寬度，v1.5 37 項互動證據適用未改行為。Playwright 已量測寬度／左緣相等並留圖 screenshots/v16-S08-suggestions.png；此為使用者明確要求的修正，不進行額外自主美化。
 - Canonical 實作目標：app/index.html；API src/server/index.ts 接 versionHistory.ts；不帶入任何 historyDemo 或設計工具。下個階段執行實際新增→重開→更新／另名→同名取消／覆蓋與失敗恢復。
+
+## D39 產品實作與收尾（2026-12-02）
+
+- 路線：在既有 checkout 實作；設計／檔案 helper 階段本地提交 1e5ba38，產品接線階段僅提交本次差異，保留開始前的未提交工作。
+- v1.6 已直接授權；使用者後續指定單一關鍵字下拉選單，PM 更新需求、UI/UX 同步 canonical v1.7、6 項設計互動與渲染覆核後套用，無額外風格提案。
+- 工程：GET /api/history、POST /api/open {name}、POST /api/save {name,doc,overwrite}；只接受布林 true 作覆蓋確認，固定目錄與名稱正規化，原子防同名競態；保留 AppData 備份。
+- QA／UI/UX：真實新增、重開、同名返回／取消／覆蓋、關鍵字選取、過期清單、鍵盤焦點、錯誤恢復及備份；細節見 qa/history-acceptance.md。產品不含新增的設計模擬或狀態切換控制。
+- 發現／修正：H01 格式不完整文件套用失敗會留下部分變更，補交易式回復並重設環境索引；H02 關鍵字選單 blur 收合讓取消按鈕位移，改在 body click 收合。保留失敗證據與回驗，不新增外部操作。測試啟動競態及 route 清除競態屬 harness 問題，分別等待 session ready、等待延遲回應後再移除攔截。
+- Skill 使用：沿用 orchestrator、治理、設計、文案、Playwright、TDD；收尾加 impeccable、systematic-debugging 與 verification-before-completion。未修改任何 Skill，三端轉換不適用。
+- 產物保留：本次 S08 截圖保留 v1.5～v1.7，v1.2～v1.4 由 1e5ba38 復原；既有更早素材的來源／依賴未完全盤點，不擅自刪除。
