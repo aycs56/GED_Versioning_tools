@@ -815,12 +815,14 @@ const queryManualRollback = async (_url, job) => {
   return build ? { ok: true, number: build.n, previousNumber: build.previous } : { ok: false, msg: '找不到此 UAT job 的建置紀錄' };
 };
 
-const rollbackNoOf = row => String(row.rollbackNo ?? (row.p ? row.p.rb : '') ?? '');
+const isDbName = r => [r.alias, r.sit, r.uat].some(s => /(^|[^A-Za-z])DB([^A-Za-z]|$)/i.test(s || ''));
+const rollbackNoOf = row => isDbName(row) ? 'X' : String(row.rollbackNo ?? (row.p ? row.p.rb : '') ?? '');
 const manualRollbackState = new WeakMap();
 function rollbackView(row){
+  if (isDbName(row)) return { text: 'X', title: 'DB 類 Job 不需退版號，不查詢退版建置' };
   const state = manualRollbackState.get(row);
   return {
-    text: state?.status === 'loading' ? '讀取中…' : state?.status === 'error' ? '讀取失敗' : (rollbackNoOf(row) || '—'),
+    text: state?.status === 'loading' ? '讀取中…' : state?.status === 'outdated' ? '請重啟服務' : state?.status === 'error' ? '讀取失敗' : (rollbackNoOf(row) || '—'),
     title: state?.message || '手動填寫 UAT No. 後，離開欄位或按 Enter 讀取最新 UAT 的上一筆建置號'
   };
 }
@@ -854,13 +856,13 @@ function editManualUat(row, value){
 }
 async function loadManualRollback(i, force = false){
   const row = su[i], value = String(row?.uatNo || '').trim();
-  if (!row || !value) return;
+  if (!row || isDbName(row) || !value) return;
   const job = (row.uat || '').trim(), url = U + encodeURIComponent(job);
   const prior = manualRollbackState.get(row);
   if (prior && prior.value === value && prior.url === url &&
       (prior.status === 'loading' || (prior.status === 'done' && !force))) return;
   const state = { value, url, status: 'loading', message: '正在讀取最新 UAT 與上一筆建置號' };
-  const current = () => manualRollbackState.get(row) === state && su.includes(row) &&
+  const current = () => manualRollbackState.get(row) === state && su.includes(row) && !isDbName(row) &&
     String(row.uatNo || '').trim() === value && (row.uat || '').trim() === job && U + encodeURIComponent(job) === url;
   row.p = null; delete row.rollbackNo; manualRollbackState.set(row, state);
   dirtyMark(); paintRollback(row);
@@ -869,6 +871,9 @@ async function loadManualRollback(i, force = false){
     const r = await queryManualRollback(url, job);
     if (!current()) return;
     if (!r.ok) throw new Error(r.msg || '無法讀取上一筆建置號');
+    if (!Object.hasOwn(r, 'previousNumber')) {
+      throw Object.assign(new Error('本機服務仍為舊版，請先儲存上版檔，關閉舊服務並重新啟動工具，再重新整理頁面'), { code: 'backend-outdated' });
+    }
     if (!Number.isSafeInteger(r.number) || !Number.isSafeInteger(r.previousNumber) ||
         r.previousNumber <= 0 || r.previousNumber >= r.number) throw new Error('沒有可用的上一筆建置號');
     row.rollbackNo = String(r.previousNumber);
@@ -876,7 +881,8 @@ async function loadManualRollback(i, force = false){
     dirtyMark();
   } catch (e) {
     if (!current()) return;
-    state.status = 'error'; state.message = String(e.message || e) + '；在 G 欄按 Enter 可重試';
+    state.status = e.code === 'backend-outdated' ? 'outdated' : 'error';
+    state.message = String(e.message || e) + (state.status === 'outdated' ? '' : '；在 G 欄按 Enter 可重試');
     toast((row.alias || job) + '：' + state.message);
   } finally {
     if (current()) {
@@ -891,7 +897,6 @@ async function loadManualRollback(i, force = false){
 }
 
 /* 名稱帶有 DB 的列（別稱、SIT job 或 UAT job），本次要上版卻沒有腳本 → 警示（D23） */
-const isDbName = r => [r.alias, r.sit, r.uat].some(s => /(^|[^A-Za-z])DB([^A-Za-z]|$)/i.test(s || ''));
 const dbNoScript = () => su.map((r, i) => ({r, i, d: derive(i)})).filter(x => x.d.has && isDbName(x.r) && !x.d.script);
 function rowState(i){
   const d = derive(i), row = su[i];

@@ -7,7 +7,8 @@
     "header-reference-acceptance-2",
     "db-gap-acceptance-1",
     "manual-rollback-acceptance-1",
-    "uat-version-warning-acceptance-1"
+    "uat-version-warning-acceptance-1",
+    "rollback-compatibility-acceptance-1"
   ],
   "artifacts": [
     {
@@ -202,7 +203,7 @@
       "files": [
         {
           "path": "docs/ai-team/design/design-handoff.md",
-          "sha256": "5fe59f14ecbfcf3337952a08243d3b0b7710747941404c854da3aa22c5d35258"
+          "sha256": "21b95aad01136e95ae9bc601b4a39531ae1a6deecb47b98318365accccb12dbc"
         },
         {
           "path": "docs/ai-team/qa/screenshots/header-main-design-1280.png",
@@ -354,6 +355,32 @@
         {
           "path": "tests/browser/uat-version-warning-journey.cjs",
           "sha256": "ff5376d51a48e71d1692220e3886de019a4837e788301e2fecd282b621ee173a"
+        }
+      ],
+      "depends_on": [],
+      "protected_reason": ""
+    },
+    {
+      "id": "rollback-compatibility-acceptance-1",
+      "category": "test",
+      "purpose": "rollback-compatibility",
+      "sequence": 1,
+      "files": [
+        {
+          "path": "docs/ai-team/qa/rollback-compatibility-acceptance.md",
+          "sha256": "98683fc32848f3e003cf62feb723ed69b4458a5b6fcfcfced0902a155e64b238"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/rollback-compatibility-product.png",
+          "sha256": "8e812ebb7ea00c86aa57d83a4abb93eaf2d70573df47adfc9296df16281f466c"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/rollback-compatibility-design.png",
+          "sha256": "8e812ebb7ea00c86aa57d83a4abb93eaf2d70573df47adfc9296df16281f466c"
+        },
+        {
+          "path": "tests/browser/rollback-compatibility-journey.cjs",
+          "sha256": "557364ca567fca85cf1a3227989cb094eb5527868e36e5559c0f47e7ec5e2261"
         }
       ],
       "depends_on": [],

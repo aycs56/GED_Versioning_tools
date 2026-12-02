@@ -1,5 +1,5 @@
 import { farmOf } from './envName.js';
-import { hasScript, isHeaderRow, isSectionRow, lastBuildNumber } from './releaseTrm.js';
+import { hasScript, isDbSitRow, isHeaderRow, isSectionRow, lastBuildNumber } from './releaseTrm.js';
 import type { EnvTable, ReleaseRow, SitUatRow, WikiTpl } from './types.js';
 
 export const DEFAULT_WIKI_TPL: WikiTpl = {
@@ -74,7 +74,7 @@ const rowsOfFarm = (farm: string, rt: ReleaseRow[], su: SitUatRow[], envs: EnvTa
         e,
         r,
         sit: ver,
-        rb: r.noRb ? 'X' : (row.rollbackNo || (row.p ? row.p.rb : '?')),
+        rb: r.noRb || isDbSitRow(row) ? 'X' : (row.rollbackNo || (row.p ? row.p.rb : '?')),
         uat: uatNoOf(row) || '?',
         comment: script ? st : r.manual,
         db: /DB/.test(r.prod) && !r.wl && !r.vn
