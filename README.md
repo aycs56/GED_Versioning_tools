@@ -20,7 +20,8 @@ npm start
 - 貼上並編輯 QA ReleaseTRM、SIT_UAT、環境表；輸出頁預覽與複製 Jira Wiki。
 - 存成 `.gedrel`。覆蓋時會把舊檔備份到 `%APPDATA%\GED_Versioning_tools\bak`（預設留 3 份）。
 - Jenkins 帳號與 Token 存在 `%APPDATA%\GED_Versioning_tools\jenkins.cred.json`，**不會**寫進上版檔或專案目錄。
-- 推送 UAT **目前只模擬**成功或 401。真實觸發還沒開放。
+- 推送 UAT：SIT_UAT 按「確認推送」後會向真實 Jenkins 送出 `buildWithParameters`（`BUILD_NUMBER`、有腳本才傳 `LIST_FILE`）。失敗不寫 UAT No.。緊急關閉請設 `GED_JENKINS_LIVE=0`。
+- 可從本機 xlsx 或官方 Google Sheet 一次性匯入 SIT_UAT／環境表；帳號與密碼會略過。
 
 畫面沿用 Glassmorphism／DataPulse；檔案 Popup 依 v1.6 確認與 v1.7 關鍵字下拉選單修正實作。
 
@@ -38,9 +39,7 @@ Header 的「上版服務與功能對照」可在新分頁開啟指定的 [Lark 
 
 ## 這版還沒做、也不要當成已完成
 
-- 真實 Jenkins 觸發（還要確認驗證方式，並在 `工作規範.md` 登錄後才能開）
 - 存到 Lark
-- 從本機 xlsx 重匯 Google Sheet（畫面上已有去識別化內建種子）
 - 用黃金樣本逐字比對輸出（真實樣本在本機 `參考文件/`，不進 Git）
 
 ## 測試

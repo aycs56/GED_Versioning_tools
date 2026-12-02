@@ -1,5 +1,6 @@
 import { normalizeFileName } from './fileName.js';
-import type { GedDocument } from './types.js';
+import { mergeWikiTpl } from './output.js';
+import type { GedDocument, WikiTpl } from './types.js';
 
 export const SCHEMA_VERSION = 1;
 
@@ -22,6 +23,7 @@ export const saveDocument = (doc: GedDocument): string => {
     colWidths: doc.colWidths || {},
     tplApprove: asString(doc.tplApprove),
     tplDev: asString(doc.tplDev),
+    wikiTpl: mergeWikiTpl(doc.wikiTpl),
     charLimit: asNum(doc.charLimit, 32767),
     bakKeep: asNum(doc.bakKeep, 3)
   };
@@ -54,6 +56,7 @@ export const loadDocument = (raw: string): GedDocument => {
     colWidths: (o.colWidths && typeof o.colWidths === 'object' ? o.colWidths : {}) as GedDocument['colWidths'],
     tplApprove: asString(o.tplApprove),
     tplDev: asString(o.tplDev),
+    wikiTpl: mergeWikiTpl(o.wikiTpl as Partial<WikiTpl> | undefined),
     charLimit: asNum(o.charLimit, 32767),
     bakKeep: asNum(o.bakKeep, 3)
   };

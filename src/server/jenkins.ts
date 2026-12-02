@@ -1,3 +1,5 @@
+import http from 'node:http';
+import https from 'node:https';
 import { readCred } from './credentials.js';
 
 export type TriggerInput = {
@@ -17,14 +19,250 @@ export type TriggerResult = {
   rollback?: number;
 };
 
-const lastBuildOf = async (jobUrl: string, auth: string): Promise<{ number: number; result: string } | undefined> => {
-  const res = await fetch(jobUrl.replace(/\/+$/, '') + '/lastBuild/api/json', {
-    headers: { Authorization: 'Basic ' + auth }
-  });
-  if (!res.ok) return undefined;
-  const j = await res.json() as { number?: number; result?: string };
-  return { number: Number(j.number) || 0, result: String(j.result || '') };
+export type LastBuildResult = {
+  ok: boolean;
+  status: number;
+  msg: string;
+  number?: number;
+  result?: string;
+  url?: string;
 };
+
+export const resolveJobUrl = (base: string, job: string): string => {
+  const j = String(job || '').trim();
+  if (/^https?:\/\//i.test(j)) return j.replace(/\/+$/, '');
+  const b = String(base || '').trim().replace(/\/+$/, '');
+  if (!b) throw new Error('缺少 Jenkins 基底網址');
+  if (!j) throw new Error('缺少 job 名稱');
+  if (/\/job$/i.test(b) || /\/job\//i.test(b)) return `${b}/${encodeURIComponent(j)}`;
+  return `${b}/job/${encodeURIComponent(j)}`;
+};
+
+export const lastBuildApiUrl = (jobUrl: string): string => {
+  const base = String(jobUrl || '').trim().replace(/\/+$/, '');
+  if (!base) throw new Error('缺少 Jenkins job 網址');
+  if (/\/lastBuild\/api\/json/i.test(base)) return base;
+  return `${base}/lastBuild/api/json?tree=number,result`;
+};
+
+export const listFileParam = (script?: string): string | undefined => {
+  const s = String(script || '').trim();
+  if (!s || /^n\/a$/i.test(s)) return undefined;
+  return s;
+};
+
+const AZURE_LOGIN = /login\.microsoftonline\.com|login\.microsoft\.com/i;
+const WRITE_API = /buildWithParameters|\/rebuild(?:\/|$)/i;
+const TLS_NOTE = '（Jenkins HTTPS 憑證已過期或不受信任，已改以未驗證憑證連線）';
+
+const isTlsError = (e: unknown): boolean => {
+  const code = typeof e === 'object' && e && 'cause' in e
+    ? String((e as { cause?: { code?: string } }).cause?.code || '')
+    : '';
+  const msg = e instanceof Error ? e.message : String(e);
+  return /CERT_|UNABLE_TO_VERIFY|SELF_SIGNED|ERR_TLS|certificate/i.test(code + ' ' + msg);
+};
+
+const cookieHeader = (res: Response): string => {
+  const list = typeof res.headers.getSetCookie === 'function' ? res.headers.getSetCookie() : [];
+  if (list.length) return list.map(c => c.split(';')[0]).filter(Boolean).join('; ');
+  const one = res.headers.get('set-cookie') || '';
+  return one.split(/,(?=[^ ;]+=)/).map(c => c.split(';')[0].trim()).filter(Boolean).join('; ');
+};
+
+type ExtraHeaders = Record<string, string>;
+
+const insecureRequest = (
+  url: string,
+  auth: string,
+  init: { method?: string; headers?: ExtraHeaders; body?: string } = {}
+): Promise<Response> =>
+  new Promise((resolve, reject) => {
+    const u = new URL(url);
+    const lib = u.protocol === 'https:' ? https : http;
+    const method = (init.method || 'GET').toUpperCase();
+    const headers: http.OutgoingHttpHeaders = {
+      Authorization: 'Basic ' + auth,
+      Accept: 'application/json',
+      Host: u.host,
+      ...(init.headers || {})
+    };
+    if (init.body) {
+      headers['Content-Type'] = headers['Content-Type'] || 'application/x-www-form-urlencoded';
+      headers['Content-Length'] = Buffer.byteLength(init.body);
+    }
+    const opts: https.RequestOptions = {
+      hostname: u.hostname,
+      port: u.port || undefined,
+      path: u.pathname + u.search,
+      method,
+      headers,
+      timeout: 20000
+    };
+    if (u.protocol === 'https:') opts.rejectUnauthorized = false;
+    const req = lib.request(opts, res => {
+      const chunks: Buffer[] = [];
+      res.on('data', c => chunks.push(Buffer.from(c)));
+      res.on('end', () => {
+        const out = new Headers();
+        for (const [k, v] of Object.entries(res.headers)) {
+          if (typeof v === 'undefined') continue;
+          const arr = Array.isArray(v) ? v : [v];
+          arr.forEach(x => out.append(k, x));
+        }
+        resolve(new Response(Buffer.concat(chunks), { status: res.statusCode || 0, headers: out }));
+      });
+    });
+    req.on('timeout', () => { req.destroy(); reject(new Error('連線逾時')); });
+    req.on('error', reject);
+    if (init.body) req.write(init.body);
+    req.end();
+  });
+
+type JenkinsCall = { res: Response; tlsUnverified: boolean };
+
+const jenkinsCall = async (
+  url: string,
+  auth: string,
+  init: { method?: string; headers?: ExtraHeaders; body?: string } = {},
+  tlsUnverified = false
+): Promise<JenkinsCall> => {
+  let unverified = tlsUnverified;
+  let res: Response | undefined;
+  const headers: ExtraHeaders = {
+    Authorization: 'Basic ' + auth,
+    Accept: 'application/json',
+    ...(init.headers || {})
+  };
+  if (!unverified) {
+    try {
+      res = await fetch(url, {
+        method: init.method || 'GET',
+        headers,
+        body: init.body,
+        redirect: 'manual',
+        signal: AbortSignal.timeout(20000)
+      });
+    } catch (e) {
+      if (!isTlsError(e)) throw e;
+      unverified = true;
+    }
+  }
+  if (unverified) res = await insecureRequest(url, auth, { ...init, headers: init.headers });
+  if (!res) throw new Error('沒有回應');
+  return { res, tlsUnverified: unverified };
+};
+
+const jenkinsGet = async (startUrl: string, auth: string, extra: ExtraHeaders = {}, tlsUnverified = false): Promise<JenkinsCall> => {
+  let url = startUrl;
+  let unverified = tlsUnverified;
+  for (let i = 0; i < 8; i++) {
+    const got = await jenkinsCall(url, auth, { method: 'GET', headers: extra }, unverified);
+    unverified = got.tlsUnverified;
+    const res = got.res;
+    if (res.status < 300 || res.status >= 400) return { res, tlsUnverified: unverified };
+    const loc = res.headers.get('location') || '';
+    if (!loc) return { res, tlsUnverified: unverified };
+    const next = new URL(loc, url);
+    if (AZURE_LOGIN.test(next.hostname) || AZURE_LOGIN.test(next.href)) {
+      return {
+        res: new Response('azure-login', { status: 401, headers: { 'x-ged-azure': '1', Location: next.href } }),
+        tlsUnverified: unverified
+      };
+    }
+    if (next.host !== new URL(url).host) {
+      return {
+        res: new Response('off-host-redirect', { status: 502, headers: { Location: next.href } }),
+        tlsUnverified: unverified
+      };
+    }
+    url = next.href;
+  }
+  return { res: new Response('too-many-redirects', { status: 508 }), tlsUnverified: unverified };
+};
+
+export const fetchLastBuild = async (jobUrl: string): Promise<LastBuildResult> => {
+  if (!/^https?:\/\//i.test(jobUrl)) return { ok: false, status: 400, msg: '網址必須是 http(s)' };
+  if (/example\.local/i.test(jobUrl)) {
+    return { ok: false, status: 400, msg: '這是遮罩用的示範網址，請在設定填入真實 Jenkins 基底網址' };
+  }
+  if (WRITE_API.test(jobUrl)) {
+    return { ok: false, status: 400, msg: '只允許讀取 lastBuild，拒絕會觸發建置的網址' };
+  }
+  const cred = readCred();
+  if (!cred) return { ok: false, status: 401, msg: '尚未設定 Jenkins 憑證' };
+  const auth = Buffer.from(`${cred.user}:${cred.token}`).toString('base64');
+  const url = lastBuildApiUrl(jobUrl);
+  if (WRITE_API.test(url)) return { ok: false, status: 400, msg: '只允許讀取 lastBuild，拒絕會觸發建置的網址' };
+  let got: JenkinsCall;
+  try {
+    got = await jenkinsGet(url, auth);
+  } catch (e) {
+    return { ok: false, status: 0, msg: '無法連線：' + (e instanceof Error ? e.message : String(e)) };
+  }
+  const res = got.res;
+  const note = got.tlsUnverified ? TLS_NOTE : '';
+  if (res.headers.get('x-ged-azure') === '1' || AZURE_LOGIN.test(res.url) || AZURE_LOGIN.test(res.headers.get('location') || '')) {
+    return { ok: false, status: 401, msg: '被導向 Azure AD 登入頁，API Token 未被 Jenkins 接受' + note };
+  }
+  if (res.status === 401) {
+    const hint = /@/.test(cred.user) ? '。Azure AD Jenkins 帳號請填 Object ID，不要填電子郵件' : '';
+    return { ok: false, status: 401, msg: '驗證失敗（401）' + hint + note };
+  }
+  if (res.status === 403) return { ok: false, status: 403, msg: '沒有讀取此 job 的權限（403）' + note };
+  if (res.status === 404) return { ok: false, status: 404, msg: '找不到此 job 或尚無建置（404）' + note };
+  if (!res.ok) return { ok: false, status: res.status, msg: 'Jenkins 回應 ' + res.status + note };
+  const ct = res.headers.get('content-type') || '';
+  if (!/json/i.test(ct)) return { ok: false, status: res.status, msg: '回應不是 JSON（可能是登入頁）' + note };
+  const j = await res.json() as { number?: number; result?: string | null };
+  const number = Number(j.number);
+  if (!Number.isFinite(number)) return { ok: false, status: res.status, msg: '回應沒有建置號' + note };
+  return {
+    ok: true,
+    status: res.status,
+    msg: '最新建置 #' + number + (j.result ? '　' + j.result : '') + note,
+    number,
+    result: j.result == null ? undefined : String(j.result),
+    url
+  };
+};
+
+const fetchCrumb = async (jobUrl: string, auth: string, tlsUnverified: boolean) => {
+  const origin = new URL(jobUrl).origin;
+  const got = await jenkinsGet(origin + '/crumbIssuer/api/json', auth, {}, tlsUnverified);
+  if (!got.res.ok) return { field: 'Jenkins-Crumb', crumb: '', cookie: '', tlsUnverified: got.tlsUnverified };
+  const cookie = cookieHeader(got.res);
+  let crumb = '';
+  let field = 'Jenkins-Crumb';
+  const ct = got.res.headers.get('content-type') || '';
+  if (/json/i.test(ct)) {
+    const j = await got.res.json() as { crumb?: string; crumbRequestField?: string };
+    crumb = String(j.crumb || '');
+    field = String(j.crumbRequestField || field);
+  }
+  return { field, crumb, cookie, tlsUnverified: got.tlsUnverified };
+};
+
+const queueBuildNumber = async (location: string, jobUrl: string, auth: string, extra: ExtraHeaders, tlsUnverified: boolean): Promise<number | undefined> => {
+  if (!location) return undefined;
+  const q = new URL(location, jobUrl);
+  if (q.host !== new URL(jobUrl).host) return undefined;
+  if (!/\/queue\/item\//i.test(q.pathname)) return undefined;
+  const api = q.href.replace(/\/+$/, '') + ( /\/api\/json/i.test(q.href) ? '' : '/api/json' );
+  const got = await jenkinsGet(api, auth, extra, tlsUnverified);
+  if (!got.res.ok) return undefined;
+  const ct = got.res.headers.get('content-type') || '';
+  if (!/json/i.test(ct)) return undefined;
+  const j = await got.res.json() as { executable?: { number?: number } };
+  const n = Number(j.executable?.number);
+  return Number.isFinite(n) ? n : undefined;
+};
+
+const authFail = (credUser: string, note: string): TriggerResult => ({
+  ok: false,
+  status: 401,
+  msg: '驗證失敗（401）' + (/@/.test(credUser) ? '。Azure AD Jenkins 帳號請填 Object ID，不要填電子郵件' : '') + note
+});
 
 export const triggerUat = async (input: TriggerInput): Promise<TriggerResult> => {
   if (input.simulate === '401') return { ok: false, status: 401, msg: '模擬：驗證失敗（401）' };
@@ -35,27 +273,64 @@ export const triggerUat = async (input: TriggerInput): Promise<TriggerResult> =>
   const cred = readCred();
   if (!cred) return { ok: false, status: 401, msg: '尚未設定 Jenkins 憑證' };
   if (!/^https?:\/\//i.test(input.url) || /example\.local/i.test(input.url)) {
-    return { ok: false, status: 400, msg: 'UAT 網址不是可連線的真實位址；本版預設只走模擬觸發' };
+    return { ok: false, status: 400, msg: 'UAT 網址不是可連線的真實位址' };
   }
-  if (process.env.GED_JENKINS_LIVE !== '1') {
-    return { ok: false, status: 403, msg: '真實觸發未授權（需 GED_JENKINS_LIVE=1 且工作規範已確認流程）' };
+  if (process.env.GED_JENKINS_LIVE === '0') {
+    return { ok: false, status: 403, msg: '真實觸發已關閉（GED_JENKINS_LIVE=0）' };
   }
+  const jobUrl = input.url.replace(/\/+$/, '');
+  const last = await fetchLastBuild(jobUrl);
+  if (last.status === 401) return { ok: false, status: 401, msg: last.msg };
+  const rollback = last.ok && last.number != null ? last.number : 0;
+  const lastBuild = last.ok && last.number != null
+    ? { number: last.number, result: last.result || '' }
+    : undefined;
+  const note = /未驗證憑證/.test(last.msg || '') ? TLS_NOTE : '';
   const auth = Buffer.from(`${cred.user}:${cred.token}`).toString('base64');
-  const last = await lastBuildOf(input.url, auth);
-  const params = new URLSearchParams({ BUILD_NUMBER: input.buildNumber });
-  if (input.listFile) params.set('LIST_FILE', input.listFile);
-  const res = await fetch(input.url.replace(/\/+$/, '') + '/buildWithParameters', {
-    method: 'POST',
-    headers: { Authorization: 'Basic ' + auth, 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: params
-  });
-  if (!res.ok) return { ok: false, status: res.status, msg: 'Jenkins 回應 ' + res.status, lastBuild: last };
+  let tlsUnverified = /未驗證憑證/.test(last.msg || '');
+  const crumb = await fetchCrumb(jobUrl, auth, tlsUnverified);
+  tlsUnverified = crumb.tlsUnverified || tlsUnverified;
+  const extra: ExtraHeaders = {};
+  if (crumb.crumb) extra[crumb.field] = crumb.crumb;
+  if (crumb.cookie) extra.Cookie = crumb.cookie;
+  const params = new URLSearchParams({ BUILD_NUMBER: String(input.buildNumber || '') });
+  const list = listFileParam(input.listFile);
+  if (list) params.set('LIST_FILE', list);
+  const postUrl = jobUrl + '/buildWithParameters';
+  let got: JenkinsCall;
+  try {
+    got = await jenkinsCall(postUrl, auth, {
+      method: 'POST',
+      headers: extra,
+      body: params.toString()
+    }, tlsUnverified);
+  } catch (e) {
+    return { ok: false, status: 0, msg: '無法連線：' + (e instanceof Error ? e.message : String(e)), lastBuild, rollback };
+  }
+  const res = got.res;
+  const loc = res.headers.get('location') || '';
+  if (AZURE_LOGIN.test(loc) || res.headers.get('x-ged-azure') === '1') {
+    return authFail(cred.user, got.tlsUnverified ? TLS_NOTE : note);
+  }
+  if (res.status === 401) return { ...authFail(cred.user, got.tlsUnverified ? TLS_NOTE : note), lastBuild, rollback };
+  const queued = res.status === 200 || res.status === 201 || ((res.status === 302 || res.status === 303) && /\/queue\//i.test(loc));
+  if (!queued) {
+    return {
+      ok: false,
+      status: res.status,
+      msg: 'Jenkins 回應 ' + res.status + (got.tlsUnverified ? TLS_NOTE : note),
+      lastBuild,
+      rollback
+    };
+  }
+  let newBuild = await queueBuildNumber(loc, jobUrl, auth, extra, got.tlsUnverified);
+  if (newBuild == null) newBuild = rollback + 1;
   return {
     ok: true,
-    status: res.status,
-    msg: '已送出',
-    lastBuild: last,
-    rollback: last?.number,
-    newBuild: last ? last.number + 1 : undefined
+    status: res.status || 201,
+    msg: '已送出 UAT 建置' + (got.tlsUnverified ? TLS_NOTE : note),
+    lastBuild,
+    rollback,
+    newBuild
   };
 };

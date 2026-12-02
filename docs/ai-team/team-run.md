@@ -56,7 +56,7 @@
 | Jenkins 參數 | 已知 `BUILD_NUMBER`、`LIST_FILE`；驗證／crumb／多腳本格式待 U3b |
 | Lark 應用資料 | **尚無**（U8） |
 
-**結論**：設計閘門已過。本輪交付第一可用版（模擬推送）。真實 Jenkins／Lark／xlsx 重匯／黃金樣本仍待 U3b／U8／U10。
+**結論**：設計閘門已過。本輪交付第一可用版（模擬推送）。xlsx／Google Sheet 一次性匯入已接。真實 Jenkins／Lark／黃金樣本仍待 U3b／U8／U10。
 
 ## 4. 角色與 Skill 路徑（Team Route）
 

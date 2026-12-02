@@ -5,10 +5,14 @@ import { fileURLToPath } from 'node:url';
 import { exec } from 'node:child_process';
 import { clearCred, credStatus, saveCred } from './credentials.js';
 import { HistoryError, listHistory, openHistory, saveHistory } from './versionHistory.js';
-import { triggerUat } from './jenkins.js';
+import { fetchLastBuild, resolveJobUrl, triggerUat } from './jenkins.js';
 import { pickFile } from './pickFile.js';
 import { isLoopback, newCsrf } from './security.js';
 import { tplDir } from './paths.js';
+import { isUnderTplDir, loadLibrary, saveLibrary } from './templates.js';
+import { loadOfficialHosts } from './seed.js';
+import { loadSettings, saveSettings } from './settings.js';
+import { importXlsx } from './xlsxImport.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const appDir = path.join(root, 'app');
@@ -58,7 +62,20 @@ const server = http.createServer(async (req, res) => {
   try {
     if (url.pathname === '/api/session' && req.method === 'GET') {
       const c = credStatus();
-      return json(res, 200, { csrf, credSet: c.set, credUser: c.user, live: process.env.GED_JENKINS_LIVE === '1', tplDir: tplDir(), historyDir: path.join(root, 'version history') });
+      const official = loadOfficialHosts();
+      let s = loadSettings();
+      if (!s.jenkinsBase && official?.jenkinsBase) s = saveSettings({ jenkinsBase: official.jenkinsBase });
+      return json(res, 200, {
+        csrf,
+        credSet: c.set,
+        credUser: c.user,
+        live: process.env.GED_JENKINS_LIVE !== '0',
+        tplDir: tplDir(),
+        historyDir: path.join(root, 'version history'),
+        jenkinsBase: s.jenkinsBase,
+        officialHosts: official,
+        templates: loadLibrary()
+      });
     }
     if (url.pathname.startsWith('/api/') && req.method !== 'GET' && !requireCsrf(req)) {
       return json(res, 403, { error: 'CSRF' });
@@ -80,16 +97,53 @@ const server = http.createServer(async (req, res) => {
       const body = JSON.parse(await readBody(req) || '{}') as { name: string };
       return json(res, 200, openHistory(root, body.name));
     }
+    if (url.pathname === '/api/import' && req.method === 'POST') {
+      const body = JSON.parse(await readBody(req) || '{}') as { pick?: boolean; path?: string; google?: boolean };
+      const OFFICIAL = '1ILvQp1aTp-xJlAZqD-RqLHQvsdjwhl6-GTfcgrnMBCg';
+      let source: string | Buffer;
+      if (body.google) {
+        const g = await fetch('https://docs.google.com/spreadsheets/d/' + OFFICIAL + '/export?format=xlsx', {
+          redirect: 'follow',
+          signal: AbortSignal.timeout(60000)
+        });
+        if (!g.ok) return json(res, 400, { ok: false, error: '無法下載 Google Sheet（HTTP ' + g.status + '）' });
+        source = Buffer.from(await g.arrayBuffer());
+        if (source.slice(0, 2).toString() !== 'PK') {
+          return json(res, 400, { ok: false, error: 'Google Sheet 下載不是 xlsx（可能未公開或需要登入）' });
+        }
+      } else {
+        const filePath = body.path && !body.pick ? body.path : await pickFile(false, '', 'xlsx');
+        source = filePath;
+      }
+      const result = await importXlsx(source);
+      return json(res, result.ok ? 200 : 400, result);
+    }
+    if (url.pathname === '/api/settings' && req.method === 'POST') {
+      const body = JSON.parse(await readBody(req) || '{}') as { jenkinsBase?: string };
+      return json(res, 200, saveSettings({ jenkinsBase: body.jenkinsBase }));
+    }
+    if (url.pathname === '/api/last-build' && req.method === 'POST') {
+      const body = JSON.parse(await readBody(req) || '{}') as { url?: string; base?: string; job?: string };
+      const jobUrl = body.url || resolveJobUrl(body.base || loadSettings().jenkinsBase, body.job || '');
+      const result = await fetchLastBuild(jobUrl);
+      return json(res, result.ok ? 200 : (result.status || 400), result);
+    }
     if (url.pathname === '/api/push' && req.method === 'POST') {
       const body = JSON.parse(await readBody(req)) as Parameters<typeof triggerUat>[0];
       const result = await triggerUat(body);
       return json(res, result.ok ? 200 : result.status, result);
     }
+    if (url.pathname === '/api/templates' && req.method === 'POST') {
+      const body = JSON.parse(await readBody(req) || '{}') as { lastTplId?: string; tpls?: import('./templates.js').TplBundle[] };
+      return json(res, 200, saveLibrary(body));
+    }
     if (url.pathname === '/api/open-folder' && req.method === 'POST') {
       const body = JSON.parse(await readBody(req)) as { path?: string };
-      const dir = body.path && fs.existsSync(body.path) ? body.path : tplDir();
-      exec(`explorer.exe "${dir}"`);
-      return json(res, 200, { ok: true, path: dir });
+      const requested = path.resolve(body.path && String(body.path).trim() ? String(body.path) : tplDir());
+      if (!isUnderTplDir(requested)) return json(res, 400, { error: '只能開啟本機模板資料夾' });
+      fs.mkdirSync(requested, { recursive: true });
+      exec(`explorer.exe "${requested}"`);
+      return json(res, 200, { ok: true, path: requested });
     }
 
     let file = url.pathname === '/' ? '/index.html' : url.pathname;

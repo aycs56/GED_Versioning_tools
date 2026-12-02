@@ -5,6 +5,8 @@ dist/
 release/
 coverage/
 *.local.json
+*.cred.json
+.playwright-cli/
 
 # Local release files may contain internal host names and release data.
 /version history/

@@ -49,6 +49,17 @@ export type EnvTable = {
 
 export type OutSel = Record<string, { on: boolean; sort: number }>;
 
+export type WikiTpl = {
+  executeOn: string;
+  deploy: string;
+  deployDb: string;
+  group: string;
+  panel: string;
+  header: string;
+  row: string;
+  wl: string;
+};
+
 export type GedDocument = {
   schemaVersion: number;
   fileName: string;
@@ -60,6 +71,7 @@ export type GedDocument = {
   colWidths: Record<string, Record<string, number>>;
   tplApprove: string;
   tplDev: string;
+  wikiTpl: WikiTpl;
   charLimit: number;
   bakKeep: number;
 };

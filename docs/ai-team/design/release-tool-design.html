@@ -59,25 +59,37 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.primary:hover{background:var(--accent);border-color:var(--accent)}.btn.primary:active{background:#004AAB;border-color:#004AAB}
 .topbar a.btn{text-decoration:none}
 .topbar a.btn.primary:hover{background:#004AAB;border-color:#004AAB}
-.btn.republish{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-p)}
-.btn.republish:hover{background:rgba(0,128,255,.22);border-color:var(--accent-h);color:var(--accent-p)}
+.btn.republish{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:var(--shadow-float)}
+.btn.republish:hover{background:var(--accent-h);border-color:var(--accent-h);color:var(--on-accent)}
 .btn.republish:active{background:var(--accent-p);border-color:var(--accent-p);color:var(--on-accent)}
-.btn.danger{background:rgba(255,255,255,.7);border-color:#F3B4B4;color:var(--err)}
-.btn.danger:hover{background:var(--err-bg);border-color:var(--err)}
+.btn.danger{background:var(--err);border-color:var(--err);color:#fff;box-shadow:0 8px 20px rgba(185,28,28,.28)}
+.btn.danger:hover{background:#9F1239;border-color:#9F1239;color:#fff}
 .btn.danger.solid,.btn.danger.big{background:var(--err);border-color:var(--err);color:#fff;box-shadow:0 8px 20px rgba(185,28,28,.28)}
+.btn.danger.solid:hover,.btn.danger.big:hover{background:#9F1239;border-color:#9F1239;color:#fff}
+.btn.cta{background:var(--cta);border-color:var(--cta);color:#fff;box-shadow:0 8px 20px rgba(21,128,61,.28)}
+.btn.cta:hover{background:var(--cta-h);border-color:var(--cta-h);color:#fff}
+.btn.cta:active{background:#14532D;border-color:#14532D}
+.btn.violet{background:var(--violet);border-color:var(--violet);color:#fff;box-shadow:0 8px 20px rgba(122,0,224,.28)}
+.btn.violet:hover{background:#6500C2;border-color:#6500C2;color:#fff}
+.btn.violet:active{background:#4C00A8;border-color:#4C00A8}
+.btn.folder.solid{background:#5C5346;border-color:#5C5346;color:#fff;box-shadow:0 8px 20px rgba(92,83,70,.28)}
+.btn.folder.solid:hover{background:#3D372E;border-color:#3D372E;color:#fff}
+.btn.warn.solid{background:#E8B40A;border-color:#D4A017;color:#3F2E00;box-shadow:0 8px 20px rgba(212,160,23,.32)}
+.btn.warn.solid:hover{background:#D4A017;border-color:#B8860B;color:#2A1F00}
+.btn.warn.solid:active{background:#B8860B;border-color:#B8860B;color:#1C1400}
 .btn.big{height:44px;min-height:44px;padding:0 var(--sp-5);border-radius:var(--r)}
 .btn.sm{height:32px;min-height:32px;padding:0 10px;font-size:12px;border-radius:10px;font-weight:600}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .env-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 var(--sp-3)}
 .env-actions .btn{width:100%;min-width:0;padding:0 8px}
-.btn.copy{background:var(--cta-soft);border-color:#86EFAC;color:var(--cta)}
-.btn.copy:hover{background:#BBF7D0;border-color:var(--cta);color:var(--cta-h)}
-.btn.copy:active{background:var(--cta);border-color:var(--cta);color:#fff}
-.btn.rename{background:#FFF4CE;border-color:#E0C36A;color:#7A4A00}
-.btn.rename:hover{background:#FFEEC0;border-color:#C77700;color:#5C3700}
-.btn.rename:active{background:#C77700;border-color:#C77700;color:#fff}
-.btn.folder{background:#F3F0EA;border-color:#C9C0B0;color:#5C5346}
-.btn.folder:hover{background:#EBE6DC;border-color:#9A8F7C;color:#3D372E}
+.btn.copy{background:var(--cta);border-color:var(--cta);color:#fff;box-shadow:0 8px 20px rgba(21,128,61,.28)}
+.btn.copy:hover{background:var(--cta-h);border-color:var(--cta-h);color:#fff}
+.btn.copy:active{background:#14532D;border-color:#14532D;color:#fff}
+.btn.rename{background:#C77700;border-color:#C77700;color:#fff;box-shadow:0 8px 20px rgba(199,119,0,.28)}
+.btn.rename:hover{background:#9A5A00;border-color:#9A5A00;color:#fff}
+.btn.rename:active{background:#7A4A00;border-color:#7A4A00;color:#fff}
+.btn.folder{background:#5C5346;border-color:#5C5346;color:#fff;box-shadow:0 8px 20px rgba(92,83,70,.28)}
+.btn.folder:hover{background:#3D372E;border-color:#3D372E;color:#fff}
 /* 模板庫列動作區：固定寬、等大、語意配色 */
 .tpl-item{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--stroke-soft)}
 .tpl-item:last-child{border-bottom:0}
@@ -171,6 +183,8 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);cursor:po
 .field input,.field select,.field textarea{height:36px;padding:0 12px;border:1px solid rgba(15,23,42,.16);border-radius:var(--r-xs);background:rgba(255,255,255,.88)}
 .field textarea{height:auto;padding:8px;font-family:var(--mono);font-size:12.5px;resize:vertical}
 .field input:focus,.field textarea:focus{border-color:var(--accent)}
+.wiki-edit{display:grid;gap:10px;margin-top:8px}
+.wiki-edit textarea{min-height:44px;font-family:var(--mono);font-size:12.5px}
 .gridwrap,.card,.split>div{min-width:0}
 .row{display:flex;gap:var(--sp-3);flex-wrap:wrap;align-items:flex-end}
 .tabs{display:flex;gap:2px;border-bottom:1px solid rgba(15,23,42,.1);margin:var(--sp-2) 0}
@@ -254,7 +268,13 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
   .aurora{background:#EEF4FF}
   .topbar,.nav,.card,.list,.modal,.jira-src,.status,.btn,.callout,.node,.gridwrap,.kpi{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
   .kpi::after{display:none}
-  .btn.primary{background:var(--accent-p);color:#fff}
+  .btn.primary,.btn.republish{background:var(--accent-p);color:#fff}
+  .btn.cta,.btn.copy{background:var(--cta);color:#fff}
+  .btn.violet{background:var(--violet);color:#fff}
+  .btn.danger,.btn.danger.solid,.btn.danger.big{background:var(--err);color:#fff}
+  .btn.folder,.btn.folder.solid{background:#5C5346;color:#fff}
+  .btn.rename{background:#C77700;color:#fff}
+  .btn.warn.solid{background:#E8B40A;color:#3F2E00}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
@@ -283,9 +303,10 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
     </span>
     <span class="filechip" title="點此可修改存檔檔名"><span id="dot" class="dot dirty"></span><input id="fileName" value="TRM-42634.gedrel" spellcheck="false" aria-label="存檔檔名"></span><span id="fileState" class="badge b-warn">● 未儲存的變更</span>
     <span class="spacer"></span>
-    <button class="btn" data-act="open"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg>開啟舊檔</button>
+    <button class="btn folder solid" data-act="open"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg>開啟舊檔</button>
     <button class="btn primary" data-act="save"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg>儲存</button>
-    <button class="btn" data-act="import"><svg class="ico" aria-hidden="true"><use href="#i-import"/></svg>匯入 Google Sheet</button>
+
+    <button class="btn cta" data-act="import"><svg class="ico" aria-hidden="true"><use href="#i-import"/></svg>匯入 Google Sheet</button>
     <a id="header-service-reference" class="btn primary" data-requirement="R1,R2"
        href="https://igxy0zaeo1r.sg.larksuite.com/wiki/DTv4w1WeWiAVfxkZ7IXlXIV4gOh?from=from_copylink"
        target="_blank" rel="noopener noreferrer" aria-description="在新分頁開啟">上版服務與功能對照</a>
@@ -322,11 +343,10 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <div class="kpi err"><div class="k">紅標空缺</div><div class="v" id="kpiRtRed">0</div><div class="hint">DB／SIT Latest</div></div>
       </div>
       <div class="toolbar">
-        <button class="btn primary" id="btnPasteDemo" data-requirement="US-01"><svg class="ico" aria-hidden="true"><use href="#i-paste"/></svg>貼上範例資料（設計稿示範）</button>
-        <button class="btn" id="btnCopyJira" data-requirement="D25" title="從「來源 Jira」起，複製成 Jira Wiki Markup 表格"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>複製為 Jira 格式</button>
-        <button class="btn" id="btnAddRow"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增一列</button>
-        <button class="btn" id="btnClearRt">清空內容</button>
-        <button class="btn" id="btnGoTpl" title="整包模板在左側「模板」（與設定同區）"><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg>模板…</button>
+        <button class="btn primary" id="btnCopyJira" data-requirement="D25" title="從「來源 Jira」起，複製成 Jira Wiki Markup 表格"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>複製為 Jira 格式</button>
+        <button class="btn cta" id="btnAddRow"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增一列</button>
+        <button class="btn danger solid" id="btnClearRt">清空內容</button>
+        <button class="btn violet" id="btnGoTpl" title="整包模板在左側「模板」（與設定同區）"><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg>模板…</button>
         <span id="tplState" class="badge b-info"></span>
         <span class="spacer"></span>
         <span id="rtStat" class="badge b-mute">0 列</span>
@@ -356,8 +376,8 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
       <div id="suCallouts"></div>
       <div class="toolbar">
         <label><input type="checkbox" id="onlyThis"> 只看本次上版</label>
-        <button class="btn" id="btnAddSu"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增一列</button>
-        <button class="btn" id="btnGaps" data-requirement="D41" title="檢視阻擋與提醒缺漏">缺漏 <span id="gapCount">0</span> 項</button>
+        <button class="btn cta" id="btnAddSu"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增一列</button>
+        <button class="btn warn solid" id="btnGaps" data-requirement="D41" title="檢視阻擋與提醒缺漏">缺漏 <span id="gapCount">0</span> 項</button>
         <button class="btn primary" id="btnPushAll" data-requirement="D40,D41" title="缺漏通過後逐條推送；失敗略過，UAT No. 維持空白">全部推送到 UAT…</button>
         <span id="pushAllProg" class="badge b-mute" hidden></span>
         <span class="spacer"></span>
@@ -385,14 +405,14 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
             <button class="btn primary" id="btnAddEnv"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增</button>
             <button class="btn copy" id="btnCopyEnv">複製</button>
             <button class="btn rename" id="btnRenameEnv">重新命名</button>
-            <button class="btn danger" id="btnDelEnv">刪除</button>
+            <button class="btn danger solid" id="btnDelEnv">刪除</button>
           </div>
           <div class="list" id="envList" role="listbox" aria-label="環境表清單"></div>
         </div>
         <div>
           <div class="card" id="envSettings" data-component="env-settings"></div>
           <div class="toolbar">
-            <button class="btn" id="btnAddEnvRow"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增機器列</button>
+            <button class="btn cta" id="btnAddEnvRow"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增機器列</button>
             <span class="spacer"></span><span id="envStat" class="badge b-mute"></span>
           </div>
           <div class="gridwrap" style="max-height:calc(100vh - 470px)" data-component="grid-env">
@@ -429,7 +449,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
               </div>
               <div class="row" style="gap:8px">
                 <span id="charStat" class="badge b-mute"></span>
-                <button class="btn" id="btnCopyEach">依環境分別複製…</button>
+                <button class="btn warn solid big" id="btnCopyEach">依環境分別複製…</button>
                 <button class="btn primary big" id="btnCopyAll" data-requirement="US-08">複製全部</button>
               </div>
             </div>
@@ -451,8 +471,15 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
           </div>
           <h2 style="margin-top:16px">即時預覽</h2>
           <pre class="out" id="tplPre" style="max-height:200px"></pre>
-          <div class="toolbar"><button class="btn" data-copytpl="tplApprove">複製「請審批」</button><button class="btn" data-copytpl="tplDev">複製「請開發檢查」</button></div>
-          <div class="callout info"><span>ⓘ</span><span>面板格式、表頭與 Weblogic 停啟列的模板在正式版可編輯；此設計稿只示範審批訊息模板。</span></div>
+          <div class="toolbar"><button class="btn primary" data-copytpl="tplApprove">複製「請審批」</button><button class="btn violet" data-copytpl="tplDev">複製「請開發檢查」</button></div>
+          <h2 style="margin-top:16px">面板與列格式</h2>
+          <p class="legend">可用占位符：<span class="mono">{farm} {url} {group} {title} {prod} {sit} {rb} {uat} {comment} {upload} {remark} {label} {kind} {names}</span>。每項可還原預設。</p>
+          <div class="wiki-edit">
+            <label class="field"><span>Execute on 行</span><textarea rows="2">* Execute on {farm} Jenkins（{url}）</textarea></label>
+            <label class="field"><span>表頭列</span><textarea rows="2">||SubSystem||DEPLOYED||SIT BUILD #||UAT Rollback #||UAT BUILD #||Comment||Upload BUILD #||PROD BUILD #||Remark #||</textarea></label>
+            <label class="field"><span>資料列</span><textarea rows="2">| {prod}| Y| {sit}| {rb}| {uat}| {comment}| {upload}| | {remark}|</textarea></label>
+            <label class="field"><span>Weblogic 停／啟列</span><textarea rows="2">|{label} {kind}|Y|X|X|X|{names}|X| | |</textarea></label>
+          </div>
         </div>
       </div>
     </section>
@@ -473,7 +500,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <span><i style="background:var(--accent)"></i>藍＝載入模板（主要）</span>
         <span><i style="background:#C9C0B0"></i>灰褐＝開啟資料夾</span>
         <span><i style="background:#E0C36A"></i>琥珀＝設為預設模板</span>
-        <span><i style="background:#F0B6BC"></i>紅框＝刪除</span>
+        <span><i style="background:var(--err)"></i>紅＝刪除</span>
       </p>
       <div id="tplList" class="list" style="max-height:calc(100vh - 360px);margin-top:12px" data-component="template-library"></div>
     </section>
@@ -490,7 +517,17 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
           <span id="credState" class="badge b-ok">✔ 已設定</span>
         </div>
         <label style="display:block;margin:10px 0"><input type="checkbox" id="jSave" checked> 保存在這台電腦（Windows 憑證庫，不寫進上版檔案、日誌或專案資料夾）</label>
-        <div class="row"><button class="btn" id="btnSaveCred">儲存憑證</button><button class="btn danger" id="btnClearCred">清除已存憑證</button></div>
+        <div class="row"><button class="btn primary" id="btnSaveCred">儲存憑證</button><button class="btn danger solid" id="btnClearCred">清除已存憑證</button></div>
+        <h2 style="margin-top:16px">讀取最新建置號</h2>
+        <p class="legend" style="margin:0 0 8px">只向 Jenkins GET lastBuild，不會觸發推送。</p>
+        <div class="row">
+          <label class="field" style="flex:1"><span>UAT Jenkins 基底網址</span><input id="jBase" placeholder="https://你的Jenkins主機/job/" autocomplete="off"></label>
+          <label class="field" style="flex:1"><span>測試用 UAT job 名稱</span><input id="jProbeJob" value="UAT - 01 TCG LGS Patch DB" autocomplete="off"></label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn primary" id="btnProbeLast">讀取最新建置號</button>
+          <span id="probeState" class="badge b-mute">尚未測試</span>
+        </div>
       </div>
       <div class="card" style="max-width:760px;margin-top:var(--sp-3)" data-component="settings-general">
         <h2>推送 UAT</h2>
@@ -853,12 +890,29 @@ function go(id){
 $$('[data-nav]').forEach(b => b.addEventListener('click', () => go(b.dataset.nav)));
 
 /* ============ 對話框 ============ */
+function modalActionCls(a){
+  const given = String(a.cls || '').trim();
+  if (given) return given;
+  const t = String(a.label || '');
+  if (/取消|關閉|稍後/.test(t)) return 'danger solid';
+  if (/刪除|清空|清除/.test(t)) return 'danger solid';
+  return 'primary';
+}
 function modal(title, body, actions, onOpen){
   $('#mTitle').textContent = title; $('#mBody').innerHTML = body;
   const f = $('#mFoot'); f.innerHTML = '';
-  actions.forEach(a => { const b = document.createElement('button'); b.className = 'btn ' + (a.cls||''); b.textContent = a.label; b.id = a.id||''; b.addEventListener('click', () => { if (!a.keep) closeModal(); a.fn && a.fn(); }); f.appendChild(b); });
+  (actions || []).forEach(a => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn ' + modalActionCls(a);
+    b.textContent = a.label;
+    if (a.id) b.id = a.id;
+    b.addEventListener('click', () => { if (!a.keep) closeModal(); a.fn && a.fn(); });
+    f.appendChild(b);
+  });
   $('#scrim').classList.add('on'); onOpen && onOpen();
-  const first = $('#mFoot .primary, #mFoot .danger') || $('#mFoot .btn'); first && first.focus();
+  const first = $('#mFoot .primary') || $('#mFoot .cta') || $('#mFoot .btn');
+  first && first.focus();
 }
 let fileReturnFocus=null;
 function closeModal(){
@@ -967,7 +1021,7 @@ function rtSummary(){
   fillRtKpis();
   const miss = rt.filter(r => !isHeader(r) && r.d && !su.some(x => x.sit.trim() === r.d.trim()) && lastNum(r.e));
   $('#rtCallouts').innerHTML = rt.length === 0
-    ? `<div class="callout info"><span>ⓘ</span><span>尚無內容。點選 A2 後貼上 Jira 表格，或按「貼上範例資料」。</span></div>`
+    ? `<div class="callout info"><span>ⓘ</span><span>尚無內容。點選 A2 後貼上 Jira 表格，或到「模板」載入整包。</span></div>`
     : (miss.length ? `<div class="callout warn" data-requirement="US-03"><span>⚠</span><span><b>${miss.length} 個 SIT job 在 SIT_UAT 沒有對應列：</b>${miss.map(m => esc(m.d)).join('、')}。到 SIT_UAT 可一鍵新增對應列。</span></div>` : '');
 }
 $('#rtGrid').addEventListener('input', e => { const td = e.target.closest('td[data-k]'); if (!td) return; const i = +td.parentElement.dataset.i; rt[i][td.dataset.k] = td.textContent; refreshRtRow(i); rtSummary(); dirtyMark(); setTplState(false); });
@@ -1070,7 +1124,7 @@ function renderTplLib(){
       <button class="btn folder" data-tf="${x.id}" title="用檔案總管開啟此模板資料夾">開啟資料夾</button>
       ${x.def
         ? '<span class="tpl-span">此為預設模板，不可刪除；可另存新模板後再切換預設</span>'
-        : `<button class="btn rename" data-td="${x.id}">設為預設模板</button><button class="btn danger" data-tx="${x.id}">刪除</button>`}
+        : `<button class="btn rename" data-td="${x.id}">設為預設模板</button><button class="btn danger solid" data-tx="${x.id}">刪除</button>`}
     </div></div>`).join('');
   $$('#tplList [data-tl]').forEach(b => b.addEventListener('click', () => confirmLoadTpl(b.dataset.tl)));
   $$('#tplList [data-tf]').forEach(b => b.addEventListener('click', () => { const x = tplById(b.dataset.tf); toast(x && x.folder ? '已開啟資料夾：' + x.folder : '此模板還沒有資料夾路徑'); }));
@@ -1094,9 +1148,8 @@ function rtToJira(){
 $('#btnCopyJira').addEventListener('click', () => { const x = rtToJira(); (navigator.clipboard ? navigator.clipboard.writeText(x) : Promise.resolve()).catch(() => {}); toast('已複製 Jira 格式：A1 起共 ' + (rt.length + 1) + ' 列、' + x.length.toLocaleString() + ' 字元'); });
 $('#btnSaveTpl').addEventListener('click', saveTplDialog);
 $('#btnGoTpl').addEventListener('click', () => go('templates'));
-$('#btnPasteDemo').addEventListener('click', () => { rt = demoFilled(true); renderRt(); dirtyMark(); setTplState(false); toast('已貼上 ' + rt.length + ' 列（取代原內容）'); });
 $('#btnAddRow').addEventListener('click', () => { rt.push({a:'',b:'',c:'',d:'',e:''}); renderRt(); dirtyMark(); setTplState(false); });
-$('#btnClearRt').addEventListener('click', () => modal('清空 ReleaseTRM？', '<p>目前 ' + rt.length + ' 列內容會被清空。可用「開啟舊檔」或復原找回，確定嗎？</p>', [{label:'取消'},{label:'清空',cls:'danger',fn:() => { rt = []; renderRt(); dirtyMark(); setTplState(false); }}]));
+$('#btnClearRt').addEventListener('click', () => modal('清空 ReleaseTRM？', '<p>目前 ' + rt.length + ' 列內容會被清空。可用「開啟舊檔」或復原找回，確定嗎？</p>', [{label:'取消'},{label:'清空',cls:'danger solid',fn:() => { rt = []; renderRt(); dirtyMark(); setTplState(false); }}]));
 setTplState(false);
 
 /* ============ S03 SIT_UAT ============ */
@@ -1167,13 +1220,13 @@ function scriptEnvDialog(i){
         <span class="legend" title="${esc(o.machines.join('、'))}"><b style="color:var(--fg1)">${o.machines.length} 台機器列</b>：${o.machines.slice(0,4).map(esc).join('、')}${o.machines.length>4?'…':''}</span></label>
       <div data-tx style="margin:6px 0 0 30px;${on?'':'display:none'}">
         <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center"><input type="text" class="mono" data-st="${esc(o.farm)}" value="${esc(on ? cur[o.farm] : full)}" aria-label="${esc(o.farm)} 要上的腳本" style="width:100%;height:28px;border:1px solid var(--stroke);border-radius:3px;padding:0 6px;background:#fff">
-          <button class="btn sm" data-reset="${esc(o.farm)}" title="還原為 ReleaseTRM 的完整腳本">還原完整</button></div>
+          <button class="btn sm primary" data-reset="${esc(o.farm)}" title="還原為 ReleaseTRM 的完整腳本">還原完整</button></div>
         <div class="legend" data-hint style="margin-top:3px"></div></div></div>`; }).join('');
   modal('腳本要上的環境：' + row.alias,
    `<div data-screen="S12-script-envs" data-requirement="D17,D20,D22">
     <dl class="kv"><dt>腳本（ReleaseTRM）</dt><dd class="mono">${esc(full)}</dd><dt>SIT job</dt><dd>${esc(row.sit)}</dd></dl>
     ${cand.length ? `<div class="callout info"><span>ⓘ</span><span>只列出「環境表裡有機器列指向這一列」的環境。勾選後可<b>直接編輯該環境要上的腳本文字</b>（例如只上其中一部分，多個檔名以逗號分隔）；預設帶入完整腳本，未勾選的環境不輸出。推送到 UAT 仍使用 ReleaseTRM 的完整腳本。</span></div>
-    <div class="toolbar"><button class="btn sm" id="seAll">全選</button><button class="btn sm" id="seNone">全不選</button><button class="btn sm" id="seFull">全部還原為完整腳本</button><span class="spacer"></span><span id="seCount" class="badge b-mute"></span></div>
+    <div class="toolbar"><button class="btn sm cta" id="seAll">全選</button><button class="btn sm danger solid" id="seNone">全不選</button><button class="btn sm violet" id="seFull">全部還原為完整腳本</button><span class="spacer"></span><span id="seCount" class="badge b-mute"></span></div>
     <div id="seErr" class="callout err" style="display:none"></div>
     <div class="list" style="max-height:340px">${items}</div>`
     : `<div class="callout warn"><span>⚠</span><span><b>沒有任何環境表的機器列指向這一列。</b>這份腳本目前不會輸出到任何環境。請先到「環境表」新增機器列並指向「${esc(row.alias)}」。</span></div>`}</div>`,
@@ -1217,7 +1270,7 @@ function pushDialog(i){
   if (blocks.length) {
     modal('無法推送', `<div data-requirement="D41"><div class="callout err"><span>✖</span><span>此列有阻擋缺漏，請先排除：</span></div>
       <ul style="padding-left:18px">${blocks.map(x => `<li>${esc(x.t)}</li>`).join('')}</ul></div>`,
-      [{label:'查看全部缺漏', fn: showGapsDialog},{label:'關閉'}]);
+      [{label:'查看全部缺漏', cls:'primary', fn: showGapsDialog},{label:'關閉'}]);
     return;
   }
   const row = su[i], d = derive(i), lb = last[row.uat] || {n:0,r:'SUCCESS'}, again = !!row.p || !!uatNoOf(row), bad = lb.r !== 'SUCCESS';
@@ -1297,7 +1350,7 @@ function refreshPushAllBtn(){
   const b = $('#btnPushAll'), n = pushCandidates().length, g = collectGaps();
   const gc = $('#gapCount'), gb = $('#btnGaps');
   if (gc) gc.textContent = String(g.total);
-  if (gb) { gb.className = 'btn' + (g.block.length ? ' danger' : (g.total ? '' : '')); gb.title = g.block.length ? `阻擋 ${g.block.length}、提醒 ${g.warn.length}` : (g.total ? `提醒 ${g.warn.length}` : '無缺漏'); }
+  if (gb) { gb.className = 'btn ' + (g.block.length ? 'danger solid' : (g.total ? 'warn solid' : '')); gb.title = g.block.length ? `阻擋 ${g.block.length}、提醒 ${g.warn.length}` : (g.total ? `提醒 ${g.warn.length}` : '無缺漏'); }
   if (!b || b.dataset.busy === '1') return;
   b.disabled = n === 0 || g.block.length > 0;
   b.title = g.block.length ? `有 ${g.block.length} 項阻擋缺漏，無法全部推送` : (n ? `將逐條推送 ${n} 列` : '目前沒有待推送列');
@@ -1484,7 +1537,7 @@ $$('[data-copytpl]').forEach(b => b.addEventListener('click', () => { const t = 
 function copy(t){ (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.resolve()).catch(() => {}); toast('已複製 ' + t.length.toLocaleString() + ' 字元'); }
 $('#btnCopyAll').addEventListener('click', () => copy(genAll()));
 $('#btnCopyEach').addEventListener('click', () => { const ns = picked().filter(n => rowsOfFarm(n).length);
-  modal('依環境分別複製', '<div data-screen="S05b-copy-each">' + (ns.length ? ns.map(n => { const t = genEnv(n, mode); return `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--stroke-soft)"><span><b>${esc(n)}</b> <span class="legend">${t.length.toLocaleString()} 字元</span></span><button class="btn sm" data-ce="${esc(n)}">複製</button></div>`; }).join('') : '<p>尚無可複製的環境。</p>') + '</div>', [{label:'關閉'}],
+  modal('依環境分別複製', '<div data-screen="S05b-copy-each">' + (ns.length ? ns.map(n => { const t = genEnv(n, mode); return `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--stroke-soft)"><span><b>${esc(n)}</b> <span class="legend">${t.length.toLocaleString()} 字元</span></span><button class="btn sm primary" data-ce="${esc(n)}">複製</button></div>`; }).join('') : '<p>尚無可複製的環境。</p>') + '</div>', [{label:'關閉', cls:'danger solid'}],
   () => $$('#mBody [data-ce]').forEach(b => b.addEventListener('click', () => copy(genEnv(b.dataset.ce, mode)))));
 });
 $$('#modeTabs button').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; $$('#modeTabs button').forEach(x => x.setAttribute('aria-selected', x === b)); renderOut(); }));
@@ -1494,6 +1547,11 @@ $('#charLimit').addEventListener('change', renderOut);
 /* ============ S06 設定 ============ */
 $('#btnSaveCred').addEventListener('click', () => { $('#credState').className = 'badge b-ok'; $('#credState').textContent = '✔ 已設定'; $('#jToken').value = ''; toast('憑證已保存在這台電腦'); });
 $('#btnClearCred').addEventListener('click', () => modal('清除已存憑證？', '<p>會從這台電腦的憑證庫刪除 Jenkins 帳號與 Token，之後推送前需要重新輸入。</p>', [{label:'取消'},{label:'清除',cls:'danger',fn:() => { $('#credState').className = 'badge b-err'; $('#credState').textContent = '✖ 未設定'; $('#jUser').value=''; toast('已清除'); }}]));
+$('#btnProbeLast').addEventListener('click', () => {
+  const el = $('#probeState');
+  el.className = 'badge b-ok'; el.textContent = '✔ #（示範，未連線）';
+  toast('設計稿示範：只讀取建置號，不會推送');
+});
 
 /* ============ 存檔／開啟／匯入 ============ */
 function normFileName(n){ let s = String(n || '').trim().replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_'); if (!s) s = 'untitled'; if (!/\.gedrel$/i.test(s)) s += '.gedrel'; return s; }

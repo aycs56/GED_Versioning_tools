@@ -1,8 +1,33 @@
 import { farmOf } from './envName.js';
 import { hasScript, isHeaderRow, isSectionRow, lastBuildNumber } from './releaseTrm.js';
-import type { EnvTable, ReleaseRow, SitUatRow } from './types.js';
+import type { EnvTable, ReleaseRow, SitUatRow, WikiTpl } from './types.js';
 
-const HEADER = '||SubSystem||DEPLOYED||SIT BUILD #||UAT Rollback #||UAT BUILD #||Comment||Upload BUILD #||PROD BUILD #||Remark #||';
+export const DEFAULT_WIKI_TPL: WikiTpl = {
+  executeOn: '* Execute on {farm} Jenkins（{url}）',
+  deploy: '* Deployment {group} Start',
+  deployDb: '* Deployment {group} DB Start',
+  group: '** ||{group}||',
+  panel: '** {panel:title=Deployment {title} Start}',
+  header: '||SubSystem||DEPLOYED||SIT BUILD #||UAT Rollback #||UAT BUILD #||Comment||Upload BUILD #||PROD BUILD #||Remark #||',
+  row: '| {prod}| Y| {sit}| {rb}| {uat}| {comment}| {upload}| | {remark}|',
+  wl: '|{label} {kind}|Y|X|X|X|{names}|X| | |'
+};
+
+const TOKEN = /\{(farm|url|group|title|prod|sit|rb|uat|comment|upload|remark|label|kind|names)\}/g;
+
+export const applyWikiTpl = (tpl: string, vars: Record<string, string>): string =>
+  String(tpl || '').replace(TOKEN, (_, k: string) => vars[k] ?? '');
+
+export const mergeWikiTpl = (v?: Partial<WikiTpl> | null): WikiTpl => ({
+  executeOn: (v && v.executeOn) || DEFAULT_WIKI_TPL.executeOn,
+  deploy: (v && v.deploy) || DEFAULT_WIKI_TPL.deploy,
+  deployDb: (v && v.deployDb) || DEFAULT_WIKI_TPL.deployDb,
+  group: (v && v.group) || DEFAULT_WIKI_TPL.group,
+  panel: (v && v.panel) || DEFAULT_WIKI_TPL.panel,
+  header: (v && v.header) || DEFAULT_WIKI_TPL.header,
+  row: (v && v.row) || DEFAULT_WIKI_TPL.row,
+  wl: (v && v.wl) || DEFAULT_WIKI_TPL.wl
+});
 const gkey = (g: string) => (/Front|TAC/.test(g) ? 10 : /IMS/.test(g) ? 20 : /CBS/.test(g) ? 30 : 1);
 
 const rtMap = (rt: ReleaseRow[]) => {
@@ -59,15 +84,13 @@ const rowsOfFarm = (farm: string, rt: ReleaseRow[], su: SitUatRow[], envs: EnvTa
   return out;
 };
 
-const rowLine = (x: FarmRow) => `| ${x.r.prod}| Y| ${x.sit}| ${x.rb}| ${x.uat}| ${x.comment}| ${x.r.upload}| | ${x.r.remark}|`;
-const wlLine = (label: string, kind: string, names: string) => `|${label} ${kind}|Y|X|X|X|${names}|X| | |`;
-
 export const generateFarmWiki = (
   farm: string,
   mode: 'V' | 'W',
-  data: { rt: ReleaseRow[]; su: SitUatRow[]; envs: EnvTable[] }
+  data: { rt: ReleaseRow[]; su: SitUatRow[]; envs: EnvTable[]; wikiTpl?: Partial<WikiTpl> }
 ): string => {
   const { rt, su, envs } = data;
+  const wiki = mergeWikiTpl(data.wikiTpl);
   const rows = rowsOfFarm(farm, rt, su, envs);
   if (!rows.length) return '';
   const urlRaw = (envs.find(e => farmOf(e.name) === farm && (e.url || '').trim()) || { url: '' }).url;
@@ -76,17 +99,22 @@ export const generateFarmWiki = (
   for (const x of rows) (groups[x.r.group] = groups[x.r.group] || []).push(x);
   const keys = Object.keys(groups).sort((a, b) => gkey(a) - gkey(b) || a.localeCompare(b));
   const e0 = envs.find(e => farmOf(e.name) === farm);
-  const L = [`* Execute on ${farm} Jenkins（${url}）`, ''];
+  const rowLine = (x: FarmRow) => applyWikiTpl(wiki.row, {
+    prod: x.r.prod, sit: x.sit, rb: x.rb, uat: x.uat, comment: x.comment, upload: x.r.upload, remark: x.r.remark
+  });
+  const wlLine = (label: string, kind: string, names: string) => applyWikiTpl(wiki.wl, { label, kind, names });
+  const L = [applyWikiTpl(wiki.executeOn, { farm, url }), ''];
   for (const g of keys) {
     const rs = groups[g];
     const db = rs.filter(x => x.db);
     const nd = rs.filter(x => !x.db);
-    if (db.length) L.push(`* Deployment ${g} DB Start`, `** ||${g}||`, HEADER, ...db.map(rowLine), '');
+    const gvars = { group: g };
+    if (db.length) L.push(applyWikiTpl(wiki.deployDb, gvars), applyWikiTpl(wiki.group, gvars), wiki.header, ...db.map(rowLine), '');
     if (!nd.length) continue;
     if (mode === 'V') {
       const w = [...new Set(nd.map(x => x.r.wl).filter(Boolean))].join(',');
       const v = [...new Set(nd.map(x => x.r.vn).filter(Boolean))].join(',');
-      L.push(`* Deployment ${g} Start`, `** ||${g}||`, HEADER);
+      L.push(applyWikiTpl(wiki.deploy, gvars), applyWikiTpl(wiki.group, gvars), wiki.header);
       if (w) L.push(wlLine(e0?.wlL || '', 'Stop', w));
       if (v) L.push(wlLine(e0?.vnL || '', 'Stop', v));
       L.push(...nd.map(rowLine));
@@ -112,9 +140,9 @@ export const generateFarmWiki = (
       for (const b of buckets.values()) {
         const names = b.names.join(',');
         const title = b.names.length === 1 ? b.names[0] : b.label;
-        L.push(`** {panel:title=Deployment ${title} Start}`, HEADER, wlLine(b.label, 'Stop', names), ...b.rows.map(rowLine), wlLine(b.label, 'Start', names), '{panel}');
+        L.push(applyWikiTpl(wiki.panel, { title }), wiki.header, wlLine(b.label, 'Stop', names), ...b.rows.map(rowLine), wlLine(b.label, 'Start', names), '{panel}');
       }
-      if (plain.length) L.push(`* Deployment ${g} Start`, `** ||${g}||`, HEADER, ...plain.map(rowLine));
+      if (plain.length) L.push(applyWikiTpl(wiki.deploy, gvars), applyWikiTpl(wiki.group, gvars), wiki.header, ...plain.map(rowLine));
       L.push('');
     }
   }
@@ -124,5 +152,5 @@ export const generateFarmWiki = (
 export const generateAllWiki = (
   farms: string[],
   mode: 'V' | 'W',
-  data: { rt: ReleaseRow[]; su: SitUatRow[]; envs: EnvTable[] }
+  data: { rt: ReleaseRow[]; su: SitUatRow[]; envs: EnvTable[]; wikiTpl?: Partial<WikiTpl> }
 ): string => farms.map(n => generateFarmWiki(n, mode, data)).filter(Boolean).join('\n\n');

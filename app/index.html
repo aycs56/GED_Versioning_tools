@@ -59,25 +59,37 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.primary:hover{background:var(--accent);border-color:var(--accent)}.btn.primary:active{background:#004AAB;border-color:#004AAB}
 .topbar a.btn{text-decoration:none}
 .topbar a.btn.primary:hover{background:#004AAB;border-color:#004AAB}
-.btn.republish{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-p)}
-.btn.republish:hover{background:rgba(0,128,255,.22);border-color:var(--accent-h);color:var(--accent-p)}
+.btn.republish{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:var(--shadow-float)}
+.btn.republish:hover{background:var(--accent-h);border-color:var(--accent-h);color:var(--on-accent)}
 .btn.republish:active{background:var(--accent-p);border-color:var(--accent-p);color:var(--on-accent)}
-.btn.danger{background:rgba(255,255,255,.7);border-color:#F3B4B4;color:var(--err)}
-.btn.danger:hover{background:var(--err-bg);border-color:var(--err)}
+.btn.danger{background:var(--err);border-color:var(--err);color:#fff;box-shadow:0 8px 20px rgba(185,28,28,.28)}
+.btn.danger:hover{background:#9F1239;border-color:#9F1239;color:#fff}
 .btn.danger.solid,.btn.danger.big{background:var(--err);border-color:var(--err);color:#fff;box-shadow:0 8px 20px rgba(185,28,28,.28)}
+.btn.danger.solid:hover,.btn.danger.big:hover{background:#9F1239;border-color:#9F1239;color:#fff}
+.btn.cta{background:var(--cta);border-color:var(--cta);color:#fff;box-shadow:0 8px 20px rgba(21,128,61,.28)}
+.btn.cta:hover{background:var(--cta-h);border-color:var(--cta-h);color:#fff}
+.btn.cta:active{background:#14532D;border-color:#14532D}
+.btn.violet{background:var(--violet);border-color:var(--violet);color:#fff;box-shadow:0 8px 20px rgba(122,0,224,.28)}
+.btn.violet:hover{background:#6500C2;border-color:#6500C2;color:#fff}
+.btn.violet:active{background:#4C00A8;border-color:#4C00A8}
+.btn.folder.solid{background:#5C5346;border-color:#5C5346;color:#fff;box-shadow:0 8px 20px rgba(92,83,70,.28)}
+.btn.folder.solid:hover{background:#3D372E;border-color:#3D372E;color:#fff}
+.btn.warn.solid{background:#E8B40A;border-color:#D4A017;color:#3F2E00;box-shadow:0 8px 20px rgba(212,160,23,.32)}
+.btn.warn.solid:hover{background:#D4A017;border-color:#B8860B;color:#2A1F00}
+.btn.warn.solid:active{background:#B8860B;border-color:#B8860B;color:#1C1400}
 .btn.big{height:44px;min-height:44px;padding:0 var(--sp-5);border-radius:var(--r)}
 .btn.sm{height:32px;min-height:32px;padding:0 10px;font-size:12px;border-radius:10px;font-weight:600}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .env-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 var(--sp-3)}
 .env-actions .btn{width:100%;min-width:0;padding:0 8px}
-.btn.copy{background:var(--cta-soft);border-color:#86EFAC;color:var(--cta)}
-.btn.copy:hover{background:#BBF7D0;border-color:var(--cta);color:var(--cta-h)}
-.btn.copy:active{background:var(--cta);border-color:var(--cta);color:#fff}
-.btn.rename{background:#FFF4CE;border-color:#E0C36A;color:#7A4A00}
-.btn.rename:hover{background:#FFEEC0;border-color:#C77700;color:#5C3700}
-.btn.rename:active{background:#C77700;border-color:#C77700;color:#fff}
-.btn.folder{background:#F3F0EA;border-color:#C9C0B0;color:#5C5346}
-.btn.folder:hover{background:#EBE6DC;border-color:#9A8F7C;color:#3D372E}
+.btn.copy{background:var(--cta);border-color:var(--cta);color:#fff;box-shadow:0 8px 20px rgba(21,128,61,.28)}
+.btn.copy:hover{background:var(--cta-h);border-color:var(--cta-h);color:#fff}
+.btn.copy:active{background:#14532D;border-color:#14532D;color:#fff}
+.btn.rename{background:#C77700;border-color:#C77700;color:#fff;box-shadow:0 8px 20px rgba(199,119,0,.28)}
+.btn.rename:hover{background:#9A5A00;border-color:#9A5A00;color:#fff}
+.btn.rename:active{background:#7A4A00;border-color:#7A4A00;color:#fff}
+.btn.folder{background:#5C5346;border-color:#5C5346;color:#fff;box-shadow:0 8px 20px rgba(92,83,70,.28)}
+.btn.folder:hover{background:#3D372E;border-color:#3D372E;color:#fff}
 /* 模板庫列動作區：固定寬、等大、語意配色 */
 .tpl-item{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--stroke-soft)}
 .tpl-item:last-child{border-bottom:0}
@@ -171,6 +183,9 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);cursor:po
 .field input,.field select,.field textarea{height:36px;padding:0 12px;border:1px solid rgba(15,23,42,.16);border-radius:var(--r-xs);background:rgba(255,255,255,.88)}
 .field textarea{height:auto;padding:8px;font-family:var(--mono);font-size:12.5px;resize:vertical}
 .field input:focus,.field textarea:focus{border-color:var(--accent)}
+.wiki-edit{display:grid;gap:10px;margin-top:8px}
+.wiki-edit .row-ed span.ed{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start}
+.wiki-edit textarea{min-height:44px;font-family:var(--mono);font-size:12.5px}
 .gridwrap,.card,.split>div{min-width:0}
 .row{display:flex;gap:var(--sp-3);flex-wrap:wrap;align-items:flex-end}
 .tabs{display:flex;gap:2px;border-bottom:1px solid rgba(15,23,42,.1);margin:var(--sp-2) 0}
@@ -254,7 +269,13 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
   .aurora{background:#EEF4FF}
   .topbar,.nav,.card,.list,.modal,.jira-src,.status,.btn,.callout,.node,.gridwrap,.kpi{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
   .kpi::after{display:none}
-  .btn.primary{background:var(--accent-p);color:#fff}
+  .btn.primary,.btn.republish{background:var(--accent-p);color:#fff}
+  .btn.cta,.btn.copy{background:var(--cta);color:#fff}
+  .btn.violet{background:var(--violet);color:#fff}
+  .btn.danger,.btn.danger.solid,.btn.danger.big{background:var(--err);color:#fff}
+  .btn.folder,.btn.folder.solid{background:#5C5346;color:#fff}
+  .btn.rename{background:#C77700;color:#fff}
+  .btn.warn.solid{background:#E8B40A;color:#3F2E00}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
@@ -283,9 +304,9 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
     </span>
     <span class="filechip" title="點此可修改存檔檔名"><span id="dot" class="dot dirty"></span><input id="fileName" value="TRM-42634.gedrel" spellcheck="false" aria-label="存檔檔名"></span><span id="fileState" class="badge b-warn">● 未儲存的變更</span>
     <span class="spacer"></span>
-    <button class="btn" data-act="open"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg>開啟舊檔</button>
+    <button class="btn folder solid" data-act="open"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg>開啟舊檔</button>
     <button class="btn primary" data-act="save"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg>儲存</button>
-    <button class="btn" data-act="import"><svg class="ico" aria-hidden="true"><use href="#i-import"/></svg>匯入 Google Sheet</button>
+    <button class="btn cta" data-act="import"><svg class="ico" aria-hidden="true"><use href="#i-import"/></svg>匯入 Google Sheet</button>
     <a id="header-service-reference" class="btn primary"
        href="https://igxy0zaeo1r.sg.larksuite.com/wiki/DTv4w1WeWiAVfxkZ7IXlXIV4gOh?from=from_copylink"
        target="_blank" rel="noopener noreferrer" aria-description="在新分頁開啟">上版服務與功能對照</a>
@@ -322,11 +343,10 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <div class="kpi err"><div class="k">紅標空缺</div><div class="v" id="kpiRtRed">0</div><div class="hint">DB／SIT Latest</div></div>
       </div>
       <div class="toolbar">
-        <button class="btn primary" id="btnPasteDemo" data-requirement="US-01"><svg class="ico" aria-hidden="true"><use href="#i-paste"/></svg>貼上範例資料（設計稿示範）</button>
-        <button class="btn" id="btnCopyJira" data-requirement="D25" title="從「來源 Jira」起，複製成 Jira Wiki Markup 表格"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>複製為 Jira 格式</button>
-        <button class="btn" id="btnAddRow"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增一列</button>
-        <button class="btn" id="btnClearRt">清空內容</button>
-        <button class="btn" id="btnGoTpl" title="整包模板在左側「模板」（與設定同區）"><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg>模板…</button>
+        <button class="btn primary" id="btnCopyJira" data-requirement="D25" title="從「來源 Jira」起，複製成 Jira Wiki Markup 表格"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>複製為 Jira 格式</button>
+        <button class="btn cta" id="btnAddRow"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增一列</button>
+        <button class="btn danger solid" id="btnClearRt">清空內容</button>
+        <button class="btn violet" id="btnGoTpl" title="整包模板在左側「模板」（與設定同區）"><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg>模板…</button>
         <span id="tplState" class="badge b-info"></span>
         <span class="spacer"></span>
         <span id="rtStat" class="badge b-mute">0 列</span>
@@ -356,8 +376,8 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
       <div id="suCallouts"></div>
       <div class="toolbar">
         <label><input type="checkbox" id="onlyThis"> 只看本次上版</label>
-        <button class="btn" id="btnAddSu"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增一列</button>
-        <button class="btn" id="btnGaps" data-requirement="D41" title="檢視阻擋與提醒缺漏">缺漏 <span id="gapCount">0</span> 項</button>
+        <button class="btn cta" id="btnAddSu"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增一列</button>
+        <button class="btn warn solid" id="btnGaps" data-requirement="D41" title="檢視阻擋與提醒缺漏">缺漏 <span id="gapCount">0</span> 項</button>
         <button class="btn primary" id="btnPushAll" data-requirement="D40,D41" title="缺漏通過後逐條推送；失敗略過，UAT No. 維持空白">全部推送到 UAT…</button>
         <span id="pushAllProg" class="badge b-mute" hidden></span>
         <span class="spacer"></span>
@@ -385,14 +405,14 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
             <button class="btn primary" id="btnAddEnv"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增</button>
             <button class="btn copy" id="btnCopyEnv">複製</button>
             <button class="btn rename" id="btnRenameEnv">重新命名</button>
-            <button class="btn danger" id="btnDelEnv">刪除</button>
+            <button class="btn danger solid" id="btnDelEnv">刪除</button>
           </div>
           <div class="list" id="envList" role="listbox" aria-label="環境表清單"></div>
         </div>
         <div>
           <div class="card" id="envSettings" data-component="env-settings"></div>
           <div class="toolbar">
-            <button class="btn" id="btnAddEnvRow"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增機器列</button>
+            <button class="btn cta" id="btnAddEnvRow"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增機器列</button>
             <span class="spacer"></span><span id="envStat" class="badge b-mute"></span>
           </div>
           <div class="gridwrap" style="max-height:calc(100vh - 470px)" data-component="grid-env">
@@ -429,7 +449,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
               </div>
               <div class="row" style="gap:8px">
                 <span id="charStat" class="badge b-mute"></span>
-                <button class="btn" id="btnCopyEach">依環境分別複製…</button>
+                <button class="btn warn solid big" id="btnCopyEach">依環境分別複製…</button>
                 <button class="btn primary big" id="btnCopyAll" data-requirement="US-08">複製全部</button>
               </div>
             </div>
@@ -451,8 +471,19 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
           </div>
           <h2 style="margin-top:16px">即時預覽</h2>
           <pre class="out" id="tplPre" style="max-height:200px"></pre>
-          <div class="toolbar"><button class="btn" data-copytpl="tplApprove">複製「請審批」</button><button class="btn" data-copytpl="tplDev">複製「請開發檢查」</button></div>
-          <div class="callout info"><span>ⓘ</span><span>面板格式、表頭與 Weblogic 停啟列的模板在正式版可編輯；此設計稿只示範審批訊息模板。</span></div>
+          <div class="toolbar"><button class="btn primary" data-copytpl="tplApprove">複製「請審批」</button><button class="btn violet" data-copytpl="tplDev">複製「請開發檢查」</button></div>
+          <h2 style="margin-top:16px">面板與列格式</h2>
+          <p class="legend">可用占位符：<span class="mono">{farm} {url} {group} {title} {prod} {sit} {rb} {uat} {comment} {upload} {remark} {label} {kind} {names}</span>。獨立 Weblogic 的 <span class="mono">{panel:…}</span> 會原樣輸出。每項可還原預設。</p>
+          <div class="wiki-edit" id="wikiEdit">
+            <label class="field row-ed"><span>Execute on 行</span><span class="ed"><textarea id="wikiExecute" rows="2"></textarea><button type="button" class="btn sm" data-wikidef="executeOn">還原預設</button></span></label>
+            <label class="field row-ed"><span>部署標題</span><span class="ed"><textarea id="wikiDeploy" rows="2"></textarea><button type="button" class="btn sm" data-wikidef="deploy">還原預設</button></span></label>
+            <label class="field row-ed"><span>DB 部署標題</span><span class="ed"><textarea id="wikiDeployDb" rows="2"></textarea><button type="button" class="btn sm" data-wikidef="deployDb">還原預設</button></span></label>
+            <label class="field row-ed"><span>群組標題</span><span class="ed"><textarea id="wikiGroup" rows="2"></textarea><button type="button" class="btn sm" data-wikidef="group">還原預設</button></span></label>
+            <label class="field row-ed"><span>獨立 panel 標題</span><span class="ed"><textarea id="wikiPanel" rows="2"></textarea><button type="button" class="btn sm" data-wikidef="panel">還原預設</button></span></label>
+            <label class="field row-ed"><span>表頭列</span><span class="ed"><textarea id="wikiHeader" rows="2"></textarea><button type="button" class="btn sm" data-wikidef="header">還原預設</button></span></label>
+            <label class="field row-ed"><span>資料列</span><span class="ed"><textarea id="wikiRow" rows="2"></textarea><button type="button" class="btn sm" data-wikidef="row">還原預設</button></span></label>
+            <label class="field row-ed"><span>Weblogic 停／啟列</span><span class="ed"><textarea id="wikiWl" rows="2"></textarea><button type="button" class="btn sm" data-wikidef="wl">還原預設</button></span></label>
+          </div>
         </div>
       </div>
     </section>
@@ -471,9 +502,9 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
       <div class="callout info" data-requirement="D39"><span>ℹ</span><span><b>整包規則：</b>載入一次取代三頁；儲存擷取三頁結構並清除版號／UAT No.／推送紀錄。<span class="mono">.gedrel</span> 與本機模板庫分開。</span></div>
       <p class="tpl-legend" aria-hidden="true">
         <span><i style="background:var(--accent)"></i>藍＝載入模板（主要）</span>
-        <span><i style="background:#C9C0B0"></i>灰褐＝開啟資料夾</span>
-        <span><i style="background:#E0C36A"></i>琥珀＝設為預設模板</span>
-        <span><i style="background:#F0B6BC"></i>紅框＝刪除</span>
+        <span><i style="background:#5C5346"></i>灰褐＝開啟資料夾</span>
+        <span><i style="background:#C77700"></i>琥珀＝設為預設模板</span>
+        <span><i style="background:var(--err)"></i>紅＝刪除</span>
       </p>
       <div id="tplList" class="list" style="max-height:calc(100vh - 360px);margin-top:12px" data-component="template-library"></div>
     </section>
@@ -489,8 +520,19 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
           <label class="field"><span>API Token</span><input id="jToken" type="password" placeholder="尚未輸入" autocomplete="new-password"></label>
           <span id="credState" class="badge b-err">✖ 未設定</span>
         </div>
+        <p class="legend" style="margin:8px 0 0">Azure AD 登入的 Jenkins，帳號請填 Object ID，不要填電子郵件。</p>
         <label style="display:block;margin:10px 0"><input type="checkbox" id="jSave" checked> 保存在這台電腦（使用者 AppData，不寫進上版檔案、日誌或專案資料夾）</label>
-        <div class="row"><button class="btn" id="btnSaveCred">儲存憑證</button><button class="btn danger" id="btnClearCred">清除已存憑證</button></div>
+        <div class="row"><button class="btn primary" id="btnSaveCred">儲存憑證</button><button class="btn danger solid" id="btnClearCred">清除已存憑證</button></div>
+        <h2 style="margin-top:16px">讀取最新建置號</h2>
+        <p class="legend" style="margin:0 0 8px">只向 Jenkins <span class="mono">GET lastBuild/api/json</span>，<b>不會</b>觸發推送或寫入新版本。</p>
+        <div class="row">
+          <label class="field" style="flex:1"><span>UAT Jenkins 基底網址</span><input id="jBase" placeholder="SIT_UAT K 欄＝基底網址＋URL 編碼的 UAT job" autocomplete="off"></label>
+          <label class="field" style="flex:1"><span>測試用 UAT job 名稱</span><input id="jProbeJob" placeholder="UAT - 01 TCG LGS Patch DB" autocomplete="off"></label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn primary" id="btnProbeLast">讀取最新建置號</button>
+          <span id="probeState" class="badge b-mute">尚未測試</span>
+        </div>
       </div>
       <div class="card" style="max-width:760px;margin-top:var(--sp-3)" data-component="settings-general">
         <h2>推送 UAT</h2>
@@ -552,13 +594,20 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
 <script>
 'use strict';
 let csrf = '', currentPath = '';
-const api = async (path, body) => {
+const api = async (path, body, retried) => {
   const r = await fetch(path, {
     method: body === undefined ? 'GET' : 'POST',
     headers: { 'Content-Type': 'application/json', 'x-csrf': csrf },
     body: body === undefined ? undefined : JSON.stringify(body)
   });
   const j = await r.json().catch(() => ({}));
+  if (r.status === 403 && j.error === 'CSRF' && !retried && path !== '/api/session') {
+    const s = await fetch('/api/session').then(x => x.json()).catch(() => ({}));
+    if (s.csrf) {
+      csrf = s.csrf;
+      return api(path, body, true);
+    }
+  }
   if (!r.ok && j.ok !== false) throw Object.assign(new Error(j.error || ('HTTP ' + r.status)), {status:r.status, code:j.code, fileName:j.fileName});
   return j;
 };
@@ -570,6 +619,7 @@ const snapshot = () => ({
   colWidths: { rtGrid: Object.assign({}, colW.rtGrid), suGrid: Object.assign({}, colW.suGrid), envGrid: Object.assign({}, colW.envGrid) },
   tplApprove: $('#tplApprove').value,
   tplDev: $('#tplDev').value,
+  wikiTpl: readWikiTpl(),
   charLimit: +($('#charLimit') && $('#charLimit').value) || 32767,
   bakKeep: +($('#bakKeep') && $('#bakKeep').value) || 3
 });
@@ -591,6 +641,7 @@ const applyDoc = doc => {
   if (doc.fileName) setFileName(doc.fileName);
   if (doc.tplApprove != null) $('#tplApprove').value = doc.tplApprove;
   if (doc.tplDev != null) $('#tplDev').value = doc.tplDev;
+  if (doc.wikiTpl) fillWikiTpl(doc.wikiTpl);
   if (doc.charLimit && $('#charLimit')) $('#charLimit').value = doc.charLimit;
   if (doc.bakKeep && $('#bakKeep')) $('#bakKeep').value = doc.bakKeep;
   su.forEach(r => { if (r.uat && !last[r.uat]) last[r.uat] = { n: 0, r: 'SUCCESS' }; });
@@ -602,23 +653,9 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const TPL = [["B/F_DCS","","","",""],["DEV job","DEV BUILD #","Script List","SIT job","SIT BUILD #"],["DEV-025 Draw Center V2 Patch DB","","","SIT - 20 DCSV2-Draw Center Patch DB",""],["DEV-026 Draw Admin Patch DB","","","SIT - 20 DCSV2-Draw Admin Patch DB",""],["DEV-200 DCS Deployment","","N/A","TCG SIT - 10 DCS Deployment",""],["DEV-204 DSS Deployment","","N/A","TCG SIT - 20 DCSV2-DSS Deployment",""],["DEV-204 DOS Deployment","","N/A","TCG SIT - 20 DCSV2-DOS Deployment",""],["DEV-207 NMS Deployment","","N/A","TCG SIT - 20 DCSV2-NMS Deployment",""],["DEV-220 DVS Deployment","","N/A","TCG SIT - 20 DCSV2-DVS Deployment",""],["DEV-202 WNS Deployment","","N/A","TCG SIT - 20 WNS Deployment",""],["DEV-203 WNP Deployment","","N/A","TCG SIT - 20 WNP Deployment",""],["DEV-2000 DCS WEB v2 Deployment","","N/A","TCG SIT - 30 DCS WEB Deployment",""],["B_CN/SEA","","","",""],["DEV job","DEV BUILD #","Script List","SIT job","SIT BUILD #"],["DEV-023 LGS Patch DB","","","TCG SIT - 01 LGS Patch DB",""],["DEV-213 LGW Deployment","","N/A","TCG SIT - 10 LGW Deployment",""],["DEV-210 LGS Deployment","","N/A","TCG SIT - 10 LGS Deployment",""],["DEV-213 LMGS Deployment","","N/A","TCG SIT - 36 LMGS Deployment",""],["DEV-212 LDS Deployment","","N/A","TCG SIT - 10 LDS Deployment",""],["DEV-217 LTS Deployment","","N/A","TCG SIT - 20 LTS Deployment",""],["DEV-217 LTGS Deployment","","N/A","TCG SIT - 20 LTGS Deployment",""],["DEV-216 LQS Deployment","","N/A","TCG SIT - 10 LQS Deployment",""],["DEV-214 Lotto Console Deployment","","N/A","TCG SIT - 10 Lotto Console Deployment",""],["DEV-222 Lott-Statistic Deployment","","N/A","TCG SIT - 35 Lott-Statistic Deployment",""],["DEV-224 LOTT-BO-CN Deployment","","N/A","TCG SIT - 10 LOTT-BO-CN Deployment",""],["DEV-213 MMC Deployment","","N/A","TCG SIT - 10 MMC Deployment",""],["DEV-227 LOTT-BOT-CN Deployment","","N/A","TCG SIT - 10 LOTT-BOT-CN Deployment",""],["DEV-228 LOTT-WS Game Server 21 Deployment","","N/A","TCG SIT - 37 LOTT-WS Game Server JAVA21 Deployment",""],["DEV-205 LOTT-SCS Deployment","","N/A","TCG SIT - 20 LOTT-SCS Deployment",""],["DEV-229 LOTT-BETTING-BOT-21 Deployment","","N/A","TCG SIT - 38 LOTT-BETTING-BOT JAVA21 Deployment",""],["DEV-211 LOTT-LGS-21 Deployment","","N/A","TCG SIT - 10 LGS JAVA21 Deployment",""],["Lotto Frontend","","","",""],["B_VN","","","",""],["DEV job","DEV BUILD #","Script List","SIT job","SIT BUILD #"],["DEV-023 LGS VN Patch DB","","","TCG SIT VN - 01 LGS VN Patch DB",""],["DEV-211 LGW-VN Deployment","","N/A","TCG SIT VN - 10 LGW Deployment",""],["DEV-210 LGS-VN Deployment","","N/A","TCG SIT VN - 10 LGS Deployment",""],["DEV-213 LPGS-VN Deployment","","N/A","TCG SIT VN - 10 LPGS Deployment",""],["DEV-212 LDS-VN Deployment","","N/A","TCG SIT VN - 10 LDS Deployment",""],["DEV-217 LTS-VN Deployment","","N/A","TCG SIT VN - 10 LTS Deployment",""],["DEV-216 LQS-VN Deployment","","N/A","TCG SIT VN - 10 LQS Deployment",""],["DEV-214 Lotto Console-VN Deployment","","N/A","TCG SIT VN - 10 Lotto Console-VN Deployment",""],["DEV-223 LOTT-BO-VN Deployment","","N/A","TCG SIT VN - 10 LOTT-BO-VN Deployment",""],["DEV-222 Lotto Console Gateway Deployment","","N/A","TCG SIT VN - 10 Lotto Console Gateway Deployment BO",""],["DEV-227 LOTT-BOT Deployment","","N/A","TCG SIT VN - 10 LOTT-BOT Deployment",""],["F_CN/SEA/VN/PH","","","",""],["DEV job","DEV BUILD #","Script List","SIT job","SIT BUILD #"],["DEV-TCG DEV - 51 WEB Deployment Lotto Console v2","","N/A","TCG SIT - 51 WEB Deployment Lotto Console v2",""],["DEV-TCG DEV - 51 Deployment Lotto B2B UI","","N/A","TCG SIT - 51 Deployment Lotto B2B UI",""],["DEV-TCG DEV - 51 Deployment Lotto B2B H5","","N/A","TCG SIT - 51 Deployment Lotto B2B H5",""],["DEV-TCG DEV - 51 Deployment Lotto B2B H5 V2","","N/A","TCG SIT - 51 Deployment Lotto B2B H5 v2",""],["DEV-305 Lotto B2B Sea UI Deployment","","N/A","TCG SIT SEA - 51 Lotto B2B SEA UI V2 Deployment",""],["DEV-305 Lotto B2B Sea H5 Deployment","","N/A","TCG SIT SEA - 51 Lotto B2B SEA H5 V2 Deployment",""],["DEV-305 Lotto B2B Sea TL UI Deployment","","N/A","TCG SIT SEA - 52 Lotto B2B SEA TL UI Deployment",""],["DEV-305 Lotto B2B Sea TL H5 Deployment","","N/A","TCG SIT SEA - 52 Lotto B2B SEA TL H5 Deployment",""],["DEV-302 Lotto B2B Thai H5 Deployment","","N/A","TCG SIT - 51 Deployment Lotto B2B THAI H5",""],["DEV-304 Lotto B2B VN UI Deployment","","N/A","TCG SIT VN - 51 Lotto B2B VN UI Deployment",""],["DEV-303 Lotto B2B VN H5 Deployment","","N/A","TCG SIT VN - 51 Lotto B2B VN H5 Deployment",""],["DEV-306 Lotto B2B PL Deployment","","N/A","TCG SIT PL - 53 Lotto PL Deployment",""],["DEV-306 Lotto B2B PL H5 Deployment","","N/A","TCG SIT PL - 53 Lotto PL H5 Deployment",""],["B/F_ICS/CBS/Mini","","","",""],["DEV job","DEV BUILD #","Script List","SIT job","SIT BUILD #"],["DEV-CBS frontend Build","","N/A","SIT - CBS Frontend Deployment",""],["DEV-CBS backend Build","","N/A","SIT - CBS Server Deployment",""],["DEV - CBS Patch MySQL DB","","","SIT - CBS Patch MySQL DB",""],["DEV-ICS frontend Build","","N/A","SIT ICS Live Frontend Deployment",""],["DEV-ICS backend Build","","N/A","SIT ICS Server Deployment",""],["DEV-Mini-Game Frontend Build","","N/A","SIT Mini-Game Frontend Deployment",""],["DEV-Mini-Game Frontend SEA Build","","N/A","SIT Mini-Game Frontend SEA Deployment",""],["Jenkins02 IM","","","",""],["DEV job","DEV BUILD #","Script List","SIT job","SIT BUILD #"],["20 IM Service Build","","N/A","TCG SIT - 30 Deployment IM",""],["Else","","N/A","",""],["DEV job","DEV BUILD #","Script List","SIT job","SIT BUILD #"],["DEV-024 GRD Admin Patch DB","","","TCG SIT - 01 GRD Admin Patch DB",""],["DEV-TCG DEV - 90 Lotto B2B Maintain","","N/A","TCG SIT - 51 Deployment Lotto B2B Maintain",""],["DEV-220 TCG-AKS Deployment","","N/A","TCG SIT - 10 AKS Deployment",""]];
 /* 預設模板：來自使用者指定的 Google Sheet「ReleaseTRM」分頁（分區標題＋重複表頭＋已填好的 DEV／SIT job 與 Script） */
 const TPL_ROWS = () => TPL.map(a => ({a:a[0],b:a[1],c:a[2],d:a[3],e:a[4]}));
-const FILL = { // 設計稿示範：模擬某次上版已填入的版號（真實資料貼上後的樣子）
-  'TCG SIT - 10 LGS Deployment':{b:'101 102',e:'74 76'},
-  'TCG SIT - 10 LOTT-BO-CN Deployment':{b:'149 154',e:'53 56'},
-  'TCG SIT - 36 LMGS Deployment':{b:'101 102',e:'35 36'},
-  'SIT Mini-Game Frontend SEA Deployment':{b:'150',e:'136 138'},
-  'TCG SIT - 01 LGS Patch DB':{b:'302',c:'TCG_LOTT_LGS-v2.60.0.lst,TCG_LOTT_LGS-v2.60.1.lst',e:'190 192'},
-  'SIT - CBS Patch MySQL DB':{b:'9',c:'20261109.lst',e:'19'},
-  'TCG SIT - 30 Deployment IM':{b:'7',e:'7'},
-  'SIT - 20 DCSV2-Draw Center Patch DB':{b:'3',e:'3'},
-  'SIT - 20 DCSV2-Draw Admin Patch DB':{c:'draw-admin.lst'},
-  'TCG SIT - 10 LGW Deployment':{b:'88'},
-};
-const demoFilled = withNew => { const rows = TPL_ROWS().map(r => Object.assign(r, FILL[r.d] || {}));
-  if (withNew) rows.push({a:'DEV-999 NEW Deployment',b:'5',c:'N/A',d:'TCG SIT - 99 NEW Deployment',e:'5'}); return rows; };
-let rt = demoFilled(false);
+let rt = TPL_ROWS();
 /* ===== 預設內容（D19）：來自指定 Google Sheet 的 SIT_UAT（gid=0）與 36 個環境表頁籤 =====
-   SU_TPL 欄位：[別稱, SIT job, UAT job, weblogic(0/1)]；Jenkins 網址由「基底網址＋UAT job」自動組成
+   SU_TPL 欄位：[別稱, SIT job, UAT job, weblogic(0/1)]；K 欄＝官方表公式 P2&ENCODEURL(F)（本機種子覆寫基底網址）
    ENV_TPL 欄位：[環境名, Jenkins網址, Weblogic標籤, VN標籤, 獨立Weblogic標籤, 獨立VN標籤, 機器列[]]
    機器列：[指向SIT_UAT列序號, 群組, PROD名稱, Weblogic名稱, VN Weblogic名稱, Remark, 排序, Upload Build, 手動Comment, 不支援退版(0/1)]
    設計稿中的主機網址已遮罩為 example.local；帳號密碼不匯入。 */
@@ -759,7 +796,28 @@ const suFromTpl = () => SU_TPL.map(a => ({alias:a[0],sit:a[1],uat:a[2],wl:!!a[3]
 const envsFromTpl = () => ENV_TPL.map(x => ({name:x[0],url:x[1],wlL:x[2],vnL:x[3],wlS:x[4],vnS:x[5],
   rows:x[6].map(r => ({bind:r[0],group:r[1],prod:r[2],wl:r[3],vn:r[4],remark:r[5],sort:r[6],upload:r[7],manual:r[8],noRb:!!r[9]}))}));
 const R = (bind,group,prod,wl,vn,remark,sort,upload='') => ({bind,group,prod,wl,vn,remark,sort,upload,manual:'',noRb:false});
-const U = 'https://jenkins-uat.example.local/job/';
+let U = 'https://jenkins-uat.example.local/job/';
+const setJenkinsBase = b => {
+  const s = String(b || '').trim();
+  if (!s || /example\.local/i.test(s)) return;
+  const t = s.replace(/\/+$/, '');
+  U = t + (/\/job$/i.test(t) || /\/job\//i.test(t) ? '/' : '/job/');
+};
+const applyOfficialHosts = h => {
+  if (!h) return;
+  const rewrite = s => {
+    let o = String(s || '');
+    (h.rewrite || []).forEach(x => { if (x && x.from) o = o.split(x.from).join(x.to); });
+    return o;
+  };
+  setJenkinsBase(h.jenkinsBase);
+  envs.forEach(e => {
+    e.url = rewrite(e.url);
+    const f = farmOf(e.name);
+    if (h.envAp && (h.envAp[e.name] || h.envAp[f])) e.url = h.envAp[e.name] || h.envAp[f];
+    e.rows.forEach(r => { if (r.remark) r.remark = rewrite(r.remark); });
+  });
+};
 let su = suFromTpl();
 let envs = envsFromTpl();
 const suIdx = sit => su.findIndex(x => x.sit === sit);
@@ -775,6 +833,7 @@ const OUT_ENVS = ['Farm1','B2B','Farm2','Farm3','Farm4','Farm5','Farm6','Farm7',
 let outSel = {Farm1:{on:true,sort:20},B2B:{on:true,sort:30},FarmH1:{on:true,sort:10}};
 OUT_ENVS.forEach((n,i)=>{ if(!outSel[n]) outSel[n]={on:false,sort:40+i}; });
 let envIdx = 0, mode = 'V', dirty = true;
+let officialHosts = null;
 
 /* ============ 衍生資料 ============ */
 const lastNum = e => {
@@ -895,12 +954,29 @@ function go(id){
 $$('[data-nav]').forEach(b => b.addEventListener('click', () => go(b.dataset.nav)));
 
 /* ============ 對話框 ============ */
+function modalActionCls(a){
+  const given = String(a.cls || '').trim();
+  if (given) return given;
+  const t = String(a.label || '');
+  if (/取消|關閉|稍後/.test(t)) return 'danger solid';
+  if (/刪除|清空|清除/.test(t)) return 'danger solid';
+  return 'primary';
+}
 function modal(title, body, actions, onOpen){
   $('#mTitle').textContent = title; $('#mBody').innerHTML = body;
   const f = $('#mFoot'); f.innerHTML = '';
-  actions.forEach(a => { const b = document.createElement('button'); b.className = 'btn ' + (a.cls||''); b.textContent = a.label; b.id = a.id||''; b.addEventListener('click', () => { if (!a.keep) closeModal(); a.fn && a.fn(); }); f.appendChild(b); });
+  (actions || []).forEach(a => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn ' + modalActionCls(a);
+    b.textContent = a.label;
+    if (a.id) b.id = a.id;
+    b.addEventListener('click', () => { if (!a.keep) closeModal(); a.fn && a.fn(); });
+    f.appendChild(b);
+  });
   $('#scrim').classList.add('on'); onOpen && onOpen();
-  const first = $('#mFoot .primary, #mFoot .danger') || $('#mFoot .btn'); first && first.focus();
+  const first = $('#mFoot .primary') || $('#mFoot .cta') || $('#mFoot .btn');
+  first && first.focus();
 }
 let fileReturnFocus=null, fileOperationBusy=false;
 function closeModal(){
@@ -1011,7 +1087,7 @@ function rtSummary(){
   fillRtKpis();
   const miss = rt.filter(r => !isHeader(r) && r.d && !su.some(x => x.sit.trim() === r.d.trim()) && lastNum(r.e));
   $('#rtCallouts').innerHTML = rt.length === 0
-    ? `<div class="callout info"><span>ⓘ</span><span>尚無內容。點選 A2 後貼上 Jira 表格，或按「貼上範例資料」。</span></div>`
+    ? `<div class="callout info"><span>ⓘ</span><span>尚無內容。點選 A2 後貼上 Jira 表格，或到「模板」載入整包。</span></div>`
     : (miss.length ? `<div class="callout warn" data-requirement="US-03"><span>⚠</span><span><b>${miss.length} 個 SIT job 在 SIT_UAT 沒有對應列：</b>${miss.map(m => esc(m.d)).join('、')}。到 SIT_UAT 可一鍵新增對應列。</span></div>` : '');
 }
 $('#rtGrid').addEventListener('input', e => { const td = e.target.closest('td[data-k]'); if (!td) return; const i = +td.parentElement.dataset.i; rt[i][td.dataset.k] = td.textContent; refreshRtRow(i); rtSummary(); dirtyMark(); setTplState(false); });
@@ -1048,7 +1124,16 @@ let tplPristine = false;
 const tplById = id => tpls.find(x => x.id === id);
 const tplJobs = x => (x.rt || []).filter(a => a[3] && a[0] !== 'DEV job').length;
 const tplSummary = x => `${(x.rt||[]).length} 列 RT（${tplJobs(x)} job）｜${(x.su||[]).length} 列 SIT_UAT｜${(x.envs||[]).length} 個環境表`;
-function rememberLastTpl(id){ lastTplId = id; /* 正式版寫入本機設定 */ }
+function rememberLastTpl(id){ lastTplId = id; persistTplLib(); }
+async function persistTplLib(){
+  try {
+    const out = await api('/api/templates', { lastTplId, tpls });
+    if (out && Array.isArray(out.tpls) && out.tpls.length) {
+      tpls = out.tpls;
+      if (out.lastTplId) lastTplId = out.lastTplId;
+    }
+  } catch (e) { toast('無法儲存模板庫：' + ((e && e.message) || e)); }
+}
 function setTplState(isTpl){
   tplPristine = !!isTpl;
   const b = $('#tplState'), n = (tplById(curTpl) || {}).name || '';
@@ -1092,14 +1177,14 @@ function saveTplDialog(){
     <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="svDef"> 同時設為預設模板</label>
     <div id="svMsg" class="callout err" style="display:none;margin-top:8px"></div></div>`,
    [{label:'取消'},{label:'儲存',cls:'primary',keep:true,fn:() => {
-      const mode = $('input[name=sv]:checked').value, msg = $('#svMsg'), today = '2026-11-23'; let x;
+      const mode = $('input[name=sv]:checked').value, msg = $('#svMsg'), today = new Date().toISOString().slice(0, 10); let x;
       if (mode === 'new') { const n = $('#svName').value.trim();
         if (!n) { msg.style.display = 'flex'; msg.innerHTML = '<span>✖</span><span>請輸入新模板名稱。</span>'; return; }
         if (tpls.some(y => y.name === n)) { msg.style.display = 'flex'; msg.innerHTML = '<span>✖</span><span>已有同名的模板，請換一個名稱，或改用「覆蓋既有模板」。</span>'; return; }
-        x = {id:'t' + (Date.now() % 100000), name:n, updated:today, def:false, note:'', folder: TPL_ROOT + '\\' + n.replace(/[^\w\u4e00-\u9fff-]+/g, '_').slice(0,40), ...snap}; tpls.push(x); }
+        x = {id:'t' + (Date.now() % 100000), name:n, updated:today, def:false, note:'', folder: (TPL_ROOT || '') + '\\' + n.replace(/[^\w\u4e00-\u9fff-]+/g, '_').slice(0,40), ...snap}; tpls.push(x); }
       else { x = tplById($('#svSel').value); Object.assign(x, snap); x.updated = today; }
       if ($('#svDef').checked) tpls.forEach(y => y.def = y === x);
-      curTpl = x.id; rememberLastTpl(x.id); setTplState(true); closeModal(); renderTplLib(); toast((mode === 'new' ? '已另存整包模板：' : '已覆蓋整包模板：') + x.name); }}],
+      curTpl = x.id; lastTplId = x.id; persistTplLib().then(() => { setTplState(true); closeModal(); renderTplLib(); toast((mode === 'new' ? '已另存整包模板：' : '已覆蓋整包模板：') + x.name); }); }}],
    () => { const upd = () => { const nw = $('input[name=sv]:checked').value === 'new'; $('#svSel').disabled = nw; $('#svName').disabled = !nw; $('#svWarn').style.display = nw ? 'none' : ''; $('#svMsg').style.display = 'none'; if (nw) $('#svName').focus(); };
      $$('input[name=sv]').forEach(r => r.addEventListener('change', upd)); });
 }
@@ -1114,7 +1199,7 @@ function renderTplLib(){
       <button class="btn folder" data-tf="${x.id}" title="用檔案總管開啟此模板資料夾">開啟資料夾</button>
       ${x.def
         ? '<span class="tpl-span">此為預設模板，不可刪除；可另存新模板後再切換預設</span>'
-        : `<button class="btn rename" data-td="${x.id}">設為預設模板</button><button class="btn danger" data-tx="${x.id}">刪除</button>`}
+        : `<button class="btn rename" data-td="${x.id}">設為預設模板</button><button class="btn danger solid" data-tx="${x.id}">刪除</button>`}
     </div></div>`).join('');
   $$('#tplList [data-tl]').forEach(b => b.addEventListener('click', () => confirmLoadTpl(b.dataset.tl)));
   $$('#tplList [data-tf]').forEach(b => b.addEventListener('click', async () => {
@@ -1124,13 +1209,13 @@ function renderTplLib(){
       toast('已開啟資料夾：' + out.path);
     } catch (e) { toast('無法開啟資料夾：' + ((e && e.message) || e)); }
   }));
-  $$('#tplList [data-td]').forEach(b => b.addEventListener('click', () => { tpls.forEach(x => x.def = x.id === b.dataset.td); toast('已設為預設模板'); renderTplLib(); }));
+  $$('#tplList [data-td]').forEach(b => b.addEventListener('click', () => { tpls.forEach(x => x.def = x.id === b.dataset.td); persistTplLib().then(() => { toast('已設為預設模板'); renderTplLib(); }); }));
   $$('#tplList [data-tx]').forEach(b => b.addEventListener('click', () => {
     if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '確定刪除？'; return; }
     tpls = tpls.filter(x => x.id !== b.dataset.tx);
     if (curTpl === b.dataset.tx) curTpl = (tpls.find(x => x.def) || tpls[0] || {}).id;
-    if (lastTplId === b.dataset.tx) rememberLastTpl((tpls.find(x => x.def) || tpls[0] || {}).id);
-    setTplState(false); toast('已刪除模板'); renderTplLib();
+    if (lastTplId === b.dataset.tx) lastTplId = (tpls.find(x => x.def) || tpls[0] || {}).id;
+    persistTplLib().then(() => { setTplState(false); toast('已刪除模板'); renderTplLib(); });
   }));
 }
 
@@ -1141,12 +1226,11 @@ function rtToJira(){
   rt.forEach(r => { const cells = [r.a, r.b, r.c, r.d, r.e].map(c); L.push(isHeader(r) ? '||' + cells.join('||') + '||' : '|' + cells.join('|') + '|'); });
   return L.join('\n');
 }
-$('#btnCopyJira').addEventListener('click', () => { const x = rtToJira(); (navigator.clipboard ? navigator.clipboard.writeText(x) : Promise.resolve()).catch(() => {}); toast('已複製 Jira 格式：A1 起共 ' + (rt.length + 1) + ' 列、' + x.length.toLocaleString() + ' 字元'); });
+$('#btnCopyJira').addEventListener('click', () => { const x = rtToJira(); copy(x, '已複製 Jira 格式：A1 起共 ' + (rt.length + 1) + ' 列、' + x.length.toLocaleString() + ' 字元'); });
 $('#btnSaveTpl').addEventListener('click', saveTplDialog);
 $('#btnGoTpl').addEventListener('click', () => go('templates'));
-$('#btnPasteDemo').addEventListener('click', () => { rt = demoFilled(true); renderRt(); dirtyMark(); setTplState(false); toast('已貼上 ' + rt.length + ' 列（取代原內容）'); });
 $('#btnAddRow').addEventListener('click', () => { rt.push({a:'',b:'',c:'',d:'',e:''}); renderRt(); dirtyMark(); setTplState(false); });
-$('#btnClearRt').addEventListener('click', () => modal('清空 ReleaseTRM？', '<p>目前 ' + rt.length + ' 列內容會被清空。可用「開啟舊檔」或復原找回，確定嗎？</p>', [{label:'取消'},{label:'清空',cls:'danger',fn:() => { rt = []; renderRt(); dirtyMark(); setTplState(false); }}]));
+$('#btnClearRt').addEventListener('click', () => modal('清空 ReleaseTRM？', '<p>目前 ' + rt.length + ' 列內容會被清空。可用「開啟舊檔」或復原找回，確定嗎？</p>', [{label:'取消'},{label:'清空',cls:'danger solid',fn:() => { rt = []; renderRt(); dirtyMark(); setTplState(false); }}]));
 setTplState(false);
 
 /* ============ S03 SIT_UAT ============ */
@@ -1217,13 +1301,13 @@ function scriptEnvDialog(i){
         <span class="legend" title="${esc(o.machines.join('、'))}"><b style="color:var(--fg1)">${o.machines.length} 台機器列</b>：${o.machines.slice(0,4).map(esc).join('、')}${o.machines.length>4?'…':''}</span></label>
       <div data-tx style="margin:6px 0 0 30px;${on?'':'display:none'}">
         <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center"><input type="text" class="mono" data-st="${esc(o.farm)}" value="${esc(on ? cur[o.farm] : full)}" aria-label="${esc(o.farm)} 要上的腳本" style="width:100%;height:28px;border:1px solid var(--stroke);border-radius:3px;padding:0 6px;background:#fff">
-          <button class="btn sm" data-reset="${esc(o.farm)}" title="還原為 ReleaseTRM 的完整腳本">還原完整</button></div>
+          <button class="btn sm primary" data-reset="${esc(o.farm)}" title="還原為 ReleaseTRM 的完整腳本">還原完整</button></div>
         <div class="legend" data-hint style="margin-top:3px"></div></div></div>`; }).join('');
   modal('腳本要上的環境：' + row.alias,
    `<div data-screen="S12-script-envs" data-requirement="D17,D20,D22">
     <dl class="kv"><dt>腳本（ReleaseTRM）</dt><dd class="mono">${esc(full)}</dd><dt>SIT job</dt><dd>${esc(row.sit)}</dd></dl>
     ${cand.length ? `<div class="callout info"><span>ⓘ</span><span>只列出「環境表裡有機器列指向這一列」的環境。勾選後可<b>直接編輯該環境要上的腳本文字</b>（例如只上其中一部分，多個檔名以逗號分隔）；預設帶入完整腳本，未勾選的環境不輸出。推送到 UAT 仍使用 ReleaseTRM 的完整腳本。</span></div>
-    <div class="toolbar"><button class="btn sm" id="seAll">全選</button><button class="btn sm" id="seNone">全不選</button><button class="btn sm" id="seFull">全部還原為完整腳本</button><span class="spacer"></span><span id="seCount" class="badge b-mute"></span></div>
+    <div class="toolbar"><button class="btn sm cta" id="seAll">全選</button><button class="btn sm danger solid" id="seNone">全不選</button><button class="btn sm violet" id="seFull">全部還原為完整腳本</button><span class="spacer"></span><span id="seCount" class="badge b-mute"></span></div>
     <div id="seErr" class="callout err" style="display:none"></div>
     <div class="list" style="max-height:340px">${items}</div>`
     : `<div class="callout warn"><span>⚠</span><span><b>沒有任何環境表的機器列指向這一列。</b>這份腳本目前不會輸出到任何環境。請先到「環境表」新增機器列並指向「${esc(row.alias)}」。</span></div>`}</div>`,
@@ -1249,15 +1333,14 @@ function scriptEnvDialog(i){
 /* S09 推送；D40 全部推送；D41 缺漏阻擋（無 dry-run） */
 const pushCandidates = () => su.map((row, i) => ({row, i, d: derive(i), st: rowState(i)}))
   .filter(x => x.d.has && x.row.incl !== false && x.st.k === 'pending');
-async function applyPushResult(i, v){
+async function applyPushResult(i){
   const row = su[i], d = derive(i);
   try {
     const r = await api('/api/push', {
       url: U + encodeURIComponent(row.uat),
       buildNumber: d.ver,
       listFile: d.script || undefined,
-      simulate: v === '401' ? '401' : 'ok',
-      mockLast: (last[row.uat] || { n: 0 }).n
+      simulate: 'live'
     });
     if (r.ok) {
       const n = r.newBuild, rb = r.rollback;
@@ -1274,36 +1357,56 @@ async function applyPushResult(i, v){
 function rowBlockGaps(i){
   return collectGaps().block.filter(x => x.i === i || x.i === -1);
 }
-function pushDialog(i){
+async function pushDialog(i){
   const blocks = rowBlockGaps(i);
   if (blocks.length) {
     modal('無法推送', `<div data-requirement="D41"><div class="callout err"><span>✖</span><span>此列有阻擋缺漏，請先排除：</span></div>
       <ul style="padding-left:18px">${blocks.map(x => `<li>${esc(x.t)}</li>`).join('')}</ul></div>`,
-      [{label:'查看全部缺漏', fn: showGapsDialog},{label:'關閉'}]);
+      [{label:'查看全部缺漏', cls:'primary', fn: showGapsDialog},{label:'關閉'}]);
     return;
   }
-  const row = su[i], d = derive(i), lb = last[row.uat] || {n:0,r:'SUCCESS'}, again = !!row.p || !!uatNoOf(row), bad = lb.r !== 'SUCCESS';
-  const url = U + encodeURIComponent(row.uat) + '/buildWithParameters';
+  const row = su[i], d = derive(i);
+  const jobUrl = U + encodeURIComponent(row.uat);
+  const url = jobUrl + '/buildWithParameters';
   const params = [`BUILD_NUMBER=${d.ver}`].concat(d.script ? [`LIST_FILE=${d.script}`] : []);
-  const rbv = lb.n;
+  modal('推送到 UAT：' + row.alias, `<div data-screen="S09-push-confirm"><p>正在讀取觸發前最新建置號…</p></div>`, [{label:'取消'}]);
+  let lastErr = '';
+  let lb = { n: 0, r: 'UNKNOWN' };
+  try {
+    const live = await api('/api/last-build', { url: jobUrl });
+    if (live.ok && live.number != null) {
+      lb = { n: live.number, r: live.result || 'SUCCESS' };
+      last[row.uat] = lb;
+    } else lastErr = live.msg || '無法讀取最新建置號';
+  } catch (e) {
+    lastErr = (e && e.message) || '無法讀取最新建置號';
+  }
+  const again = !!row.p || !!uatNoOf(row), bad = lb.r && lb.r !== 'SUCCESS' && lb.r !== 'UNKNOWN';
+  const blockedAuth = /401|驗證失敗|尚未設定/.test(lastErr);
   modal('推送到 UAT：' + row.alias,
    `<div data-screen="S09-push-confirm" data-requirement="US-04,US-05,D41">
+    <div class="callout ${blockedAuth ? 'err' : 'warn'}"><span>⚠</span><span><b>這會對真實 UAT Jenkins 觸發建置。</b>按「確認推送」即送出，沒有模擬選項。</span></div>
     <dl class="kv">
       <dt>UAT job</dt><dd>${esc(row.uat)}</dd>
       <dt>請求</dt><dd class="mono">POST ${esc(url)}</dd>
       <dt>參數</dt><dd class="mono">${params.map(esc).join('<br>')}${d.script ? '' : '<br><span style="color:var(--fg2)">（腳本為 N/A，不傳 LIST_FILE）</span>'}</dd>
-      <dt>觸發前最新建置</dt><dd><b>#${lb.n}</b> ${bad ? '<span class="badge b-err">✖ ' + lb.r + '</span>' : '<span class="badge b-ok">✔ ' + lb.r + '</span>'}</dd>
-      <dt>將記錄的退版號</dt><dd><b>${rbv}</b> <span class="legend">（環境表標示「不支援退版」的機器列，輸出時仍顯示 X）</span></dd>
+      <dt>觸發前最新建置</dt><dd>${lastErr ? '<span class="badge b-err">✖ ' + esc(lastErr) + '</span>' : '<b>#' + lb.n + '</b> ' + (bad ? '<span class="badge b-err">✖ ' + esc(lb.r) + '</span>' : '<span class="badge b-ok">✔ ' + esc(lb.r) + '</span>')}</dd>
+      <dt>將記錄的退版號</dt><dd><b>${lb.n || 0}</b> <span class="legend">（環境表標示「不支援退版」的機器列，輸出時仍顯示 X）</span></dd>
     </dl>
     ${bad ? '<div class="callout warn"><span>⚠</span><span>上一次建置不是成功狀態，退版後可能不是可用版本。仍可繼續，請確認。</span></div>' : ''}
     ${again ? '<label class="callout err" style="display:flex"><input type="checkbox" id="againOk"> <span><b>這一列已有 UAT No.（' + esc(uatNoOf(row) || (row.p && row.p.uat)) + '）。</b>確認要再次觸發，才能按下方按鈕。</span></label>' : ''}
-    <label class="field" style="margin-top:8px"><span>Jenkins 回應（真實觸發尚未授權，目前只走模擬）</span>
-      <select id="simSel"><option value="ok">模擬觸發成功</option><option value="401">模擬 401 驗證失敗</option></select></label></div>`,
-   [{label:'取消'},{label:'確認推送', cls:'primary big', id:'confirmPush', fn: async () => {
-      const r = await applyPushResult(i, $('#simSel').value);
+    </div>`,
+   [{label:'取消'},{label:'確認推送', cls:'primary big', id:'confirmPush', keep:true, fn: async () => {
+      const b = $('#confirmPush'); if (b) b.disabled = true;
+      const r = await applyPushResult(i);
+      closeModal();
       toast((r.ok ? '✔ ' : '✖ ') + r.msg);
       dirtyMark(); renderSu(); }}],
-   () => { const c = $('#againOk'), b = $('#confirmPush'); if (c) { b.disabled = true; c.addEventListener('change', () => b.disabled = !c.checked); } });
+   () => {
+     const c = $('#againOk'), b = $('#confirmPush');
+     if (c) { b.disabled = true; c.addEventListener('change', () => b.disabled = !c.checked); }
+     if (blockedAuth && b) { b.disabled = true; b.title = lastErr; }
+   });
 }
 function pushAllDialog(){
   const gaps = collectGaps();
@@ -1318,14 +1421,12 @@ function pushAllDialog(){
   if (!list.length) { toast('目前沒有可批次推送的列（需有 SIT No.、勾選此次需上版、且尚未有 UAT No.）'); return; }
   const names = list.map(x => esc(x.row.alias || x.row.sit)).join('、');
   modal('全部推送到 UAT', `<div data-screen="S09b-push-all" data-requirement="D40,D41">
-    <div class="callout ok"><span>✔</span><span>缺漏檢查通過（提醒 ${gaps.warn.length} 項）。將依序推送 <b>${list.length}</b> 列；失敗略過並繼續；<b>失敗列 UAT No. 維持空白</b>。</span></div>
+    <div class="callout warn"><span>⚠</span><span><b>這會對真實 UAT Jenkins 逐條觸發建置。</b>缺漏檢查通過（提醒 ${gaps.warn.length} 項）。將依序推送 <b>${list.length}</b> 列；失敗略過並繼續；<b>失敗列 UAT No. 維持空白</b>。</span></div>
     <p class="legend" style="max-height:120px;overflow:auto">${names}</p>
-    <label class="field"><span>設計稿示範：整批模擬結果</span>
-      <select id="simAll"><option value="ok">全部成功</option><option value="mix">交錯失敗（偶數列 401，UAT No. 空白）</option></select></label>
     <div id="pushAllLive" class="legend" style="margin-top:8px"></div></div>`,
-   [{label:'取消'},{label:'開始逐條推送', cls:'primary big', id:'btnStartPushAll', keep:true, fn:() => runPushAll(list, $('#simAll').value)}]);
+   [{label:'取消'},{label:'開始逐條推送', cls:'primary big', id:'btnStartPushAll', keep:true, fn:() => runPushAll(list)}]);
 }
-function runPushAll(list, mode){
+function runPushAll(list){
   const btn = $('#btnStartPushAll'), live = $('#pushAllLive'), prog = $('#pushAllProg'), allBtn = $('#btnPushAll');
   if (btn) btn.disabled = true;
   if (allBtn) allBtn.disabled = true;
@@ -1345,13 +1446,13 @@ function runPushAll(list, mode){
       return;
     }
     const x = list[done];
-    const v = mode === 'mix' ? (done % 2 === 1 ? '401' : 'ok') : 'ok';
-    const r = applyPushResult(x.i, v);
-    if (r.ok) okN++; else { failN++; fails.push(x.row.alias || x.row.sit); }
-    done++;
-    if (prog) prog.textContent = `推送中 ${done} / ${list.length}`;
-    if (live) live.textContent = `進度 ${done} / ${list.length}｜最近：${x.row.alias || x.row.sit} → ${r.msg}`;
-    setTimeout(step, 280);
+    applyPushResult(x.i).then(r => {
+      if (r.ok) okN++; else { failN++; fails.push(x.row.alias || x.row.sit); }
+      done++;
+      if (prog) prog.textContent = `推送中 ${done} / ${list.length}`;
+      if (live) live.textContent = `進度 ${done} / ${list.length}｜最近：${x.row.alias || x.row.sit} → ${r.msg}`;
+      setTimeout(step, 400);
+    });
   };
   step();
 }
@@ -1359,7 +1460,7 @@ function refreshPushAllBtn(){
   const b = $('#btnPushAll'), n = pushCandidates().length, g = collectGaps();
   const gc = $('#gapCount'), gb = $('#btnGaps');
   if (gc) gc.textContent = String(g.total);
-  if (gb) { gb.className = 'btn' + (g.block.length ? ' danger' : (g.total ? '' : '')); gb.title = g.block.length ? `阻擋 ${g.block.length}、提醒 ${g.warn.length}` : (g.total ? `提醒 ${g.warn.length}` : '無缺漏'); }
+  if (gb) { gb.className = 'btn ' + (g.block.length ? 'danger solid' : (g.total ? 'warn solid' : '')); gb.title = g.block.length ? `阻擋 ${g.block.length}、提醒 ${g.warn.length}` : (g.total ? `提醒 ${g.warn.length}` : '無缺漏'); }
   if (!b || b.dataset.busy === '1') return;
   b.disabled = n === 0 || g.block.length > 0;
   b.title = g.block.length ? `有 ${g.block.length} 項阻擋缺漏，無法全部推送` : (n ? `將逐條推送 ${n} 列` : '目前沒有待推送列');
@@ -1428,7 +1529,29 @@ $('#btnDelEnv').addEventListener('click', () => {
 });
 
 /* ============ S05 輸出 ============ */
-const HEADER = '||SubSystem||DEPLOYED||SIT BUILD #||UAT Rollback #||UAT BUILD #||Comment||Upload BUILD #||PROD BUILD #||Remark #||';
+const WIKI_DEF = {
+  executeOn: '* Execute on {farm} Jenkins（{url}）',
+  deploy: '* Deployment {group} Start',
+  deployDb: '* Deployment {group} DB Start',
+  group: '** ||{group}||',
+  panel: '** {panel:title=Deployment {title} Start}',
+  header: '||SubSystem||DEPLOYED||SIT BUILD #||UAT Rollback #||UAT BUILD #||Comment||Upload BUILD #||PROD BUILD #||Remark #||',
+  row: '| {prod}| Y| {sit}| {rb}| {uat}| {comment}| {upload}| | {remark}|',
+  wl: '|{label} {kind}|Y|X|X|X|{names}|X| | |'
+};
+const WIKI_IDS = { executeOn:'wikiExecute', deploy:'wikiDeploy', deployDb:'wikiDeployDb', group:'wikiGroup', panel:'wikiPanel', header:'wikiHeader', row:'wikiRow', wl:'wikiWl' };
+function readWikiTpl(){
+  const o = {};
+  Object.keys(WIKI_DEF).forEach(k => { const el = $('#' + WIKI_IDS[k]); o[k] = (el && el.value.trim()) || WIKI_DEF[k]; });
+  return o;
+}
+function fillWikiTpl(t){
+  Object.keys(WIKI_DEF).forEach(k => { const el = $('#' + WIKI_IDS[k]); if (el) el.value = (t && t[k]) || WIKI_DEF[k]; });
+}
+function applyWiki(tpl, vars){
+  return String(tpl || '').replace(/\{(farm|url|group|title|prod|sit|rb|uat|comment|upload|remark|label|kind|names)\}/g, (_, k) => (vars[k] == null ? '' : vars[k]));
+}
+fillWikiTpl(WIKI_DEF);
 const gkey = g => /Front|TAC/.test(g) ? 10 : /IMS/.test(g) ? 20 : /CBS/.test(g) ? 30 : 1;
 function rowsOfFarm(farm){
   const out = [];
@@ -1440,23 +1563,25 @@ function rowsOfFarm(farm){
   }));
   return out;
 }
-const rowLine = x => `| ${x.r.prod}| Y| ${x.sit}| ${x.rb}| ${x.uat}| ${x.comment}| ${x.r.upload}| | ${x.r.remark}|`;
-const wlLine = (label, kind, names) => `|${label} ${kind}|Y|X|X|X|${names}|X| | |`;
 function genEnv(farm, m){
+  const wiki = readWikiTpl();
   const rows = rowsOfFarm(farm); if (!rows.length) return '';
   const urlRaw = (envs.find(e => farmOf(e.name) === farm && (e.url || '').trim()) || {}).url;
   const url = (urlRaw || '').trim() || '(未設定)';
   const groups = {}; rows.forEach(x => (groups[x.r.group] = groups[x.r.group] || []).push(x));
   const keys = Object.keys(groups).sort((a, b) => (gkey(a) - gkey(b)) || a.localeCompare(b));
   const e0 = envs.find(e => farmOf(e.name) === farm);
-  const L = [`* Execute on ${farm} Jenkins（${url}）`, ''];
+  const rowLine = x => applyWiki(wiki.row, { prod:x.r.prod, sit:x.sit, rb:x.rb, uat:x.uat, comment:x.comment, upload:x.r.upload, remark:x.r.remark });
+  const wlLine = (label, kind, names) => applyWiki(wiki.wl, { label, kind, names });
+  const L = [applyWiki(wiki.executeOn, { farm, url }), ''];
   keys.forEach(g => {
     const rs = groups[g], db = rs.filter(x => x.db), nd = rs.filter(x => !x.db);
-    if (db.length) { L.push(`* Deployment ${g} DB Start`, `** ||${g}||`, HEADER, ...db.map(rowLine), ''); }
+    const gv = { group: g };
+    if (db.length) { L.push(applyWiki(wiki.deployDb, gv), applyWiki(wiki.group, gv), wiki.header, ...db.map(rowLine), ''); }
     if (!nd.length) return;
     if (m === 'V') {
       const w = [...new Set(nd.map(x => x.r.wl).filter(Boolean))].join(','), v = [...new Set(nd.map(x => x.r.vn).filter(Boolean))].join(',');
-      L.push(`* Deployment ${g} Start`, `** ||${g}||`, HEADER);
+      L.push(applyWiki(wiki.deploy, gv), applyWiki(wiki.group, gv), wiki.header);
       if (w) L.push(wlLine(e0.wlL, 'Stop', w)); if (v) L.push(wlLine(e0.vnL, 'Stop', v));
       L.push(...nd.map(rowLine));
       if (v) L.push(wlLine(e0.vnL, 'Start', v)); if (w) L.push(wlLine(e0.wlL, 'Start', w));
@@ -1481,9 +1606,9 @@ function genEnv(farm, m){
       [...buckets.values()].forEach(b => {
         const names = b.names.join(',');
         const title = b.names.length === 1 ? b.names[0] : b.label;
-        L.push(`** {panel:title=Deployment ${title} Start}`, HEADER, wlLine(b.label, 'Stop', names), ...b.rows.map(rowLine), wlLine(b.label, 'Start', names), '{panel}');
+        L.push(applyWiki(wiki.panel, { title }), wiki.header, wlLine(b.label, 'Stop', names), ...b.rows.map(rowLine), wlLine(b.label, 'Start', names), '{panel}');
       });
-      if (plain.length) L.push(`* Deployment ${g} Start`, `** ||${g}||`, HEADER, ...plain.map(rowLine));
+      if (plain.length) L.push(applyWiki(wiki.deploy, gv), applyWiki(wiki.group, gv), wiki.header, ...plain.map(rowLine));
       L.push('');
     }
   });
@@ -1542,11 +1667,30 @@ function renderOut(){
 const order = () => picked().filter(n => rowsOfFarm(n).length).join(' > ') || '（無）';
 function renderTpl(){ const f = t => t.replace(/\{TRM單號\}/g, $('#jiraSrc').value).replace(/\{環境順序\}/g, order()); $('#tplPre').textContent = f($('#tplApprove').value) + '\n\n———\n\n' + f($('#tplDev').value); }
 ['tplApprove','tplDev'].forEach(id => $('#' + id).addEventListener('input', () => { renderTpl(); dirtyMark(); }));
+$$('#wikiEdit textarea').forEach(el => el.addEventListener('input', () => { dirtyMark(); renderOut(); }));
+$$('#wikiEdit [data-wikidef]').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.wikidef, el = $('#' + WIKI_IDS[k]);
+  if (el) { el.value = WIKI_DEF[k]; dirtyMark(); renderOut(); toast('已還原預設'); }
+}));
 $$('[data-copytpl]').forEach(b => b.addEventListener('click', () => { const t = $('#' + b.dataset.copytpl).value.replace(/\{TRM單號\}/g, $('#jiraSrc').value).replace(/\{環境順序\}/g, order()); copy(t); }));
-function copy(t){ (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.resolve()).catch(() => {}); toast('已複製 ' + t.length.toLocaleString() + ' 字元'); }
+function fallbackCopy(t){
+  const ta = document.createElement('textarea');
+  ta.value = t; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.left='-9999px';
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  ta.remove();
+  return ok;
+}
+function copy(t, msg){
+  const done = ok => toast(ok ? (msg || ('已複製 ' + t.length.toLocaleString() + ' 字元')) : '無法複製，請手動選取預覽內容');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(() => done(true)).catch(() => done(fallbackCopy(t)));
+  } else done(fallbackCopy(t));
+}
 $('#btnCopyAll').addEventListener('click', () => copy(genAll()));
 $('#btnCopyEach').addEventListener('click', () => { const ns = picked().filter(n => rowsOfFarm(n).length);
-  modal('依環境分別複製', '<div data-screen="S05b-copy-each">' + (ns.length ? ns.map(n => { const t = genEnv(n, mode); return `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--stroke-soft)"><span><b>${esc(n)}</b> <span class="legend">${t.length.toLocaleString()} 字元</span></span><button class="btn sm" data-ce="${esc(n)}">複製</button></div>`; }).join('') : '<p>尚無可複製的環境。</p>') + '</div>', [{label:'關閉'}],
+  modal('依環境分別複製', '<div data-screen="S05b-copy-each">' + (ns.length ? ns.map(n => { const t = genEnv(n, mode); return `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--stroke-soft)"><span><b>${esc(n)}</b> <span class="legend">${t.length.toLocaleString()} 字元</span></span><button class="btn sm primary" data-ce="${esc(n)}">複製</button></div>`; }).join('') : '<p>尚無可複製的環境。</p>') + '</div>', [{label:'關閉', cls:'danger solid'}],
   () => $$('#mBody [data-ce]').forEach(b => b.addEventListener('click', () => copy(genEnv(b.dataset.ce, mode)))));
 });
 $$('#modeTabs button').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; $$('#modeTabs button').forEach(x => x.setAttribute('aria-selected', x === b)); renderOut(); }));
@@ -1566,11 +1710,34 @@ $('#btnSaveCred').addEventListener('click', async () => {
     refreshPushAllBtn();
   } catch (e) { toast('無法儲存憑證：' + e.message); }
 });
-$('#btnClearCred').addEventListener('click', () => modal('清除已存憑證？', '<p>會從這台電腦刪除 Jenkins 帳號與 Token，之後推送前需要重新輸入。</p>', [{label:'取消'},{label:'清除',cls:'danger',fn: async () => {
+$('#btnClearCred').addEventListener('click', () => modal('清除已存憑證？', '<p>會從這台電腦刪除 Jenkins 帳號與 Token，之後推送前需要重新輸入。</p>', [{label:'取消'},{label:'清除',cls:'danger solid',fn: async () => {
   await api('/api/cred', { clear: true });
   $('#credState').className = 'badge b-err'; $('#credState').textContent = '✖ 未設定'; $('#jUser').value=''; toast('已清除');
   refreshPushAllBtn();
 }}]));
+const setProbe = (ok, text) => {
+  const el = $('#probeState'); if (!el) return;
+  el.className = 'badge ' + (ok ? 'b-ok' : 'b-err');
+  el.textContent = text;
+};
+$('#btnProbeLast').addEventListener('click', async () => {
+  const base = ($('#jBase') && $('#jBase').value || '').trim();
+  const job = ($('#jProbeJob') && $('#jProbeJob').value || '').trim() || 'UAT - 01 TCG LGS Patch DB';
+  if (!base) { setProbe(false, '✖ 請填基底網址'); toast('請先填 UAT Jenkins 基底網址'); return; }
+  setProbe(false, '讀取中…');
+  $('#probeState').className = 'badge b-info';
+  try {
+    await api('/api/settings', { jenkinsBase: base });
+    const r = await api('/api/last-build', { base, job });
+    if (r.ok) {
+      setProbe(true, '✔ #' + r.number + (r.result ? '　' + r.result : ''));
+      toast(r.msg);
+    } else {
+      setProbe(false, '✖ ' + (r.msg || '讀取失敗'));
+      toast(r.msg || '讀取失敗');
+    }
+  } catch (e) { setProbe(false, '✖ ' + ((e && e.message) || e)); toast('無法讀取建置號：' + ((e && e.message) || e)); }
+});
 
 /* ============ 存檔／開啟／匯入 ============ */
 function normFileName(n){ let s = String(n || '').trim().replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_'); if (!s) s = 'untitled'; if (!/\.gedrel$/i.test(s)) s += '.gedrel'; return s; }
@@ -1778,9 +1945,48 @@ $('#fileName').addEventListener('change', () => { setFileName($('#fileName').val
 $('#fileName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#fileName').blur(); } });
 function importDlg(){
   modal('匯入 Google Sheet（一次性，唯讀來源）', `<div data-screen="S07-import-report" data-requirement="US-11">
-  <div class="callout info"><span>ⓘ</span><span>目前工作區已載入<b>去識別化內建種子</b>（36 個環境表、96 列 SIT_UAT 對應）。從本機 xlsx 重匯尚未接上，因為真實樣本含內部網址與帳密、且不進版本庫。</span></div>
-  <p class="legend">帳號、密碼、Token 不會寫進上版檔。若要從空白模板開始，請到「模板」載入整包。</p></div>`,
-  [{label:'關閉',cls:'primary'}]); }
+  <p>只讀取、不改原檔。來源裡的帳號、密碼、Token 會全部略過，也不會寫進上版檔。</p>
+  <div class="callout info"><span>ⓘ</span><span>可選本機 xlsx（Google 試算表「檔案 → 下載 → Microsoft Excel」），或直接下載目前使用的官方對照表。</span></div>
+  <p class="legend">套用後會取代目前的 SIT_UAT 與環境表；若表裡有 ReleaseTRM 頁籤也會一併取代。目前工作區的去識別化種子仍可從「模板」載入。</p></div>`,
+  [{label:'取消'},{label:'選擇 xlsx…',cls:'cta',fn:() => runImport({pick:true})},{label:'從官方表下載',cls:'primary',fn:() => runImport({google:true})}]);
+}
+async function runImport(src){
+  modal('正在匯入…', src.pick
+    ? '<p>請在最上層的系統視窗選擇 xlsx。帳號與密碼不會匯入。</p>'
+    : '<p>正在讀取試算表，請稍候。帳號與密碼不會匯入。</p>', []);
+  try {
+    const r = await api('/api/import', src);
+    if (!r.ok) { closeModal(); toast(r.error || '匯入失敗'); return; }
+    showImportReport(r);
+  } catch (e) {
+    closeModal();
+    if (e.message === '已取消') return;
+    toast('無法匯入：' + e.message);
+  }
+}
+function showImportReport(r){
+  const kindLabel = { 'alias-dup': '別稱重複', 'bind-ambiguous': '綁定歧義', 'unbound': '對不上 SIT_UAT' };
+  const issues = (r.issues || []).slice(0, 12).map(i => `<tr><td>${esc(kindLabel[i.kind] || i.kind)}</td><td>${esc(i.detail)}</td></tr>`).join('');
+  const extra = (r.issues || []).length > 12 ? `<p class="legend">其餘 ${r.issues.length - 12} 項請套用後在各頁檢視。</p>` : '';
+  modal('匯入報告', `<div data-screen="S07-import-report" data-requirement="US-11">
+  <div class="callout ok"><span>✔</span><span><b>讀取完成（唯讀，未修改原檔）</b>　${r.stats.envs} 個環境表、${r.stats.machines} 列機器、${r.stats.su} 列對應${r.stats.rt ? '、' + r.stats.rt + ' 列 ReleaseTRM' : ''}。</span></div>
+  ${r.skippedSecrets ? '<div class="callout warn"><span>⚠</span><span>來源檔含明文帳號或密碼，已全部略過、未匯入。</span></div>' : ''}
+  ${(r.issues || []).length ? '<h2>需要你確認（' + r.issues.length + '）</h2><table class="plain"><tr><th>項目</th><th>說明</th></tr>' + issues + '</table>' + extra : '<p class="legend">沒有待確認項目。</p>'}</div>`,
+  [{label:'稍後處理'},{label:'套用到目前檔案',cls:'primary',fn:() => applyImport(r)}]);
+}
+function applyImport(r){
+  envIdx = 0;
+  applyDoc({
+    rt: r.rt && r.rt.length ? r.rt : rt,
+    su: r.su,
+    envs: r.envs,
+    fileName: getFileName()
+  });
+  if (officialHosts) applyOfficialHosts(officialHosts);
+  dirtyMark();
+  go('releasetrm');
+  toast('已匯入 ' + r.stats.su + ' 列對應、' + r.stats.envs + ' 個環境表');
+}
 $$('[data-act]').forEach(b => b.addEventListener('click', () => ({save, open:openOld, import:importDlg}[b.dataset.act])()));
 $('#jiraSrc').addEventListener('input', () => { dirtyMark(); renderTpl(); });
 
@@ -1805,10 +2011,23 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
     const s = await api('/api/session');
     csrf = s.csrf || '';
     if(s.historyDir) historyPath=s.historyDir;
-    if (s.tplDir) {
-      TPL_ROOT = s.tplDir;
-      tpls.forEach(x => { if (!x.folder || /GED上版工具/.test(x.folder)) x.folder = TPL_ROOT + '\\' + (x.id === 't2' ? 'bf-dcs' : 'google-sheet-default'); });
+    if (s.tplDir) TPL_ROOT = s.tplDir;
+    if (s.templates && Array.isArray(s.templates.tpls) && s.templates.tpls.length) {
+      tpls = s.templates.tpls;
+      lastTplId = s.templates.lastTplId || (tpls.find(x => x.def) || tpls[0]).id;
     }
+    const absWin = p => /^[A-Za-z]:[\\/]/.test(p || '');
+    let folderFix = false;
+    tpls.forEach(x => {
+      const slug = x.id === 't2' ? 'bf-dcs' : (x.folder && String(x.folder).replace(/^\\+|^\/+/, '').replace(/[^\w\u4e00-\u9fff-]+/g, '_').slice(0, 40) || 'google-sheet-default');
+      const next = absWin(x.folder) && TPL_ROOT && x.folder.toLowerCase().indexOf(TPL_ROOT.toLowerCase()) === 0
+        ? x.folder
+        : (TPL_ROOT ? TPL_ROOT + '\\' + slug : x.folder);
+      if (next && next !== x.folder) { x.folder = next; folderFix = true; }
+    });
+    if (!s.templates || !s.templates.tpls || !s.templates.tpls.length || folderFix) await persistTplLib();
+    const boot = tplById(lastTplId) || tpls.find(x => x.def) || tpls[0];
+    if (boot) applyBundle(boot, { remember: false });
     const credEl = $('#credState');
     if (credEl) {
       credEl.className = s.credSet ? 'badge b-ok' : 'badge b-err';
@@ -1816,6 +2035,12 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
     }
     if (s.credUser && $('#jUser')) $('#jUser').value = s.credUser;
     if (s.credSet && $('#jToken')) $('#jToken').placeholder = '已設定（不顯示）';
+    officialHosts = s.officialHosts || null;
+    applyOfficialHosts(s.officialHosts);
+    if (s.jenkinsBase) setJenkinsBase(s.jenkinsBase);
+    if ($('#jBase')) $('#jBase').value = s.jenkinsBase || U;
+    if ($('#jProbeJob') && !$('#jProbeJob').value) $('#jProbeJob').value = 'UAT - 01 TCG LGS Patch DB';
+    renderSu(); renderEnv(); renderOut();
     refreshPushAllBtn();
     const port = location.port || '4173';
     status('本機服務就緒　http://127.0.0.1:' + port + '/');

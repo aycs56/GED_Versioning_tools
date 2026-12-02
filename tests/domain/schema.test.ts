@@ -14,6 +14,16 @@ describe('gedrel schema', () => {
       colWidths: {},
       tplApprove: 'Hi {TRM單號}',
       tplDev: 'check {環境順序}',
+      wikiTpl: {
+        executeOn: '* Execute on {farm} Jenkins（{url}）',
+        deploy: '* Deployment {group} Start',
+        deployDb: '* Deployment {group} DB Start',
+        group: '** ||{group}||',
+        panel: '** {panel:title=Deployment {title} Start}',
+        header: '||SubSystem||DEPLOYED||SIT BUILD #||UAT Rollback #||UAT BUILD #||Comment||Upload BUILD #||PROD BUILD #||Remark #||',
+        row: '| {prod}| Y| {sit}| {rb}| {uat}| {comment}| {upload}| | {remark}|',
+        wl: '|{label} {kind}|Y|X|X|X|{names}|X| | |'
+      },
       charLimit: 32767,
       bakKeep: 3
     };
