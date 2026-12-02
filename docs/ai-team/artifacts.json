@@ -9,7 +9,8 @@
     "manual-rollback-acceptance-1",
     "uat-version-warning-acceptance-1",
     "rollback-compatibility-acceptance-1",
-    "uat-link-actions-acceptance-1"
+    "uat-link-actions-acceptance-1",
+    "jira-google-import-acceptance-1"
   ],
   "artifacts": [
     {
@@ -204,7 +205,7 @@
       "files": [
         {
           "path": "docs/ai-team/design/design-handoff.md",
-          "sha256": "e23d7c9acfb905d7b92acf717a359dd46bf6fe6566bc789e7066390951b38f48"
+          "sha256": "afc1f08028f3c676ed326ec9cbb9642ba04ef28942e7e25ff662805c63f30d3f"
         },
         {
           "path": "docs/ai-team/qa/screenshots/header-main-design-1280.png",
@@ -420,6 +421,44 @@
         {
           "path": "docs/ai-team/qa/screenshots/push-actions-design.png",
           "sha256": "02a20f804c012abeb9a400b6f8c023e662f702066b8c7774399a08898c8be519"
+        }
+      ],
+      "depends_on": [],
+      "protected_reason": ""
+    },
+    {
+      "id": "jira-google-import-acceptance-1",
+      "category": "test",
+      "purpose": "jira-google-import",
+      "sequence": 1,
+      "files": [
+        {
+          "path": "docs/ai-team/qa/jira-google-import-acceptance.md",
+          "sha256": "02bc380a3c58c4870d3e7fbc22c58f7351e23d21b2df31747016290eebc2f05e"
+        },
+        {
+          "path": "tests/browser/jira-google-import-journey.cjs",
+          "sha256": "a8f0fe6d0f60e3e72a703d4690555372d09427d4a572fb0dcd13a0a9e4603e04"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/google-import-error-product.png",
+          "sha256": "71348bb454ff7a2f9974c2b11bfff323c0515dbb6bb26e67b7b2ee69a9ea40fe"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/google-import-menu-design.png",
+          "sha256": "83028bf666683de4671b20c5a181ea2740358bb5a24ee7bb71c3dfd88637175f"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/google-import-menu-product.png",
+          "sha256": "ed085edbaffdbf1a1c3be109580ddd60ea139c315436db4f9a0881e300cac8e0"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/google-import-url-design.png",
+          "sha256": "f5cf60b8ebfa4164d1edb99120a27805dfb7168f3666847d155754a925c8fc49"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/google-import-url-product.png",
+          "sha256": "5a79ba4dbd91933aa40ef71e1069999b6b2fbc98e5257ff7853e6e15e9285386"
         }
       ],
       "depends_on": [],

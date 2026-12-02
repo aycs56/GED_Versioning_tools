@@ -13,6 +13,7 @@ import { isUnderTplDir, loadLibrary, saveLibrary } from './templates.js';
 import { loadOfficialHosts } from './seed.js';
 import { loadSettings, saveSettings } from './settings.js';
 import { importXlsx } from './xlsxImport.js';
+import { downloadGoogleSheet, TEMPLATE_GOOGLE_SHEET_URL } from './googleSheet.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const appDir = path.join(root, 'app');
@@ -67,6 +68,7 @@ const server = http.createServer(async (req, res) => {
       if (!s.jenkinsBase && official?.jenkinsBase) s = saveSettings({ jenkinsBase: official.jenkinsBase });
       return json(res, 200, {
         csrf,
+        googleSheetUrlImport: true,
         credSet: c.set,
         credUser: c.user,
         live: process.env.GED_JENKINS_LIVE !== '0',
@@ -98,18 +100,13 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, openHistory(root, body.name));
     }
     if (url.pathname === '/api/import' && req.method === 'POST') {
-      const body = JSON.parse(await readBody(req) || '{}') as { pick?: boolean; path?: string; google?: boolean };
-      const OFFICIAL = '1ILvQp1aTp-xJlAZqD-RqLHQvsdjwhl6-GTfcgrnMBCg';
+      const body = JSON.parse(await readBody(req) || '{}') as { pick?: boolean; path?: string; google?: boolean; googleUrl?: string };
       let source: string | Buffer;
-      if (body.google) {
-        const g = await fetch('https://docs.google.com/spreadsheets/d/' + OFFICIAL + '/export?format=xlsx', {
-          redirect: 'follow',
-          signal: AbortSignal.timeout(60000)
-        });
-        if (!g.ok) return json(res, 400, { ok: false, error: '無法下載 Google Sheet（HTTP ' + g.status + '）' });
-        source = Buffer.from(await g.arrayBuffer());
-        if (source.slice(0, 2).toString() !== 'PK') {
-          return json(res, 400, { ok: false, error: 'Google Sheet 下載不是 xlsx（可能未公開或需要登入）' });
+      if (body.googleUrl !== undefined || body.google) {
+        try {
+          source = await downloadGoogleSheet(body.googleUrl !== undefined ? String(body.googleUrl) : TEMPLATE_GOOGLE_SHEET_URL);
+        } catch (e) {
+          return json(res, 400, { ok: false, error: e instanceof Error ? e.message : '無法下載 Google Sheet' });
         }
       } else {
         const filePath = body.path && !body.pick ? body.path : await pickFile(false, '', 'xlsx');

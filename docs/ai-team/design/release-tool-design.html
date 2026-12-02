@@ -213,6 +213,8 @@ pre.out{margin:0;padding:var(--sp-3);background:#1F1F1F;color:#E8E8E8;border-rad
 .modal header{padding:var(--sp-4) var(--sp-6) var(--sp-2);font-size:18px;font-weight:600}
 .modal .body{padding:0 var(--sp-6) var(--sp-3);overflow:auto}
 .modal footer{display:flex;justify-content:flex-end;gap:var(--sp-2);padding:var(--sp-4) var(--sp-6);background:rgba(243,247,253,.72);border-radius:0 0 24px 24px;border-top:1px solid var(--stroke)}
+#scrim:has([data-screen^="S07"]) .modal footer{flex-wrap:wrap}
+#googleSheetError[hidden]{display:none}
 .modal footer.large-actions .btn{width:128px;height:44px;min-height:44px;padding:0 var(--sp-5);border-radius:var(--r)}
 .file-dialog .modal{width:600px;background:#f8fbff;color:#0b1220}
 .file-dialog .modal header{padding:24px 28px 16px;font-size:20px;font-weight:650}
@@ -769,6 +771,7 @@ const envsFromTpl = () => ENV_TPL.map(x => ({name:x[0],url:x[1],wlL:x[2],vnL:x[3
   rows:x[6].map(r => ({bind:r[0],group:r[1],prod:r[2],wl:r[3],vn:r[4],remark:r[5],sort:r[6],upload:r[7],manual:r[8],noRb:!!r[9]}))}));
 const R = (bind,group,prod,wl,vn,remark,sort,upload='') => ({bind,group,prod,wl,vn,remark,sort,upload,manual:'',noRb:false});
 const U = 'https://jenkins-uat.example.local/job/';
+const RT_JOB_BASE = 'https://jenkins-dev.example.local/job/';
 let su = suFromTpl();
 let envs = envsFromTpl();
 const suIdx = sit => su.findIndex(x => x.sit === sit);
@@ -1232,11 +1235,17 @@ function renderTplLib(){
 /* ---- 複製為 Jira 格式（D25） ---- */
 function rtToJira(){
   const c = v => { const s = String(v == null ? '' : v).replace(/\r/g, '').trim(); return s ? s.replace(/\|/g, '\\|').replace(/\n/g, '\\\\ ') : ' '; };
-  const L = ['||' + [$('#jiraSrc').value, '', '', '', ''].map(c).join('||') + '||'];
-  rt.forEach(r => { const cells = [r.a, r.b, r.c, r.d, r.e].map(c); L.push(isHeader(r) ? '||' + cells.join('||') + '||' : '|' + cells.join('|') + '|'); });
+  const job = v => { const name = String(v || '').trim(); return name ? '[' + c(name).replace(/[\[\]]/g, '\\$&') + '|' + RT_JOB_BASE + encodeURIComponent(name) + ']' : c(v); };
+  const L = [];
+  rt.forEach(r => {
+    const heading = isHeader(r) || (!!r.a.trim() && [r.b, r.c, r.d, r.e].every(v => !v.trim())); // F 由 E 計算。
+    const cells = [r.a, r.b, r.c, r.d, r.e].map(c);
+    if (!heading) { cells[0] = job(r.a); cells[3] = job(r.d); }
+    L.push(heading ? '||' + cells.join('||') + '||' : '|' + cells.join('|') + '|');
+  });
   return L.join('\n');
 }
-$('#btnCopyJira').addEventListener('click', () => { const x = rtToJira(); (navigator.clipboard ? navigator.clipboard.writeText(x) : Promise.resolve()).catch(() => {}); toast('已複製 Jira 格式：A1 起共 ' + (rt.length + 1) + ' 列、' + x.length.toLocaleString() + ' 字元'); });
+$('#btnCopyJira').addEventListener('click', () => { const x = rtToJira(); copy(x, '已複製 Jira 格式：共 ' + rt.length + ' 列、' + x.length.toLocaleString() + ' 字元'); });
 $('#btnSaveTpl').addEventListener('click', saveTplDialog);
 $('#btnGoTpl').addEventListener('click', () => go('templates'));
 $('#btnAddRow').addEventListener('click', () => { rt.push({a:'',b:'',c:'',d:'',e:''}); renderRt(); dirtyMark(); setTplState(false); });
@@ -1830,6 +1839,39 @@ $('#fileName').addEventListener('change', () => { setFileName($('#fileName').val
 $('#fileName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#fileName').blur(); } });
 function importDlg(){
   modal('匯入 Google Sheet（一次性，唯讀來源）', `<div data-screen="S07-import-report" data-requirement="US-11">
+  <p>只讀取、不改原檔。來源裡的帳號、密碼、Token 會全部略過，也不會寫進上版檔。</p>
+  <div class="callout info"><span>ⓘ</span><span>可選本機 xlsx、下載預設模板表，或貼上 Google Sheet 網址匯入。</span></div>
+  <p class="legend">套用後會取代目前的 SIT_UAT 與環境表；若表裡有 ReleaseTRM 頁籤也會一併取代。目前工作區的去識別化種子仍可從「模板」載入。</p></div>`,
+  [{label:'取消'},{label:'選擇 xlsx…',cls:'cta',fn:() => runImport({pick:true})},{label:'從模板表下載',cls:'cta',fn:() => runImport({google:true})},{label:'從 Google Sheet 網址匯入',cls:'primary',fn:() => googleSheetDlg()}]);
+}
+function googleSheetDlg(value = '', error = ''){
+  const submit = () => {
+    const input = $('#googleSheetUrl'), url = input.value.trim();
+    let valid = false;
+    try {
+      const u = new URL(url);
+      valid = u.protocol === 'https:' && u.hostname === 'docs.google.com' && !u.port && !u.username && !u.password && /^\/spreadsheets\/(?:u\/\d+\/)?d\/([A-Za-z0-9_-]+)(?:\/(?:edit|view|preview|copy|export))?\/?$/.test(u.pathname);
+    } catch {}
+    if (!valid) {
+      $('#googleSheetError').textContent = '請貼上有效的 Google Sheet 網址（https://docs.google.com/spreadsheets/d/…）';
+      $('#googleSheetError').hidden = false; input.setAttribute('aria-invalid', 'true'); input.focus(); return;
+    }
+    runImport({googleUrl:url});
+  };
+  modal('從 Google Sheet 網址匯入', `<div data-screen="S07-import-url" data-requirement="US-11">
+    <label class="field" for="googleSheetUrl"><span>Google Sheet 網址</span><input id="googleSheetUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://docs.google.com/spreadsheets/d/…/edit" aria-describedby="googleSheetHelp googleSheetError"></label>
+    <p id="googleSheetHelp" class="legend">貼上試算表的分享網址，將匯入整份試算表。若需要登入才能下載，請先在 Google Sheet 下載為 xlsx，再用「選擇 xlsx…」匯入。</p>
+    <div id="googleSheetError" class="callout err" role="alert" ${error ? '' : 'hidden'}>${esc(error)}</div>
+    <p class="legend">讀取完成後會先顯示匯入報告，按「套用到目前檔案」才會取代資料。</p></div>`,
+    [{label:'取消'},{label:'匯入',cls:'primary',keep:true,fn:submit}]);
+  const input = $('#googleSheetUrl'); input.value = value;
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+  input.addEventListener('input', () => { input.removeAttribute('aria-invalid'); $('#googleSheetError').hidden = true; });
+  input.focus();
+}
+function runImport(){ showDesignImportReport(); }
+function showDesignImportReport(){
+  modal('匯入報告', `<div data-screen="S07-import-report" data-requirement="US-11">
   <div class="callout ok"><span>✔</span><span><b>匯入完成（唯讀，未修改原檔）</b>　36 個環境表、約 980 列機器、96 列對應、14 個輸出環境。</span></div>
   <h2>需要你確認（3）</h2>
   <table class="plain"><tr><th>項目</th><th>說明</th><th>處理</th></tr>
@@ -1837,7 +1879,7 @@ function importDlg(){
   <tr><td>SIT job 重複</td><td>TCG Admin TAC 3.0 UI ×3、TCG SIT – 00 DB PATCH ACS ×2</td><td><span class="badge b-warn">⚠ 3 列需人工確認</span> <button class="btn sm">檢視</button></td></tr>
   <tr><td>Jenkins 網址</td><td>s1 jenkins ap url、PCSO url 等非空文字</td><td><span class="badge b-ok">✔ 原樣保留；僅空值時輸出前警示</span></td></tr></table>
   <div class="callout warn"><span>⚠</span><span>來源檔含 <b>明文帳號密碼</b>，已全部略過、未匯入。建議到來源系統輪替。</span></div></div>`,
-  [{label:'稍後處理'},{label:'完成匯入',cls:'primary',fn:() => { go('releasetrm'); dirtyMark(); toast('已匯入，請檢視各頁'); }}]); }
+  [{label:'稍後處理'},{label:'套用到目前檔案',cls:'primary',fn:() => { go('releasetrm'); dirtyMark(); toast('已匯入，請檢視各頁'); }}]); }
 $$('[data-act]').forEach(b => b.addEventListener('click', () => ({save, open:openOld, import:importDlg}[b.dataset.act])()));
 $('#jiraSrc').addEventListener('input', () => { dirtyMark(); renderTpl(); });
 
