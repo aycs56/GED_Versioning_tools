@@ -1,5 +1,12 @@
 # 設計交接（產品實作用）
 
+## S03｜DB 缺漏逐列判斷修正（2026-12-02）
+
+- 依使用者截圖與「同一列分別檢查、未來新增 DB job 也適用」指示，修正資料判斷。每列以同名 SIT job 對應 QA ReleaseTRM；B／E 都空白且 C 空白或 N/A 時，不標 DB 缺漏。有版號缺腳本、有腳本缺 SIT 版號仍阻擋。
+- `#suGrid`、`#onlyThis`、`#btnGaps`、`#btnPushAll` 與現有狀態樣式沿用；本次沒有新版型、文案或視覺設計。產品與 canonical 內的衍生資料、列狀態、篩選與缺漏計算同步修正。
+- Canonical SHA-256：`496E6395D3AF01A341E769F368CA0FEF4DF98C14507EE87BC4F17DCE67CA99D5`。現行功能依 `functional-requirements.md` D41 補充條件；本次 GPT 以相同輸入實際操作產品與設計並檢視 1440×900 配對畫面，確認一列上版、空白列不報錯、真正缺漏仍可見。此為既有驗證規則的錯誤修復，沿用既有 S03 視覺核准。
+- [驗收紀錄及配對圖片](../qa/db-gap-acceptance.md)。歷史 Header／S08 雜湊仍代表各次當時版本，不代表本次更新後檔案。
+
 <a id="s01-header-v18"></a>
 
 ## S01 Header｜v1.8（2026-12-02）

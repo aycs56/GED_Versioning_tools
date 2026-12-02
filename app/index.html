@@ -868,7 +868,8 @@ function derive(i){
   const ver = r ? lastNum(r.e) : '';
   const script = r && r.c && r.c.trim().toUpperCase() !== 'N/A' ? r.c.trim() : '';
   const has = !!ver && row.incl !== false;
-  return {ver, script, scriptRaw: r ? (r.c || '').trim() : '', has, inRt: !!r, p: row.p};
+  const hasReleaseData = !!r && (hasVer(r.b) || hasVer(r.e) || !!script);
+  return {ver, script, scriptRaw: r ? (r.c || '').trim() : '', has, hasReleaseData, inRt: !!r, p: row.p};
 }
 const uatNoOf = row => { const v = row.uatNo != null && String(row.uatNo).trim() !== '' ? String(row.uatNo).trim() : (row.p ? String(row.p.uat) : ''); return v; };
 
@@ -878,8 +879,8 @@ const dbNoScript = () => su.map((r, i) => ({r, i, d: derive(i)})).filter(x => x.
 function rowState(i){
   const d = derive(i), row = su[i];
   if (row.incl === false) return {k:'skip', t:'⊘ 此次不上版', cls:'b-mute'};
-  /* D41：DB 缺漏列即使無 SIT No. 也要在列表可見並標阻擋 */
-  if (isDbName(row) && d.inRt) {
+  /* D41：只檢查該列已填的版號／腳本；只有 job 名稱的模板列不算缺漏 */
+  if (isDbName(row) && d.hasReleaseData) {
     if (d.script && !d.ver) return {k:'block', t:'✖ DB 有腳本但無版本號', cls:'b-err'};
     if (!d.script) return {k:'block', t:'✖ DB 類無腳本', cls:'b-err'};
   }
@@ -891,7 +892,7 @@ function rowState(i){
 const isGapVisible = i => {
   const d = derive(i), row = su[i];
   if (row.incl === false) return false;
-  return isDbName(row) && d.inRt && ((d.script && !d.ver) || !d.script);
+  return isDbName(row) && d.hasReleaseData && ((d.script && !d.ver) || !d.script);
 };
 /* D41：缺漏項目。阻擋＝不可推送；提醒＝可推但需知悉 */
 function collectGaps(){
@@ -900,8 +901,8 @@ function collectGaps(){
     if (row.incl === false) return;
     const d = derive(i);
     const label = (row.alias || '').trim() || (row.sit || '').trim() || ('第 ' + (i + 2) + ' 列');
-    /* DB：有腳本無版本號、或無腳本 → 阻擋（即使尚無 SIT No.） */
-    if (isDbName(row) && d.inRt) {
+    /* DB：該列已有版號／腳本才檢查，保留有腳本無 SIT 版號的阻擋 */
+    if (isDbName(row) && d.hasReleaseData) {
       if (d.script && !d.ver) block.push({i, kind:'dbver', t: label + '：DB 有腳本但無版本號（阻擋）'});
       else if (!d.script) block.push({i, kind:'dbscript', t: label + '：DB 類無腳本（阻擋）'});
     }

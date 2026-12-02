@@ -24,9 +24,11 @@ export const collectGaps = (input: {
     const matched = map.get((row.sit || '').trim());
     const ver = matched ? lastBuildNumber(matched.e) : '';
     const script = matched && hasScript(matched.c) ? matched.c.trim() : '';
+    const hasReleaseData = !!matched && !!((matched.b || '').trim() || (matched.e || '').trim() || script);
     const has = !!ver;
     const label = (row.alias || '').trim() || (row.sit || '').trim() || ('第 ' + (i + 2) + ' 列');
-    if (isDbSitRow(row) && matched) {
+    // Job names alone are template data, not an incomplete release.
+    if (isDbSitRow(row) && hasReleaseData) {
       if (script && !ver) block.push({ i, kind: 'dbver', t: label + '：DB 有腳本但無版本號（阻擋）' });
       else if (!script) block.push({ i, kind: 'dbscript', t: label + '：DB 類無腳本（阻擋）' });
     }

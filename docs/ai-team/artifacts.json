@@ -4,7 +4,8 @@
   "master_dependencies": [
     "history-design-17",
     "header-reference-design-2",
-    "header-reference-acceptance-2"
+    "header-reference-acceptance-2",
+    "db-gap-acceptance-1"
   ],
   "artifacts": [
     {
@@ -199,7 +200,7 @@
       "files": [
         {
           "path": "docs/ai-team/design/design-handoff.md",
-          "sha256": "6655f4d901ddda45557378cabac2697a4b1295e943c2b5ad2961efaca6ceef34"
+          "sha256": "45b0509de2384172153de2004742d3775c470fe6720085441f925029cb972bc9"
         },
         {
           "path": "docs/ai-team/qa/screenshots/header-main-design-1280.png",
@@ -280,6 +281,28 @@
         "header-reference-design-2",
         "history-design-17"
       ],
+      "protected_reason": ""
+    },
+    {
+      "id": "db-gap-acceptance-1",
+      "category": "test",
+      "purpose": "db-gap-validation",
+      "sequence": 1,
+      "files": [
+        {
+          "path": "docs/ai-team/qa/db-gap-acceptance.md",
+          "sha256": "65c06d6c978f1c4d6cd1b0fd6ec7d6f179550a76fab21fa7b5024e071e9dc0c3"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/db-gap-product.png",
+          "sha256": "1ba4ea18c43471da88ac07db46bf14dadfd89b257160cd36eb422d40e317320f"
+        },
+        {
+          "path": "docs/ai-team/qa/screenshots/db-gap-design.png",
+          "sha256": "1ba4ea18c43471da88ac07db46bf14dadfd89b257160cd36eb422d40e317320f"
+        }
+      ],
+      "depends_on": [],
       "protected_reason": ""
     }
   ],
