@@ -20,6 +20,7 @@ describe('lastBuildApiUrl / resolveJobUrl', () => {
       .toBe('https://jenkins.example.com/job/UAT%20-%2001%20TCG%20LGS%20Patch%20DB');
     expect(resolveJobUrl('https://jenkins.example.com/job/', 'UAT LGS'))
       .toBe('https://jenkins.example.com/job/UAT%20LGS');
+    expect(resolveJobUrl('https://job', 'UAT LGS')).toBe('https://job/job/UAT%20LGS');
   });
 });
 

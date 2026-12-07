@@ -1,5 +1,6 @@
 import { normalizeFileName } from './fileName.js';
 import { mergeWikiTpl } from './output.js';
+import { readReleaseTrmJenkins } from './jiraWiki.js';
 import type { GedDocument, WikiTpl } from './types.js';
 
 export const SCHEMA_VERSION = 1;
@@ -16,6 +17,7 @@ export const saveDocument = (doc: GedDocument): string => {
     schemaVersion: SCHEMA_VERSION,
     fileName: normalizeFileName(doc.fileName),
     jiraSrc: asString(doc.jiraSrc),
+    releaseTrmJenkins: readReleaseTrmJenkins(doc.releaseTrmJenkins),
     rt: doc.rt,
     su: doc.su,
     envs: doc.envs,
@@ -49,6 +51,7 @@ export const loadDocument = (raw: string): GedDocument => {
     schemaVersion: SCHEMA_VERSION,
     fileName: normalizeFileName(asString(o.fileName) || 'untitled.gedrel'),
     jiraSrc: asString(o.jiraSrc),
+    releaseTrmJenkins: readReleaseTrmJenkins(o.releaseTrmJenkins),
     rt: Array.isArray(o.rt) ? o.rt as GedDocument['rt'] : [],
     su: Array.isArray(o.su) ? o.su as GedDocument['su'] : [],
     envs: Array.isArray(o.envs) ? o.envs as GedDocument['envs'] : [],

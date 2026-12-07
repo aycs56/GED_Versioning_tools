@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { tplDir } from './paths.js';
+import type { ReleaseTrmJenkins } from '../domain/types.js';
+import { readReleaseTrmJenkins } from '../domain/jiraWiki.js';
 
 export type TplBundle = {
   id: string;
@@ -12,6 +14,7 @@ export type TplBundle = {
   rt: unknown;
   su: unknown;
   envs: unknown;
+  releaseTrmJenkins?: ReleaseTrmJenkins;
 };
 
 export type TplLibrary = { lastTplId: string; tpls: TplBundle[] };
@@ -55,7 +58,8 @@ export const saveLibrary = (lib: { lastTplId?: string; tpls?: TplBundle[] }): Tp
       folder,
       rt: x.rt,
       su: x.su,
-      envs: x.envs
+      envs: x.envs,
+      releaseTrmJenkins: readReleaseTrmJenkins(x.releaseTrmJenkins)
     };
   });
   if (!tpls.some(t => t.def) && tpls[0]) tpls[0].def = true;

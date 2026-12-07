@@ -90,6 +90,7 @@ module.exports = async function uatSettingsJourney(browser, root) {
     await page.locator('#btnCheckSitVersion').click();
     await settingsButton.click();
     assert.equal(await page.locator('#jBase').evaluate(el => el === document.activeElement), true);
+    assert.equal(await page.locator('#jBase').inputValue(), 'https://uat-jenkins01.tc168.cloud');
     assert.deepEqual(versionRequests, []);
 
     await page.locator('#jBase').fill(base);

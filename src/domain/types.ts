@@ -63,10 +63,13 @@ export type WikiTpl = {
   wl: string;
 };
 
+export type ReleaseTrmJenkins = { dev: string; sit: string };
+
 export type GedDocument = {
   schemaVersion: number;
   fileName: string;
   jiraSrc: string;
+  releaseTrmJenkins?: ReleaseTrmJenkins;
   rt: ReleaseRow[];
   su: SitUatRow[];
   envs: EnvTable[];

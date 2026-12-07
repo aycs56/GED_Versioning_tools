@@ -65,6 +65,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/session' && req.method === 'GET') {
       const c = credStatus();
       const official = loadOfficialHosts();
+      const settings = loadSettings();
       return json(res, 200, {
         csrf,
         googleSheetUrlImport: true,
@@ -75,7 +76,9 @@ const server = http.createServer(async (req, res) => {
         live: process.env.GED_JENKINS_LIVE !== '0',
         tplDir: tplDir(),
         historyDir: path.join(root, 'version history'),
-        jenkinsBase: jenkinsBase(),
+        jenkinsBase: validJenkinsBase(settings.jenkinsBase),
+        releaseTrmJenkins: settings.releaseTrmJenkins,
+        environmentSettings: settings.environmentSettings,
         officialHosts: official,
         templates: loadLibrary()
       });
@@ -115,6 +118,27 @@ const server = http.createServer(async (req, res) => {
       }
       const result = await importXlsx(source);
       return json(res, result.ok ? 200 : 400, result);
+    }
+    if (url.pathname === '/api/settings/release-trm' && req.method === 'POST') {
+      const body = JSON.parse(await readBody(req) || '{}') as { dev?: unknown; sit?: unknown };
+      const releaseTrmJenkins = { dev: validJenkinsBase(body.dev), sit: validJenkinsBase(body.sit) };
+      if (!releaseTrmJenkins.dev || !releaseTrmJenkins.sit) {
+        return json(res, 400, { error: '請填入有效的 DEV 和 SIT Jenkins 基底網址' });
+      }
+      saveSettings({ releaseTrmJenkins });
+      return json(res, 200, releaseTrmJenkins);
+    }
+    if (url.pathname === '/api/settings/environment' && req.method === 'POST') {
+      const body = JSON.parse(await readBody(req) || '{}') as Record<string, unknown>;
+      const { url: jenkinsUrl, wlL, vnL, wlS, vnS } = body;
+      const name = typeof body.name === 'string' ? body.name.trim() : '';
+      if (!name || typeof jenkinsUrl !== 'string' || typeof wlL !== 'string' || typeof vnL !== 'string' ||
+          typeof wlS !== 'string' || typeof vnS !== 'string') {
+        return json(res, 400, { error: '環境設定資料不完整' });
+      }
+      const settings = { url: jenkinsUrl, wlL, vnL, wlS, vnS };
+      saveSettings({ environmentSettings: { ...loadSettings().environmentSettings, [name]: settings } });
+      return json(res, 200, { ok: true });
     }
     if (url.pathname === '/api/last-build' && req.method === 'POST') {
       const body = JSON.parse(await readBody(req) || '{}') as { url?: string; base?: string; job?: string; previous?: boolean; saveBase?: boolean };

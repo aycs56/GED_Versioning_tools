@@ -1,5 +1,19 @@
 import { isHeaderRow } from './releaseTrm.js';
-import type { ReleaseRow } from './types.js';
+import type { ReleaseRow, ReleaseTrmJenkins } from './types.js';
+
+export const readReleaseTrmJenkins = (value: unknown): ReleaseTrmJenkins | undefined => {
+  if (!value || typeof value !== 'object') return undefined;
+  const { dev, sit } = value as Partial<ReleaseTrmJenkins>;
+  if (typeof dev !== 'string' || typeof sit !== 'string') return undefined;
+  const withoutCredentials = (text: string): string => {
+    try {
+      const url = new URL(text);
+      if (url.username || url.password) return '';
+    } catch { /* Keep unfinished input in the saved workspace. */ }
+    return text;
+  };
+  return { dev: withoutCredentials(dev), sit: withoutCredentials(sit) };
+};
 
 const cell = (value: unknown): string => {
   const s = String(value == null ? '' : value).replace(/\r/g, '').trim();

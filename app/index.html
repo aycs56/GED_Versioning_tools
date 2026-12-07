@@ -352,8 +352,13 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <div class="kpi warn"><div class="k">缺對應</div><div class="v" id="kpiRtMiss">0</div><div class="hint">本次有版號但無列</div></div>
         <div class="kpi err"><div class="k">紅標空缺</div><div class="v" id="kpiRtRed">0</div><div class="hint">DB／SIT Latest</div></div>
       </div>
+      <div class="row" data-component="jira-job-bases" data-requirement="D25" style="max-width:760px">
+        <label class="field" style="flex:1 1 260px"><span>DEV Jenkins 基底網址</span><input id="rtDevBase" type="url" value="https://dev-jenkins01.tc168.cloud/" placeholder="https://Jenkins 主機/" autocomplete="off" spellcheck="false" required></label>
+        <label class="field" style="flex:1 1 260px"><span>SIT Jenkins 基底網址</span><input id="rtSitBase" type="url" value="https://dev-jenkins01.tc168.cloud/" placeholder="https://Jenkins 主機/" autocomplete="off" spellcheck="false" required></label>
+        <button class="btn primary" type="button" id="rtSaveJobBases" title="在這台電腦保存 DEV 和 SIT 網址">儲存網址</button>
+      </div>
       <div class="toolbar">
-        <button class="btn primary" id="btnCopyJira" data-requirement="D25" title="從「來源 Jira」起，複製成 Jira Wiki Markup 表格"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>複製為 Jira 格式</button>
+        <button class="btn primary" id="btnCopyJira" data-requirement="D25" title="使用上方網址產生 DEV 和 SIT Job 連結"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>複製為 Jira 格式</button>
         <button class="btn cta" id="btnAddRow"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增一列</button>
         <button class="btn danger solid" id="btnClearRt">清空內容</button>
         <button class="btn violet" id="btnGoTpl" title="整包模板在左側「模板」（與設定同區）"><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg>模板…</button>
@@ -539,7 +544,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <h2 style="margin-top:16px">讀取最新建置號</h2>
         <p class="legend" style="margin:0 0 8px">只向 Jenkins <span class="mono">GET lastBuild/api/json</span>，<b>不會</b>觸發推送或寫入新版本。</p>
         <div class="row">
-          <label class="field" style="flex:1"><span>UAT Jenkins 基底網址</span><input id="jBase" placeholder="SIT_UAT K 欄＝基底網址＋URL 編碼的 UAT job" autocomplete="off"></label>
+          <label class="field" style="flex:1"><span>UAT Jenkins 基底網址</span><input id="jBase" value="https://uat-jenkins01.tc168.cloud" placeholder="SIT_UAT K 欄＝基底網址＋URL 編碼的 UAT job" autocomplete="off"></label>
           <label class="field" style="flex:1"><span>測試用 UAT job 名稱</span><input id="jProbeJob" placeholder="UAT - 01 TCG LGS Patch DB" autocomplete="off"></label>
         </div>
         <div class="row" style="margin-top:8px">
@@ -629,6 +634,7 @@ const snapshot = () => ({
   schemaVersion: 1,
   fileName: getFileName(),
   jiraSrc: $('#jiraSrc').value,
+  releaseTrmJenkins: readReleaseTrmJenkins(),
   rt, su, envs, outSel,
   colWidths: { rtGrid: Object.assign({}, colW.rtGrid), suGrid: Object.assign({}, colW.suGrid), envGrid: Object.assign({}, colW.envGrid) },
   tplApprove: $('#tplApprove').value,
@@ -652,6 +658,7 @@ const applyDoc = doc => {
     colW.envGrid = doc.colWidths.envGrid || {};
   }
   if (doc.jiraSrc != null) $('#jiraSrc').value = doc.jiraSrc;
+  restoreReleaseTrmJenkins(doc.releaseTrmJenkins);
   if (doc.fileName) setFileName(doc.fileName);
   if (doc.tplApprove != null) $('#tplApprove').value = doc.tplApprove;
   if (doc.tplDev != null) $('#tplDev').value = doc.tplDev;
@@ -669,7 +676,7 @@ const TPL = [["B/F_DCS","","","",""],["DEV job","DEV BUILD #","Script List","SIT
 const TPL_ROWS = () => TPL.map(a => ({a:a[0],b:a[1],c:a[2],d:a[3],e:a[4]}));
 let rt = TPL_ROWS();
 /* ===== 預設內容（D19）：來自指定 Google Sheet 的 SIT_UAT（gid=0）與 36 個環境表頁籤 =====
-   SU_TPL 欄位：[別稱, SIT job, UAT job, weblogic(0/1)]；K 欄＝官方表公式 P2&ENCODEURL(F)（本機種子覆寫基底網址）
+   SU_TPL 欄位：[別稱, SIT job, UAT job, weblogic(0/1)]；K 欄由已保存的 UAT 基底網址和 Job 名稱組成。
    ENV_TPL 欄位：[環境名, Jenkins網址, Weblogic標籤, VN標籤, 獨立Weblogic標籤, 獨立VN標籤, 機器列[]]
    機器列：[指向SIT_UAT列序號, 群組, PROD名稱, Weblogic名稱, VN Weblogic名稱, Remark, 排序, Upload Build, 手動Comment, 不支援退版(0/1)]
    設計稿中的主機網址已遮罩為 example.local；帳號密碼不匯入。 */
@@ -812,11 +819,17 @@ const envsFromTpl = () => ENV_TPL.map(x => ({name:x[0],url:x[1],wlL:x[2],vnL:x[3
 const R = (bind,group,prod,wl,vn,remark,sort,upload='') => ({incl:true,bind,group,prod,wl,vn,remark,sort,upload,manual:'',noRb:false});
 let U = '';
 let uatSettingsReady = false;
-let RT_JOB_BASE = 'https://jenkins-dev.example.local/job/';
+function jobBasePrefix(value){
+  if (!/^https?:\/\//i.test(value) || /[?#\\]/.test(value) || /example\.local/i.test(value)) return '';
+  try {
+    const url = new URL(value);
+    if (url.username || url.password) return '';
+    const base = url.href.replace(/\/+$/, '');
+    return base + (/\/job(?:\/|$)/i.test(url.pathname) ? '/' : '/job/');
+  } catch { return ''; }
+}
 const setJenkinsBase = b => {
-  const base = String(b || '').trim().replace(/\/+$/, '');
-  U = /^https?:\/\//i.test(base) && !/example\.local/i.test(base)
-    ? base + (/\/job$/i.test(base) || /\/job\//i.test(base) ? '/' : '/job/') : '';
+  U = jobBasePrefix(String(b || '').trim());
 };
 const uatJobUrl = name => {
   const job = (name || '').trim();
@@ -829,7 +842,6 @@ const applyOfficialHosts = h => {
     (h.rewrite || []).forEach(x => { if (x && x.from) o = o.split(x.from).join(x.to); });
     return o;
   };
-  RT_JOB_BASE = rewrite('https://jenkins-dev.example.local/job/');
   envs.forEach(e => {
     e.url = rewrite(e.url);
     const f = farmOf(e.name);
@@ -1314,7 +1326,7 @@ const snapRt = () => rt.map(r => [r.a || '', '', r.c || '', r.d || '', '']);
 const snapSu = () => su.map(r => ({alias:r.alias, sit:r.sit, uat:r.uat, wl:!!r.wl}));
 const snapEnvs = () => envs.map(e => ({name:e.name, url:e.url, wlL:e.wlL, vnL:e.vnL, wlS:e.wlS, vnS:e.vnS,
   rows:e.rows.map(r => ({bind:r.bind, group:r.group, prod:r.prod, wl:r.wl, vn:r.vn, remark:r.remark, sort:r.sort, upload:r.upload, manual:r.manual, noRb:!!r.noRb}))}));
-const snapBundle = () => ({rt:snapRt(), su:snapSu(), envs:snapEnvs()});
+const snapBundle = () => ({rt:snapRt(), su:snapSu(), envs:snapEnvs(), releaseTrmJenkins:readReleaseTrmJenkins()});
 const makeBundle = (rtRows, suRows, envRows) => ({rt:clone(rtRows), su:clone(suRows), envs:clone(envRows)});
 const seedSu = () => suFromTpl().map(r => ({alias:r.alias, sit:r.sit, uat:r.uat, wl:!!r.wl}));
 const seedEnvsClean = () => envsFromTpl().map(e => ({name:e.name, url:e.url, wlL:e.wlL, vnL:e.vnL, wlS:e.wlS, vnS:e.vnS,
@@ -1332,14 +1344,15 @@ const tplById = id => tpls.find(x => x.id === id);
 const tplJobs = x => (x.rt || []).filter(a => a[3] && a[0] !== 'DEV job').length;
 const tplSummary = x => `${(x.rt||[]).length} 列 RT（${tplJobs(x)} job）｜${(x.su||[]).length} 列 SIT_UAT｜${(x.envs||[]).length} 個環境表`;
 function rememberLastTpl(id){ lastTplId = id; persistTplLib(); }
-async function persistTplLib(){
+async function persistTplLib(bundles = tpls, lastId = lastTplId){
   try {
-    const out = await api('/api/templates', { lastTplId, tpls });
+    const out = await api('/api/templates', { lastTplId: lastId, tpls: bundles });
     if (out && Array.isArray(out.tpls) && out.tpls.length) {
       tpls = out.tpls;
       if (out.lastTplId) lastTplId = out.lastTplId;
     }
-  } catch (e) { toast('無法儲存模板庫：' + ((e && e.message) || e)); }
+    return true;
+  } catch (e) { toast('無法儲存模板庫：' + ((e && e.message) || e)); return false; }
 }
 function setTplState(isTpl){
   tplPristine = !!isTpl;
@@ -1356,6 +1369,7 @@ function applyBundle(x, {remember} = {remember:true}){
   su = (x.su || []).map(r => ({alias:r.alias||'', sit:r.sit||'', uat:r.uat||'', wl:!!r.wl, incl:true, p:null, scriptEnvs:{}}));
   su.forEach(r => { if (!last[r.uat]) last[r.uat] = {n:0, r:'SUCCESS'}; });
   envs = clone(x.envs || []).map(e => ({...e, rows:e.rows.map(r => ({...r, incl:true}))}));
+  restoreReleaseTrmJenkins(x.releaseTrmJenkins);
   envIdx = 0; curTpl = x.id;
   if (remember) rememberLastTpl(x.id);
   setTplState(true); dirtyMark();
@@ -1383,15 +1397,22 @@ function saveTplDialog(){
       <input id="svName" type="text" placeholder="新模板名稱" style="flex:1;height:28px;border:1px solid var(--stroke);border-radius:3px;padding:0 6px" disabled></label>
     <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="svDef"> 同時設為預設模板</label>
     <div id="svMsg" class="callout err" style="display:none;margin-top:8px"></div></div>`,
-   [{label:'取消'},{label:'儲存',cls:'primary',keep:true,fn:() => {
+   [{label:'取消'},{label:'儲存',cls:'primary',id:'svSave',keep:true,fn:async () => {
       const mode = $('input[name=sv]:checked').value, msg = $('#svMsg'), today = new Date().toISOString().slice(0, 10); let x;
+      const next = tpls.map(item => ({ ...item }));
+      const current = snapBundle();
       if (mode === 'new') { const n = $('#svName').value.trim();
         if (!n) { msg.style.display = 'flex'; msg.innerHTML = '<span>✖</span><span>請輸入新模板名稱。</span>'; return; }
         if (tpls.some(y => y.name === n)) { msg.style.display = 'flex'; msg.innerHTML = '<span>✖</span><span>已有同名的模板，請換一個名稱，或改用「覆蓋既有模板」。</span>'; return; }
-        x = {id:'t' + (Date.now() % 100000), name:n, updated:today, def:false, note:'', folder: (TPL_ROOT || '') + '\\' + n.replace(/[^\w\u4e00-\u9fff-]+/g, '_').slice(0,40), ...snap}; tpls.push(x); }
-      else { x = tplById($('#svSel').value); Object.assign(x, snap); x.updated = today; }
-      if ($('#svDef').checked) tpls.forEach(y => y.def = y === x);
-      curTpl = x.id; lastTplId = x.id; persistTplLib().then(() => { setTplState(true); closeModal(); renderTplLib(); toast((mode === 'new' ? '已另存整包模板：' : '已覆蓋整包模板：') + x.name); }); }}],
+        x = {id:'t' + (Date.now() % 100000), name:n, updated:today, def:false, note:'', folder: (TPL_ROOT || '') + '\\' + n.replace(/[^\w\u4e00-\u9fff-]+/g, '_').slice(0,40), ...current}; next.push(x); }
+      else { x = next.find(item => item.id === $('#svSel').value); Object.assign(x, current); x.updated = today; }
+      if ($('#svDef').checked) next.forEach(y => y.def = y === x);
+      const button = $('#svSave'); button.disabled = true;
+      const saved = await persistTplLib(next, x.id);
+      button.disabled = false;
+      if (!saved) return;
+      curTpl = x.id; setTplState(true); closeModal(); renderTplLib(); toast((mode === 'new' ? '已另存整包模板：' : '已覆蓋整包模板：') + x.name);
+   }}],
    () => { const upd = () => { const nw = $('input[name=sv]:checked').value === 'new'; $('#svSel').disabled = nw; $('#svName').disabled = !nw; $('#svWarn').style.display = nw ? 'none' : ''; $('#svMsg').style.display = 'none'; if (nw) $('#svName').focus(); };
      $$('input[name=sv]').forEach(r => r.addEventListener('change', upd)); });
 }
@@ -1427,19 +1448,60 @@ function renderTplLib(){
 }
 
 /* ---- 複製為 Jira 格式（D25） ---- */
-function rtToJira(){
+function rtToJira(devBase, sitBase){
   const c = v => { const s = String(v == null ? '' : v).replace(/\r/g, '').trim(); return s ? s.replace(/\|/g, '\\|').replace(/\n/g, '\\\\ ') : ' '; };
-  const job = v => { const name = String(v || '').trim(); return name ? '[' + c(name).replace(/[\[\]]/g, '\\$&') + '|' + RT_JOB_BASE + encodeURIComponent(name) + ']' : c(v); };
+  const job = (v, base) => { const name = String(v || '').trim(); return name ? '[' + c(name).replace(/[\[\]]/g, '\\$&') + '|' + base + encodeURIComponent(name) + ']' : c(v); };
   const L = [];
   rt.forEach(r => {
     const heading = isHeader(r) || (!!r.a.trim() && [r.b, r.c, r.d, r.e].every(v => !v.trim())); // F 由 E 計算。
     const cells = [r.a, r.b, r.c, r.d, r.e].map(c);
-    if (!heading) { cells[0] = job(r.a); cells[3] = job(r.d); }
+    if (!heading) { cells[0] = job(r.a, devBase); cells[3] = job(r.d, sitBase); }
     L.push(heading ? '||' + cells.join('||') + '||' : '|' + cells.join('|') + '|');
   });
   return L.join('\n');
 }
-$('#btnCopyJira').addEventListener('click', () => { const x = rtToJira(); copy(x, '已複製 Jira 格式：共 ' + rt.length + ' 列、' + x.length.toLocaleString() + ' 字元'); });
+const jiraJobBaseFields = [$('#rtDevBase'), $('#rtSitBase')];
+let localReleaseTrmJenkins;
+function readReleaseTrmJenkins(){
+  const [dev, sit] = jiraJobBaseFields.map(input => input.value);
+  return { dev, sit };
+}
+function restoreReleaseTrmJenkins(settings = localReleaseTrmJenkins){
+  const [dev, sit] = jiraJobBaseFields;
+  dev.value = typeof settings?.dev === 'string' ? settings.dev : dev.defaultValue;
+  sit.value = typeof settings?.sit === 'string' ? settings.sit : sit.defaultValue;
+  jiraJobBaseFields.forEach(input => input.setCustomValidity(''));
+}
+jiraJobBaseFields.forEach(input => input.addEventListener('input', () => { input.setCustomValidity(''); dirtyMark(); }));
+function readJiraJobBases(){
+  const bases = jiraJobBaseFields.map(input => jobBasePrefix(input.value.trim()));
+  const invalid = bases.indexOf('');
+  if (invalid >= 0) {
+    const input = jiraJobBaseFields[invalid];
+    input.setCustomValidity('請輸入以 http:// 或 https:// 開頭的 Jenkins 基底網址。');
+    input.reportValidity();
+    return null;
+  }
+  return bases;
+}
+$('#rtSaveJobBases').addEventListener('click', async event => {
+  if (!readJiraJobBases()) return;
+  const button = event.currentTarget;
+  const [dev, sit] = jiraJobBaseFields.map(input => input.value.trim());
+  button.disabled = true;
+  try {
+    localReleaseTrmJenkins = await api('/api/settings/release-trm', { dev, sit });
+    toast('已儲存 DEV 和 SIT Jenkins 網址');
+  } catch (e) {
+    toast(e.status === 404 ? '請重新啟動本機服務，再儲存網址' : '無法儲存 Jenkins 網址：' + e.message);
+  } finally { button.disabled = false; }
+});
+$('#btnCopyJira').addEventListener('click', () => {
+  const bases = readJiraJobBases();
+  if (!bases) return;
+  const text = rtToJira(...bases);
+  copy(text, '已複製 Jira 格式：共 ' + rt.length + ' 列、' + text.length.toLocaleString() + ' 字元');
+});
 $('#btnSaveTpl').addEventListener('click', saveTplDialog);
 $('#btnGoTpl').addEventListener('click', () => go('templates'));
 $('#btnAddRow').addEventListener('click', () => { rt.push({a:'',b:'',c:'',d:'',e:''}); renderRt(); dirtyMark(); setTplState(false); });
@@ -1703,6 +1765,8 @@ function refreshPushAllBtn(){
 /* ============ S04 環境表 ============ */
 const farmOf = n => n.replace(/^(CN|VN|OTHER)\s+/, '');
 const validEnvName = n => /^(CN|VN|OTHER)\s+\S+/.test(n) || /^DCS(\s|$)/.test(n) || /^Lotto PCSO$/.test(n);
+const envSettingFields = ['url', 'wlL', 'vnL', 'wlS', 'vnS'];
+let savingEnvSettings = false;
 function renderEnv(){
   const l = $('#envList'); l.innerHTML = '';
   ['CN','VN','OTHER','其他'].forEach(g => {
@@ -1711,7 +1775,7 @@ function renderEnv(){
     items.forEach(x => { const b = document.createElement('button'); b.setAttribute('role','option'); b.setAttribute('aria-current', x.i === envIdx); b.innerHTML = `<span>${esc(x.e.name)}</span><span class="badge b-mute">${x.e.rows.length}</span>`; b.addEventListener('click', () => { envIdx = x.i; renderEnv(); }); l.appendChild(b); });
   });
   const e = envs[envIdx], urlEmpty = !(e.url || '').trim();
-  $('#envSettings').innerHTML = `<h2>${esc(e.name)} 設定</h2><div class="row">
+  $('#envSettings').innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:var(--sp-2)"><h2 style="margin:0">${esc(e.name)} 設定</h2><button class="btn primary" type="button" data-save-env-settings title="保存這個環境的 Jenkins 網址和 Weblogic 標籤" ${savingEnvSettings ? 'disabled' : ''}>儲存設定</button></div><div class="row">
     <label class="field" style="flex:2"><span>Jenkins 網址${urlEmpty ? '（⚠ 尚未填寫）' : ''}</span><input data-es="url" value="${esc(e.url)}" ${urlEmpty?'style="border-color:#C77700"':''} placeholder="有填就原樣輸出，不檢查是否為網址"></label>
     <label class="field"><span>Weblogic 標籤（一般輸出）</span><input data-es="wlL" value="${esc(e.wlL)}"></label>
     <label class="field"><span>VN Weblogic 標籤（一般）</span><input data-es="vnL" value="${esc(e.vnL)}"></label>
@@ -1742,6 +1806,24 @@ function renderEnv(){
   $('#envStat').className = 'badge ' + (dimN ? 'b-mute' : 'b-info');
 }
 $('#envSettings').addEventListener('input', e => { const k = e.target.dataset.es; if (k) { envs[envIdx][k] = e.target.value; dirtyMark(); } });
+$('#envSettings').addEventListener('click', async event => {
+  const button = event.target.closest('[data-save-env-settings]');
+  if (!button || savingEnvSettings) return;
+  const env = envs[envIdx];
+  const name = env.name;
+  const settings = Object.fromEntries(envSettingFields.map(key => [key, env[key] ?? '']));
+  savingEnvSettings = button.disabled = true;
+  try {
+    await api('/api/settings/environment', { name, ...settings });
+    toast('已儲存 ' + name + ' 的設定');
+  } catch (e) {
+    toast(e.status === 404 ? '請重新啟動本機服務，再儲存環境設定' : '無法儲存環境設定：' + e.message);
+  } finally {
+    savingEnvSettings = false;
+    const currentButton = $('[data-save-env-settings]');
+    if (currentButton) currentButton.disabled = false;
+  }
+});
 $('#envOnlyThis').addEventListener('change', renderEnv);
 $('#envGrid').addEventListener('change', e => { const f = e.target.dataset.ef; if (!f) return; const i = +e.target.closest('tr').dataset.i; const rr = envs[envIdx].rows[i]; if (f==='incl') rr.incl = e.target.checked; else if (f==='rbOk') rr.noRb = !e.target.checked; else rr[f] = f==='bind' ? +e.target.value : e.target.value; dirtyMark(); renderEnv(); });
 $('#btnAddEnvRow').addEventListener('click', () => { envs[envIdx].rows.push(R(0,'','','','','',1)); $('#envOnlyThis').checked = false; dirtyMark(); renderEnv(); });
@@ -2260,6 +2342,7 @@ function applyImport(r){
     rt: r.rt && r.rt.length ? r.rt : rt,
     su: r.su,
     envs: r.envs,
+    releaseTrmJenkins: readReleaseTrmJenkins(),
     fileName: getFileName()
   });
   if (officialHosts) applyOfficialHosts(officialHosts);
@@ -2308,8 +2391,10 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
       if (next && next !== x.folder) { x.folder = next; folderFix = true; }
     });
     if (!s.templates || !s.templates.tpls || !s.templates.tpls.length || folderFix) await persistTplLib();
+    localReleaseTrmJenkins = s.releaseTrmJenkins;
     const boot = tplById(lastTplId) || tpls.find(x => x.def) || tpls[0];
     if (boot) applyBundle(boot, { remember: false });
+    if (localReleaseTrmJenkins) restoreReleaseTrmJenkins();
     const credEl = $('#credState');
     if (credEl) {
       credEl.className = s.credSet ? 'badge b-ok' : 'badge b-err';
@@ -2318,9 +2403,15 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
     if (s.credUser && $('#jUser')) $('#jUser').value = s.credUser;
     if (s.credSet && $('#jToken')) $('#jToken').placeholder = '已設定（不顯示）';
     officialHosts = s.officialHosts || null;
-    applyOfficialHosts(s.officialHosts);
+    if (!boot?.releaseTrmJenkins) applyOfficialHosts(officialHosts);
+    const savedEnvironments = s.environmentSettings || {};
+    envs.forEach(env => {
+      if (!Object.hasOwn(savedEnvironments, env.name)) return;
+      const saved = savedEnvironments[env.name];
+      envSettingFields.forEach(key => { if (typeof saved?.[key] === 'string') env[key] = saved[key]; });
+    });
     setJenkinsBase(s.jenkinsBase);
-    if ($('#jBase')) $('#jBase').value = U ? s.jenkinsBase : '';
+    $('#jBase').value = U ? s.jenkinsBase : $('#jBase').defaultValue;
     if ($('#jProbeJob') && !$('#jProbeJob').value) $('#jProbeJob').value = 'UAT - 01 TCG LGS Patch DB';
     renderSu(); renderEnv(); renderOut();
     refreshPushAllBtn();

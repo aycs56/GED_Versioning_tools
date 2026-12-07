@@ -1,5 +1,12 @@
 # 設計交接（產品實作用）
 
+## S02／S04／S08／S12｜工作區 Jenkins 與環境設定（2026-12-07）
+
+- US-01、US-06、US-09、D25、D26、D39。S02 的兩個網址欄位採 Text Field 與 `labeled-input` 格式，既有複製按鈕使用當下值。S02 的「儲存網址」與 S04 的「儲存設定」沿用產品主按鈕，使用者確認位置並指定藍色實心。 [Text Field](https://huangchiyu.com/Vibe-UI-Atlas/components/text-field/)
+- PM 核對 S02 儲存兩個網址、S04 儲存當前分頁五項設定、S08／S12 儲存並還原所有環境與 DEV／SIT 欄位。環境模板資料沿用原值。正式 Jenkins 測試由本機服務唯讀執行，機器設定、工作區和憑證沿用 CEO 報告 v1.0 P3、L1 的本機資料規則。
+- Canonical SHA-256 `1A6E3A5251E5E2A6C6B6B3D15FDEB8D19491AE1C75EE1468844C4F8A603FF5B1`。Chrome 1440×900 的設計與產品兩個儲存按鈕皆為 82×36 px、填色 `#0058C7`、白字。 [S02 設計](screenshots/release-trm-jenkins-urls.png) [S02 產品](../qa/screenshots/release-trm-jenkins-urls-product.png) [S04 設計](screenshots/environment-local-settings.png) [S04 產品](../qa/screenshots/environment-local-settings-product.png)
+- `workspace-settings-journey.cjs` 驗證分欄 Jira 連結、網址格式錯誤、本機儲存與重開、分頁隔離、原模板值、另存模板及上版檔重新開啟。`uat-settings-journey.cjs` 驗證 UAT 預填、查詢保存與 96 列連結。API 與資料層測試核對設定、模板、上版檔的保存與讀回。169 項測試通過，typecheck 通過。瀏覽器使用隔離回應，未觸發真實 Jenkins。
+
 ## S03／S06｜UAT Jenkins 網址設定（2026-12-07）
 
 - US-04：S03 缺少設定時跳出引導，選「前往設定」到 S06 的基底網址欄；選「稍後設定」或按 Escape 留在 S03。查詢成功後保存網址，再回 S03 使用同一基底開啟或複製 K 欄連結。沿用現有實心按鈕、對話框和輸入欄。

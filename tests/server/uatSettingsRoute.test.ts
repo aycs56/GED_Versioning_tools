@@ -46,6 +46,7 @@ beforeAll(async () => {
   await import('../../src/server/index.js');
   if (!server.listening) await once(server, 'listening');
   app = 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
+  csrf = (await session()).csrf;
 });
 
 afterAll(async () => {
@@ -57,7 +58,6 @@ afterAll(async () => {
 
 it('ignores the seed base and persists only a base proven by an explicit successful lookup', async () => {
   const initial = await session();
-  csrf = initial.csrf;
   expect(initial.jenkinsBase).toBe('');
   expect(fs.existsSync(file)).toBe(false);
 
@@ -101,4 +101,27 @@ it('ignores the seed base and persists only a base proven by an explicit success
   expect(await updated.json()).toMatchObject({ ok: true, number: 28, jenkinsBase: newBase });
   expect(jenkinsFetch).toHaveBeenLastCalledWith('https://uat-new.example.test/job/UAT%20%E6%B8%AC%E8%A9%A6/lastBuild/api/json?tree=number,result', expect.objectContaining({ method: 'GET' }));
   expect((await session()).jenkinsBase).toBe(newBase);
+});
+
+it('saves separate release URLs and complete settings per environment without losing the UAT base', async () => {
+  const previous = (await session()).jenkinsBase;
+  const release = { dev: 'https://dev.example.test/', sit: 'https://sit.example.test/job/team/job/' };
+  const noCalls = jenkinsFetch.mock.calls.length;
+  expect((await post('/api/settings/release-trm', { ...release, sit: 'invalid' })).status).toBe(400);
+  expect(await (await post('/api/settings/release-trm', release)).json()).toEqual(release);
+  const first = { url: 'farm1 jenkins ap url', wlL: 'general', vnL: 'general VN', wlS: 'independent', vnS: 'independent VN' };
+  const second = { url: '', wlL: '', vnL: '', wlS: 'other independent', vnS: '' };
+  for (const [name, settings] of Object.entries({ 'CN Farm1': first, 'VN Farm1': second })) {
+    expect(await (await post('/api/settings/environment', { name, ...settings })).json()).toMatchObject({ ok: true });
+  }
+  expect(await session()).toMatchObject({
+    jenkinsBase: previous, releaseTrmJenkins: release, environmentSettings: { 'CN Farm1': first, 'VN Farm1': second }
+  });
+  expect(jenkinsFetch.mock.calls).toHaveLength(noCalls);
+
+  jenkinsFetch.mockResolvedValueOnce(build());
+  expect((await probe(localBase)).status).toBe(200);
+  expect(await session()).toMatchObject({
+    jenkinsBase: localBase, releaseTrmJenkins: release, environmentSettings: { 'CN Farm1': first, 'VN Farm1': second }
+  });
 });

@@ -47,7 +47,7 @@ module.exports = async function jiraGoogleImportJourney(browser, root) {
         Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => window.copied.push(text) } });
       }, rows);
       await page.locator('#btnCopyJira').click();
-      const base = kind === 'product' ? 'https://dev.example.test/job/' : 'https://jenkins-dev.example.local/job/';
+      const base = 'https://dev-jenkins01.tc168.cloud/job/';
       const expected = [
         '||B/F_DCS|| || || || ||',
         '||DEV job||DEV BUILD #||Script List||SIT job||SIT BUILD #||',

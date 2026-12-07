@@ -44,11 +44,12 @@ export const validJenkinsBase = (value: unknown): string => {
 export const resolveJobUrl = (base: string, job: string): string => {
   const j = String(job || '').trim();
   if (/^https?:\/\//i.test(j)) return j.replace(/\/+$/, '');
-  const b = String(base || '').trim().replace(/\/+$/, '');
+  const b = String(base || '').trim();
   if (!b) throw new Error('缺少 Jenkins 基底網址');
   if (!j) throw new Error('缺少 job 名稱');
-  if (/\/job$/i.test(b) || /\/job\//i.test(b)) return `${b}/${encodeURIComponent(j)}`;
-  return `${b}/job/${encodeURIComponent(j)}`;
+  const url = new URL(b);
+  const prefix = url.href.replace(/\/+$/, '') + (/\/job(?:\/|$)/i.test(url.pathname) ? '/' : '/job/');
+  return prefix + encodeURIComponent(j);
 };
 
 export const lastBuildApiUrl = (jobUrl: string): string => {

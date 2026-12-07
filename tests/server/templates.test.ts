@@ -20,7 +20,9 @@ describe('template library store', () => {
       lastTplId: 't9',
       tpls: [{
         id: 't9', name: '我的模板', updated: '2026-12-01', def: true, note: '', folder: '',
-        rt: [['DEV-1', '', 'N/A', 'SIT-1', '']], su: [{ alias: 'A', sit: 'SIT-1', uat: 'UAT-1', wl: false }], envs: []
+        rt: [['DEV-1', '', 'N/A', 'SIT-1', '']], su: [{ alias: 'A', sit: 'SIT-1', uat: 'UAT-1', wl: false }],
+        releaseTrmJenkins: { dev: 'https://dev.example.test/', sit: 'https://sit.example.test/' },
+        envs: [{ name: 'CN Farm1', url: 'farm1 jenkins ap url', wlL: 'general', vnL: 'general VN', wlS: 'independent', vnS: 'independent VN', rows: [] }]
       }]
     });
     expect(saved.lastTplId).toBe('t9');
@@ -29,6 +31,8 @@ describe('template library store', () => {
     const back = loadLibrary();
     expect(back.tpls[0].name).toBe('我的模板');
     expect((back.tpls[0].rt as string[][])[0][0]).toBe('DEV-1');
+    expect(back.tpls[0].releaseTrmJenkins).toEqual({ dev: 'https://dev.example.test/', sit: 'https://sit.example.test/' });
+    expect(back.tpls[0].envs).toEqual([{ name: 'CN Farm1', url: 'farm1 jenkins ap url', wlL: 'general', vnL: 'general VN', wlS: 'independent', vnS: 'independent VN', rows: [] }]);
   });
 
   it('rewrites drive-root relative folders into the AppData template directory', () => {

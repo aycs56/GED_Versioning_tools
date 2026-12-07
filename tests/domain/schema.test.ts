@@ -23,6 +23,7 @@ describe('gedrel schema', () => {
       schemaVersion: SCHEMA_VERSION,
       fileName: 'TRM-42634.gedrel',
       jiraSrc: 'TRM-42634',
+      releaseTrmJenkins: { dev: 'https://dev.example.test/', sit: '' },
       rt: [{ a: 'DEV-210', b: '74', c: 'N/A', d: 'SIT LGS', e: '76' }],
       su: [{ alias: 'LGS', sit: 'SIT LGS', uat: 'UAT LGS', wl: true, incl: true, uatNo: '', p: null, scriptEnvs: {} }],
       envs: [{ name: 'CN Farm1', url: 'https://jenkins-uat.example.local/', wlL: 'TCG LGS Weblogic', vnL: '', wlS: '', vnS: '', rows: [] }],
@@ -47,6 +48,8 @@ describe('gedrel schema', () => {
     expect(json).not.toMatch(/token|password|secret/i);
     const back = loadDocument(json);
     expect(back.jiraSrc).toBe('TRM-42634');
+    expect(back.releaseTrmJenkins).toEqual(doc.releaseTrmJenkins);
+    expect(back.envs).toEqual(doc.envs);
     expect(back.rt[0].d).toBe('SIT LGS');
     expect(back.schemaVersion).toBe(SCHEMA_VERSION);
   });
