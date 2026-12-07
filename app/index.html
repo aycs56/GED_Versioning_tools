@@ -499,8 +499,12 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
 
 風險:&#32;
 原因:</textarea></label>
-            <label class="field"><span>「請開發檢查」模板</span><textarea id="tplDev" rows="6">Hi @dev 請檢查 {TRM單號} 的內容。
-佈署順序：{環境順序}</textarea></label>
+            <label class="field"><span>「請開發檢查」模板</span><textarea id="tplDev" rows="6">Hi 開發 ，
+麻煩協助確認以下機器腳本與服務是否皆正確，謝謝
+{TRM單號}
+
+佈署時間順序：
+{環境順序}</textarea></label>
           </div>
           <h2 style="margin-top:16px">即時預覽</h2>
           <pre class="out" id="tplPre" style="max-height:200px"></pre>
@@ -689,7 +693,11 @@ const applyDoc = doc => {
     const usedDefault = saved === previousDefault || (doc.trmTickets == null && saved === oldDefault);
     field.value = usedDefault ? field.defaultValue : doc.tplApprove;
   }
-  if (doc.tplDev != null) $('#tplDev').value = doc.tplDev;
+  if (doc.tplDev != null) {
+    const field = $('#tplDev');
+    const oldDefault = 'Hi @dev 請檢查 {TRM單號} 的內容。\n佈署順序：{環境順序}';
+    field.value = doc.tplDev.replace(/\r\n/g, '\n') === oldDefault ? field.defaultValue : doc.tplDev;
+  }
   if (doc.wikiTpl) fillWikiTpl(doc.wikiTpl);
   if (doc.charLimit && $('#charLimit')) $('#charLimit').value = doc.charLimit;
   if (doc.bakKeep && $('#bakKeep')) $('#bakKeep').value = doc.bakKeep;
