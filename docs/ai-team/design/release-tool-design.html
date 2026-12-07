@@ -487,11 +487,18 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
           </div>
           <h2 style="margin-top:16px">步驟 2：審批訊息</h2>
           <div class="row approval-fields">
-            <label class="field"><span>「請審批」模板</span><textarea id="tplApprove" rows="6">Hi @Waili  approver please approve this ticket thanks.
+            <label class="field"><span>「請審批」模板</span><textarea id="tplApprove" rows="12">Hi @Waili  please approve this ticket thanks.
 {TRM單號}
 
-更新內容：{TCG單號}
-佈署順序：{環境順序}</textarea></label>
+更新內容：
+{TCG單號}
+
+預計佈署時間：Now
+佈署順序：
+{環境順序}
+
+風險:&#32;
+原因:</textarea></label>
             <label class="field"><span>「請開發檢查」模板</span><textarea id="tplDev" rows="6">Hi @dev 請檢查 {TRM單號} 的內容。
 佈署順序：{環境順序}</textarea></label>
           </div>

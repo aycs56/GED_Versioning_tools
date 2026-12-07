@@ -32,7 +32,11 @@ module.exports = async function approvalMessageJourney(browser, root) {
     const trm = page.getByRole('textbox', {name:'TRM 單號',exact:true});
     await tcg.fill('TCG-101\nTCG-102');
     await trm.fill('TRM-201');
-    const expected = 'Hi @Waili  approver please approve this ticket thanks.\nTRM-201\n\n更新內容：TCG-101\nTCG-102\n佈署順序：Farm1';
+    const expected = [
+      'Hi @Waili  please approve this ticket thanks.', 'TRM-201', '',
+      '更新內容：', 'TCG-101', 'TCG-102', '', '預計佈署時間：Now', '佈署順序：', 'Farm1', '',
+      '風險: ', '原因:'
+    ].join('\n');
     const dev = 'Hi @dev 請檢查 TRM-201 的內容。\n佈署順序：Farm1';
     assert.equal(await page.locator('#tplPre').textContent(), expected + '\n\n———\n\n' + dev);
     for (const [id, message] of [['tplApprove',expected], ['tplDev',dev]]) {
@@ -40,6 +44,7 @@ module.exports = async function approvalMessageJourney(browser, root) {
       assert.equal(await page.evaluate(() => window.copiedMessage), message);
     }
     const doc = await page.evaluate(() => snapshot());
+    const defaultTemplate = doc.tplApprove;
     await trm.fill('');
     assert.doesNotMatch(await page.locator('#tplPre').textContent(), /TRM-201|unrelated Jira source/);
     await page.evaluate(() => applyDoc(snapshot()));
@@ -47,6 +52,9 @@ module.exports = async function approvalMessageJourney(browser, root) {
     await page.evaluate(doc => applyDoc(doc), doc);
     assert.equal(await tcg.inputValue(), 'TCG-101\nTCG-102');
     assert.equal(await trm.inputValue(), 'TRM-201');
+    doc.tplApprove = 'Hi @Waili  approver please approve this ticket thanks.\r\n{TRM單號}\r\n\r\n更新內容：{TCG單號}\r\n佈署順序：{環境順序}';
+    await page.evaluate(doc => applyDoc(doc), doc);
+    assert.equal(await page.locator('#tplApprove').inputValue(), defaultTemplate);
     delete doc.tcgTickets; delete doc.trmTickets;
     doc.tplApprove = '自訂：{TRM單號}';
     await page.evaluate(doc => applyDoc(doc), doc);
@@ -55,6 +63,6 @@ module.exports = async function approvalMessageJourney(browser, root) {
     assert.equal(await page.locator('#tplApprove').inputValue(), doc.tplApprove);
     doc.tplApprove = 'Hi @approver please approve this ticket thanks.\n\n更新內容：{TRM單號}\n佈署順序：{環境順序}';
     await page.evaluate(doc => applyDoc(doc), doc);
-    assert.match(await page.locator('#tplApprove').inputValue(), /Hi @Waili  approver[\s\S]*更新內容：\{TCG單號\}/);
+    assert.equal(await page.locator('#tplApprove').inputValue(), defaultTemplate);
   } finally { await context.close(); }
 };
