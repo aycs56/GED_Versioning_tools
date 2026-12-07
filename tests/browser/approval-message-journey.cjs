@@ -1,0 +1,60 @@
+const assert = require('node:assert/strict');
+const path = require('node:path');
+
+module.exports = async function approvalMessageJourney(browser, root) {
+  const context = await browser.newContext({ viewport:{width:1440, height:1000}, serviceWorkers:'block' });
+  try {
+    await context.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {
+      value:{writeText:async text => { window.copiedMessage = text; }}
+    }));
+    await context.route('**/*', route => {
+      const url = new URL(route.request().url());
+      assert.equal(url.host, 'ged-qa.test');
+      if (url.pathname === '/') return route.fulfill({path:path.join(root, 'app/index.html')});
+      if (url.pathname.endsWith('.svg')) return route.fulfill({path:path.join(root, 'app/assets/ged-mark.svg')});
+      if (url.pathname === '/api/session') return route.fulfill({json:{csrf:'fixture'}});
+      if (url.pathname === '/api/templates') return route.fulfill({json:route.request().postDataJSON()});
+      throw Error(url.pathname);
+    });
+    const page = await context.newPage();
+    await page.goto('http://ged-qa.test/');
+    await page.waitForFunction(() => document.querySelector('#stMsg').textContent.startsWith('本機服務就緒'));
+    await page.locator('#jiraSrc').fill('unrelated Jira source');
+    await page.evaluate(() => {
+      const binding = su[envs[0].rows[0].bind];
+      rt = [{a:'DEV',b:'1',c:'N/A',d:binding.sit,e:'2'}];
+      outSel.Farm1.on = true;
+      for (const name of OUT_ENVS) if (name !== 'Farm1') outSel[name].on = false;
+    });
+    await page.locator('[data-nav="output"]').click();
+    await page.locator('[data-otab="templates"]').click();
+    const tcg = page.getByRole('textbox', {name:'TCG 單號',exact:true});
+    const trm = page.getByRole('textbox', {name:'TRM 單號',exact:true});
+    await tcg.fill('TCG-101\nTCG-102');
+    await trm.fill('TRM-201');
+    const expected = 'Hi @Waili  approver please approve this ticket thanks.\nTRM-201\n\n更新內容：TCG-101\nTCG-102\n佈署順序：Farm1';
+    const dev = 'Hi @dev 請檢查 TRM-201 的內容。\n佈署順序：Farm1';
+    assert.equal(await page.locator('#tplPre').textContent(), expected + '\n\n———\n\n' + dev);
+    for (const [id, message] of [['tplApprove',expected], ['tplDev',dev]]) {
+      await page.locator('[data-copytpl="' + id + '"]').click();
+      assert.equal(await page.evaluate(() => window.copiedMessage), message);
+    }
+    const doc = await page.evaluate(() => snapshot());
+    await trm.fill('');
+    assert.doesNotMatch(await page.locator('#tplPre').textContent(), /TRM-201|unrelated Jira source/);
+    await page.evaluate(() => applyDoc(snapshot()));
+    assert.equal(await trm.inputValue(), '');
+    await page.evaluate(doc => applyDoc(doc), doc);
+    assert.equal(await tcg.inputValue(), 'TCG-101\nTCG-102');
+    assert.equal(await trm.inputValue(), 'TRM-201');
+    delete doc.tcgTickets; delete doc.trmTickets;
+    doc.tplApprove = '自訂：{TRM單號}';
+    await page.evaluate(doc => applyDoc(doc), doc);
+    assert.equal(await tcg.inputValue(), '');
+    assert.equal(await trm.inputValue(), doc.jiraSrc);
+    assert.equal(await page.locator('#tplApprove').inputValue(), doc.tplApprove);
+    doc.tplApprove = 'Hi @approver please approve this ticket thanks.\n\n更新內容：{TRM單號}\n佈署順序：{環境順序}';
+    await page.evaluate(doc => applyDoc(doc), doc);
+    assert.match(await page.locator('#tplApprove').inputValue(), /Hi @Waili  approver[\s\S]*更新內容：\{TCG單號\}/);
+  } finally { await context.close(); }
+};

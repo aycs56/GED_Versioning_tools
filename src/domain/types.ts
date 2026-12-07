@@ -69,6 +69,8 @@ export type GedDocument = {
   schemaVersion: number;
   fileName: string;
   jiraSrc: string;
+  tcgTickets?: string;
+  trmTickets?: string;
   releaseTrmJenkins?: ReleaseTrmJenkins;
   rt: ReleaseRow[];
   su: SitUatRow[];

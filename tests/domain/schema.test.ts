@@ -23,6 +23,8 @@ describe('gedrel schema', () => {
       schemaVersion: SCHEMA_VERSION,
       fileName: 'TRM-42634.gedrel',
       jiraSrc: 'TRM-42634',
+      tcgTickets: 'TCG-123\nTCG-456',
+      trmTickets: 'TRM-789',
       releaseTrmJenkins: { dev: 'https://dev.example.test/', sit: '' },
       rt: [{ a: 'DEV-210', b: '74', c: 'N/A', d: 'SIT LGS', e: '76' }],
       su: [{ alias: 'LGS', sit: 'SIT LGS', uat: 'UAT LGS', wl: true, incl: true, uatNo: '', p: null, scriptEnvs: {} }],
@@ -48,6 +50,9 @@ describe('gedrel schema', () => {
     expect(json).not.toMatch(/token|password|secret/i);
     const back = loadDocument(json);
     expect(back.jiraSrc).toBe('TRM-42634');
+    expect(back.tcgTickets).toBe('TCG-123\nTCG-456');
+    expect(back.trmTickets).toBe('TRM-789');
+    expect(loadDocument(saveDocument({ ...doc, trmTickets: '' })).trmTickets).toBe('');
     expect(back.releaseTrmJenkins).toEqual(doc.releaseTrmJenkins);
     expect(back.envs).toEqual(doc.envs);
     expect(back.rt[0].d).toBe('SIT LGS');

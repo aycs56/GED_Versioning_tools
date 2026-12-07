@@ -191,6 +191,8 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);cursor:po
 .wiki-edit textarea{min-height:44px;font-family:var(--mono);font-size:12.5px}
 .gridwrap,.card,.split>div{min-width:0}
 .row{display:flex;gap:var(--sp-3);flex-wrap:wrap;align-items:flex-end}
+.approval-fields{align-items:flex-start}
+.approval-fields>.field{flex:1 1 260px;min-width:0}
 .tabs{display:flex;gap:2px;border-bottom:1px solid rgba(15,23,42,.1);margin:var(--sp-2) 0}
 .tabs button{border:0;background:transparent;padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;min-height:40px;color:var(--fg2)}
 .tabs button[aria-selected=true]{color:var(--accent-p);font-weight:700;border-bottom-color:var(--accent)}
@@ -478,13 +480,19 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
       </div>
       <div id="otab-templates" hidden>
         <div class="card" style="max-width:880px" data-component="templates">
-          <h2>審批訊息</h2>
-          <div class="row">
-            <label class="field" style="flex:1"><span>「請審批」模板（可用 {TRM單號}、{環境順序}）</span><textarea id="tplApprove" rows="4">Hi @approver please approve this ticket thanks.
+          <h2>步驟 1：填寫單號</h2>
+          <div class="row approval-fields">
+            <label class="field"><span>TCG 單號</span><textarea id="tcgTickets" rows="2" placeholder="TCG-12345"></textarea></label>
+            <label class="field"><span>TRM 單號</span><textarea id="trmTickets" rows="2" placeholder="TRM-12345"></textarea></label>
+          </div>
+          <h2 style="margin-top:16px">步驟 2：審批訊息</h2>
+          <div class="row approval-fields">
+            <label class="field"><span>「請審批」模板</span><textarea id="tplApprove" rows="6">Hi @Waili  approver please approve this ticket thanks.
+{TRM單號}
 
-更新內容：{TRM單號}
+更新內容：{TCG單號}
 佈署順序：{環境順序}</textarea></label>
-            <label class="field" style="flex:1"><span>「請開發檢查」模板</span><textarea id="tplDev" rows="4">Hi @dev 請檢查 {TRM單號} 的內容。
+            <label class="field"><span>「請開發檢查」模板</span><textarea id="tplDev" rows="6">Hi @dev 請檢查 {TRM單號} 的內容。
 佈署順序：{環境順序}</textarea></label>
           </div>
           <h2 style="margin-top:16px">即時預覽</h2>
@@ -1823,9 +1831,15 @@ function renderOut(){
   renderTpl();
 }
 const order = () => picked().filter(n => rowsOfFarm(n).length).join(' > ') || '（無）';
-function renderTpl(){ const f = t => t.replace(/\{TRM單號\}/g, $('#jiraSrc').value).replace(/\{環境順序\}/g, order()); $('#tplPre').textContent = f($('#tplApprove').value) + '\n\n———\n\n' + f($('#tplDev').value); }
-['tplApprove','tplDev'].forEach(id => $('#' + id).addEventListener('input', () => { renderTpl(); dirtyMark(); }));
-$$('[data-copytpl]').forEach(b => b.addEventListener('click', () => { const t = $('#' + b.dataset.copytpl).value.replace(/\{TRM單號\}/g, $('#jiraSrc').value).replace(/\{環境順序\}/g, order()); copy(t); }));
+function approvalMessage(id){
+  const values = {TCG單號:$('#tcgTickets').value, TRM單號:$('#trmTickets').value, 環境順序:order()};
+  return $('#' + id).value.replace(/\{(TCG單號|TRM單號|環境順序)\}/g, (_, key) => values[key]);
+}
+function renderTpl(){
+  $('#tplPre').textContent = approvalMessage('tplApprove') + '\n\n———\n\n' + approvalMessage('tplDev');
+}
+['tcgTickets','trmTickets','tplApprove','tplDev'].forEach(id => $('#' + id).addEventListener('input', () => { renderTpl(); dirtyMark(); }));
+$$('[data-copytpl]').forEach(b => b.addEventListener('click', () => copy(approvalMessage(b.dataset.copytpl))));
 function fallbackCopy(t){
   const ta = document.createElement('textarea');
   ta.value = t; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.left='-9999px';
@@ -2069,7 +2083,7 @@ function showDesignImportReport(){
   <div class="callout warn"><span>⚠</span><span>來源檔含 <b>明文帳號密碼</b>，已全部略過、未匯入。建議到來源系統輪替。</span></div></div>`,
   [{label:'稍後處理'},{label:'套用到目前檔案',cls:'primary',fn:() => { go('releasetrm'); dirtyMark(); toast('已匯入，請檢視各頁'); }}]); }
 $$('[data-act]').forEach(b => b.addEventListener('click', () => ({save, open:openOld, import:importDlg}[b.dataset.act])()));
-$('#jiraSrc').addEventListener('input', () => { dirtyMark(); renderTpl(); });
+$('#jiraSrc').addEventListener('input', dirtyMark);
 
 /* ============ S10 流程 ============ */
 function renderFlow(){

@@ -192,6 +192,8 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);cursor:po
 .wiki-edit textarea{min-height:44px;font-family:var(--mono);font-size:12.5px}
 .gridwrap,.card,.split>div{min-width:0}
 .row{display:flex;gap:var(--sp-3);flex-wrap:wrap;align-items:flex-end}
+.approval-fields{align-items:flex-start}
+.approval-fields>.field{flex:1 1 260px;min-width:0}
 .tabs{display:flex;gap:2px;border-bottom:1px solid rgba(15,23,42,.1);margin:var(--sp-2) 0}
 .tabs button{border:0;background:transparent;padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;min-height:40px;color:var(--fg2)}
 .tabs button[aria-selected=true]{color:var(--accent-p);font-weight:700;border-bottom-color:var(--accent)}
@@ -478,13 +480,19 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
       </div>
       <div id="otab-templates" hidden>
         <div class="card" style="max-width:880px" data-component="templates">
-          <h2>審批訊息</h2>
-          <div class="row">
-            <label class="field" style="flex:1"><span>「請審批」模板（可用 {TRM單號}、{環境順序}）</span><textarea id="tplApprove" rows="4">Hi @approver please approve this ticket thanks.
+          <h2>步驟 1：填寫單號</h2>
+          <div class="row approval-fields">
+            <label class="field"><span>TCG 單號</span><textarea id="tcgTickets" rows="2" placeholder="TCG-12345"></textarea></label>
+            <label class="field"><span>TRM 單號</span><textarea id="trmTickets" rows="2" placeholder="TRM-12345"></textarea></label>
+          </div>
+          <h2 style="margin-top:16px">步驟 2：審批訊息</h2>
+          <div class="row approval-fields">
+            <label class="field"><span>「請審批」模板</span><textarea id="tplApprove" rows="6">Hi @Waili  approver please approve this ticket thanks.
+{TRM單號}
 
-更新內容：{TRM單號}
+更新內容：{TCG單號}
 佈署順序：{環境順序}</textarea></label>
-            <label class="field" style="flex:1"><span>「請開發檢查」模板</span><textarea id="tplDev" rows="4">Hi @dev 請檢查 {TRM單號} 的內容。
+            <label class="field"><span>「請開發檢查」模板</span><textarea id="tplDev" rows="6">Hi @dev 請檢查 {TRM單號} 的內容。
 佈署順序：{環境順序}</textarea></label>
           </div>
           <h2 style="margin-top:16px">即時預覽</h2>
@@ -634,6 +642,8 @@ const snapshot = () => ({
   schemaVersion: 1,
   fileName: getFileName(),
   jiraSrc: $('#jiraSrc').value,
+  tcgTickets: $('#tcgTickets').value,
+  trmTickets: $('#trmTickets').value,
   releaseTrmJenkins: readReleaseTrmJenkins(),
   rt, su, envs, outSel,
   colWidths: { rtGrid: Object.assign({}, colW.rtGrid), suGrid: Object.assign({}, colW.suGrid), envGrid: Object.assign({}, colW.envGrid) },
@@ -658,9 +668,17 @@ const applyDoc = doc => {
     colW.envGrid = doc.colWidths.envGrid || {};
   }
   if (doc.jiraSrc != null) $('#jiraSrc').value = doc.jiraSrc;
+  if (doc.schemaVersion != null) {
+    $('#tcgTickets').value = doc.tcgTickets ?? '';
+    $('#trmTickets').value = doc.trmTickets ?? doc.jiraSrc ?? '';
+  }
   restoreReleaseTrmJenkins(doc.releaseTrmJenkins);
   if (doc.fileName) setFileName(doc.fileName);
-  if (doc.tplApprove != null) $('#tplApprove').value = doc.tplApprove;
+  if (doc.tplApprove != null) {
+    const field = $('#tplApprove');
+    const oldDefault = 'Hi @approver please approve this ticket thanks.\n\n更新內容：{TRM單號}\n佈署順序：{環境順序}';
+    field.value = doc.trmTickets == null && doc.tplApprove.replace(/\r\n/g, '\n') === oldDefault ? field.defaultValue : doc.tplApprove;
+  }
   if (doc.tplDev != null) $('#tplDev').value = doc.tplDev;
   if (doc.wikiTpl) fillWikiTpl(doc.wikiTpl);
   if (doc.charLimit && $('#charLimit')) $('#charLimit').value = doc.charLimit;
@@ -2042,14 +2060,20 @@ function renderOut(){
   renderTpl();
 }
 const order = () => picked().filter(n => rowsOfFarm(n).length).join(' > ') || '（無）';
-function renderTpl(){ const f = t => t.replace(/\{TRM單號\}/g, $('#jiraSrc').value).replace(/\{環境順序\}/g, order()); $('#tplPre').textContent = f($('#tplApprove').value) + '\n\n———\n\n' + f($('#tplDev').value); }
-['tplApprove','tplDev'].forEach(id => $('#' + id).addEventListener('input', () => { renderTpl(); dirtyMark(); }));
+function approvalMessage(id){
+  const values = {TCG單號:$('#tcgTickets').value, TRM單號:$('#trmTickets').value, 環境順序:order()};
+  return $('#' + id).value.replace(/\{(TCG單號|TRM單號|環境順序)\}/g, (_, key) => values[key]);
+}
+function renderTpl(){
+  $('#tplPre').textContent = approvalMessage('tplApprove') + '\n\n———\n\n' + approvalMessage('tplDev');
+}
+['tcgTickets','trmTickets','tplApprove','tplDev'].forEach(id => $('#' + id).addEventListener('input', () => { renderTpl(); dirtyMark(); }));
 $$('#wikiEdit textarea').forEach(el => el.addEventListener('input', () => { dirtyMark(); renderOut(); }));
 $$('#wikiEdit [data-wikidef]').forEach(b => b.addEventListener('click', () => {
   const k = b.dataset.wikidef, el = $('#' + WIKI_IDS[k]);
   if (el) { el.value = WIKI_DEF[k]; dirtyMark(); renderOut(); toast('已還原預設'); }
 }));
-$$('[data-copytpl]').forEach(b => b.addEventListener('click', () => { const t = $('#' + b.dataset.copytpl).value.replace(/\{TRM單號\}/g, $('#jiraSrc').value).replace(/\{環境順序\}/g, order()); copy(t); }));
+$$('[data-copytpl]').forEach(b => b.addEventListener('click', () => copy(approvalMessage(b.dataset.copytpl))));
 function fallbackCopy(t){
   const ta = document.createElement('textarea');
   ta.value = t; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.left='-9999px';
@@ -2400,7 +2424,7 @@ function applyImport(r){
   toast('已匯入 ' + r.stats.su + ' 列對應、' + r.stats.envs + ' 個環境表');
 }
 $$('[data-act]').forEach(b => b.addEventListener('click', () => ({save, open:openOld, import:importDlg}[b.dataset.act])()));
-$('#jiraSrc').addEventListener('input', () => { dirtyMark(); renderTpl(); });
+$('#jiraSrc').addEventListener('input', dirtyMark);
 
 /* ============ S10 流程 ============ */
 function renderFlow(){
