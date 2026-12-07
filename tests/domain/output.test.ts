@@ -17,6 +17,29 @@ const panelsOf = (text: string) => [...text.matchAll(/\*\* \{panel:title=Deploym
   .map(m => ({ title: m[1], body: m[2] }));
 
 describe('generateFarmWiki', () => {
+  it.each(['V', 'W'] as const)('uses SIT_UAT column B only for stop/start rows in %s output', mode => {
+    const data = outputFixture();
+    data.rt.push({ ...data.rt[0], d: 'SIT second' });
+    data.su.push({ ...data.su[0], sit: 'SIT second', wl: false });
+    data.envs[0].rows = [
+      data.machine('First deploy', 'Shared'),
+      { ...data.machine('Second deploy', 'Other', 'Shared'), bind: 1 }
+    ];
+    const output = () => generateFarmWiki('Farm1', mode, data);
+    const steps = (text: string) => text.split('\n').filter(line => / (Stop|Start)\|/.test(line));
+    const text = output();
+    expect(steps(text)).toEqual(['Stop', 'Start'].map(action =>
+      `|${mode === 'V' ? 'General WL' : 'Shared WL'} ${action}|Y|X|X|X|Shared|X| | |`));
+    expect(text).toContain('| Second deploy|');
+    data.su[0].wl = false;
+    const unchecked = output();
+    expect(steps(unchecked)).toEqual([]);
+    expect(unchecked).toContain('| First deploy|');
+    expect(unchecked).toContain('| Second deploy|');
+    data.su[0].wl = true;
+    expect(output()).toBe(text);
+  });
+
   it('keeps independent output blocks and environments adjacent without blank separator lines', () => {
     const data = outputFixture();
     data.envs[0].rows = [

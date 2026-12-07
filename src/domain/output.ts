@@ -54,6 +54,7 @@ type FarmRow = {
   uat: string;
   comment: string;
   db: boolean;
+  includeWeblogicSteps: boolean;
 };
 
 const rowsOfFarm = (farm: string, rt: ReleaseRow[], su: SitUatRow[], envs: EnvTable[]): FarmRow[] => {
@@ -72,6 +73,7 @@ const rowsOfFarm = (farm: string, rt: ReleaseRow[], su: SitUatRow[], envs: EnvTa
       if (script && !st) continue;
       out.push({
         tab: e.name,
+        includeWeblogicSteps: row.wl,
         e,
         r,
         sit: ver,
@@ -110,7 +112,7 @@ export const generateFarmWiki = (
       const key = machine.trim();
       if (!key) return;
       const b = buckets.get(key) || { names: key, labels: new Set<string>(), rows: [], seen: new Set<FarmRow>() };
-      b.labels.add(lb.trim() || '(未設定標籤)');
+      if (row.includeWeblogicSteps) b.labels.add(lb.trim() || '(未設定標籤)');
       if (!b.seen.has(row)) { b.seen.add(row); b.rows.push(row); }
       buckets.set(key, b);
     };
@@ -133,8 +135,9 @@ export const generateFarmWiki = (
     }
     if (!nd.length) continue;
     if (mode === 'V') {
-      const w = [...new Set(nd.map(x => x.r.wl).filter(Boolean))].join(',');
-      const v = [...new Set(nd.map(x => x.r.vn).filter(Boolean))].join(',');
+      const checked = nd.filter(x => x.includeWeblogicSteps);
+      const w = [...new Set(checked.map(x => x.r.wl).filter(Boolean))].join(',');
+      const v = [...new Set(checked.map(x => x.r.vn).filter(Boolean))].join(',');
       L.push(applyWikiTpl(wiki.deploy, gvars), applyWikiTpl(wiki.group, gvars), wiki.header);
       if (w) L.push(wlLine(e0?.wlL || '', 'Stop', w));
       if (v) L.push(wlLine(e0?.vnL || '', 'Stop', v));

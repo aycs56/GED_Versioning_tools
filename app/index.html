@@ -1927,7 +1927,7 @@ function rowsOfFarm(farm){
     const d = derive(r.bind), row = su[r.bind]; if (r.incl === false || !d.has) return;
     const st = (row.scriptEnvs[farm] || '').trim();
     if (d.script && !st) return;   // D17：腳本只輸出到有勾選的 Farm
-    out.push({tab:e.name, e, r, sit:d.ver, rb: r.noRb ? 'X' : (rollbackNoOf(row) || '?'), uat: uatNoOf(row) || '?', comment: d.script ? st : r.manual, db: /DB/.test(r.prod) && !r.wl && !r.vn});
+    out.push({tab:e.name, e, r, includeWeblogicSteps:row.wl, sit:d.ver, rb: r.noRb ? 'X' : (rollbackNoOf(row) || '?'), uat: uatNoOf(row) || '?', comment: d.script ? st : r.manual, db: /DB/.test(r.prod) && !r.wl && !r.vn});
   }));
   return out;
 }
@@ -1947,7 +1947,7 @@ function genEnv(farm, m){
       const key = machine.trim();
       if (!key) return;
       const b = buckets.get(key) || {names: key, labels: new Set(), rows: [], seen: new Set()};
-      b.labels.add(lb.trim() || '(未設定標籤)');
+      if (row.includeWeblogicSteps) b.labels.add(lb.trim() || '(未設定標籤)');
       if (!b.seen.has(row)) { b.seen.add(row); b.rows.push(row); }
       buckets.set(key, b);
     };
@@ -1965,7 +1965,9 @@ function genEnv(farm, m){
     if (db.length) { L.push(applyWiki(wiki.deployDb, gv), applyWiki(wiki.group, gv), wiki.header, ...db.map(rowLine)); if (m === 'V') L.push(''); }
     if (!nd.length) return;
     if (m === 'V') {
-      const w = [...new Set(nd.map(x => x.r.wl).filter(Boolean))].join(','), v = [...new Set(nd.map(x => x.r.vn).filter(Boolean))].join(',');
+      const checked = nd.filter(x => x.includeWeblogicSteps);
+      const w = [...new Set(checked.map(x => x.r.wl).filter(Boolean))].join(',');
+      const v = [...new Set(checked.map(x => x.r.vn).filter(Boolean))].join(',');
       L.push(applyWiki(wiki.deploy, gv), applyWiki(wiki.group, gv), wiki.header);
       if (w) L.push(wlLine(e0.wlL, 'Stop', w)); if (v) L.push(wlLine(e0.vnL, 'Stop', v));
       L.push(...nd.map(rowLine));
