@@ -30,6 +30,17 @@ export type LastBuildResult = {
   url?: string;
 };
 
+export const validJenkinsBase = (value: unknown): string => {
+  const base = typeof value === 'string' ? value.trim() : '';
+  if (!/^https?:\/\//i.test(base) || /[?#\\]/.test(base) || /example\.local/i.test(base)) return '';
+  try {
+    const url = new URL(base);
+    return url.username || url.password ? '' : base;
+  } catch {
+    return '';
+  }
+};
+
 export const resolveJobUrl = (base: string, job: string): string => {
   const j = String(job || '').trim();
   if (/^https?:\/\//i.test(j)) return j.replace(/\/+$/, '');
@@ -222,10 +233,9 @@ export const fetchLastBuild = async (jobUrl: string, options: { previous?: boole
   const data = await res.json() as Build & { builds?: Build[] };
   const j = options.previous ? (data.builds?.[0] || {}) : data;
   const number = Number(j.number);
-  if (!Number.isFinite(number)) return { ok: false, status: res.status, msg: '回應沒有建置號' + note };
+  if (!Number.isSafeInteger(number) || number <= 0) return { ok: false, status: res.status, msg: '回應沒有建置號' + note };
   const previousNumber = options.previous ? Number(data.builds?.[1]?.number) : undefined;
-  if (options.previous && (!Number.isSafeInteger(number) || number <= 0 ||
-    !Number.isSafeInteger(previousNumber) || previousNumber! <= 0 || previousNumber! >= number)) {
+  if (options.previous && (!Number.isSafeInteger(previousNumber) || previousNumber! <= 0 || previousNumber! >= number)) {
     return { ok: false, status: 404, number, msg: '最新 UAT 建置 #' + number + ' 沒有可用的上一筆建置號' + note };
   }
   return {

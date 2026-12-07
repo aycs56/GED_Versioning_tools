@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { exec } from 'node:child_process';
 import { clearCred, credStatus, saveCred } from './credentials.js';
 import { HistoryError, listHistory, openHistory, saveHistory } from './versionHistory.js';
-import { fetchDeployedSitVersion, fetchLastBuild, resolveJobUrl, triggerUat } from './jenkins.js';
+import { fetchDeployedSitVersion, fetchLastBuild, resolveJobUrl, triggerUat, validJenkinsBase } from './jenkins.js';
 import { pickFile } from './pickFile.js';
 import { isLoopback, newCsrf } from './security.js';
 import { tplDir } from './paths.js';
@@ -51,6 +51,7 @@ const readBody = (req: http.IncomingMessage): Promise<string> =>
   });
 
 const requireCsrf = (req: http.IncomingMessage): boolean => req.headers['x-csrf'] === csrf;
+const jenkinsBase = (): string => validJenkinsBase(loadSettings().jenkinsBase);
 
 const server = http.createServer(async (req, res) => {
   const addr = req.socket.remoteAddress || '';
@@ -64,8 +65,6 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/session' && req.method === 'GET') {
       const c = credStatus();
       const official = loadOfficialHosts();
-      let s = loadSettings();
-      if (!s.jenkinsBase && official?.jenkinsBase) s = saveSettings({ jenkinsBase: official.jenkinsBase });
       return json(res, 200, {
         csrf,
         googleSheetUrlImport: true,
@@ -76,7 +75,7 @@ const server = http.createServer(async (req, res) => {
         live: process.env.GED_JENKINS_LIVE !== '0',
         tplDir: tplDir(),
         historyDir: path.join(root, 'version history'),
-        jenkinsBase: s.jenkinsBase,
+        jenkinsBase: jenkinsBase(),
         officialHosts: official,
         templates: loadLibrary()
       });
@@ -117,19 +116,29 @@ const server = http.createServer(async (req, res) => {
       const result = await importXlsx(source);
       return json(res, result.ok ? 200 : 400, result);
     }
-    if (url.pathname === '/api/settings' && req.method === 'POST') {
-      const body = JSON.parse(await readBody(req) || '{}') as { jenkinsBase?: string };
-      return json(res, 200, saveSettings({ jenkinsBase: body.jenkinsBase }));
-    }
     if (url.pathname === '/api/last-build' && req.method === 'POST') {
-      const body = JSON.parse(await readBody(req) || '{}') as { url?: string; base?: string; job?: string; previous?: boolean };
-      const jobUrl = body.url || resolveJobUrl(body.base || loadSettings().jenkinsBase, body.job || '');
+      const body = JSON.parse(await readBody(req) || '{}') as { url?: string; base?: string; job?: string; previous?: boolean; saveBase?: boolean };
+      const saveBase = body.saveBase === true;
+      const base = saveBase ? validJenkinsBase(body.base) : body.base;
+      const job = typeof body.job === 'string' ? body.job.trim() : '';
+      if (saveBase && !base) return json(res, 400, { ok: false, msg: '請填入有效的 UAT Jenkins 基底網址（HTTP 或 HTTPS）' });
+      if (saveBase && (body.url || body.previous || !job || /^https?:\/\//i.test(job))) {
+        return json(res, 400, { ok: false, msg: '請在「測試用 UAT job 名稱」填入 Job 名稱' });
+      }
+      const jobUrl = body.url || resolveJobUrl(base || jenkinsBase(), job);
       const result = await fetchLastBuild(jobUrl, { previous: body.previous === true });
-      return json(res, result.ok ? 200 : (result.status || 400), result);
+      if (!result.ok) return json(res, result.status || 400, result);
+      if (!saveBase || !base) return json(res, 200, result);
+      try {
+        saveSettings({ jenkinsBase: base });
+      } catch {
+        return json(res, 500, { ok: false, msg: '已讀取建置號，但無法保存網址到這台電腦' });
+      }
+      return json(res, 200, { ...result, jenkinsBase: base });
     }
     if (url.pathname === '/api/sit-version' && req.method === 'POST') {
       const body = JSON.parse(await readBody(req) || '{}') as { url?: string; base?: string; job?: string };
-      const jobUrl = body.url || resolveJobUrl(body.base || loadSettings().jenkinsBase, body.job || '');
+      const jobUrl = body.url || resolveJobUrl(body.base || jenkinsBase(), body.job || '');
       const result = await fetchDeployedSitVersion(jobUrl);
       return json(res, result.ok ? 200 : (result.status || 400), result);
     }

@@ -1,5 +1,12 @@
 # 設計交接（產品實作用）
 
+## S03／S06｜UAT Jenkins 網址設定（2026-12-07）
+
+- US-04：S03 缺少設定時跳出引導，選「前往設定」到 S06 的基底網址欄；選「稍後設定」或按 Escape 留在 S03。查詢成功後保存網址，再回 S03 使用同一基底開啟或複製 K 欄連結。沿用現有實心按鈕、對話框和輸入欄。
+- `S03-uat-settings` 沿用 Atlas 的 Alert Dialog 與 `action-feedback` 的回復操作。視窗開啟時背景不可操作，按 Escape 回到原觸發位置，主按鈕直接聚焦 `#jBase`。 [Alert Dialog](https://huangchiyu.com/Vibe-UI-Atlas/components/alert-dialog/)
+- PM 核對 US-04 與 S03、S06 的條件與行為，使用者於同日回覆「採用這版」。確認版 SHA-256 `B929603D1098B581A5C90D48195F51C2A857C8624771E0713E68E2F48EFA7843`，後續同步同一提示的入口，畫面維持已確認版本。 [設計預覽](screenshots/uat-settings-guide.png) [產品畫面](../qa/screenshots/uat-settings-guide-product.png)
+- Chrome 1440×900 驗證引導、焦點、關閉、設定成功、96 列連結及複製、H 欄退版號、E 欄版本差距、推送預覽與模擬批次目標。查詢失敗、匯入及重開均保留已保存網址。HTTP 整合測試使用隔離的設定檔，涵蓋寫入失敗後保留原值。測試使用替身 Jenkins。
+
 ## S05／S12｜輸出空白行與 Popup 清晰度（2026-12-02）
 
 - 獨立 Weblogic 去除 DB、面板、一般群組及不同 Farm 之間的分隔空行；保留 Jira 必要的逐行結構。一般模式沿用原間隔。

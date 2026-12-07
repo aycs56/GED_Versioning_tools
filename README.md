@@ -20,6 +20,7 @@ npm start
 - 貼上並編輯 QA ReleaseTRM、SIT_UAT、環境表；輸出頁預覽與複製 Jira Wiki。
 - 存成 `.gedrel`。覆蓋時會把舊檔備份到 `%APPDATA%\GED_Versioning_tools\bak`（預設留 3 份）。
 - Jenkins 帳號與 Token 存在 `%APPDATA%\GED_Versioning_tools\jenkins.cred.json`，**不會**寫進上版檔或專案目錄。
+- 設定 UAT 網址：進入 SIT_UAT 時若尚未設定，按提示的「前往設定」。填入 UAT Jenkins 基底網址並按「讀取最新建置號」。查詢成功後，工具會把網址保存到這台電腦，同步用於 K 欄連結、退版號、版本差距和推送。
 - 推送 UAT：SIT_UAT 按「確認推送」後會向真實 Jenkins 送出 `buildWithParameters`（`BUILD_NUMBER`、有腳本才傳 `LIST_FILE`）。失敗不寫 UAT No.。緊急關閉請設 `GED_JENKINS_LIVE=0`。
 - 可從本機 xlsx 或官方 Google Sheet 一次性匯入 SIT_UAT／環境表；帳號與密碼會略過。
 

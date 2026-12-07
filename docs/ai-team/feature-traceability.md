@@ -10,6 +10,7 @@
 | 輸出預覽／複製 | US-07、US-08、D17、D22、D36、U12 | `app/index.html`、`src/domain/output.ts` | 已接。面板／表頭／Weblogic 列格式可編輯並可還原預設。尚未用黃金樣本逐字比對。 |
 | 存檔／開檔／.bak | US-09、FR-7、D27、D33 | `src/server/files.ts`、`schema.ts`、`app/index.html` | 固定 version history；統一儲存、檔名建議、即時同名／覆蓋確認、關鍵字下拉開啟。實際旅程見 qa/history-acceptance.md。 |
 | 憑證與本機服務 | US-04、D10、L1 | `src/server/credentials.ts`、`index.ts`、`security.ts` | 已接。僅 127.0.0.1；CSRF。 |
+| UAT 網址設定與引導 | US-04、S03／S06 | `app/index.html`、`src/server/index.ts`、`src/server/settings.ts` | 設定查詢成功後保存；K 欄、退版號、版本差距、推送共用設定。未設定時可從提示直接前往設定。 |
 | 一次性匯入 | US-11、FR-9、D19 | `src/domain/sheetImport.ts`、`src/server/xlsxImport.ts`、`POST /api/import`、`app/index.html` | 已接。可選本機 xlsx 或下載官方表；帳密略過；匯入報告後才套用。 |
 | Lark | US-10、D12 | 設定頁標示延後 | **不做**（D12）。 |
 | 真實 Jenkins | U3b、US-04 | `src/server/jenkins.ts` `triggerUat(simulate: live)`、`POST /api/push` | 已接。帳號＋API Token；crumb 可取則帶上；`N/A` 不傳 LIST_FILE。緊急關閉 `GED_JENKINS_LIVE=0`。 |

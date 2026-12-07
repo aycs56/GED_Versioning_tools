@@ -778,7 +778,7 @@ const suFromTpl = () => SU_TPL.map(a => ({alias:a[0],sit:a[1],uat:a[2],wl:!!a[3]
 const envsFromTpl = () => ENV_TPL.map(x => ({name:x[0],url:x[1],wlL:x[2],vnL:x[3],wlS:x[4],vnS:x[5],
   rows:x[6].map(r => ({incl:true,bind:r[0],group:r[1],prod:r[2],wl:r[3],vn:r[4],remark:r[5],sort:r[6],upload:r[7],manual:r[8],noRb:!!r[9]}))}));
 const R = (bind,group,prod,wl,vn,remark,sort,upload='') => ({incl:true,bind,group,prod,wl,vn,remark,sort,upload,manual:'',noRb:false});
-const U = 'https://jenkins-uat.example.local/job/';
+let U = new URLSearchParams(location.search).get('uat') === 'unset' ? '' : 'https://jenkins-uat.example.local/job/';
 const RT_JOB_BASE = 'https://jenkins-dev.example.local/job/';
 let su = suFromTpl();
 let envs = envsFromTpl();
@@ -954,6 +954,7 @@ function editManualUat(row, value){
 async function loadManualRollback(i, force = false){
   const row = su[i], value = String(row?.uatNo || '').trim();
   if (!row || isDbName(row) || !value) return;
+  if (!U) { showUatSettingsPrompt(); return; }
   const job = (row.uat || '').trim(), url = U + encodeURIComponent(job);
   const prior = manualRollbackState.get(row);
   if (prior && prior.value === value && prior.url === url &&
@@ -1069,7 +1070,22 @@ function go(id){
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   $$('[data-nav]').forEach(b => b.setAttribute('aria-current', b.dataset.nav === id ? 'page' : 'false'));
   if (id==='situat') renderSu(); if (id==='env') renderEnv(); if (id==='output') renderOut(); if (id==='releasetrm') renderRt(); if (id==='templates') renderTplLib(); if (id==='flow') renderFlow();
+  if (id === 'situat' && !U) showUatSettingsPrompt();
   status('目前畫面：' + ({releasetrm:'QA ReleaseTRM',situat:'SIT_UAT',env:'環境表',output:'輸出',templates:'模板',settings:'設定',flow:'畫面流程'}[id]));
+}
+function showUatSettingsPrompt(){
+  if ($('#scrim').classList.contains('on')) return;
+  const returnFocus = document.activeElement;
+  modal('尚未設定 UAT Jenkins 網址', '<p id="uatSettingsHelp" data-screen="S03-uat-settings">請在設定頁填入 UAT Jenkins 基底網址，再按「讀取最新建置號」。查詢成功後，工具會自動保存網址。</p>', [
+    {label:'稍後設定'},
+    {label:'前往設定', cls:'primary', fn:() => { go('settings'); $('#jBase').focus(); }}
+  ], () => {
+    modalReturnFocus = returnFocus;
+    $('.app').inert = true;
+    const scrim = $('#scrim');
+    scrim.setAttribute('role', 'alertdialog');
+    scrim.setAttribute('aria-describedby', 'uatSettingsHelp');
+  });
 }
 $$('[data-nav]').forEach(b => b.addEventListener('click', () => go(b.dataset.nav)));
 
@@ -1099,14 +1115,16 @@ function modal(title, body, actions, onOpen){
   const first = $('#mFoot .primary') || $('#mFoot .cta') || $('#mFoot .btn');
   first && first.focus();
 }
-let fileReturnFocus=null;
+let modalReturnFocus=null;
 function closeModal(){
-  const isFile=$('#scrim').classList.contains('file-dialog');
-  $('#scrim').classList.remove('on','file-dialog');
-  if(isFile){ $('.app').inert=false; if(fileReturnFocus?.isConnected)fileReturnFocus.focus(); fileReturnFocus=null; }
+  const scrim = $('#scrim');
+  scrim.classList.remove('on','file-dialog');
+  scrim.setAttribute('role', 'dialog');
+  scrim.removeAttribute('aria-describedby');
+  if ($('.app').inert) { $('.app').inert = false; modalReturnFocus?.focus(); modalReturnFocus = null; }
 }
 document.addEventListener('keydown',e=>{
-  if(e.key!=='Tab'||!$('#scrim').classList.contains('file-dialog'))return;
+  if(e.key!=='Tab'||!$('.app').inert)return;
   const controls=$$('#scrim input:not(:disabled),#scrim select:not(:disabled),#scrim button:not(:disabled)').filter(x=>x.offsetParent);
   const first=controls[0],last=controls[controls.length-1];
   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
@@ -1395,7 +1413,7 @@ function renderSu(){
   $$('#suGrid [data-goto-rt]').forEach(b => b.addEventListener('click', () => go('releasetrm')));
   const b = $('#btnAddUnmatched'); if (b) b.addEventListener('click', () => { unmatched.forEach(u => su.push({alias:'(待填)',sit:u.d,uat:'(待填 UAT job)',wl:false,incl:true,p:null,scriptEnvs:{}})); last['(待填 UAT job)']={n:0,r:'SUCCESS'}; renderSu(); dirtyMark(); toast('已新增 ' + unmatched.length + ' 列，請補上別稱與 UAT job'); });
 }
-$('#btnCheckSitVersion').addEventListener('click', () => refreshSitVersionChecks(true));
+$('#btnCheckSitVersion').addEventListener('click', () => U ? refreshSitVersionChecks(true) : showUatSettingsPrompt());
 $('#onlyThis').addEventListener('change', renderSu);
 $('#btnAddSu').addEventListener('click', () => { su.push({alias:'',sit:'',uat:'',wl:false,incl:true,p:null,scriptEnvs:{}}); renderSu(); dirtyMark(); });
 $('#btnPushAll').addEventListener('click', pushAllDialog);
@@ -1476,6 +1494,7 @@ function rowBlockGaps(i){
   return collectGaps().block.filter(x => x.i === i || x.i === -1);
 }
 function pushDialog(i){
+  if (!U) { showUatSettingsPrompt(); return; }
   const blocks = rowBlockGaps(i);
   if (blocks.length) {
     modal('無法推送', `<div data-requirement="D41"><div class="callout err"><span>✖</span><span>此列有阻擋缺漏，請先排除：</span></div>
@@ -1507,6 +1526,7 @@ function pushDialog(i){
    () => { const c = $('#againOk'), b = $('#confirmPush'); if (c) { b.disabled = true; c.addEventListener('change', () => b.disabled = !c.checked); } });
 }
 function pushAllDialog(){
+  if (!U) { showUatSettingsPrompt(); return; }
   const gaps = collectGaps();
   if (gaps.block.length) {
     modal('無法全部推送', `<div data-screen="S09b-push-blocked" data-requirement="D41">
@@ -1785,8 +1805,15 @@ $('#btnSaveCred').addEventListener('click', () => { $('#credState').className = 
 $('#btnClearCred').addEventListener('click', () => modal('清除已存憑證？', '<p>會從這台電腦的憑證庫刪除 Jenkins 帳號與 Token，之後推送前需要重新輸入。</p>', [{label:'取消'},{label:'清除',cls:'danger',fn:() => { $('#credState').className = 'badge b-err'; $('#credState').textContent = '✖ 未設定'; $('#jUser').value=''; toast('已清除'); }}]));
 $('#btnProbeLast').addEventListener('click', () => {
   const el = $('#probeState');
+  const base = $('#jBase').value.trim().replace(/\/+$/, '');
+  if (!/^https?:\/\//i.test(base)) {
+    el.className = 'badge b-err'; el.textContent = '✖ 請填基底網址';
+    return;
+  }
+  U = base + (/\/job$/i.test(base) || /\/job\//i.test(base) ? '/' : '/job/');
+  renderSu();
   el.className = 'badge b-ok'; el.textContent = '✔ #（示範，未連線）';
-  toast('設計稿示範：只讀取建置號，不會推送');
+  toast('設計稿示範：查詢成功後保存網址，並更新 SIT_UAT 連結');
 });
 
 /* ============ 存檔／開啟／匯入 ============ */
@@ -1798,7 +1825,7 @@ const historyDemo = {files:['TRM-43491.gedrel','TRM-42634.gedrel'], state:'ready
 const historyPath = 'D:\\GED_Versioning_tools\\version history';
 const historyLocation = () => `<div class="history-location"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg><div><span>存放位置</span><strong>version history</strong><small>${esc(historyPath)}</small></div></div>`;
 function fileDialog(title, body, actions, ready){
-  if(!$('#scrim').classList.contains('file-dialog'))fileReturnFocus=document.activeElement;
+  if(!$('#scrim').classList.contains('file-dialog'))modalReturnFocus=document.activeElement;
   modal(title, body, actions);
   $('#scrim').classList.add('file-dialog');
   $('.app').inert = true;

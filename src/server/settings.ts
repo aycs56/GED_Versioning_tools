@@ -1,6 +1,7 @@
 import fs from 'node:fs';
-import { appDataDir } from './paths.js';
 import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { appDataDir } from './paths.js';
 
 export type AppSettings = { jenkinsBase: string };
 
@@ -15,8 +16,13 @@ export const loadSettings = (): AppSettings => {
   }
 };
 
-export const saveSettings = (s: Partial<AppSettings>): AppSettings => {
-  const next = { jenkinsBase: String(s.jenkinsBase ?? loadSettings().jenkinsBase ?? '').trim() };
-  fs.writeFileSync(settingsPath(), JSON.stringify(next, null, 2), { encoding: 'utf8', mode: 0o600 });
-  return next;
+export const saveSettings = (settings: AppSettings): void => {
+  const file = settingsPath();
+  const tmp = file + '.' + randomUUID() + '.tmp';
+  try {
+    fs.writeFileSync(tmp, JSON.stringify(settings, null, 2), { encoding: 'utf8', mode: 0o600, flag: 'wx' });
+    fs.renameSync(tmp, file);
+  } finally {
+    if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
+  }
 };

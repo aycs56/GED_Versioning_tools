@@ -25,7 +25,7 @@ module.exports = async function dbGapJourney(browser, root) {
     if (url.hostname !== 'ged-qa.test') { unexpected.push(url.href); return route.abort(); }
     if (html[url.pathname]) return route.fulfill({ contentType: 'text/html; charset=utf-8', body: html[url.pathname] });
     if (url.pathname.endsWith('/ged-mark.svg')) return route.fulfill({ contentType: 'image/svg+xml', body: await fs.readFile(path.join(root, 'app/assets/ged-mark.svg')) });
-    if (url.pathname === '/api/session') return json({ csrf: 'memory-qa', credSet: true, credUser: 'qa-fixture', live: false });
+    if (url.pathname === '/api/session') return json({ csrf: 'memory-qa', credSet: true, credUser: 'qa-fixture', live: false, jenkinsBase: 'https://jenkins.example.test/job/' });
     if (url.pathname === '/api/templates') return json({ ok: true });
     unexpected.push(url.pathname);
     return route.abort();

@@ -13,7 +13,7 @@ module.exports = async function sitVersionGapJourney(browser, root) {
     if (url.hostname !== 'ged-qa.test') { errors.push(url.href); return route.abort(); }
     if (url.pathname === '/' || url.pathname === '/design') return route.fulfill({ contentType: 'text/html; charset=utf-8', body: await fs.readFile(path.join(root, url.pathname === '/' ? 'app/index.html' : 'docs/ai-team/design/release-tool-design.html')) });
     if (url.pathname.endsWith('/ged-mark.svg')) return route.fulfill({ contentType: 'image/svg+xml', body: await fs.readFile(path.join(root, 'app/assets/ged-mark.svg')) });
-    if (url.pathname === '/api/session') return json({ csrf: 'qa-memory', credSet: true, live: false, sitVersionCheck: true, sitVersionCheckVersion: 2 });
+    if (url.pathname === '/api/session') return json({ csrf: 'qa-memory', credSet: true, live: false, sitVersionCheck: true, sitVersionCheckVersion: 2, jenkinsBase: 'https://jenkins.example.test/job/' });
     if (url.pathname === '/api/templates') return json({ ok: true });
     if (url.pathname === '/api/sit-version') {
       const job = decodeURIComponent(new URL(route.request().postDataJSON().url).pathname.split('/').pop()).replace('UAT ', '');
