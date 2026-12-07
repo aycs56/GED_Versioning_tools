@@ -1338,6 +1338,27 @@ let tpls = [
     ...makeBundle(TPL.slice(0, 12).map(a => a.slice()), seedSu().slice(0, 8), seedEnvsClean().filter(e => /DCS|Farm1/.test(e.name)).slice(0, 4))}
 ];
 let curTpl = 't1';
+const legacySheetBundle = clone(tpls[0]);
+let libraryRevision, loadedSheetSnapshot = false, templateFiles = false;
+async function installLocalSheetSnapshot() {
+  const sheet = tplById('t1');
+  if (!sheet || sheet.name !== legacySheetBundle.name || sheet.releaseTrmJenkins) return false;
+  if (sheet.snapshotDate === '2026-12-07') { loadedSheetSnapshot = true; return false; }
+  // Read the offline asset from this app. Older servers can serve it as a static file too.
+  if (!TPL_ROOT) return false;
+  const response = await fetch('/assets/google-sheet-default.local.json', {cache:'no-store'});
+  if (response.status === 404) return false;
+  if (!response.ok) throw new Error('無法讀取本機整包預設');
+  const snapshot = await response.json();
+  const keys = ['rt','su','envs'];
+  if (snapshot.updated !== '2026-12-07' || !keys.every(k => Array.isArray(snapshot[k]) && snapshot[k].length)) throw new Error('本機整包預設不完整');
+  const matches = other => keys.every(k => JSON.stringify(sheet[k]) === JSON.stringify(other[k]));
+  const alreadyInstalled = matches(snapshot);
+  if (!alreadyInstalled && !matches(legacySheetBundle)) return false;
+  loadedSheetSnapshot = true;
+  Object.assign(sheet, {rt:snapshot.rt, su:snapshot.su, envs:snapshot.envs, updated:snapshot.updated, snapshotDate:snapshot.updated});
+  return !alreadyInstalled || libraryRevision !== undefined;
+}
 let lastTplId = 't1';   /* 本機偏好：下次未開上版檔時載入此模板 */
 let tplPristine = false;
 const tplById = id => tpls.find(x => x.id === id);
@@ -1346,9 +1367,10 @@ const tplSummary = x => `${(x.rt||[]).length} 列 RT（${tplJobs(x)} job）｜${
 function rememberLastTpl(id){ lastTplId = id; persistTplLib(); }
 async function persistTplLib(bundles = tpls, lastId = lastTplId){
   try {
-    const out = await api('/api/templates', { lastTplId: lastId, tpls: bundles });
+    const out = await api('/api/templates', { lastTplId: lastId, tpls: bundles, expectedRevision:libraryRevision });
     if (out && Array.isArray(out.tpls) && out.tpls.length) {
       tpls = out.tpls;
+      libraryRevision = out.revision;
       if (out.lastTplId) lastTplId = out.lastTplId;
     }
     return true;
@@ -1383,7 +1405,32 @@ function confirmLoadTpl(id){
     <div class="callout warn"><span>⚠</span><span>會<b>一次取代</b> QA ReleaseTRM、SIT_UAT、環境表三塊內容。<br>
     模板：<b>${esc(x.name)}</b><br>${esc(tplSummary(x))}<br>
     ${filled || uatN ? `目前工作區有 ${filled} 列版號、${uatN} 列已填／已推 UAT No.，載入後會清除。` : '目前工作區尚無版號／UAT No。'}</span></div></div>`,
-    [{label:'取消'},{label:'載入模板',cls:'primary',fn:() => { applyBundle(x); toast('已載入模板：' + x.name + '（已記為上次開啟）'); renderTplLib(); }}]);
+    [{label:'取消'},{label:'載入模板',cls:'primary',keep:true,fn:async () => {
+      const button = $('#mFoot .primary');
+      button.disabled = true;
+      try {
+        if (templateFiles) {
+          const library = await api('/api/templates/load', {id});
+          const selected = library.tpls?.find(t => t.id === id);
+          if (!selected) throw new Error('找不到所選模板檔案');
+          if (!button.isConnected || !$('#scrim').classList.contains('on')) return;
+          tpls = library.tpls; libraryRevision = library.revision; lastTplId = library.lastTplId;
+          applyBundle(selected, {remember:false});
+        } else if (TPL_ROOT) {
+          // Older local services expose the library in the session response.
+          const session = await api('/api/session');
+          if (!button.isConnected || !$('#scrim').classList.contains('on')) return;
+          if (session.templates?.tpls?.length) tpls = session.templates.tpls;
+          if (id === 't1') await installLocalSheetSnapshot();
+          if (!button.isConnected || !$('#scrim').classList.contains('on')) return;
+          const selected = tplById(id);
+          if (!selected) throw new Error('找不到所選模板');
+          applyBundle(selected);
+        } else { applyBundle(x); }
+        closeModal(); renderTplLib(); toast('已載入模板：' + x.name + '（已記為上次開啟）');
+      } catch (error) { toast('無法載入模板：' + error.message); }
+      finally { button.disabled = false; }
+    }}]);
 }
 function saveTplDialog(){
   const snap = snapBundle();
@@ -1405,7 +1452,7 @@ function saveTplDialog(){
         if (!n) { msg.style.display = 'flex'; msg.innerHTML = '<span>✖</span><span>請輸入新模板名稱。</span>'; return; }
         if (tpls.some(y => y.name === n)) { msg.style.display = 'flex'; msg.innerHTML = '<span>✖</span><span>已有同名的模板，請換一個名稱，或改用「覆蓋既有模板」。</span>'; return; }
         x = {id:'t' + (Date.now() % 100000), name:n, updated:today, def:false, note:'', folder: (TPL_ROOT || '') + '\\' + n.replace(/[^\w\u4e00-\u9fff-]+/g, '_').slice(0,40), ...current}; next.push(x); }
-      else { x = next.find(item => item.id === $('#svSel').value); Object.assign(x, current); x.updated = today; }
+      else { x = next.find(item => item.id === $('#svSel').value); Object.assign(x, current); delete x.snapshotDate; x.updated = today; }
       if ($('#svDef').checked) next.forEach(y => y.def = y === x);
       const button = $('#svSave'); button.disabled = true;
       const saved = await persistTplLib(next, x.id);
@@ -1433,7 +1480,7 @@ function renderTplLib(){
   $$('#tplList [data-tf]').forEach(b => b.addEventListener('click', async () => {
     const x = tplById(b.dataset.tf);
     try {
-      const out = await api('/api/open-folder', { path: x && x.folder });
+      const out = await api('/api/open-folder', { id:x.id, path:x.folder });
       toast('已開啟資料夾：' + out.path);
     } catch (e) { toast('無法開啟資料夾：' + ((e && e.message) || e)); }
   }));
@@ -2377,6 +2424,8 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
     sitVersionCheck = s.sitVersionCheck === true && s.sitVersionCheckVersion >= 2;
     if(s.historyDir) historyPath=s.historyDir;
     if (s.tplDir) TPL_ROOT = s.tplDir;
+    templateFiles = s.templateFiles === true;
+    libraryRevision = s.templates?.revision;
     if (s.templates && Array.isArray(s.templates.tpls) && s.templates.tpls.length) {
       tpls = s.templates.tpls;
       lastTplId = s.templates.lastTplId || (tpls.find(x => x.def) || tpls[0]).id;
@@ -2390,7 +2439,8 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
         : (TPL_ROOT ? TPL_ROOT + '\\' + slug : x.folder);
       if (next && next !== x.folder) { x.folder = next; folderFix = true; }
     });
-    if (!s.templates || !s.templates.tpls || !s.templates.tpls.length || folderFix) await persistTplLib();
+    const snapshotInstalled = await installLocalSheetSnapshot();
+    if (!s.templates?.tpls?.length || folderFix || snapshotInstalled) await persistTplLib();
     localReleaseTrmJenkins = s.releaseTrmJenkins;
     const boot = tplById(lastTplId) || tpls.find(x => x.def) || tpls[0];
     if (boot) applyBundle(boot, { remember: false });
@@ -2403,8 +2453,9 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
     if (s.credUser && $('#jUser')) $('#jUser').value = s.credUser;
     if (s.credSet && $('#jToken')) $('#jToken').placeholder = '已設定（不顯示）';
     officialHosts = s.officialHosts || null;
-    if (!boot?.releaseTrmJenkins) applyOfficialHosts(officialHosts);
-    const savedEnvironments = s.environmentSettings || {};
+    const sheetBoot = loadedSheetSnapshot && boot?.id === 't1';
+    if (!sheetBoot && !boot?.releaseTrmJenkins) applyOfficialHosts(officialHosts);
+    const savedEnvironments = sheetBoot ? {} : s.environmentSettings || {};
     envs.forEach(env => {
       if (!Object.hasOwn(savedEnvironments, env.name)) return;
       const saved = savedEnvironments[env.name];
@@ -2414,6 +2465,7 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
     $('#jBase').value = U ? s.jenkinsBase : $('#jBase').defaultValue;
     if ($('#jProbeJob') && !$('#jProbeJob').value) $('#jProbeJob').value = 'UAT - 01 TCG LGS Patch DB';
     renderSu(); renderEnv(); renderOut();
+    if ($('#templates').classList.contains('on')) renderTplLib();
     refreshPushAllBtn();
     const port = location.port || '4173';
     status('本機服務就緒　http://127.0.0.1:' + port + '/');

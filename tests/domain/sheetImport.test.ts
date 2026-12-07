@@ -57,4 +57,27 @@ describe('importGedSheet', () => {
     expect(r.ok).toBe(false);
     expect(r.error).toMatch(/SIT_UAT/);
   });
+
+  it('uses Copy Page T/X pairs and the actual PCSO headers, including jobs without a PROD cell', () => {
+    const wb = sample();
+    wb.SIT_UAT.splice(2, 0, []); // F4 below refers to the first job despite this blank worksheet row.
+    const copy = wb['Copy Page'];
+    const farm = (name: string, url: string) => {
+      const cells = row(...Array(24).fill(''));
+      cells[4] = C('unrelated group'); cells[19] = C(name); cells[23] = C(url);
+      return cells;
+    };
+    copy.push(farm('Lotto PCSO', 'PCSO url'), farm('FarmS1', 's1 jenkins ap url'));
+    const title = row('', '', '', 'PCSO WL', 'PCSO VN', '', '', '', '', '', 'PROD', 'Comment', 'Remark', 'Upload Build');
+    title[23] = C('sort');
+    const job = row('', '', '', '', '', C('LGS-DB', '=SIT_UAT!C4'), '', '', '', '', 'PROD machine', 'manual target', 'remark', 'upload');
+    job[23] = C('12');
+    wb['Lotto PCSO'] = [[],title,job,row('', '', '', '', '', C('LGS-DB', '=SIT_UAT!C4'))];
+    wb['VN FarmS1'] = [[],title,job];
+    const { envs } = importGedSheet(wb);
+    expect(envs.map(e => e.url)).toEqual(['https://ap.example.test/', 'PCSO url', 's1 jenkins ap url']);
+    expect(envs[1]).toMatchObject({wlL:'PCSO WL', vnL:'PCSO VN', wlS:'PCSO WL', vnS:'PCSO VN'});
+    expect(envs[1].rows).toHaveLength(2);
+    expect(envs[1].rows[0]).toMatchObject({prod:'PROD machine', manual:'manual target', remark:'remark', upload:'upload', sort:12, bind:0});
+  });
 });

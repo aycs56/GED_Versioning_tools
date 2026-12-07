@@ -23,6 +23,8 @@ npm start
 - 設定 UAT 網址：進入 SIT_UAT 時若尚未設定，按提示的「前往設定」。欄位預填 `https://uat-jenkins01.tc168.cloud`。按「讀取最新建置號」成功後，該網址會保存到這台電腦，同步用於 K 欄連結、退版號、版本差距和推送。
 - QA ReleaseTRM 的 DEV 和 SIT 網址可分別編輯。「複製為 Jira 格式」使用目前欄位值，按「儲存網址」即可在下次啟動時帶回。
 - 環境表的「儲存設定」會保存目前環境的 Jenkins 網址和四個 Weblogic 標籤。Header 的「儲存」與「儲存目前工作區為模板」會記錄當下的 DEV／SIT 網址及所有環境的五項設定，重新開啟該檔或模板時還原。
+- 「Google Sheet 整包預設」使用 2026-12-07 的離線快照。環境 Jenkins 網址取自原表 `Copy Page` 的 T、X 欄，保留完整網址與原表填寫的文字。自動或手動載入這份模板時，均使用快照內的環境設定。
+- 模板的「開啟資料夾」可看到該份模板的 `template.json`。初次安裝用的快照在 `app/assets/google-sheet-default.local.json`，含內部網址，只存本機。搬到新電腦時可一併複製這個檔案。
 - 推送 UAT：SIT_UAT 按「確認推送」後會向真實 Jenkins 送出 `buildWithParameters`（`BUILD_NUMBER`、有腳本才傳 `LIST_FILE`）。失敗不寫 UAT No.。緊急關閉請設 `GED_JENKINS_LIVE=0`。
 - 可從本機 xlsx 或官方 Google Sheet 一次性匯入 SIT_UAT／環境表；帳號與密碼會略過。
 

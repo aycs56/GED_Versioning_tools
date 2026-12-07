@@ -78,7 +78,7 @@ export const importGedSheet = (wb: WorkbookCells): SheetImportResult => {
     });
   });
 
-  const firstDataExcel = headerIdx + 2;
+  const sitRows = new Map<number, number>();
   const su: SitUatRow[] = [];
   for (let i = headerIdx + 1; i < sitSheet.length; i++) {
     const r = sitSheet[i];
@@ -87,6 +87,7 @@ export const importGedSheet = (wb: WorkbookCells): SheetImportResult => {
     const sit = text(r, 3);
     const uat = text(r, 5);
     if (!alias && !sit && !uat) continue;
+    sitRows.set(i + 1, su.length);
     su.push({
       alias,
       sit,
@@ -108,7 +109,6 @@ export const importGedSheet = (wb: WorkbookCells): SheetImportResult => {
     if (n > 1) issues.push({ kind: 'alias-dup', detail: `${alias} 出現 ${n} 次，已全部保留` });
   });
 
-  const bindFromExcel = (excelRow: number): number => excelRow - firstDataExcel;
   const bindByJobs = (sit: string, uat: string, alias: string): number => {
     const hits = su.map((r, i) => ({ r, i })).filter(x =>
       x.r.sit === sit && x.r.uat === uat
@@ -132,9 +132,9 @@ export const importGedSheet = (wb: WorkbookCells): SheetImportResult => {
   if (copy) {
     const sheet = wb[copy] || [];
     for (let i = 1; i < sheet.length; i++) {
-      const farm = text(sheet[i], 19) || text(sheet[i], 4);
-      const url = text(sheet[i], 23);
-      if (farm && url && !farmUrl.has(farm)) farmUrl.set(farm, url);
+      const farm = text(sheet[i], 19);
+      const url = cell(sheet[i], 23).v;
+      if (farm && !farmUrl.has(farm)) farmUrl.set(farm, url);
     }
   }
 
@@ -146,25 +146,35 @@ export const importGedSheet = (wb: WorkbookCells): SheetImportResult => {
     if (!ENV_SHEET.test(name)) continue;
     const sh = wb[name] || [];
     const title = sh[1] || [];
+    const column = (label: string, fallback: number) => {
+      const index = title.findIndex(c => c?.v.trim().toLowerCase() === label);
+      return index < 0 ? fallback : index;
+    };
+    const prodCol = column('prod', 11);
+    const commentCol = column('comment', prodCol + 1);
+    const remarkCol = column('remark', prodCol + 2);
+    const uploadCol = column('upload build', prodCol + 3);
+    const rollbackCol = column('uat rollback #', prodCol === 11 ? 10 : -1);
+    const sortCol = column('sort', (sh[0] || []).findIndex(c => c?.v.trim().toLowerCase() === 'sort'));
     const rows: EnvMachineRow[] = [];
     for (let i = 2; i < sh.length; i++) {
       const r = sh[i];
-      const prod = text(r, 11);
+      const prod = text(r, prodCol);
       const group = text(r, 2);
       const wl = text(r, 3);
       const vn = text(r, 4);
-      const remark = text(r, 13);
-      const upload = text(r, 14);
-      if (!prod && !group && !wl && !remark) continue;
+      const remark = text(r, remarkCol);
+      const upload = text(r, uploadCol);
+      if (!prod && !group && !wl && !vn && !remark && emptyRow(r, [5, 6, 8])) continue;
       const refs = [5, 6, 8, 2].map(c => sitRef(formula(r, c))).filter((n): n is number => n != null);
-      let bind = refs.length ? bindFromExcel(refs[0]) : -1;
+      let bind = sitRows.get(refs[0]) ?? -1;
       if (bind < 0 || bind >= su.length) {
         bind = bindByJobs(text(r, 6), text(r, 8), text(r, 5) || text(r, 2));
       }
       if (bind < 0) {
         issues.push({ kind: 'unbound', detail: `${name} 的「${prod || group || wl}」對不上 SIT_UAT` });
       }
-      const sortRaw = text(r, 24) || text(r, 16);
+      const sortRaw = sortCol >= 0 ? text(r, sortCol) : text(r, 24) || text(r, 16);
       const sort = Number(sortRaw);
       rows.push({
         incl: true,
@@ -174,10 +184,10 @@ export const importGedSheet = (wb: WorkbookCells): SheetImportResult => {
         wl,
         vn,
         remark,
-        upload: /^x$/i.test(upload) ? upload : (text(r, 14) || ''),
+        upload,
         sort: Number.isFinite(sort) && sortRaw ? sort : 1,
-        manual: '',
-        noRb: /^x$/i.test(upload) || /^x$/i.test(text(r, 10))
+        manual: formula(r, commentCol) ? '' : text(r, commentCol),
+        noRb: /^x$/i.test(upload) || /^x$/i.test(text(r, rollbackCol))
       });
     }
     envs.push({

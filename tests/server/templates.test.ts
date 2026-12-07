@@ -28,11 +28,34 @@ describe('template library store', () => {
     expect(saved.lastTplId).toBe('t9');
     expect(fs.existsSync(saved.tpls[0].folder)).toBe(true);
     expect(fs.existsSync(libraryPath())).toBe(true);
+    const file = path.join(saved.tpls[0].folder, 'template.json');
+    expect(JSON.parse(fs.readFileSync(file, 'utf8'))).toEqual(JSON.parse(JSON.stringify(saved.tpls[0])));
+    fs.unlinkSync(file); // Existing libraries had empty per-template directories.
     const back = loadLibrary();
+    expect(JSON.parse(fs.readFileSync(file, 'utf8')).envs).toEqual(back.tpls[0].envs);
     expect(back.tpls[0].name).toBe('我的模板');
     expect((back.tpls[0].rt as string[][])[0][0]).toBe('DEV-1');
     expect(back.tpls[0].releaseTrmJenkins).toEqual({ dev: 'https://dev.example.test/', sit: 'https://sit.example.test/' });
     expect(back.tpls[0].envs).toEqual([{ name: 'CN Farm1', url: 'farm1 jenkins ap url', wlL: 'general', vnL: 'general VN', wlS: 'independent', vnS: 'independent VN', rows: [] }]);
+  });
+
+  it('keeps each template in its own folder when their directory names collide', () => {
+    const first = { id:'t1', name:'a b', updated:'2026-12-07', def:true, note:'', folder:'', rt:[], su:[], envs:[] };
+    const second = { ...first, id:'t2', name:'a-b', folder:'a_b', def:false };
+    const lib = saveLibrary({ tpls:[first, second] });
+    expect(lib.tpls[0].folder).not.toBe(lib.tpls[1].folder);
+    for (const t of loadLibrary().tpls) expect(JSON.parse(fs.readFileSync(path.join(t.folder, 'template.json'), 'utf8')).id).toBe(t.id);
+  });
+
+  it('loads the folder file when the legacy library still contains a masked URL', () => {
+    const env = {name:'CN B2B', url:'https://masked.example.test/', rows:[]};
+    const lib = saveLibrary({tpls:[{id:'t1',name:'Default',updated:'2026-12-07',def:true,note:'',folder:'',rt:[],su:[],envs:[env]}]});
+    const file = path.join(lib.tpls[0].folder, 'template.json');
+    const snapshot = JSON.parse(fs.readFileSync(file, 'utf8'));
+    snapshot.envs[0].url = 'https://from-file.example.test/';
+    fs.writeFileSync(file, JSON.stringify(snapshot));
+    expect(loadLibrary().tpls[0].envs).toEqual(snapshot.envs);
+    expect(JSON.parse(fs.readFileSync(libraryPath(), 'utf8')).tpls[0].envs).toEqual(snapshot.envs);
   });
 
   it('rewrites drive-root relative folders into the AppData template directory', () => {
@@ -52,5 +75,13 @@ describe('template library store', () => {
     expect(isUnderTplDir(tplDir())).toBe(true);
     expect(isUnderTplDir(path.join(tplDir(), 'google-sheet-default'))).toBe(true);
     expect(isUnderTplDir(path.join(os.homedir(), 'Desktop'))).toBe(false);
+  });
+
+  it('preserves another window\'s save when a stale copy of the library is submitted', () => {
+    const first = saveLibrary({ tpls:[], expectedRevision:'' });
+    const entry = { id:'local', name:'Local', updated:'2026-12-07', def:true, note:'', folder:'', rt:[], su:[], envs:[] };
+    saveLibrary({ tpls:[entry], expectedRevision:first.revision });
+    expect(() => saveLibrary({ tpls:[], expectedRevision:first.revision })).toThrow(/其他視窗/);
+    expect(loadLibrary().tpls[0].id).toBe('local');
   });
 });

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { exec } from 'node:child_process';
+import { exec, execFile } from 'node:child_process';
 import { clearCred, credStatus, saveCred } from './credentials.js';
 import { HistoryError, listHistory, openHistory, saveHistory } from './versionHistory.js';
 import { fetchDeployedSitVersion, fetchLastBuild, resolveJobUrl, triggerUat, validJenkinsBase } from './jenkins.js';
@@ -69,6 +69,7 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, {
         csrf,
         googleSheetUrlImport: true,
+        templateFiles: true,
         sitVersionCheck: true,
         sitVersionCheckVersion: 2,
         credSet: c.set,
@@ -175,12 +176,18 @@ const server = http.createServer(async (req, res) => {
       const body = JSON.parse(await readBody(req) || '{}') as { lastTplId?: string; tpls?: import('./templates.js').TplBundle[] };
       return json(res, 200, saveLibrary(body));
     }
+    if (url.pathname === '/api/templates/load' && req.method === 'POST') {
+      const { id } = JSON.parse(await readBody(req)) as { id?: string };
+      const library = loadLibrary();
+      if (!library.tpls.some(t => t.id === id)) return json(res, 404, { error: '找不到所選模板' });
+      return json(res, 200, id === library.lastTplId ? library : saveLibrary({ ...library, lastTplId:id }));
+    }
     if (url.pathname === '/api/open-folder' && req.method === 'POST') {
-      const body = JSON.parse(await readBody(req)) as { path?: string };
-      const requested = path.resolve(body.path && String(body.path).trim() ? String(body.path) : tplDir());
-      if (!isUnderTplDir(requested)) return json(res, 400, { error: '只能開啟本機模板資料夾' });
-      fs.mkdirSync(requested, { recursive: true });
-      exec(`explorer.exe "${requested}"`);
+      const body = JSON.parse(await readBody(req)) as { id?: string; path?: string };
+      const bundle = loadLibrary().tpls.find(t => body.id ? t.id === body.id : t.folder === body.path);
+      if (!bundle || !isUnderTplDir(bundle.folder)) return json(res, 400, { error: '找不到已儲存的本機模板資料夾' });
+      const requested = bundle.folder;
+      execFile('explorer.exe', [requested]);
       return json(res, 200, { ok: true, path: requested });
     }
 
