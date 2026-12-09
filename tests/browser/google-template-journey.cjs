@@ -6,6 +6,8 @@ module.exports = async function googleTemplateJourney(browser, root) {
   const url = 'https://sheet.example.test/jenkins/';
   const local = 'https://old.example.test/';
   let library, reads = 0;
+  let importMode = 'denied', importRequests = 0, saveRequests = 0, failSave = false;
+  const refreshedUrl = 'https://new-sheet.example.test/jenkins/';
   const errors = [];
   const env = {name:'CN Farm1', url, wlL:'WL', vnL:'VN', wlS:'WL', vnS:'VN', rows:[]};
   await context.route('**/*', route => {
@@ -15,7 +17,7 @@ module.exports = async function googleTemplateJourney(browser, root) {
     if (resource === '/') return route.fulfill({path:path.join(root, 'app/index.html')});
     if (resource.endsWith('.svg')) return route.fulfill({path:path.join(root, 'app/assets/ged-mark.svg')});
     if (resource === '/api/session') return route.fulfill({json:{
-      csrf:'fixture', templateFiles:true, tplDir:'C:\\fixture\\templates', templates:library,
+      csrf:'fixture', templateFiles:true, googleSheetUrlImport:true, tplDir:'C:\\fixture\\templates', templates:library,
       environmentSettings:{'CN Farm1':{url:local}}, officialHosts:{envAp:{Farm1:local}}
     }});
     if (resource === '/assets/google-sheet-default.local.json') {
@@ -24,7 +26,19 @@ module.exports = async function googleTemplateJourney(browser, root) {
         su:[{alias:'svc', sit:'SIT svc', uat:'UAT svc',wl:false}],envs:[env,{...env, name:'VN FarmS1', url:'s1 jenkins ap url'}]}});
     }
     if (resource === '/api/templates') {
+      saveRequests++;
+      if (failSave) return route.fulfill({status:409, json:{error:'模板庫已在其他視窗更新'}});
       library = route.request().postDataJSON(); return route.fulfill({json:library});
+    }
+    if (resource === '/api/import') {
+      importRequests++;
+      assert.deepEqual(route.request().postDataJSON(), {google:true});
+      if (importMode === 'denied') return route.fulfill({status:400, json:{ok:false, error:'請確認分享權限'}});
+      return route.fulfill({json:{ok:true,
+        rt:importMode === 'incomplete' ? [] : [{a:'DEV updated', b:'99', c:'N/A', d:'SIT updated', e:'101'}],
+        su:[{alias:'updated', sit:'SIT updated', uat:'UAT updated', wl:true, uatNo:'102', p:{uat:102}, scriptEnvs:{Farm1:'script'}}],
+        envs:[{...env, url:refreshedUrl, rows:[{bind:0, group:'', prod:'PROD updated', wl:'', vn:'', remark:'', sort:1, upload:'', manual:''}]}]
+      }});
     }
     if (resource === '/api/templates/load') {
       assert.equal(route.request().postDataJSON().id, 't1');
@@ -59,6 +73,52 @@ module.exports = async function googleTemplateJourney(browser, root) {
     await open('本機服務就緒');
     assert.equal(await field.inputValue(), diskUrl);
     assert.equal(reads, 1);
+
+    await field.fill('unsaved workspace URL');
+    await page.locator('[data-nav="templates"]').click();
+    const button = page.getByRole('button', {name:'從 Google Sheet 更新', exact:true});
+    const googleRow = page.locator('.tpl-item').filter({hasText:'Google Sheet 整包預設'});
+    assert.equal(await button.count(), 1);
+    assert.equal(await googleRow.getByRole('button', {name:'從 Google Sheet 更新', exact:true}).count(), 1);
+    const before = structuredClone(library);
+    const savesBefore = saveRequests;
+    const waitForMessage = message => page.waitForFunction(text => document.querySelector('#toast').textContent.includes(text), message);
+    await button.click();
+    await waitForMessage('請確認分享權限');
+    assert.deepEqual(library, before);
+    assert.equal(saveRequests, savesBefore);
+
+    importMode = 'incomplete';
+    await button.click();
+    await waitForMessage('資料不完整');
+    assert.deepEqual(library, before);
+    assert.equal(saveRequests, savesBefore);
+
+    importMode = 'complete';
+    failSave = true;
+    await button.click();
+    await waitForMessage('模板庫已在其他視窗更新');
+    assert.deepEqual(library, before);
+    failSave = false;
+    await button.click();
+    await waitForMessage('已更新並儲存');
+    assert.equal(importRequests, 4);
+    assert.equal(saveRequests, savesBefore + 2);
+    assert.equal(library.lastTplId, before.lastTplId);
+    assert.deepEqual(library.tpls.filter(x => x.id !== 't1'), before.tpls.filter(x => x.id !== 't1'));
+    const updated = library.tpls.find(x => x.id === 't1');
+    assert.deepEqual(updated.rt, [['DEV updated', '', 'N/A', 'SIT updated', '']]);
+    assert.deepEqual(updated.su, [{alias:'updated', sit:'SIT updated', uat:'UAT updated', wl:true}]);
+    assert.equal(updated.envs[0].url, refreshedUrl);
+    assert.match(updated.updated, /^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(updated.snapshotDate, updated.updated);
+
+    await page.locator('[data-nav="env"]').click();
+    assert.equal(await field.inputValue(), 'unsaved workspace URL');
+    await open('本機服務就緒');
+    assert.equal(await field.inputValue(), refreshedUrl);
+    assert.equal(reads, 1, 'restart uses the saved template instead of the old offline seed');
+    assert.equal(importRequests, 4, 'loading the saved template does not download Google Sheet');
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 };

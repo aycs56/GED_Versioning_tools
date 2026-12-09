@@ -1,5 +1,11 @@
 # 設計交接（產品實作用）
 
+## S02／S12｜缺對應列定位與 Google Sheet 模板更新（2026-12-09）
+
+- S02、US-03，`#rtCallouts` 裡的「定位第 N 列」沿用 32 px 高的小按鈕。按下後將 `#rtGrid` 的目標列捲進可視區，黃色底與 2 px 焦點框指向該列對應狀態。從 SIT_UAT 補上對應後，回到 S02 即移除相應的定位提示。
+- S12、US-11，在 `#tplList` 的「Google Sheet 整包預設」加入 36 px 高的綠色「從 Google Sheet 更新」按鈕。更新中停用按鈕並顯示進度，成功後顯示更新日期，錯誤以既有訊息提示。設計稿以本機示範狀態呈現，產品透過既有匯入與儲存端點執行。
+- Canonical SHA-256 `38AB6770F47B8E1583969BF00B1C18278028407E9F8762348452872A58B2CB64`。Chrome 1440×900 比對了警示按鈕、列焦點與模板按鈕。瀏覽器驗證見 `release-trm-missing-rows-journey.cjs` 和 `google-template-journey.cjs`。隔離服務另從真實試算表下載 77 列 ReleaseTRM、96 列 SIT_UAT、36 個環境表，核對本機模板檔並重新載入。
+
 ## S02／S04／S08／S12｜工作區 Jenkins 與環境設定（2026-12-07）
 
 - US-01、US-06、US-09、D25、D26、D39。S02 的兩個網址欄位採 Text Field 與 `labeled-input` 格式，既有複製按鈕使用當下值。S02 的「儲存網址」與 S04 的「儲存設定」沿用產品主按鈕，使用者確認位置並指定藍色實心。 [Text Field](https://huangchiyu.com/Vibe-UI-Atlas/components/text-field/)

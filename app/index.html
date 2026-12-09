@@ -98,6 +98,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tpl-meta b{font-size:14px}
 .tpl-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tpl-actions .btn{width:100%;height:34px;min-width:0;padding:0 8px;font-size:12px;border-radius:10px;justify-content:center}
+.tpl-actions [data-sheet-refresh]{grid-column:1/-1}
 .tpl-actions .tpl-span{grid-column:1/-1;font-size:12px;color:var(--fg3);text-align:center;padding:6px 0;line-height:1.4}
 .tpl-legend{display:flex;flex-wrap:wrap;gap:10px 16px;margin:8px 0 0;font-size:12px;color:var(--fg2)}
 .tpl-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
@@ -139,6 +140,8 @@ h2{font-size:16px;margin:0 0 var(--sp-2);font-weight:600}
 .callout.info{background:var(--info-bg);border-color:#9EC5E8;color:var(--accent-p)}
 .callout.ok{background:var(--ok-bg);border-color:#9BD39B;color:var(--ok)}
 .callout b{font-weight:600}
+.rt-missing-jobs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.rt-missing-jobs .btn{height:auto;white-space:normal;overflow-wrap:anywhere;text-align:left}
 /* grid (data-dense) */
 .gridwrap{background:var(--surface-solid);border:1px solid var(--stroke);border-radius:var(--r-lg);box-shadow:var(--shadow-2);overflow:auto;max-height:calc(100vh - 330px)}
 table.grid{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:13px;table-layout:fixed}
@@ -178,6 +181,8 @@ body.col-resizing *{cursor:col-resize!important;user-select:none}
 .grid tr.sec td{background:var(--info-bg);font-weight:600;color:var(--accent-p)}
 .grid tr.hdr td.ro,.grid tr.sec td.ro{background:inherit}
 .grid td.rn{width:40px;text-align:center;color:var(--fg3);background:#F5F8FC}
+#rtGrid tr:has([data-s]:focus) td{background:var(--warn-bg)}
+#rtGrid [data-s]:focus{outline:2px solid var(--warn);outline-offset:-2px}
 .grid input[type=text],.grid select{height:24px;border:1px solid transparent;background:transparent;border-radius:3px;padding:0 4px;width:100%;min-width:60px}
 .grid input[type=text]:hover,.grid select:hover{border-color:var(--stroke)}
 .grid input[type=text]:focus{border-color:var(--accent);background:#fff}
@@ -1283,7 +1288,7 @@ function renderRt(){
   const tb = $('#rtGrid tbody'); tb.innerHTML = '';
   rt.forEach((r, i) => {
     const tr = document.createElement('tr'); tr.dataset.i = i; if (isHeader(r)) tr.className = 'hdr'; else if (isSection(r)) tr.className = 'sec';
-    tr.innerHTML = `<td class="rn">${i+2}</td><td class="ro" data-s></td>` + ['a','b','c','d','e'].map(k => `<td contenteditable="plaintext-only" data-k="${k}" spellcheck="false" ${k==='c'?'class="mono"':''}>${esc(r[k])}</td>`).join('') + `<td class="ro mono" data-f></td>`;
+    tr.innerHTML = `<td class="rn">${i+2}</td><td class="ro" data-s tabindex="-1"></td>` + ['a','b','c','d','e'].map(k => `<td contenteditable="plaintext-only" data-k="${k}" spellcheck="false" ${k==='c'?'class="mono"':''}>${esc(r[k])}</td>`).join('') + `<td class="ro mono" data-f></td>`;
     tb.appendChild(tr);
   });
   rt.forEach((_, i) => refreshRtRow(i)); rtSummary(); applyColWidths($("#rtGrid"));
@@ -1314,10 +1319,9 @@ function refreshRtRow(i){
   const s = $('[data-s]', tr);
   s.innerHTML = issues.join(' ') + (r.d ? (inSu ? ' <span class="badge b-ok">✔ 已對應 SIT_UAT</span>' : ' <span class="badge b-warn">⚠ SIT_UAT 無此列</span>') : '');
 }
-function fillRtKpis(){
+function fillRtKpis(miss){
   const jobs = rt.filter(r => !isHeader(r) && !isSection(r));
   const mapped = jobs.filter(r => r.d && su.some(x => x.sit.trim() === r.d.trim())).length;
-  const miss = jobs.filter(r => r.d && lastNum(r.e) && !su.some(x => x.sit.trim() === r.d.trim())).length;
   let red = 0;
   jobs.forEach(r => {
     const name = (r.a || '') + ' ' + (r.d || '');
@@ -1339,12 +1343,24 @@ function fillSuKpis(thisN, done, pend){
 }
 function rtSummary(){
   $('#rtStat').textContent = rt.filter(r => !isHeader(r) && !isSection(r)).length + ' 個 job（共 ' + rt.length + ' 列）'; $('#rtStat').className = 'badge ' + (rt.length ? 'b-info' : 'b-mute');
-  fillRtKpis();
-  const miss = rt.filter(r => !isHeader(r) && r.d && !su.some(x => x.sit.trim() === r.d.trim()) && lastNum(r.e));
+  const miss = rt.flatMap((r, index) =>
+    !isHeader(r) && r.d && lastNum(r.e) && !su.some(x => x.sit.trim() === r.d.trim())
+      ? [{job: r.d, index}] : []);
+  fillRtKpis(miss.length);
+  const rowButtons = miss.map(({job, index}) =>
+    `<button class="btn sm" type="button" data-rt-row="${index}">定位第 ${index + 2} 列 · ${esc(job)}</button>`).join('');
   $('#rtCallouts').innerHTML = rt.length === 0
     ? `<div class="callout info"><span>ⓘ</span><span>尚無內容。點選 A2 後貼上 Jira 表格，或到「模板」載入整包。</span></div>`
-    : (miss.length ? `<div class="callout warn" data-requirement="US-03"><span>⚠</span><span><b>${miss.length} 個 SIT job 在 SIT_UAT 沒有對應列：</b>${miss.map(m => esc(m.d)).join('、')}。到 SIT_UAT 可一鍵新增對應列。</span></div>` : '');
+    : (miss.length ? `<div class="callout warn" data-requirement="US-03"><span aria-hidden="true">⚠</span><div><b>有 ${miss.length} 列 SIT job 在 SIT_UAT 沒有對應列</b><div class="rt-missing-jobs">${rowButtons}</div>到 SIT_UAT 可一鍵新增對應列。</div></div>` : '');
 }
+$('#rtCallouts').addEventListener('click', e => {
+  const button = e.target.closest('button[data-rt-row]');
+  if (!button) return;
+  const row = $(`#rtGrid tbody tr[data-i="${button.dataset.rtRow}"]`);
+  if (!row) return;
+  $('[data-s]', row).focus({preventScroll: true});
+  row.cells[0].scrollIntoView({block: 'center', inline: 'nearest'});
+});
 $('#rtGrid').addEventListener('input', e => { const td = e.target.closest('td[data-k]'); if (!td) return; const i = +td.parentElement.dataset.i; rt[i][td.dataset.k] = td.textContent; refreshRtRow(i); rtSummary(); dirtyMark(); setTplState(false); });
 $('#rtGrid').addEventListener('paste', e => {
   const t = (e.clipboardData || window.clipboardData).getData('text/plain'); if (!t) return; e.preventDefault();
@@ -1358,9 +1374,9 @@ $('#rtGrid').addEventListener('paste', e => {
 /* ---- 整包模板庫（D26／D39）：ReleaseTRM + SIT_UAT + 環境表；本機記住「上次開啟」 ---- */
 let TPL_ROOT = '';
 const clone = o => JSON.parse(JSON.stringify(o));
-const snapRt = () => rt.map(r => [r.a || '', '', r.c || '', r.d || '', '']);
-const snapSu = () => su.map(r => ({alias:r.alias, sit:r.sit, uat:r.uat, wl:!!r.wl}));
-const snapEnvs = () => envs.map(e => ({name:e.name, url:e.url, wlL:e.wlL, vnL:e.vnL, wlS:e.wlS, vnS:e.vnS,
+const snapRt = (rows = rt) => rows.map(r => [r.a || '', '', r.c || '', r.d || '', '']);
+const snapSu = (rows = su) => rows.map(r => ({alias:r.alias, sit:r.sit, uat:r.uat, wl:!!r.wl}));
+const snapEnvs = (tables = envs) => tables.map(e => ({name:e.name, url:e.url, wlL:e.wlL, vnL:e.vnL, wlS:e.wlS, vnS:e.vnS,
   rows:e.rows.map(r => ({bind:r.bind, group:r.group, prod:r.prod, wl:r.wl, vn:r.vn, remark:r.remark, sort:r.sort, upload:r.upload, manual:r.manual, noRb:!!r.noRb}))}));
 const snapBundle = () => ({rt:snapRt(), su:snapSu(), envs:snapEnvs(), releaseTrmJenkins:readReleaseTrmJenkins()});
 const makeBundle = (rtRows, suRows, envRows) => ({rt:clone(rtRows), su:clone(suRows), envs:clone(envRows)});
@@ -1378,10 +1394,10 @@ const legacySheetBundle = clone(tpls[0]);
 let libraryRevision, loadedSheetSnapshot = false, templateFiles = false;
 async function installLocalSheetSnapshot() {
   const sheet = tplById('t1');
-  if (!sheet || sheet.name !== legacySheetBundle.name || sheet.releaseTrmJenkins) return false;
-  if (sheet.snapshotDate === '2026-12-07') { loadedSheetSnapshot = true; return false; }
+  if (!sheet || sheet.name !== legacySheetBundle.name) return false;
+  if (sheet.snapshotDate) { loadedSheetSnapshot = true; return false; }
   // Read the offline asset from this app. Older servers can serve it as a static file too.
-  if (!TPL_ROOT) return false;
+  if (!TPL_ROOT || sheet.releaseTrmJenkins) return false;
   const response = await fetch('/assets/google-sheet-default.local.json', {cache:'no-store'});
   if (response.status === 404) return false;
   if (!response.ok) throw new Error('無法讀取本機整包預設');
@@ -1499,6 +1515,35 @@ function saveTplDialog(){
    () => { const upd = () => { const nw = $('input[name=sv]:checked').value === 'new'; $('#svSel').disabled = nw; $('#svName').disabled = !nw; $('#svWarn').style.display = nw ? 'none' : ''; $('#svMsg').style.display = 'none'; if (nw) $('#svName').focus(); };
      $$('input[name=sv]').forEach(r => r.addEventListener('change', upd)); });
 }
+let sheetRefreshPending = false;
+async function refreshSheetTemplate(event){
+  if (sheetRefreshPending) return;
+  if (!googleSheetUrlImport) { toast('請用「啟動.bat」開啟支援 Google Sheet 匯入的本機服務'); return; }
+  sheetRefreshPending = true;
+  const button = event.currentTarget;
+  button.disabled = true;
+  button.textContent = '正在更新…';
+  try {
+    const imported = await api('/api/import', {google:true});
+    if (!imported.ok) throw new Error(imported.error || '無法讀取 Google Sheet');
+    if (![imported.rt, imported.su, imported.envs].every(rows => Array.isArray(rows) && rows.length)) {
+      throw new Error('整包資料不完整，請確認試算表包含 ReleaseTRM、SIT_UAT 與環境表');
+    }
+    const sheet = tplById('t1');
+    if (!sheet) throw new Error('找不到 Google Sheet 整包預設');
+    const updated = new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Taipei'});
+    const refreshed = {...sheet, updated, snapshotDate:updated, note:'ReleaseTRM＋SIT_UAT＋環境表',
+      rt:snapRt(imported.rt), su:snapSu(imported.su), envs:snapEnvs(imported.envs)};
+    if (await persistTplLib(tpls.map(x => x === sheet ? refreshed : x))) {
+      toast('已更新並儲存 Google Sheet 整包預設');
+    }
+  } catch (error) {
+    toast('無法更新模板：' + error.message);
+  } finally {
+    sheetRefreshPending = false;
+    renderTplLib();
+  }
+}
 function renderTplLib(){
   setTplState(tplPristine);
   const box = $('#tplList'); if (!box) return;
@@ -1508,11 +1553,13 @@ function renderTplLib(){
     <div class="tpl-actions">
       <button class="btn primary" data-tl="${x.id}" title="載入後取代 ReleaseTRM／SIT_UAT／環境表">載入模板</button>
       <button class="btn folder" data-tf="${x.id}" title="用檔案總管開啟此模板資料夾">開啟資料夾</button>
+      ${x.id === 't1' ? `<button class="btn cta" type="button" data-sheet-refresh title="下載整份試算表並儲存到本機模板" ${sheetRefreshPending ? 'disabled' : ''}>${sheetRefreshPending ? '正在更新…' : '從 Google Sheet 更新'}</button>` : ''}
       ${x.def
         ? '<span class="tpl-span">此為預設模板，不可刪除；可另存新模板後再切換預設</span>'
         : `<button class="btn rename" data-td="${x.id}">設為預設模板</button><button class="btn danger solid" data-tx="${x.id}">刪除</button>`}
     </div></div>`).join('');
   $$('#tplList [data-tl]').forEach(b => b.addEventListener('click', () => confirmLoadTpl(b.dataset.tl)));
+  $('[data-sheet-refresh]', box)?.addEventListener('click', refreshSheetTemplate);
   $$('#tplList [data-tf]').forEach(b => b.addEventListener('click', async () => {
     const x = tplById(b.dataset.tf);
     try {
