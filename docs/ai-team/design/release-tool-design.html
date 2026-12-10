@@ -354,10 +354,12 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <h1>QA ReleaseTRM</h1>
         <label class="jira-src" title="紀錄這次上版對應的 Jira 來源依據，會存進上版檔案">
           <span>來源 Jira</span>
-          <input id="jiraSrc" value="TRM-42634" placeholder="例：TRM-42634 或貼上依據說明" aria-label="來源 Jira 內容依據">
+          <input id="jiraSrc" value="TRM-42634" placeholder="工單單號或 Jira 網址" aria-label="來源 Jira 內容依據">
         </label>
+        <button type="button" class="btn primary" id="btnSyncJira">同步Jira內容至此</button>
       </div>
-      <p class="sub">從 Jira 複製表格後，點選 <b>A2</b> 貼上。右側「來源 Jira」會存進上版檔案，用來紀錄依據；F 欄（SIT Latest #）由 E 欄最後一組數字自動算出。名稱含 DB 的 job，版號與 Script List 不成對、或 DEV／SIT 版號缺一邊導致 F 空白時，空缺欄位會標紅。</p>
+      <p class="sub">輸入 Jira 單號或工單網址後即可同步表格，也可以從 Jira 複製表格並點選 <b>A2</b> 貼上。來源 Jira 會存進上版檔案。F 欄（SIT Latest #）取 E 欄最後一組數字。名稱含 DB 的 job，版號與 Script List 不成對、或 DEV／SIT 版號缺一邊導致 F 空白時，空缺欄位會標紅。</p>
+      <p id="jiraSyncStatus" role="status" class="legend" hidden></p>
       <div class="kpis" data-component="rt-kpis">
         <div class="kpi"><div class="k">Job 列</div><div class="v" id="kpiRtJobs">0</div><div class="hint">不含表頭／區段</div></div>
         <div class="kpi violet"><div class="k">已對應 SIT_UAT</div><div class="v" id="kpiRtMapped">0</div><div class="hint">同名 SIT job</div></div>
@@ -671,6 +673,18 @@ Please refresh the ticket and re-upload the files. Once completed, please rerun 
           <span id="probeState" class="badge b-mute">尚未測試</span>
         </div>
       </div>
+      <div class="card" style="max-width:760px;margin-top:var(--sp-3)" data-component="jira-connection">
+        <h2>Jira 連線</h2>
+        <p class="legend">使用 Jira 個人存取 Token 讀取 jira.tc-gaming.co 的 ReleaseTRM 工單。Token 由目前的 Windows 帳戶加密保存。</p>
+        <div class="row">
+          <label class="field" style="flex:1"><span>Jira Token</span><input id="jiraToken" type="password" placeholder="輸入個人存取 Token" autocomplete="new-password" spellcheck="false"></label>
+          <span id="jiraTokenState" class="badge b-mute" role="status">尚未設定</span>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button type="button" class="btn primary" id="btnSaveJiraToken">儲存 Jira Token</button>
+          <button type="button" class="btn danger solid" id="btnClearJiraToken" disabled>清除 Jira Token</button>
+        </div>
+      </div>
       <div class="card" style="max-width:760px;margin-top:var(--sp-3)" data-component="settings-general">
         <h2>推送 UAT</h2>
         <p class="legend" style="margin:0" data-requirement="D41">推送為真實觸發（不再提供 dry-run）。送出前檢查缺漏：別稱／UAT job 空白、DB 無腳本、DB 有腳本但無版本號皆為<strong>阻擋</strong>；通過後才可推送。</p>
@@ -930,6 +944,8 @@ let envIdx = 0, mode = 'V', dirty = true;
 /* ============ 衍生資料 ============ */
 const lastNum = e => { const m = String(e||'').match(/\d+/g); return m ? m[m.length-1] : ''; };
 const isHeader = r => (r.a || '').trim() === 'DEV job';
+const withBuildHeaders = r => isHeader(r)
+  ? {...r, b:r.b?.trim() || 'DEV BUILD #', e:r.e?.trim() || 'SIT BUILD #'} : r;
 const isSection = r => !!r.a && !isHeader(r) && !r.b && !r.c && !r.d && !r.e;
 const rtMap = () => { const m = new Map(); rt.forEach(r => { if (isHeader(r) || isSection(r)) return; const k = (r.d||'').trim(); if (k) m.set(k, r); }); return m; };
 /* 某個 SIT_UAT 列在環境表中對應到哪些 Farm、哪些機器（腳本只能選這些環境，D20） */
@@ -1375,13 +1391,18 @@ $('#rtGrid').addEventListener('paste', e => {
   const lines = t.replace(/\r/g,'').split('\n').filter((l, i, a) => l !== '' || i < a.length-1);
   if (i0 === 0 && c0 === 0) rt = [];   // D18：貼在 A2 ＝ 取代整個區域（模板只是起始內容）
   lines.forEach((ln, j) => { const cells = ln.split('\t'); while (rt.length <= i0 + j) rt.push({a:'',b:'',c:'',d:'',e:''});
-    cells.forEach((c, k) => { const key = ['a','b','c','d','e'][c0 + k]; if (key) rt[i0 + j][key] = c.replace(/\.0$/, '').trim(); }); });
+    cells.forEach((c, k) => { const key = ['a','b','c','d','e'][c0 + k]; if (key) rt[i0 + j][key] = c.replace(/\.0$/, '').trim(); });
+    rt[i0 + j] = withBuildHeaders(rt[i0 + j]);
+  });
   renderRt(); dirtyMark(); setTplState(false); toast(`已貼上 ${lines.length} 列`);
 });
 /* ---- 整包模板庫（D26／D39）：ReleaseTRM + SIT_UAT + 環境表；本機記住「上次開啟」 ---- */
 const TPL_ROOT = 'C:\\Users\\aycs5\\AppData\\Roaming\\GED上版工具\\templates';
 const clone = o => JSON.parse(JSON.stringify(o));
-const snapRt = () => rt.map(r => [r.a || '', '', r.c || '', r.d || '', '']);
+const snapRt = (rows = rt) => rows.map(row => {
+  const r = withBuildHeaders(row), heading = isHeader(r);
+  return [r.a || '', heading ? r.b : '', r.c || '', r.d || '', heading ? r.e : ''];
+});
 const snapSu = () => su.map(r => ({alias:r.alias, sit:r.sit, uat:r.uat, wl:!!r.wl}));
 const snapEnvs = () => envs.map(e => ({name:e.name, url:e.url, wlL:e.wlL, vnL:e.vnL, wlS:e.wlS, vnS:e.vnS,
   rows:e.rows.map(r => ({bind:r.bind, group:r.group, prod:r.prod, wl:r.wl, vn:r.vn, remark:r.remark, sort:r.sort, upload:r.upload, manual:r.manual, noRb:!!r.noRb}))}));
@@ -1414,7 +1435,7 @@ function setTplState(isTpl){
   if (ls) ls.textContent = tpls.length + ' 份模板';
 }
 function applyBundle(x, {remember} = {remember:true}){
-  rt = (x.rt || []).map(a => ({a:a[0]||'', b:a[1]||'', c:a[2]||'', d:a[3]||'', e:a[4]||''}));
+  rt = (x.rt || []).map(a => withBuildHeaders({a:a[0]||'', b:a[1]||'', c:a[2]||'', d:a[3]||'', e:a[4]||''}));
   su = (x.su || []).map(r => ({alias:r.alias||'', sit:r.sit||'', uat:r.uat||'', wl:!!r.wl, incl:true, p:null, scriptEnvs:{}}));
   su.forEach(r => { if (!last[r.uat]) last[r.uat] = {n:0, r:'SUCCESS'}; });
   envs = clone(x.envs || []).map(e => ({...e, rows:e.rows.map(r => ({...r, incl:true}))}));
@@ -1426,7 +1447,7 @@ function applyBundle(x, {remember} = {remember:true}){
 }
 function confirmLoadTpl(id){
   const x = tplById(id); if (!x) return;
-  const filled = rt.filter(r => r.b || r.e).length;
+  const filled = rt.filter(r => !isHeader(r) && (r.b || r.e)).length;
   const uatN = su.filter(r => r.p || uatNoOf(r)).length;
   modal('載入模板？', `<div data-screen="S02b-template-load" data-requirement="D39">
     <div class="callout warn"><span>⚠</span><span>會<b>一次取代</b> QA ReleaseTRM、SIT_UAT、環境表三塊內容。<br>
@@ -1512,7 +1533,8 @@ function rtToJira(devBase, sitBase){
   const c = v => { const s = String(v == null ? '' : v).replace(/\r/g, '').trim(); return s ? s.replace(/\|/g, '\\|').replace(/\n/g, '\\\\ ') : ' '; };
   const job = (v, base) => { const name = String(v || '').trim(); return name ? '[' + c(name).replace(/[\[\]]/g, '\\$&') + '|' + base + encodeURIComponent(name) + ']' : c(v); };
   const L = [];
-  rt.forEach(r => {
+  rt.forEach(row => {
+    const r = withBuildHeaders(row);
     const heading = isHeader(r) || (!!r.a.trim() && [r.b, r.c, r.d, r.e].every(v => !v.trim())); // F 由 E 計算。
     const cells = [r.a, r.b, r.c, r.d, r.e].map(c);
     if (!heading) { cells[0] = job(r.a, devBase); cells[3] = job(r.d, sitBase); }
@@ -2043,6 +2065,66 @@ $$('[data-copy-pso]').forEach(button => button.addEventListener('click', () => {
 $('#charLimit').addEventListener('change', renderOut);
 
 /* ============ S06 設定 ============ */
+let jiraTokenSet = true;
+function showJiraTokenState(set){
+  jiraTokenSet = set;
+  $('#jiraTokenState').textContent = set ? '已設定' : '尚未設定';
+  $('#jiraTokenState').className = 'badge ' + (set ? 'b-ok' : 'b-mute');
+  $('#jiraToken').placeholder = set ? '輸入新 Token 可更新' : '輸入個人存取 Token';
+  $('#btnClearJiraToken').disabled = !set;
+}
+function jiraSyncStatus(message){
+  $('#jiraSyncStatus').hidden = !message;
+  $('#jiraSyncStatus').textContent = message;
+}
+async function changeJiraToken(clear){
+  const field = $('#jiraToken');
+  if (!clear && !field.value.trim()) { field.focus(); toast('請輸入 Jira 個人存取 Token'); return; }
+  $('#btnSaveJiraToken').disabled = $('#btnClearJiraToken').disabled = field.disabled = true;
+  try {
+    showJiraTokenState(!clear);
+    field.value = '';
+    toast('已更新示範狀態');
+  } catch (e) { toast('無法更新 Jira Token：' + e.message); }
+  finally {
+    $('#btnSaveJiraToken').disabled = field.disabled = false;
+    $('#btnClearJiraToken').disabled = !jiraTokenSet;
+  }
+}
+$('#btnSaveJiraToken').addEventListener('click', () => changeJiraToken(false));
+$('#btnClearJiraToken').addEventListener('click', () => modal('清除 Jira Token？', '<p>下次同步工單時需重新設定 Token。</p>',
+  [{ label:'取消' }, { label:'清除', cls:'danger solid', fn:() => changeJiraToken(true) }]));
+$('#btnSyncJira').addEventListener('click', async event => {
+  const source = $('#jiraSrc').value.trim(), button = event.currentTarget;
+  if (!source) { jiraSyncStatus('請填寫 Jira 單號或工單網址。'); $('#jiraSrc').focus(); return; }
+  const before = rt, original = JSON.stringify(rt);
+  const current = () => source === $('#jiraSrc').value.trim() && before === rt && original === JSON.stringify(rt) && $('#releasetrm').classList.contains('on');
+  button.disabled = true;
+  jiraSyncStatus('正在讀取 Jira 工單…');
+  try {
+    if (!jiraTokenSet) throw Object.assign(new Error('請先設定 Jira Token。'), { code:'JIRA_TOKEN_MISSING' });
+    const result = { key:source, location:'設計稿示範', rt:demoFilled(false) };
+    const jobs = result.rt.filter(row => !isHeader(row) && !isSection(row)).length;
+    const changed = '來源或表格已變更，請重新同步。';
+    if (!current()) { jiraSyncStatus(changed); return; }
+    const apply = () => {
+      if (!current()) { jiraSyncStatus(changed); return; }
+      rt = result.rt;
+      renderRt(); setTplState(false); dirtyMark();
+      jiraSyncStatus('已從 ' + result.key + ' 的' + result.location + '同步 ' + jobs + ' 個 Job。');
+    };
+    if (!rt.length) { apply(); return; }
+    jiraSyncStatus('');
+    modal('套用 Jira 表格？', '<p>從 ' + esc(result.key) + ' 的' + esc(result.location) + '讀到 <b>' + jobs + ' 個 Job</b>。套用後將取代目前 QA ReleaseTRM 表格。</p>',
+      [{ label:'取消' }, { label:'套用表格', cls:'primary', fn:apply }]);
+  } catch (e) {
+    jiraSyncStatus(e.message);
+    if (current() && (e.code === 'JIRA_TOKEN_MISSING' || e.status === 401)) {
+      go('settings'); $('#jiraToken').focus(); toast(e.message);
+    }
+  } finally { button.disabled = false; }
+});
+showJiraTokenState(true);
 $('#btnSaveCred').addEventListener('click', () => { $('#credState').className = 'badge b-ok'; $('#credState').textContent = '✔ 已設定'; $('#jToken').value = ''; toast('憑證已保存在這台電腦'); });
 $('#btnClearCred').addEventListener('click', () => modal('清除已存憑證？', '<p>會從這台電腦的憑證庫刪除 Jenkins 帳號與 Token，之後推送前需要重新輸入。</p>', [{label:'取消'},{label:'清除',cls:'danger',fn:() => { $('#credState').className = 'badge b-err'; $('#credState').textContent = '✖ 未設定'; $('#jUser').value=''; toast('已清除'); }}]));
 $('#btnProbeLast').addEventListener('click', () => {

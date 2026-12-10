@@ -4,6 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exec, execFile } from 'node:child_process';
 import { clearCred, credStatus, saveCred } from './credentials.js';
+import { clearJiraToken, hasJiraToken, readJiraToken, saveJiraToken } from './jiraCredentials.js';
+import { fetchReleaseTrm, jiraIssueKey, JiraError } from './jira.js';
 import { HistoryError, listHistory, openHistory, saveHistory } from './versionHistory.js';
 import { fetchDeployedSitVersion, fetchLastBuild, resolveJobUrl, triggerUat, validJenkinsBase } from './jenkins.js';
 import { pickFile } from './pickFile.js';
@@ -68,6 +70,7 @@ const server = http.createServer(async (req, res) => {
       const settings = loadSettings();
       return json(res, 200, {
         csrf,
+        jiraTokenSet: hasJiraToken(),
         googleSheetUrlImport: true,
         templateFiles: true,
         sitVersionCheck: true,
@@ -92,6 +95,25 @@ const server = http.createServer(async (req, res) => {
       if (body.clear) { clearCred(); return json(res, 200, { set: false }); }
       saveCred(String(body.user || ''), String(body.token || ''));
       return json(res, 200, credStatus());
+    }
+    if (url.pathname === '/api/settings/jira-token' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req)); }
+      catch { return json(res, 400, { error: '無法讀取 Jira Token 設定。' }); }
+      if (body?.clear === true) clearJiraToken();
+      else {
+        if (typeof body?.token !== 'string' || !/^[\x21-\x7e]{1,8192}$/.test(body.token)) {
+          return json(res, 400, { error: '請輸入有效的 Jira 個人存取 Token。' });
+        }
+        saveJiraToken(body.token);
+      }
+      return json(res, 200, { set: hasJiraToken() });
+    }
+    if (url.pathname === '/api/jira/release-trm' && req.method === 'POST') {
+      const body = JSON.parse(await readBody(req));
+      const key = jiraIssueKey(typeof body?.source === 'string' ? body.source : '');
+      if (!hasJiraToken()) return json(res, 400, { code: 'JIRA_TOKEN_MISSING', error: '請先到設定儲存 Jira Token。' });
+      return json(res, 200, await fetchReleaseTrm(key, readJiraToken()));
     }
     if (url.pathname === '/api/history' && req.method === 'GET') {
       return json(res, 200, listHistory(root));
@@ -204,6 +226,7 @@ const server = http.createServer(async (req, res) => {
     });
     fs.createReadStream(abs).pipe(res);
   } catch (e) {
+    if (e instanceof JiraError) return json(res, e.status, { error: e.message });
     if (e instanceof HistoryError) return json(res, e.status, { error: e.message, code: e.code, fileName: e.fileName });
     const msg = e instanceof Error ? e.message : String(e);
     if (msg === 'cancelled') return json(res, 400, { error: '已取消' });

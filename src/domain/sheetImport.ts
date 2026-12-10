@@ -1,4 +1,5 @@
 import { looksLikeSecret } from './secrets.js';
+import { withBuildHeaders } from './releaseTrm.js';
 import type { EnvMachineRow, EnvTable, ReleaseRow, SitUatRow } from './types.js';
 
 export type SheetCell = { v: string; f?: string };
@@ -208,13 +209,13 @@ export const importGedSheet = (wb: WorkbookCells): SheetImportResult => {
     for (let i = 1; i < sh.length; i++) {
       const r = sh[i];
       if (emptyRow(r, [0, 2, 3, 4])) continue;
-      rt.push({
+      rt.push(withBuildHeaders({
         a: text(r, 0),
         b: text(r, 1),
         c: text(r, 2),
         d: text(r, 3),
         e: text(r, 4)
-      });
+      }));
     }
   }
 

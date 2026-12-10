@@ -39,7 +39,10 @@ module.exports = async function googleTemplateJourney(browser, root) {
       assert.deepEqual(route.request().postDataJSON(), {google:true});
       if (importMode === 'denied') return route.fulfill({status:400, json:{ok:false, error:'請確認分享權限'}});
       return route.fulfill({json:{ok:true,
-        rt:importMode === 'incomplete' ? [] : [{a:'DEV updated', b:'99', c:'N/A', d:'SIT updated', e:'101'}],
+        rt:importMode === 'incomplete' ? [] : [
+          {a:'DEV job', b:'DEV BUILD #', c:'Script List', d:'SIT job', e:'SIT BUILD #'},
+          {a:'DEV updated', b:'99', c:'N/A', d:'SIT updated', e:'101'}
+        ],
         su:[{alias:'updated', sit:'SIT updated', uat:'UAT updated', wl:true, uatNo:'102', p:{uat:102}, scriptEnvs:{Farm1:'script'}}],
         envs:[{...env, url:refreshedUrl, rows:[{bind:0, group:'', prod:'PROD updated', wl:'', vn:'', remark:'', sort:1, upload:'', manual:''}]}]
       }});
@@ -118,7 +121,10 @@ module.exports = async function googleTemplateJourney(browser, root) {
     assert.equal(library.lastTplId, before.lastTplId);
     assert.deepEqual(library.tpls.filter(x => x.id !== 't1'), before.tpls.filter(x => x.id !== 't1'));
     const updated = library.tpls.find(x => x.id === 't1');
-    assert.deepEqual(updated.rt, [['DEV updated', '', 'N/A', 'SIT updated', '']]);
+    assert.deepEqual(updated.rt, [
+      ['DEV job', 'DEV BUILD #', 'Script List', 'SIT job', 'SIT BUILD #'],
+      ['DEV updated', '', 'N/A', 'SIT updated', '']
+    ]);
     assert.deepEqual(updated.su, [{alias:'updated', sit:'SIT updated', uat:'UAT updated', wl:true}]);
     assert.equal(updated.envs[0].url, refreshedUrl);
     assert.match(updated.updated, /^\d{4}-\d{2}-\d{2}$/);

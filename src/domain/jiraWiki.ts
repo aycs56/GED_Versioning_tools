@@ -1,4 +1,4 @@
-import { isHeaderRow } from './releaseTrm.js';
+import { isHeaderRow, withBuildHeaders } from './releaseTrm.js';
 import type { ReleaseRow, ReleaseTrmJenkins } from './types.js';
 
 export const readReleaseTrmJenkins = (value: unknown): ReleaseTrmJenkins | undefined => {
@@ -26,7 +26,8 @@ export const releaseTrmToJira = (rows: ReleaseRow[], jobBase = ''): string => {
     return name && jobBase ? '[' + cell(name).replace(/[\[\]]/g, '\\$&') + '|' + jobBase + encodeURIComponent(name) + ']' : cell(value);
   };
   const lines: string[] = [];
-  for (const row of rows) {
+  for (const source of rows) {
+    const row = withBuildHeaders(source);
     // F is calculated from E, so empty B-E also guarantees empty F.
     const heading = isHeaderRow(row) || (!!row.a.trim() && [row.b, row.c, row.d, row.e].every(v => !v.trim()));
     const cells = [row.a, row.b, row.c, row.d, row.e].map(cell);

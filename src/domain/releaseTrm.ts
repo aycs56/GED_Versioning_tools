@@ -29,6 +29,10 @@ export const lastBuildNumber = (value: string): string => {
 
 export const isHeaderRow = (row: ReleaseRow): boolean => (row.a || '').trim() === 'DEV job';
 
+export const releaseHeader: ReleaseRow = { a: 'DEV job', b: 'DEV BUILD #', c: 'Script List', d: 'SIT job', e: 'SIT BUILD #' };
+export const withBuildHeaders = (row: ReleaseRow): ReleaseRow => isHeaderRow(row)
+  ? { ...row, b: row.b?.trim() || releaseHeader.b, e: row.e?.trim() || releaseHeader.e } : row;
+
 export const isSectionRow = (row: ReleaseRow): boolean =>
   !!row.a && !isHeaderRow(row) && !row.b && !row.c && !row.d && !row.e;
 

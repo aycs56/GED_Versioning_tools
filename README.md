@@ -18,6 +18,8 @@ npm start
 ## 這版做得到
 
 - 貼上並編輯 QA ReleaseTRM、SIT_UAT、環境表；輸出頁預覽與複製 Jira Wiki。
+- 在「設定 → Jira 連線」儲存 Jira 個人存取 Token，再到 QA ReleaseTRM 的「來源 Jira」輸入單號或工單網址。按「同步Jira內容至此」會先讀取描述，必要時從最新留言往前找表格。套用後可直接編輯或複製為 Jira 格式。
+- 載入模板會帶入各區段表頭的 DEV BUILD # 和 SIT BUILD #。舊模板若缺少這兩個欄名，工具會在載入時補齊。
 - QA ReleaseTRM 發現有 SIT 版號但缺少 SIT_UAT 對應時，黃色提示會列出 Job 名稱與列號。按「定位第 N 列」可直接捲到該列並標亮。
 - 存成 `.gedrel`。覆蓋時會把舊檔備份到 `%APPDATA%\GED_Versioning_tools\bak`（預設留 3 份）。
 - Jenkins 帳號與 Token 存在 `%APPDATA%\GED_Versioning_tools\jenkins.cred.json`，**不會**寫進上版檔或專案目錄。

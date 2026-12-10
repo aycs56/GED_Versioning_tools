@@ -6,8 +6,9 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-if not exist node_modules (
-  echo 第一次啟動：安裝相依套件…
+if not exist "node_modules\parse5\package.json" (
+  echo 安裝相依套件…
   call npm.cmd install
+  if errorlevel 1 exit /b 1
 )
 call npm.cmd start
