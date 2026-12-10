@@ -103,6 +103,11 @@ module.exports = async function jiraTrmJourney(browser, root) {
     await palette.locator('[data-chip="Farm2"]').dragTo(second.locator('[data-drop]'));
     await second.locator('[data-field="title"]').fill('SIT 測試工單');
     await second.locator('[data-field="time"]').fill('2026-12-15T23:00');
+    await page.getByRole('tab',{name:'模板與審批訊息'}).click();
+    const schedule = '1. 2026/12/15 下午 10:00 ： Farm1 > Farm2\n2. 2026/12/15 下午 11:00 ： Farm2';
+    const previewText = page.locator('#tplPre');
+    assert.equal((await previewText.textContent()).split(schedule).length-1,2);
+    await tab.click();
     assert.equal(await slot(second).innerText(),'12 月例行上版');
     await suffix.fill('12 月例行上版 B');
     assert.equal(await slot(first).innerText(),'12 月例行上版 B');
@@ -123,7 +128,6 @@ module.exports = async function jiraTrmJourney(browser, root) {
     assert.equal(calls[0].payload.type,'PRD');
     assert.equal(calls[0].payload.title,'PROD Farm1 > Farm2 Deployment - 12 月例行上版 B');
     assert.equal(await first.locator('[data-issue]').getAttribute('href'),'https://jira.tc-gaming.co/jira/browse/TRM-90001');
-    const previewText = page.locator('#tplPre');
     const firstLink = await first.locator('[data-issue]').getAttribute('href');
     assert.ok((await previewText.textContent()).includes(firstLink));
     await page.locator('[data-act="save"]').click();
@@ -160,6 +164,7 @@ module.exports = async function jiraTrmJourney(browser, root) {
     const secondLink = await second.locator('[data-issue]').getAttribute('href');
     const approvalPreview = await previewText.textContent();
     assert.equal(approvalPreview.split(firstLink+'\n'+secondLink).length-1,2);
+    assert.equal(approvalPreview.split(schedule).length-1,2);
     assert.doesNotMatch(approvalPreview,/TRM-1234|TRM-5678/);
     await page.getByRole('button',{name:'移除問題連結 3'}).click();
     await page.evaluate(()=>document.querySelector('main').scrollTo(0,0));

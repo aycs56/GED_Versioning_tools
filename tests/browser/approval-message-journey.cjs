@@ -35,18 +35,29 @@ module.exports = async function approvalMessageJourney(browser, root) {
     initial.trmTickets = 'TRM-888';
     const createdKeys = ['TRM-209', 'TRM-201'];
     const links = createdKeys.map(key=>'https://jira.tc-gaming.co/jira/browse/'+key).join('\n');
-    initial.trmComposer = { mode:'V', sources:['TRM-555'], tickets:[createdKeys[0],'',createdKeys[1]].map((key,i)=>({
-      id:'993ea359-d83d-4851-afec-c75d248b2fa'+i, type:'PRD', title:null, time:'', farms:[], key, pendingLinks:[]
+    initial.trmComposer = { mode:'V', sources:['TRM-555'], tickets:[
+      {key:createdKeys[0], time:'2026-12-10T19:51', farms:['Farm1','FarmH1']},
+      {key:'', time:'', farms:['Farm3']},
+      {key:'', time:'2026-12-10T00:05', farms:['B2B','Farm2']},
+      {key:'', time:'2026-12-10T08:00', farms:[]},
+      {key:createdKeys[1], time:'2026-12-11T12:00', farms:['FarmH1','Farm1']}
+    ].map((ticket,i)=>({
+      id:'993ea359-d83d-4851-afec-c75d248b2fa'+i, type:'PRD', title:null, pendingLinks:[], ...ticket
     })) };
     await page.evaluate(doc=>applyDoc(doc), initial);
+    const schedule = [
+      '1. 2026/12/10 下午 07:51 ： Farm1 > FarmH1',
+      '2. 2026/12/10 上午 12:05 ： Farm1(B2B) > Farm2',
+      '3. 2026/12/11 下午 12:00 ： FarmH1 > Farm1'
+    ].join('\n');
     const expected = [
       'Hi @Waili  please approve this ticket thanks.', links, '',
-      '更新內容：', 'TCG-101', 'TCG-102', '', '預計佈署時間：Now', '佈署順序：', 'Farm1', '',
+      '更新內容：', 'TCG-101', 'TCG-102', '', '預計佈署時間：Now', '佈署順序：', schedule, '',
       '風險:：', '原因：', '', '1. 不停機開發待命，有問題退版'
     ].join('\n');
     const dev = [
       'Hi 開發 ，', '麻煩協助確認以下機器腳本與服務是否皆正確，謝謝', links, '',
-      '佈署時間順序：', 'Farm1'
+      '佈署時間順序：', schedule
     ].join('\n');
     assert.equal(await page.locator('#tplPre').textContent(), expected + '\n\n———\n\n' + dev);
     for (const [id, message] of [['tplApprove',expected], ['tplDev',dev]]) {
@@ -57,6 +68,7 @@ module.exports = async function approvalMessageJourney(browser, root) {
     const defaultTemplate = doc.tplApprove;
     const defaultDevTemplate = doc.tplDev;
     await page.evaluate(doc=>applyDoc({...doc,trmComposer:undefined}), doc);
+    assert.ok((await page.locator('#tplPre').textContent()).includes('佈署順序：\n（無）\n'));
     assert.doesNotMatch(await page.locator('#tplPre').textContent(), /TRM-|unrelated Jira source|\{TRM單號\}/);
     await page.evaluate(() => applyDoc(snapshot()));
     assert.doesNotMatch(await page.locator('#tplPre').textContent(), /TRM-|unrelated Jira source/);

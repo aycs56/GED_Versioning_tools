@@ -2083,9 +2083,8 @@ function renderOut(){
   $$('#outChecks [data-goto]').forEach(b => b.addEventListener('click', () => go(b.dataset.goto)));
   renderTpl();
 }
-const order = () => picked().filter(n => rowsOfFarm(n).length).join(' > ') || '（無）';
 function approvalMessage(id){
-  const values = {TCG單號:$('#tcgTickets').value, TRM單號:trmComposer.createdIssueLinks().join('\n'), 環境順序:order()};
+  const values = {TCG單號:$('#tcgTickets').value, TRM單號:trmComposer.createdIssueLinks().join('\n'), 環境順序:trmComposer.deploymentOrder()};
   return $('#' + id).value.replace(/\{(TCG單號|TRM單號|環境順序)\}/g, (_, key) => values[key]);
 }
 function renderTpl(){
@@ -2449,6 +2448,19 @@ function initTrmDesign(){
   };
   const sourceAt = i => sources[i] ?? (keyOf($('#jiraSrc').value) || $('#jiraSrc').value.trim());
   const suffixField = $('#trmTitleSuffix');
+  function deploymentOrder(){
+    const lines = [];
+    for (const {time, farms} of tickets) {
+      const parts = /^(\d{4}-\d{2}-\d{2})T([01]\d|2[0-3]):([0-5]\d)$/.exec(time);
+      if (!parts || !farms.length) continue;
+      const [, date, hour, minute] = parts;
+      const period = Number(hour) < 12 ? '上午' : '下午';
+      const hour12 = String(Number(hour) % 12 || 12).padStart(2, '0');
+      const stamp = `${date.replaceAll('-', '/')} ${period} ${hour12}:${minute}`;
+      lines.push(`${lines.length + 1}. ${stamp} ： ${farms.map(farmLabel).join(' > ')}`);
+    }
+    return lines.join('\n') || '（無）';
+  }
   const titleBase = t => t.title ?? ['PROD', t.farms.map(farmLabel).join(' > '), 'Deployment - '].filter(Boolean).join(' ');
   function titleOf(t){
     const base = titleBase(t);
@@ -2584,7 +2596,10 @@ function initTrmDesign(){
   });
   $('[data-otab="trm"]').addEventListener('click',render);
   $('#showTrmDesign').onclick=()=>{go('output'); $('[data-otab="trm"]').click();};
-  return { createdIssueLinks: () => tickets.filter(t => t.key).map(t => 'https://jira.example.test/jira/browse/' + t.key) };
+  return {
+    deploymentOrder,
+    createdIssueLinks: () => tickets.filter(t => t.key).map(t => 'https://jira.example.test/jira/browse/' + t.key)
+  };
 }
 const trmComposer = initTrmDesign();
 renderRt(); renderSu(); renderEnv(); renderOut(); setTplState(false); status('就緒（上次開啟模板：' + ((tplById(lastTplId)||{}).name || '—') + '）');
