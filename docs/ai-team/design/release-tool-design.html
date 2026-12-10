@@ -198,6 +198,10 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);cursor:po
 .row{display:flex;gap:var(--sp-3);flex-wrap:wrap;align-items:flex-end}
 .approval-fields{align-items:flex-start}
 .approval-fields>.field{flex:1 1 260px;min-width:0}
+.pso-templates{max-width:880px}
+.pso-templates details + details{border-top:1px solid var(--stroke-soft)}
+.pso-templates summary{padding:var(--sp-3) 0;cursor:pointer;font-weight:600}
+.pso-message{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:var(--sp-3);margin-bottom:var(--sp-4)}
 .tabs{display:flex;gap:2px;border-bottom:1px solid rgba(15,23,42,.1);margin:var(--sp-2) 0}
 .tabs button{border:0;background:transparent;padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;min-height:40px;color:var(--fg2)}
 .tabs button[aria-selected=true]{color:var(--accent-p);font-weight:700;border-bottom-color:var(--accent)}
@@ -458,6 +462,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
       <div class="tabs" role="tablist" id="outTabs">
         <button role="tab" aria-selected="true" data-otab="preview">預覽與複製</button>
         <button role="tab" aria-selected="false" data-otab="templates">模板與審批訊息</button>
+        <button role="tab" aria-selected="false" data-otab="pso">PSO執行常用訊息模板</button>
       </div>
       <div id="otab-preview">
         <div style="display:grid;grid-template-columns:380px minmax(0,1fr);gap:var(--sp-4);align-items:start">
@@ -524,6 +529,106 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
             <label class="field"><span>資料列</span><textarea rows="2">| {prod}| Y| {sit}| {rb}| {uat}| {comment}| {upload}| | {remark}|</textarea></label>
             <label class="field"><span>Weblogic 停／啟列</span><textarea rows="2">|{label} {kind}|Y|X|X|X|{names}|X| | |</textarea></label>
           </div>
+        </div>
+      </div>
+      <div id="otab-pso" hidden>
+        <div class="card pso-templates">
+          <details name="pso-template" open>
+            <summary>模板1：僅上傳，不執行佈署</summary>
+            <div class="pso-message">
+              <div class="field">
+                <textarea id="pso-upload" aria-label="上傳訊息" rows="2">Hi @psoPH  help to upload the ticket, don't deploy, thanks</textarea>
+              </div>
+              <button type="button" class="btn primary" data-copy-pso="pso-upload">複製上傳訊息</button>
+            </div>
+          </details>
+          <details name="pso-template">
+            <summary>模板2：僅執行部分Job</summary>
+            <div class="pso-message">
+              <div class="field">
+                <textarea id="pso-section" aria-label="執行部分 Job" rows="2">Hi @psoPH  help to execute the section:&#32;</textarea>
+              </div>
+              <button type="button" class="btn primary" data-copy-pso="pso-section">複製執行部分 Job</button>
+            </div>
+          </details>
+          <details name="pso-template">
+            <summary>模板3：安排執行步驟，會先執行步驟1，其他步驟等待通知</summary>
+            <div class="pso-message">
+              <label class="field" for="pso-steps"><span>首次安排</span>
+                <textarea id="pso-steps" rows="19">HI @psoPH&#32;
+
+please execute the deployment following  job steps below.
+
+
+
+Job Steps:
+1. Farm2
+2. FarmH1
+3. FarmS2
+4. Farm7
+5. Farm6
+6. Farm5
+7. Farm3
+8. Farm1
+9. Farm1(B2B)
+
+After Step 1 is deployed, please wait for my confirmation before proceeding with Steps 2-9.
+Thanks!</textarea>
+              </label>
+              <button type="button" class="btn primary" data-copy-pso="pso-steps">複製首次安排</button>
+            </div>
+            <div class="pso-message">
+              <label class="field" for="pso-continue"><span>繼續指定步驟</span>
+                <textarea id="pso-continue" rows="2">Hi @psoPH   Please continue execute step [ ]</textarea>
+              </label>
+              <button type="button" class="btn primary" data-copy-pso="pso-continue">複製繼續指定步驟</button>
+            </div>
+          </details>
+          <details name="pso-template">
+            <summary>模板4：詢問目前狀態</summary>
+            <div class="pso-message">
+              <div class="field">
+                <textarea id="pso-status" aria-label="詢問狀態" rows="2">HI @psoPH How about the status now?</textarea>
+              </div>
+              <button type="button" class="btn primary" data-copy-pso="pso-status">複製詢問狀態</button>
+            </div>
+          </details>
+          <details name="pso-template">
+            <summary>模板5：重啟部分Job機器</summary>
+            <div class="pso-message">
+              <div class="field">
+                <textarea id="pso-restart" aria-label="重啟機器" rows="2">HI @psoPH Please restart  [ ]   Weblogic</textarea>
+              </div>
+              <button type="button" class="btn primary" data-copy-pso="pso-restart">複製重啟機器</button>
+            </div>
+          </details>
+          <details name="pso-template">
+            <summary>模板6：退版某個Job</summary>
+            <div class="pso-message">
+              <div class="field">
+                <textarea id="pso-rollback" aria-label="退版 Job" rows="2">HI @psoPH help to rollback the job [ ]</textarea>
+              </div>
+              <button type="button" class="btn primary" data-copy-pso="pso-rollback">複製退版 Job</button>
+            </div>
+          </details>
+          <details name="pso-template">
+            <summary>模板7：重新上傳後，再次執行某個Job</summary>
+            <div class="pso-message">
+              <label class="field" for="pso-reexecute"><span>指定 Job</span>
+                <textarea id="pso-reexecute" rows="3">HI @psoPH,
+Could you please re-execute [ ]  and proceed with the upload and deployment again.
+Thank you.</textarea>
+              </label>
+              <button type="button" class="btn primary" data-copy-pso="pso-reexecute">複製指定 Job</button>
+            </div>
+            <div class="pso-message">
+              <label class="field" for="pso-farm1"><span>Farm1 範例</span>
+                <textarea id="pso-farm1" rows="2">Could you please re-execute Farm1 and proceed with the upload and deployment again.
+Thank you.</textarea>
+              </label>
+              <button type="button" class="btn primary" data-copy-pso="pso-farm1">複製 Farm1 範例</button>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -1905,7 +2010,17 @@ $('#btnCopyEach').addEventListener('click', () => { const ns = picked().filter(n
   () => $$('#mBody [data-ce]').forEach(b => b.addEventListener('click', () => copy(genEnv(b.dataset.ce, mode)))));
 });
 $$('#modeTabs button').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; $$('#modeTabs button').forEach(x => x.setAttribute('aria-selected', x === b)); renderOut(); }));
-$$('#outTabs button').forEach(b => b.addEventListener('click', () => { $$('#outTabs button').forEach(x => x.setAttribute('aria-selected', x === b)); $('#otab-preview').hidden = b.dataset.otab !== 'preview'; $('#otab-templates').hidden = b.dataset.otab !== 'templates'; renderTpl(); }));
+$$('#outTabs [data-otab]').forEach(tab => tab.addEventListener('click', () => {
+  $$('#outTabs [data-otab]').forEach(item => {
+    const selected = item === tab;
+    item.setAttribute('aria-selected', String(selected));
+    $('#otab-' + item.dataset.otab).hidden = !selected;
+  });
+  if (tab.dataset.otab === 'templates') renderTpl();
+}));
+$$('[data-copy-pso]').forEach(button => button.addEventListener('click', () => {
+  copy(document.getElementById(button.dataset.copyPso).value);
+}));
 $('#charLimit').addEventListener('change', renderOut);
 
 /* ============ S06 設定 ============ */
