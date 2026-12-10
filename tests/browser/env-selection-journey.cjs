@@ -27,18 +27,19 @@ module.exports = async function envSelectionJourney(browser, root) {
       if (kind === 'product') await page.waitForFunction(() => document.querySelector('#statusBar').textContent.includes('本機服務就緒'));
       assert.equal(await page.evaluate(() => envs.every(e => e.rows.every(r => r.incl !== false))), true);
       await page.evaluate(() => {
-        rt = ['Live', 'Empty', 'Script', 'Excluded', 'EmptyScript'].map((name, i) => ({ a: 'DEV ' + name, b: '', c: [2, 4].includes(i) ? 'release.lst' : 'N/A', d: 'SIT ' + name, e: [0, 3].includes(i) ? '20' : '' }));
+        rt = ['Live', 'DB Patch', 'DB Script', 'Excluded', 'DB EmptyScript', 'IMS', 'MMC'].map((name, i) => ({ a: 'DEV ' + name, b: '', c: [2, 4].includes(i) ? 'release.lst' : 'N/A', d: 'SIT ' + name, e: [0, 3].includes(i) ? '20' : '' }));
         su = rt.map((r, i) => ({ alias: r.d, sit: r.d, uat: 'UAT ' + i, wl: true, incl: i !== 3, uatNo: '30', rollbackNo: '29', p: null, scriptEnvs: i === 4 ? { Farm1: '  ' } : {} }));
         const row = (prod, bind, manual = '', incl, wl = '') => ({ bind, group: 'Service.Farm1', prod, wl, vn: '', remark: '', upload: '', sort: 1, manual, noRb: false, ...(incl === undefined ? {} : { incl }) });
         envs = [{ name: 'CN Farm1', url: 'https://jenkins.example.test/', wlL: 'General WL', vnL: '', wlS: 'Independent WL', vnS: '', rows: [
           row('Legacy included', 0, '', undefined, 'Machine-A'), row('Unchecked Job', 0, '', false, 'Machine-B'),
           row('M only', 1, 'manual comment', true), row('Both empty', 1, '', true), row('Whitespace', 1, '  ', true),
           row('Script M only', 2, '', true), row('Global excluded', 3, '', true), row('Blank selected script', 4, '', true),
-          row('Same binding included', 0, '', true, 'Machine-C')
+          row('Same binding included', 0, '', true, 'Machine-C'),
+          row('IMS FrontEnd Deploy', 5, '[Target] IMS01', true), row('MMC Deploy', 6, 'TCG MMC Upload', true)
         ] }];
         envIdx = 0;
         su.push({ ...su[0], alias: 'Excluded pending Job', uatNo: '' });
-        envs[0].rows[1].bind = 5;
+        envs[0].rows[1].bind = su.length - 1;
         colW.envGrid = { 1: 310, 2: 155, incl: 110 };
         OUT_ENVS.forEach((name, i) => { outSel[name] = { on: name === 'Farm1', sort: i }; });
         renderRt(); renderSu(); renderEnv(); renderOut();
@@ -48,7 +49,7 @@ module.exports = async function envSelectionJourney(browser, root) {
       await page.locator('[data-nav="env"]').click();
       const shown = () => page.locator('#envGrid tbody tr[data-i]').evaluateAll(rows => rows.map(r => +r.dataset.i));
       const incl = i => page.locator(`#envGrid tr[data-i="${i}"] [data-ef="incl"]`);
-      assert.deepEqual(await shown(), [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+      assert.deepEqual(await shown(), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
       assert.equal(await incl(0).isChecked(), true);
       assert.deepEqual(await page.locator('#envGrid th').evaluateAll(ths => [ths[1].style.width, ths[2].style.width, ths[3].style.width]), ['110px', '310px', '155px']);
       await incl(1).check();
@@ -94,7 +95,7 @@ module.exports = async function envSelectionJourney(browser, root) {
       await page.locator('#envOnlyThis').check();
       await page.locator('#btnAddEnvRow').click();
       assert.equal(await page.locator('#envOnlyThis').isChecked(), false);
-      assert.equal(await incl(9).isChecked(), true);
+      assert.equal(await incl(11).isChecked(), true);
       if (kind === 'product') {
         await page.locator('[data-act="save"]').click();
         await page.locator('#saveName').fill('ENV-SELECT');
@@ -118,7 +119,7 @@ module.exports = async function envSelectionJourney(browser, root) {
           old.envs.forEach(e => e.rows.forEach(r => delete r.incl));
           applyDoc(old);
         });
-        assert.equal(await page.locator('#envGrid [data-ef="incl"]:checked').count(), 10);
+        assert.equal(await page.locator('#envGrid [data-ef="incl"]:checked').count(), 12);
       }
       // Runtime selection must not become a permanent template exclusion.
       await page.evaluate(() => {
@@ -126,7 +127,7 @@ module.exports = async function envSelectionJourney(browser, root) {
         applyBundle({ id: 'qa', rt: rt.map(r => [r.a, r.b, r.c, r.d, r.e]), su, envs: snapEnvs() }, { remember: false });
       });
       assert.equal(await incl(0).isChecked(), true);
-      results.push({ kind, filter: 'checked AND (SIT OR M)', originalRowEditing: 'passed', bothOutputModesAndCopyActions: 'passed', legacyWidths: 'passed', fileRoundTrip: kind === 'product' ? 'passed (memory API)' : 'design only', newRowsAndTemplateDefaults: 'passed' });
+      results.push({ kind, filter: 'checked AND (SIT OR (DB AND M))', originalRowEditing: 'passed', bothOutputModesAndCopyActions: 'passed', legacyWidths: 'passed', fileRoundTrip: kind === 'product' ? 'passed (memory API)' : 'design only', newRowsAndTemplateDefaults: 'passed' });
       await page.close();
     }
     assert.deepEqual(errors, []);

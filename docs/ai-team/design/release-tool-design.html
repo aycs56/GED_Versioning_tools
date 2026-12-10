@@ -443,7 +443,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
             <button class="btn cta" id="btnAddEnvRow"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增機器列</button>
             <span class="spacer"></span><span id="envStat" class="badge b-mute"></span>
           </div>
-          <p class="legend" id="envFilterHelp">「只看本次上板」顯示已勾選且 SIT 或 Comment（M）有值的列；篩選不會變更勾選狀態。</p>
+          <p class="legend" id="envFilterHelp">只顯示已勾選「此次需上板」且有 SIT 版號的列。DB Job 若有 Comment（M），也會在勾選後顯示。</p>
           <div class="gridwrap" style="max-height:calc(100vh - 470px)" data-component="grid-env">
             <table class="grid" id="envGrid">
               <thead><tr><th style="width:40px">#</th><th data-width-key="incl">此次需上板</th><th>指向的 SIT_UAT 列</th><th>群組</th><th>Weblogic 名稱</th><th>VN Weblogic</th><th>PROD 子系統名稱</th><th title="不勾＝這台機器不能退版，輸出時退版號顯示 X（例如 DB Patch）">支援退版</th>
@@ -1800,7 +1800,8 @@ function renderEnv(){
   e.rows.forEach((r, i) => {
     const d = derive(r.bind), row = su[r.bind], scr = d.script;
     const comment = scr ? (row.scriptEnvs[farmOf(e.name)] ?? scr) : r.manual;
-    if ($('#envOnlyThis').checked && (r.incl === false || !(d.has || String(comment || '').trim()))) return;
+    const hasContent = d.has || (isDbName(row) && String(comment || '').trim() !== '');
+    if ($('#envOnlyThis').checked && (r.incl === false || !hasContent)) return;
     const tr = document.createElement('tr'); tr.dataset.i = i; if (r.incl === false || !d.has) tr.className = 'dim';
     tr.innerHTML = `<td class="rn">${i+1}</td>
       <td style="text-align:center"><input type="checkbox" data-ef="incl" ${r.incl!==false?'checked':''} aria-label="此次需上板，第 ${i+1} 列"></td>
