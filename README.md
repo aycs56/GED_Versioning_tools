@@ -19,6 +19,7 @@ npm start
 
 - 貼上並編輯 QA ReleaseTRM、SIT_UAT、環境表；輸出頁預覽與複製 Jira Wiki。
 - 在「輸出 → Jira TRM建立」選擇一般或獨立 Weblogic 格式，新增共用問題連結，再將 Farm 拖到各張工單。左側 Farm 順序跟隨「預覽與複製」，各單的標題與內容依單內順序產生。
+- 在「模板與審批訊息」填寫「更新內容 TCG 單」。「請審批」和「請開發檢查」中的 `{TRM單號}` 會依「Jira TRM建立」的區塊順序帶入已建立工單的網址，每行一個。
 - 步驟 3 的「共用標題後墜名稱」會帶到每張草稿的標題末端。例如填入「12 月例行上版」，預設標題會顯示為 `PROD Farm1 > Farm2 Deployment - 12 月例行上版`。上版檔會一起保存共用名稱與各單自訂的標題。
 - 正式工單用 PRD Release Ticket，測試工單用 SIT Release Ticket。模塊固定 GED.LGS，Environment 固定 PROD，Deployment Time 使用台北時間。建單後由單號開啟 Jira，按「更新Jira內容」可重新上傳描述。儲存上版檔後可再開啟同一組工單。
 - 在「設定 → Jira 連線」儲存 Jira 個人存取 Token，再到 QA ReleaseTRM 的「來源 Jira」輸入單號或工單網址。按「同步Jira內容至此」會先讀取描述，必要時從最新留言往前找表格。套用後可直接編輯或複製為 Jira 格式。

@@ -551,8 +551,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <div class="card" style="max-width:880px" data-component="templates">
           <h2>步驟 1：填寫單號</h2>
           <div class="row approval-fields">
-            <label class="field"><span>TCG 單號</span><textarea id="tcgTickets" rows="2" placeholder="TCG-12345"></textarea></label>
-            <label class="field"><span>TRM 單號</span><textarea id="trmTickets" rows="2" placeholder="TRM-12345"></textarea></label>
+            <label class="field"><span>更新內容 TCG 單</span><textarea id="tcgTickets" rows="2" placeholder="TCG-12345"></textarea></label>
           </div>
           <h2 style="margin-top:16px">步驟 2：審批訊息</h2>
           <div class="row approval-fields">
@@ -824,12 +823,14 @@ const api = async (path, body, retried) => {
   if (!r.ok && j.ok !== false) throw Object.assign(new Error(j.error || ('HTTP ' + r.status)), {status:r.status, code:j.code, fileName:j.fileName});
   return j;
 };
+// Preserve the retired manual field when an older release file is saved again.
+let legacyTrmTickets;
 const snapshot = () => ({
   schemaVersion: 1,
   fileName: getFileName(),
   jiraSrc: $('#jiraSrc').value,
   tcgTickets: $('#tcgTickets').value,
-  trmTickets: $('#trmTickets').value,
+  trmTickets: legacyTrmTickets,
   trmComposer: trmComposer.snapshot(),
   releaseTrmJenkins: readReleaseTrmJenkins(),
   rt, su, envs, outSel,
@@ -858,7 +859,7 @@ const applyDoc = doc => {
   if (doc.schemaVersion != null) {
     trmComposer.restore(doc.trmComposer);
     $('#tcgTickets').value = doc.tcgTickets ?? '';
-    $('#trmTickets').value = doc.trmTickets ?? doc.jiraSrc ?? '';
+    legacyTrmTickets = doc.trmTickets;
   }
   restoreReleaseTrmJenkins(doc.releaseTrmJenkins);
   if (doc.fileName) setFileName(doc.fileName);
@@ -2346,13 +2347,13 @@ function renderOut(){
 }
 const order = () => picked().filter(n => rowsOfFarm(n).length).join(' > ') || '（無）';
 function approvalMessage(id){
-  const values = {TCG單號:$('#tcgTickets').value, TRM單號:$('#trmTickets').value, 環境順序:order()};
+  const values = {TCG單號:$('#tcgTickets').value, TRM單號:trmComposer.createdIssueLinks().join('\n'), 環境順序:order()};
   return $('#' + id).value.replace(/\{(TCG單號|TRM單號|環境順序)\}/g, (_, key) => values[key]);
 }
 function renderTpl(){
   $('#tplPre').textContent = approvalMessage('tplApprove') + '\n\n———\n\n' + approvalMessage('tplDev');
 }
-['tcgTickets','trmTickets','tplApprove','tplDev'].forEach(id => $('#' + id).addEventListener('input', () => { renderTpl(); dirtyMark(); }));
+['tcgTickets','tplApprove','tplDev'].forEach(id => $('#' + id).addEventListener('input', () => { renderTpl(); dirtyMark(); }));
 $$('#wikiEdit textarea').forEach(el => el.addEventListener('input', () => { dirtyMark(); renderOut(); }));
 $$('#wikiEdit [data-wikidef]').forEach(b => b.addEventListener('click', () => {
   const k = b.dataset.wikidef, el = $('#' + WIKI_IDS[k]);
@@ -2893,7 +2894,7 @@ function initTrmComposer(){
           if (!/^TRM-[1-9]\d*$/.test(result.key)) throw new Error('未取得有效的 Jira 單號，請先到 Jira 核對建單結果。');
           t.key=result.key; t.title=title;
           t.pendingLinks=result.sources;
-          if(tickets.includes(t)) { dirtyMark(); render(); }
+          if(tickets.includes(t)) { dirtyMark(); render(); renderTpl(); }
         }
         if (t.pendingLinks.length) {
           await api('/api/jira/deployment/links', {key:t.key,sources:t.pendingLinks});
@@ -2972,6 +2973,7 @@ function initTrmComposer(){
   $('[data-otab="trm"]').addEventListener('click',render);
   return {
     render,
+    createdIssueLinks: () => tickets.filter(t => t.key).map(t => issueUrl(t.key)),
     snapshot(){
       if (!tickets.length) return undefined;
       return {mode:format, titleSuffix:suffixField.value, sources:[...sources], tickets:tickets.map(({id,type,title,time,farms,key,pendingLinks}) =>

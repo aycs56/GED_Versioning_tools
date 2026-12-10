@@ -551,8 +551,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <div class="card" style="max-width:880px" data-component="templates">
           <h2>步驟 1：填寫單號</h2>
           <div class="row approval-fields">
-            <label class="field"><span>TCG 單號</span><textarea id="tcgTickets" rows="2" placeholder="TCG-12345"></textarea></label>
-            <label class="field"><span>TRM 單號</span><textarea id="trmTickets" rows="2" placeholder="TRM-12345"></textarea></label>
+            <label class="field"><span>更新內容 TCG 單</span><textarea id="tcgTickets" rows="2" placeholder="TCG-12345"></textarea></label>
           </div>
           <h2 style="margin-top:16px">步驟 2：審批訊息</h2>
           <div class="row approval-fields">
@@ -2086,13 +2085,13 @@ function renderOut(){
 }
 const order = () => picked().filter(n => rowsOfFarm(n).length).join(' > ') || '（無）';
 function approvalMessage(id){
-  const values = {TCG單號:$('#tcgTickets').value, TRM單號:$('#trmTickets').value, 環境順序:order()};
+  const values = {TCG單號:$('#tcgTickets').value, TRM單號:trmComposer.createdIssueLinks().join('\n'), 環境順序:order()};
   return $('#' + id).value.replace(/\{(TCG單號|TRM單號|環境順序)\}/g, (_, key) => values[key]);
 }
 function renderTpl(){
   $('#tplPre').textContent = approvalMessage('tplApprove') + '\n\n———\n\n' + approvalMessage('tplDev');
 }
-['tcgTickets','trmTickets','tplApprove','tplDev'].forEach(id => $('#' + id).addEventListener('input', () => { renderTpl(); dirtyMark(); }));
+['tcgTickets','tplApprove','tplDev'].forEach(id => $('#' + id).addEventListener('input', () => { renderTpl(); dirtyMark(); }));
 $$('[data-copytpl]').forEach(b => b.addEventListener('click', () => copy(approvalMessage(b.dataset.copytpl))));
 function fallbackCopy(t){
   const ta = document.createElement('textarea');
@@ -2430,8 +2429,6 @@ function renderFlow(){
 
 /* ============ 初始化 ============ */
 /* 檔名由標題列直接編輯（D33）。設計稿以「已開啟上版檔＋示範版號」呈現；正式版未開檔時改載入 lastTplId 整包。 */
-renderRt(); renderSu(); renderEnv(); renderOut(); setTplState(false); status('就緒（上次開啟模板：' + ((tplById(lastTplId)||{}).name || '—') + '）');
-const h = location.hash.slice(1); if (h && h !== 'jira-trm') go(h);
 function initTrmDesign(){
   const panel = $('#otab-trm');
   const cards = $('#trmCards');
@@ -2516,7 +2513,7 @@ function initTrmDesign(){
       const updating=!!t.key, submittedTitle=titleOf(t);
       t.busy=true; t.notice=''; render();
       await new Promise(resolve=>setTimeout(resolve,300));
-      if (!updating) { t.title=submittedTitle; t.linkedKeys=keys; t.key='TRM-'+(++serial+90000); }
+      if (!updating) { t.title=submittedTitle; t.linkedKeys=keys; t.key='TRM-'+(++serial+90000); renderTpl(); }
       t.sentBody=bodyOf(t);
       t.notice=updating?'已更新內容':'已建立'; t.busy=false;
     }
@@ -2587,9 +2584,13 @@ function initTrmDesign(){
   });
   $('[data-otab="trm"]').addEventListener('click',render);
   $('#showTrmDesign').onclick=()=>{go('output'); $('[data-otab="trm"]').click();};
-  if(location.hash==='#jira-trm') {go('output'); $('[data-otab="trm"]').click();}
+  return { createdIssueLinks: () => tickets.filter(t => t.key).map(t => 'https://jira.example.test/jira/browse/' + t.key) };
 }
-initTrmDesign();
+const trmComposer = initTrmDesign();
+renderRt(); renderSu(); renderEnv(); renderOut(); setTplState(false); status('就緒（上次開啟模板：' + ((tplById(lastTplId)||{}).name || '—') + '）');
+const h = location.hash.slice(1);
+if (h === 'jira-trm') { go('output'); $('[data-otab="trm"]').click(); }
+else if (h) go(h);
 $$('[data-history-state]').forEach(b=>b.addEventListener('click',()=>{historyDemo.state=b.dataset.historyState;historyDemo.failSave=false;historyDemo.failOpen=false;openOld();}));
 $('#demoSaveError').addEventListener('click',()=>{historyDemo.failSave=true;saveDialog('儲存','TRM-測試新檔');});
 $('#demoOpenError').addEventListener('click',()=>{historyDemo.failOpen=true;historyDemo.state='ready';openOld();});

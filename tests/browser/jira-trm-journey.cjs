@@ -123,6 +123,9 @@ module.exports = async function jiraTrmJourney(browser, root) {
     assert.equal(calls[0].payload.type,'PRD');
     assert.equal(calls[0].payload.title,'PROD Farm1 > Farm2 Deployment - 12 月例行上版 B');
     assert.equal(await first.locator('[data-issue]').getAttribute('href'),'https://jira.tc-gaming.co/jira/browse/TRM-90001');
+    const previewText = page.locator('#tplPre');
+    const firstLink = await first.locator('[data-issue]').getAttribute('href');
+    assert.ok((await previewText.textContent()).includes(firstLink));
     await page.locator('[data-act="save"]').click();
     await page.locator('#saveName').fill(file);
     await page.locator('#historySave').click();
@@ -154,6 +157,10 @@ module.exports = async function jiraTrmJourney(browser, root) {
     assert.deepEqual(creations[1].payload.sources,creations[0].payload.sources);
     assert.equal(creations[1].payload.title,'SIT 測試工單 第二批 & 修正');
     assert.notEqual(creations[0].payload.id,creations[1].payload.id);
+    const secondLink = await second.locator('[data-issue]').getAttribute('href');
+    const approvalPreview = await previewText.textContent();
+    assert.equal(approvalPreview.split(firstLink+'\n'+secondLink).length-1,2);
+    assert.doesNotMatch(approvalPreview,/TRM-1234|TRM-5678/);
     await page.getByRole('button',{name:'移除問題連結 3'}).click();
     await page.evaluate(()=>document.querySelector('main').scrollTo(0,0));
     await page.screenshot({path:path.join(root,'docs/ai-team/qa/screenshots/jira-trm-shared-title-product.png'),animations:'disabled'});

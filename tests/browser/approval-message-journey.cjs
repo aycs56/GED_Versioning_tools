@@ -28,17 +28,24 @@ module.exports = async function approvalMessageJourney(browser, root) {
     });
     await page.locator('[data-nav="output"]').click();
     await page.locator('[data-otab="templates"]').click();
-    const tcg = page.getByRole('textbox', {name:'TCG 單號',exact:true});
-    const trm = page.getByRole('textbox', {name:'TRM 單號',exact:true});
+    const tcg = page.getByRole('textbox', {name:'更新內容 TCG 單',exact:true});
+    assert.equal(await page.getByRole('textbox', {name:'TRM 單號',exact:true}).count(), 0);
     await tcg.fill('TCG-101\nTCG-102');
-    await trm.fill('TRM-201');
+    const initial = await page.evaluate(() => snapshot());
+    initial.trmTickets = 'TRM-888';
+    const createdKeys = ['TRM-209', 'TRM-201'];
+    const links = createdKeys.map(key=>'https://jira.tc-gaming.co/jira/browse/'+key).join('\n');
+    initial.trmComposer = { mode:'V', sources:['TRM-555'], tickets:[createdKeys[0],'',createdKeys[1]].map((key,i)=>({
+      id:'993ea359-d83d-4851-afec-c75d248b2fa'+i, type:'PRD', title:null, time:'', farms:[], key, pendingLinks:[]
+    })) };
+    await page.evaluate(doc=>applyDoc(doc), initial);
     const expected = [
-      'Hi @Waili  please approve this ticket thanks.', 'TRM-201', '',
+      'Hi @Waili  please approve this ticket thanks.', links, '',
       '更新內容：', 'TCG-101', 'TCG-102', '', '預計佈署時間：Now', '佈署順序：', 'Farm1', '',
       '風險:：', '原因：', '', '1. 不停機開發待命，有問題退版'
     ].join('\n');
     const dev = [
-      'Hi 開發 ，', '麻煩協助確認以下機器腳本與服務是否皆正確，謝謝', 'TRM-201', '',
+      'Hi 開發 ，', '麻煩協助確認以下機器腳本與服務是否皆正確，謝謝', links, '',
       '佈署時間順序：', 'Farm1'
     ].join('\n');
     assert.equal(await page.locator('#tplPre').textContent(), expected + '\n\n———\n\n' + dev);
@@ -49,13 +56,13 @@ module.exports = async function approvalMessageJourney(browser, root) {
     const doc = await page.evaluate(() => snapshot());
     const defaultTemplate = doc.tplApprove;
     const defaultDevTemplate = doc.tplDev;
-    await trm.fill('');
-    assert.doesNotMatch(await page.locator('#tplPre').textContent(), /TRM-201|unrelated Jira source/);
+    await page.evaluate(doc=>applyDoc({...doc,trmComposer:undefined}), doc);
+    assert.doesNotMatch(await page.locator('#tplPre').textContent(), /TRM-|unrelated Jira source|\{TRM單號\}/);
     await page.evaluate(() => applyDoc(snapshot()));
-    assert.equal(await trm.inputValue(), '');
+    assert.doesNotMatch(await page.locator('#tplPre').textContent(), /TRM-|unrelated Jira source/);
     await page.evaluate(doc => applyDoc(doc), doc);
     assert.equal(await tcg.inputValue(), 'TCG-101\nTCG-102');
-    assert.equal(await trm.inputValue(), 'TRM-201');
+    assert.equal(await page.locator('#tplPre').textContent(), expected + '\n\n———\n\n' + dev);
     doc.tplApprove = [
       'Hi @Waili  please approve this ticket thanks.', '{TRM單號}', '',
       '更新內容：', '{TCG單號}', '', '預計佈署時間：Now', '佈署順序：', '{環境順序}', '',
@@ -73,7 +80,7 @@ module.exports = async function approvalMessageJourney(browser, root) {
     doc.tplDev = '請確認 {TRM單號}';
     await page.evaluate(doc => applyDoc(doc), doc);
     assert.equal(await tcg.inputValue(), '');
-    assert.equal(await trm.inputValue(), doc.jiraSrc);
+    assert.equal(await page.locator('#tplPre').textContent(), '自訂：'+links+'\n\n———\n\n請確認 '+links);
     assert.equal(await page.locator('#tplApprove').inputValue(), doc.tplApprove);
     assert.equal(await page.locator('#tplDev').inputValue(), doc.tplDev);
     doc.tplApprove = 'Hi @approver please approve this ticket thanks.\n\n更新內容：{TRM單號}\n佈署順序：{環境順序}';
