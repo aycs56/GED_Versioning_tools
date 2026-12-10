@@ -2,6 +2,7 @@
   "schema_version": 1,
   "master": "專案功能主檔.md",
   "master_dependencies": [
+    "jira-trm-design-1",
     "history-design-17",
     "header-reference-design-2",
     "header-reference-acceptance-2",
@@ -18,6 +19,18 @@
     "output-spacing-acceptance-1"
   ],
   "artifacts": [
+    {
+      "id": "jira-trm-design-1",
+      "category": "design",
+      "purpose": "jira-trm-ticket-composer",
+      "sequence": 1,
+      "files": [
+        {"path": "docs/ai-team/design/screenshots/jira-trm-draft.png", "sha256": "60cb4eba99d5d550df849c59e807da91492a5b6c45ae037265af019bf72a6bad"},
+        {"path": "docs/ai-team/design/screenshots/jira-trm-linked.png", "sha256": "de37ceb104c6e201f1be4e2ff9ff29047635e5f6989feaafcb6037719f725a56"}
+      ],
+      "depends_on": [],
+      "protected_reason": "S05 Jira TRM建立，畫面確認與實作對照"
+    },
     {
       "id": "history-design-15",
       "category": "design",

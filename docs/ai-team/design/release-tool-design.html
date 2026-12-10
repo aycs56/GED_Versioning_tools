@@ -299,6 +299,35 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
   .btn.warn.solid{background:#E8B40A;color:#3F2E00}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+.trm-mode{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px;margin-bottom:16px}
+.trm-mode h2,.trm-toolbar h2,.trm-ticket h3{margin:0}
+.trm-mode label{display:inline-flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
+.trm-toolbar,.trm-ticket-head,.trm-submit{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.trm-toolbar{margin:18px 0 12px}
+.trm-layout{display:grid;grid-template-columns:minmax(180px,240px) minmax(0,1fr);align-items:start;gap:16px}
+.trm-layout>aside{position:sticky;top:0}
+.trm-layout p,.trm-layout summary{color:var(--fg2)}
+.trm-palette,.trm-drop{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.trm-palette{margin-top:12px}
+.trm-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #93afd0;border-radius:8px;padding:6px 10px;background:#f1f7ff;color:#124270;font-weight:600;min-height:32px;cursor:grab}
+.trm-chip svg{width:12px;height:16px;fill:currentColor}
+.trm-chip:focus-visible,#otab-trm button:focus-visible{outline:2px solid var(--accent-p);outline-offset:2px}
+.trm-drop{min-height:54px;padding:10px;border:1px dashed #7186a2;border-radius:10px;background:#f7faff;color:var(--fg2)}
+.trm-drop.over{border-color:var(--accent-p);background:#e0edff}
+.trm-ticket{display:grid;gap:14px;margin-bottom:16px}
+.trm-ticket h3{font-size:16px}
+.trm-ticket .field{font-size:13px;font-weight:600;color:var(--fg2);gap:6px}
+.trm-ticket .field input,.trm-ticket .field select{height:40px;color:var(--fg1);font-weight:400;border-color:#8592a3;min-width:0}
+.trm-ticket .field input:read-only{background:#edf1f6}
+.trm-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.trm-fields.trm-classification{grid-template-columns:2fr 1fr 1fr}
+.trm-ticket summary{cursor:pointer;width:fit-content}
+.trm-ticket pre{max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.trm-submit{border-top:1px solid var(--stroke-soft);padding-top:12px}
+.trm-submit [role=status]{color:var(--fg2)}
+.trm-submit a{color:var(--accent-p);font-weight:700}
+@media(max-width:1040px){.trm-layout{grid-template-columns:1fr}.trm-layout>aside{position:static}}
+@media(max-width:720px){.trm-fields,.trm-fields.trm-classification{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -464,6 +493,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
       <p class="sub">選擇要輸出的環境與順序，預覽 Jira Wiki Markup，一鍵複製。</p>
       <div class="tabs" role="tablist" id="outTabs">
         <button role="tab" aria-selected="true" data-otab="preview">預覽與複製</button>
+        <button role="tab" aria-selected="false" data-otab="trm" aria-controls="otab-trm">Jira TRM建立</button>
         <button role="tab" aria-selected="false" data-otab="templates">模板與審批訊息</button>
         <button role="tab" aria-selected="false" data-otab="pso">PSO執行常用訊息模板</button>
       </div>
@@ -489,6 +519,18 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
             <div id="outChecks"></div>
             <pre class="out" id="outPre" tabindex="0" aria-label="Wiki Markup 預覽"></pre>
           </div>
+        </div>
+      </div>
+      <div id="otab-trm" data-screen="S05-trm" data-requirement="US-07-TRM" hidden>
+        <div class="card trm-mode" role="radiogroup" aria-labelledby="trmModeTitle">
+          <h2 id="trmModeTitle">步驟 1　選擇輸出格式</h2>
+          <label><input type="radio" name="trm-mode" value="V" checked>一般（含 Weblogic 混排）</label>
+          <label><input type="radio" name="trm-mode" value="W">獨立 Weblogic</label>
+        </div>
+        <div class="trm-toolbar"><h2>步驟 2　編排 Jira 工單</h2><button class="btn" id="trmAdd">新增 Jira 工單</button></div>
+        <div class="trm-layout">
+          <aside class="card"><h2>已勾選的 Farm</h2><p>從「預覽與複製」勾選環境，再拖曳或點選標籤加入工單。</p><div id="trmPalette" class="trm-palette"></div></aside>
+          <div id="trmCards"></div>
         </div>
       </div>
       <div id="otab-templates" hidden>
@@ -710,6 +752,9 @@ Please refresh the ticket and re-upload the files. Once completed, please rerun 
       </div>
       <h2>主流程</h2>
       <div class="flow" id="flowMain"></div>
+      <section class="card" data-design-only="true"><h2>設計說明｜Jira TRM建立</h2><p>預覽勾選 Farm → 選擇輸出格式 → 分單與排序 → 建立 Jira → 依單號更新內容</p>
+        <p class="legend" data-demo-content="true">示意資料｜設計稿使用記憶體模擬單號與連結。正式版由 Jira 回傳單號，點選可開啟該單。</p>
+        <button class="btn" id="showTrmDesign">開啟 Jira TRM建立</button></section>
       <h2>推送 UAT 子流程</h2>
       <div class="flow" id="flowPush"></div>
       <h2>存檔與匯入</h2>
@@ -2371,7 +2416,148 @@ function renderFlow(){
 /* ============ 初始化 ============ */
 /* 檔名由標題列直接編輯（D33）。設計稿以「已開啟上版檔＋示範版號」呈現；正式版未開檔時改載入 lastTplId 整包。 */
 renderRt(); renderSu(); renderEnv(); renderOut(); setTplState(false); status('就緒（上次開啟模板：' + ((tplById(lastTplId)||{}).name || '—') + '）');
-const h = location.hash.slice(1); if (h) go(h);
+const h = location.hash.slice(1); if (h && h !== 'jira-trm') go(h);
+function initTrmDesign(){
+  const panel = $('#otab-trm');
+  const cards = $('#trmCards');
+  const fresh = () => ({farms:[], title:null, type:'PRD', time:'', source:null, key:'', notice:'', busy:false, preview:false});
+  const tickets = [fresh()];
+  let serial = 0, format = 'V', drag = null;
+  const keyOf = value => {
+    let text = value.trim().toUpperCase();
+    if (!/^[A-Z][A-Z0-9_]*-[1-9]\d*$/.test(text)) {
+      try {
+        const u = new URL(value.trim());
+        text = u.origin === 'https://jira.tc-gaming.co' && !u.username && !u.password
+          ? (u.pathname.match(/^\/jira\/browse\/([a-z][a-z0-9_]*-[1-9]\d*)\/?$/i)?.[1] || '').toUpperCase() : '';
+      } catch { return ''; }
+    }
+    return text;
+  };
+  const sourceOf = t => t.source ?? (keyOf($('#jiraSrc').value) || $('#jiraSrc').value.trim());
+  const titleOf = t => t.title ?? ['PROD', t.farms.map(farmLabel).join(' > '), 'Deployment - '].filter(Boolean).join(' ');
+  const bodyOf = t => t.farms.filter(f => outSel[f]?.on).map(f => genEnv(f, format)).filter(Boolean).join(format === 'W' ? '\n' : '\n\n');
+  const grip = '<svg aria-hidden="true" viewBox="0 0 12 16"><circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="9" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="9" cy="13" r="1.5"/></svg>';
+  const chip = (f, title) => `<button type="button" class="trm-chip" draggable="true" data-chip="${esc(f)}" title="${esc(title)}">${grip}${esc(farmLabel(f))}</button>`;
+  function render(){
+    $('#trmPalette').innerHTML = picked().map(f => chip(f, '加入工單')).join('') || '尚未勾選環境';
+    cards.innerHTML = tickets.map((t,i) => `<section class="card trm-ticket" data-ticket="${i}" aria-label="Jira 工單 ${i+1}">
+      <header class="trm-ticket-head"><h3>Jira 工單 ${i+1}</h3>${!t.key && tickets.length>1 ? '<button type="button" class="btn sm" data-remove>移除草稿</button>' : ''}</header>
+      <div class="trm-fields trm-classification"><label class="field">議題類型<select data-field="type" ${t.key?'disabled':''}><option value="PRD">正式 · PRD Release Ticket</option><option value="SIT" ${t.type==='SIT'?'selected':''}>測試 · SIT Release Ticket</option></select></label>
+        <label class="field">模塊<input readonly value="GED.LGS"></label><label class="field">Environment<input readonly value="PROD"></label></div>
+      <label class="field">標題<input data-field="title" value="${esc(titleOf(t))}" ${t.key?'readonly':''}></label>
+      <div class="trm-fields">
+        <label class="field">Deployment Time（台北時間）<input type="datetime-local" required data-field="time" value="${esc(t.time)}" ${t.key?'readonly':''}></label>
+        <label class="field">問題連結${t.type==='PRD'?'（必填）':''}<input data-field="source" value="${esc(sourceOf(t))}" placeholder="Jira 單號或工單網址" ${t.key?'readonly':''}></label>
+      </div>
+      <div><h3 style="margin-bottom:6px">內容順序</h3><div class="trm-drop" data-drop>${t.farms.map(f => chip(f,'拖曳排序，或點選以調整位置、移除標籤')).join('') || '將 Farm 標籤拖到這裡'}</div></div>
+      <details ${t.preview?'open':''}><summary>預覽 Jira 內容</summary><pre class="out">${esc(bodyOf(t))}</pre></details>
+      <footer class="trm-submit"><span role="status">${t.key?`<a href="#jira-trm" data-issue>${esc(t.key)}</a>　`:''}${esc(t.notice)}</span>
+        <button class="btn primary" type="button" data-submit ${t.busy||!t.farms.length?'disabled':''}>${t.busy?'送出中…':t.key?'更新Jira內容':'建立Jira'}</button></footer>
+    </section>`).join('');
+    $$('.trm-ticket details', cards).forEach((d,i) => d.ontoggle = () => { if (d.isConnected) tickets[i].preview = d.open; });
+    $$('.trm-ticket',cards).forEach((el,i) => { if (tickets[i].busy) el.inert = true; });
+  }
+  function put(t, farm, before){
+    if (t.busy || !outSel[farm]?.on || before === farm) return;
+    t.farms = t.farms.filter(f => f !== farm);
+    const index = t.farms.indexOf(before);
+    t.farms.splice(index < 0 ? t.farms.length : index, 0, farm);
+    t.notice = ''; render();
+  }
+  function pickTicket(farm){
+    if (tickets.length === 1) { put(tickets[0], farm); return; }
+    modal('加入哪張 Jira 工單？', `<p>${esc(farmLabel(farm))}</p>`, [
+      {label:'取消'}, ...tickets.map((t,i) => ({label:'Jira 工單 '+(i+1),fn:()=>put(t,farm)}))
+    ]);
+  }
+  function editChip(t, farm){
+    const i=t.farms.indexOf(farm);
+    const move = step => { t.farms.splice(i,1); t.farms.splice(i+step,0,farm); t.notice=''; render(); };
+    const actions = [{label:'取消'}, {label:'移除標籤',fn:()=>{ t.farms.splice(i,1); t.notice=''; render(); }}];
+    if (i>0) actions.push({label:'往前移',fn:()=>move(-1)});
+    if (i<t.farms.length-1) actions.push({label:'往後移',fn:()=>move(1)});
+    modal(farmLabel(farm), '<p>調整這個 Farm 在工單內容中的位置。</p>', actions);
+  }
+  async function submit(t){
+    if (t.busy) return;
+    const source = sourceOf(t);
+    if (!t.key && !t.time) t.notice='請填寫 Deployment Time（台北時間）。';
+    else if (!t.key && !source && t.type==='PRD') t.notice='正式工單必須填寫問題連結。';
+    else if (!t.key && source && !keyOf(source)) t.notice='問題連結格式有誤，請填 Jira 單號或工單網址。';
+    else if (!titleOf(t).trim()) t.notice='請填寫工單標題。';
+    else if (t.farms.some(f => !outSel[f]?.on || !genEnv(f,format))) t.notice='有 Farm 未勾選或沒有輸出內容，請調整標籤。';
+    else if (t.farms.some(f => rowsOfFarm(f).some(x=>rowState(x.r.bind).k==='pending'))) t.notice='有 Job 缺少 UAT No.，請先到 SIT_UAT 補齊。';
+    else {
+      const updating=!!t.key;
+      t.busy=true; t.notice=''; render();
+      await new Promise(resolve=>setTimeout(resolve,300));
+      if (!updating) { t.title=titleOf(t); t.source=keyOf(source); t.key='TRM-'+(++serial+90000); }
+      t.sentBody=bodyOf(t);
+      t.notice=updating?'已更新內容':'已建立'; t.busy=false;
+    }
+    render();
+  }
+  $('#trmAdd').onclick=()=>{
+    tickets.push(fresh()); render();
+    $('.trm-ticket:last-child [data-field="title"]', cards).focus();
+  };
+  panel.addEventListener('change',e=>{
+    if (e.target.name==='trm-mode') { format=e.target.value; render(); }
+    if (e.target.matches('[data-field="type"]')) { tickets[+e.target.closest('[data-ticket]').dataset.ticket].type=e.target.value; render(); }
+    if(e.target.matches('[data-field="source"]')) {
+      const key=keyOf(e.target.value);
+      if(key){ tickets[+e.target.closest('[data-ticket]').dataset.ticket].source=key; e.target.value=key; }
+    }
+  });
+  panel.addEventListener('input',e=>{
+    const field=e.target.dataset.field;
+    if(!field) return;
+    const card=e.target.closest('[data-ticket]'), t=tickets[+card.dataset.ticket];
+    t[field]=field==='title' && !e.target.value ? null : e.target.value;
+    $('pre',card).textContent=bodyOf(t);
+  });
+  panel.addEventListener('click',e=>{
+    const card=e.target.closest('[data-ticket]'), t=card && tickets[+card.dataset.ticket];
+    const farm=e.target.closest('[data-chip]')?.dataset.chip;
+    if(farm) { if(t) editChip(t,farm); else pickTicket(farm); }
+    else if(e.target.closest('[data-remove]')) modal('移除這張工單草稿？','<p>這張草稿的標題、欄位與 Farm 排序將一併移除。</p>',
+      [{label:'取消'},{label:'移除草稿',cls:'danger',fn:()=>{tickets.splice(tickets.indexOf(t),1);render();}}]);
+    else if(e.target.closest('[data-submit]')) submit(t);
+    else if(e.target.closest('[data-issue]')){
+      e.preventDefault();
+      modal(t.key, '<p data-demo-content="true">示意資料｜此為設計稿的工單預覽。</p><pre style="white-space:pre-wrap">'+esc(t.sentBody)+'</pre>',[{label:'關閉'}]);
+    }
+  });
+  panel.addEventListener('dragstart',e=>{
+    const tag=e.target.closest('[data-chip]');
+    if(!tag)return;
+    drag={farm:tag.dataset.chip, owner:tag.closest('[data-ticket]')?.dataset.ticket};
+    e.dataTransfer.setData('text/plain',drag.farm);
+  });
+  panel.addEventListener('dragover',e=>{
+    const zone=e.target.closest('[data-drop]');
+    if(drag && zone) { e.preventDefault(); zone.classList.add('over'); }
+  });
+  panel.addEventListener('dragleave',e=>e.target.closest('[data-drop]')?.classList.remove('over'));
+  panel.addEventListener('dragend',()=>{drag=null;$$('.trm-drop.over').forEach(z=>z.classList.remove('over'));});
+  panel.addEventListener('drop',e=>{
+    const zone=e.target.closest('[data-drop]');
+    if(!drag||!zone)return;
+    e.preventDefault();
+    const index=zone.closest('[data-ticket]').dataset.ticket, t=tickets[+index];
+    if(drag.owner!=null && drag.owner!==index && !t.busy) {
+      const from=tickets[+drag.owner];
+      from.farms=from.farms.filter(f=>f!==drag.farm);
+    }
+    put(t,drag.farm,e.target.closest('[data-chip]')?.dataset.chip);
+    drag=null;
+  });
+  $('[data-otab="trm"]').addEventListener('click',render);
+  $('#showTrmDesign').onclick=()=>{go('output'); $('[data-otab="trm"]').click();};
+  if(location.hash==='#jira-trm') {go('output'); $('[data-otab="trm"]').click();}
+}
+initTrmDesign();
 $$('[data-history-state]').forEach(b=>b.addEventListener('click',()=>{historyDemo.state=b.dataset.historyState;historyDemo.failSave=false;historyDemo.failOpen=false;openOld();}));
 $('#demoSaveError').addEventListener('click',()=>{historyDemo.failSave=true;saveDialog('儲存','TRM-測試新檔');});
 $('#demoOpenError').addEventListener('click',()=>{historyDemo.failOpen=true;historyDemo.state='ready';openOld();});
