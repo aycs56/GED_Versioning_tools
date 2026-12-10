@@ -2,6 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { loadDocument, saveDocument, SCHEMA_VERSION } from '../../src/domain/schema.js';
 
 describe('gedrel schema', () => {
+  it('reopens the same Jira ticket, pending relations and per-ticket order; legacy files start without a composer', () => {
+    const doc = loadDocument('{"schemaVersion":1}');
+    expect(doc.trmComposer).toBeUndefined();
+    doc.trmComposer = { mode:'W', sources:[null, 'TRM-7'], tickets:[
+      { id:'1d237c17-7806-4d53-82ff-63b03b54319f', type:'PRD', key:'TRM-28', title:'Custom',
+        time:'2026-12-15T22:00', farms:['Farm2','Farm1'], pendingLinks:['TRM-7'] }
+    ] };
+    expect(loadDocument(saveDocument(doc)).trmComposer).toEqual(doc.trmComposer);
+    doc.trmComposer.tickets[0].key='malformed';
+    expect(()=>saveDocument(doc)).toThrow('工單資料');
+  });
   it('round-trips per-machine release selection and accepts legacy rows without it', () => {
     const row = { bind: 0, group: 'Service', prod: 'Service', wl: '', vn: '', remark: '', upload: '', sort: 1, manual: '', noRb: false };
     const doc = loadDocument(JSON.stringify({ schemaVersion: 1, envs: [{ name: 'CN Farm1', rows: [row, { ...row, incl: false }, { ...row, incl: true }] }] }));

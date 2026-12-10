@@ -64,6 +64,11 @@ export type WikiTpl = {
 };
 
 export type ReleaseTrmJenkins = { dev: string; sit: string };
+export type TrmTicket = {
+  id: string; type: 'PRD'|'SIT'; title: string|null; time: string;
+  farms: string[]; key: string; pendingLinks: string[];
+};
+export type TrmComposer = { mode: 'V'|'W'; sources: (string|null)[]; tickets: TrmTicket[] };
 
 export type GedDocument = {
   schemaVersion: number;
@@ -71,6 +76,7 @@ export type GedDocument = {
   jiraSrc: string;
   tcgTickets?: string;
   trmTickets?: string;
+  trmComposer?: TrmComposer;
   releaseTrmJenkins?: ReleaseTrmJenkins;
   rt: ReleaseRow[];
   su: SitUatRow[];

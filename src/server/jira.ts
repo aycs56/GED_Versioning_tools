@@ -2,7 +2,7 @@ import https from 'node:https';
 import tls from 'node:tls';
 import { renderedReleaseRows, wikiReleaseRows } from '../domain/jiraImport.js';
 
-const jiraBase = new URL('https://jira.tc-gaming.co/jira/');
+export const jiraBase = new URL('https://jira.tc-gaming.co/jira/');
 const keyPattern = /^[A-Z][A-Z0-9_]*-[1-9]\d*$/i;
 
 export class JiraError extends Error {
@@ -28,22 +28,25 @@ type JiraResponse = {
   total?: number;
 };
 
-async function requestJira(url: URL, token: string): Promise<JiraResponse> {
+export async function requestJira<T = JiraResponse>(url: URL, token: string, method: 'GET'|'POST'|'PUT' = 'GET', body?: object): Promise<T> {
   // Honor Windows system roots as well as Node's configured roots when supported.
   const ca = typeof tls.getCACertificates === 'function'
     ? [...tls.getCACertificates('default'), ...tls.getCACertificates('system')] : undefined;
   try {
     const res = await new Promise<import('node:http').IncomingMessage>((resolve, reject) => {
-      https.get(url, { ca, signal: AbortSignal.timeout(20000),
-        headers: { Accept: 'application/json', Authorization: 'Bearer ' + token }
-      }, resolve).on('error', reject);
+      const options = { ca, signal: AbortSignal.timeout(20000), method,
+        headers: { Accept: 'application/json', Authorization: 'Bearer ' + token, 'Content-Type':'application/json' }
+      };
+      if (method === 'GET') https.get(url, options, resolve).on('error', reject);
+      else https.request(url, options, resolve).on('error', reject).end(JSON.stringify(body));
     });
     const status = res.statusCode || 502;
-    if (status !== 200) {
+    if (![200, 201, 204].includes(status)) {
       res.destroy();
       if (status === 401) throw new JiraError(401, 'Jira Token 無效或已過期，請在設定中更新。');
-      if (status === 403 || status === 404) throw new JiraError(status, '找不到 Jira 工單或沒有權限讀取，請確認單號與瀏覽權限。');
-      throw new JiraError(502, 'Jira 讀取失敗（HTTP ' + status + '），請確認連線後重試。');
+      if (status === 403 || status === 404) throw new JiraError(status, '找不到 Jira 工單或權限不足，請確認單號與專案權限。');
+      if (status === 400) throw new JiraError(400, 'Jira 拒絕這筆資料，請確認單號、建單欄位與專案設定。');
+      throw new JiraError(502, 'Jira 請求失敗（HTTP ' + status + '）。');
     }
     const chunks: Buffer[] = [];
     let size = 0;
@@ -52,12 +55,13 @@ async function requestJira(url: URL, token: string): Promise<JiraResponse> {
       if (size > 8_000_000) throw new JiraError(502, 'Jira 回傳的工單內容過大。');
       chunks.push(chunk);
     }
+    if (!size && method !== 'GET') return {} as T;
     const data = JSON.parse(Buffer.concat(chunks).toString('utf8'));
     if (!data || typeof data !== 'object') throw new Error();
     return data;
   } catch (e) {
     if (e instanceof JiraError) throw e;
-    throw new JiraError(502, '無法讀取 Jira，請確認公司網路、Jira 連線與憑證。');
+    throw new JiraError(502, '無法取得 Jira 回應，請確認公司網路、Jira 連線與憑證。');
   }
 }
 
@@ -66,7 +70,7 @@ function readTable(html?: string, wiki?: string) {
   return rendered.length || typeof wiki !== 'string' ? rendered : wikiReleaseRows(wiki);
 }
 
-export async function fetchReleaseTrm(key: string, token: string, get = requestJira) {
+export async function fetchReleaseTrm(key: string, token: string, get: (url: URL, token: string) => Promise<JiraResponse> = requestJira) {
   const issue = new URL('rest/api/2/issue/' + jiraIssueKey(key), jiraBase);
   const data = await get(new URL(issue.href + '?fields=description&expand=renderedFields'), token);
   const rt = readTable(data.renderedFields?.description, data.fields?.description);

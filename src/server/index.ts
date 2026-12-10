@@ -6,6 +6,7 @@ import { exec, execFile } from 'node:child_process';
 import { clearCred, credStatus, saveCred } from './credentials.js';
 import { clearJiraToken, hasJiraToken, readJiraToken, saveJiraToken } from './jiraCredentials.js';
 import { fetchReleaseTrm, jiraIssueKey, JiraError } from './jira.js';
+import { completeDeploymentLinks, createDeployment, updateDeployment } from './jiraDeployment.js';
 import { HistoryError, listHistory, openHistory, saveHistory } from './versionHistory.js';
 import { fetchDeployedSitVersion, fetchLastBuild, resolveJobUrl, triggerUat, validJenkinsBase } from './jenkins.js';
 import { pickFile } from './pickFile.js';
@@ -54,6 +55,7 @@ const readBody = (req: http.IncomingMessage): Promise<string> =>
 
 const requireCsrf = (req: http.IncomingMessage): boolean => req.headers['x-csrf'] === csrf;
 const jenkinsBase = (): string => validJenkinsBase(loadSettings().jenkinsBase);
+const deploymentRoutes = { create:createDeployment, update:updateDeployment, links:completeDeploymentLinks };
 
 const server = http.createServer(async (req, res) => {
   const addr = req.socket.remoteAddress || '';
@@ -71,6 +73,7 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, {
         csrf,
         jiraTokenSet: hasJiraToken(),
+        jiraDeployment: true,
         googleSheetUrlImport: true,
         templateFiles: true,
         sitVersionCheck: true,
@@ -108,6 +111,14 @@ const server = http.createServer(async (req, res) => {
         saveJiraToken(body.token);
       }
       return json(res, 200, { set: hasJiraToken() });
+    }
+    const action = url.pathname.match(/^\/api\/jira\/deployment\/(create|update|links)$/)?.[1] as keyof typeof deploymentRoutes | undefined;
+    if (action && req.method === 'POST') {
+      if (!hasJiraToken()) return json(res, 400, { code:'JIRA_TOKEN_MISSING', error:'請先到設定儲存 Jira Token。' });
+      let body;
+      try { body = JSON.parse(await readBody(req)); } catch { return json(res, 400, { error:'無效的 Jira 請求。' }); }
+      if (!body || typeof body !== 'object' || Array.isArray(body)) return json(res, 400, { error:'無效的 Jira 工單資料。' });
+      return json(res, 200, await deploymentRoutes[action](body, readJiraToken()));
     }
     if (url.pathname === '/api/jira/release-trm' && req.method === 'POST') {
       const body = JSON.parse(await readBody(req));

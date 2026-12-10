@@ -40,6 +40,29 @@ const post = (path: string, body: object, csrfValue = csrf) => fetch(base + path
   method:'POST', headers:{ 'Content-Type':'application/json', 'X-CSRF':csrfValue }, body:JSON.stringify(body)
 });
 
+it('protects every deployment write and uploads only the selected description via Jira REST', async () => {
+  const root = '/api/jira/deployment/';
+  for (const action of ['create','update','links']) {
+    expect((await post(root + action, {}, 'wrong')).status).toBe(403);
+    expect(await (await post(root + action, {})).json()).toMatchObject({code:'JIRA_TOKEN_MISSING'});
+  }
+  cred.value='fixture';
+  const sent: unknown[]=[];
+  const request=vi.spyOn(https,'request').mockImplementation(((url: URL, options: https.RequestOptions, cb: (res: Readable)=>void) => {
+    expect(url.pathname).toBe('/jira/rest/api/2/issue/TRM-38');
+    expect(options.method).toBe('PUT');
+    expect(options.headers).toMatchObject({Authorization:'Bearer fixture'});
+    return Object.assign(new EventEmitter(),{end:(payload:string)=>{
+      sent.push(JSON.parse(payload)); cb(Object.assign(Readable.from([]),{statusCode:204}));
+    }});
+  }) as typeof https.request);
+  try {
+    const res = await post(root+'update',{key:'TRM-38',description:'Two farms',sources:['TRM-7']});
+    expect(await res.json()).toEqual({key:'TRM-38',url:'https://jira.tc-gaming.co/jira/browse/TRM-38'});
+    expect(sent).toEqual([{fields:{description:'Two farms'}}]);
+  } finally { cred.value='';request.mockRestore(); }
+});
+
 it('saves only through the protected settings route and reads the selected issue using the stored token', async () => {
   const settings = '/api/settings/jira-token', sync = '/api/jira/release-trm';
   const source = 'https://jira.tc-gaming.co/jira/browse/TRM-43706';
