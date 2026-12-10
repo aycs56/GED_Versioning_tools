@@ -99,6 +99,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tpl-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tpl-actions .btn{width:100%;height:34px;min-width:0;padding:0 8px;font-size:12px;border-radius:10px;justify-content:center}
 .tpl-actions [data-sheet-refresh]{grid-column:1/-1}
+.tpl-actions a.btn{grid-column:1/-1;text-decoration:none}
 .tpl-actions .tpl-span{grid-column:1/-1;font-size:12px;color:var(--fg3);text-align:center;padding:6px 0;line-height:1.4}
 .tpl-legend{display:flex;flex-wrap:wrap;gap:10px 16px;margin:8px 0 0;font-size:12px;color:var(--fg2)}
 .tpl-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
@@ -1466,7 +1467,8 @@ function renderTplLib(){
     <div class="tpl-actions">
       <button class="btn primary" data-tl="${x.id}" title="載入後取代 ReleaseTRM／SIT_UAT／環境表">載入模板</button>
       <button class="btn folder" data-tf="${x.id}" title="用檔案總管開啟此模板資料夾">開啟資料夾</button>
-      ${x.id === 't1' ? '<button class="btn cta" type="button" data-sheet-refresh title="下載整份試算表並儲存到本機模板">從 Google Sheet 更新</button>' : ''}
+      ${x.id === 't1' ? `<button class="btn cta" type="button" data-sheet-refresh title="下載整份試算表並儲存到本機模板">從 Google Sheet模板 更新</button>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1ILvQp1aTp-xJlAZqD-RqLHQvsdjwhl6-GTfcgrnMBCg/edit?gid=1213934080#gid=1213934080" target="_blank" rel="noopener noreferrer" aria-description="在新分頁開啟">開啟 Google Sheet模板來源</a>` : ''}
       ${x.def
         ? '<span class="tpl-span">此為預設模板，不可刪除；可另存新模板後再切換預設</span>'
         : `<button class="btn rename" data-td="${x.id}">設為預設模板</button><button class="btn danger solid" data-tx="${x.id}">刪除</button>`}

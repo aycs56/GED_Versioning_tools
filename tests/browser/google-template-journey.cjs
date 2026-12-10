@@ -5,6 +5,7 @@ module.exports = async function googleTemplateJourney(browser, root) {
   const context = await browser.newContext({serviceWorkers:'block'});
   const url = 'https://sheet.example.test/jenkins/';
   const local = 'https://old.example.test/';
+  const sheetSource = 'https://docs.google.com/spreadsheets/d/1ILvQp1aTp-xJlAZqD-RqLHQvsdjwhl6-GTfcgrnMBCg/edit?gid=1213934080#gid=1213934080';
   let library, reads = 0;
   let importMode = 'denied', importRequests = 0, saveRequests = 0, failSave = false;
   const refreshedUrl = 'https://new-sheet.example.test/jenkins/';
@@ -12,6 +13,9 @@ module.exports = async function googleTemplateJourney(browser, root) {
   const env = {name:'CN Farm1', url, wlL:'WL', vnL:'VN', wlS:'WL', vnS:'VN', rows:[]};
   await context.route('**/*', route => {
     const request = new URL(route.request().url());
+    if (request.href.split('#')[0] === sheetSource.split('#')[0]) {
+      return route.fulfill({contentType:'text/html', body:'<title>Template source</title>'});
+    }
     assert.equal(request.hostname, 'ged-qa.test');
     const resource = request.pathname;
     if (resource === '/') return route.fulfill({path:path.join(root, 'app/index.html')});
@@ -76,12 +80,19 @@ module.exports = async function googleTemplateJourney(browser, root) {
 
     await field.fill('unsaved workspace URL');
     await page.locator('[data-nav="templates"]').click();
-    const button = page.getByRole('button', {name:'從 Google Sheet 更新', exact:true});
     const googleRow = page.locator('.tpl-item').filter({hasText:'Google Sheet 整包預設'});
-    assert.equal(await button.count(), 1);
-    assert.equal(await googleRow.getByRole('button', {name:'從 Google Sheet 更新', exact:true}).count(), 1);
+    const button = googleRow.getByRole('button', {name:'從 Google Sheet模板 更新', exact:true});
+    assert.equal(await page.getByRole('button', {name:'從 Google Sheet模板 更新', exact:true}).count(), 1);
+    const sourceLink = googleRow.getByRole('link', {name:'開啟 Google Sheet模板來源', exact:true});
+    assert.equal(await sourceLink.getAttribute('href'), sheetSource);
+    assert.equal(await page.getByRole('link', {name:'開啟 Google Sheet模板來源', exact:true}).count(), 1);
     const before = structuredClone(library);
     const savesBefore = saveRequests;
+    const [sourcePage] = await Promise.all([page.waitForEvent('popup'), sourceLink.click()]);
+    await sourcePage.waitForURL(sheetSource);
+    await sourcePage.close();
+    assert.equal(importRequests, 0);
+    assert.equal(saveRequests, savesBefore);
     const waitForMessage = message => page.waitForFunction(text => document.querySelector('#toast').textContent.includes(text), message);
     await button.click();
     await waitForMessage('請確認分享權限');
