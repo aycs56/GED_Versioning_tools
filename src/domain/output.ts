@@ -123,7 +123,8 @@ export const generateFarmWiki = (
     }
   }
   const emitted = new Set<string>();
-  const L = [applyWikiTpl(wiki.executeOn, { farm, url })];
+  const farmLabel = farm === 'B2B' ? 'Farm1(B2B)' : farm;
+  const L = [applyWikiTpl(wiki.executeOn, { farm: farmLabel, url })];
   for (const g of keys) {
     const rs = groups[g];
     const db = rs.filter(x => x.db);

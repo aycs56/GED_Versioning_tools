@@ -88,7 +88,10 @@ describe('generateFarmWiki', () => {
         { ...data.machine('Other Target', '', 'B2B-LGS-CN01-A'), group: 'LottoVN.B2B', bind: 1 }
       ] }
     ];
-    const panels = panelsOf(generateFarmWiki('B2B', 'W', data));
+    const independent = generateFarmWiki('B2B', 'W', data);
+    const heading = '* Execute on Farm1(B2B) Jenkins（https://jenkins.example.test/）';
+    expect(independent.split('\n')[0]).toBe(heading);
+    const panels = panelsOf(independent);
     expect(panels.map(p => p.title)).toEqual(['B2B-LGS-GWBO01', 'B2B-LGS-CN01-A']);
     expect(panels[0].body).toContain('| B2B Lotto CN BO Deploy| Y| 20| 29| 30|');
     expect(panels[0].body).toContain('| B2B Lotto VN BO Deploy| Y| 37| 9| 10|');
@@ -96,6 +99,7 @@ describe('generateFarmWiki', () => {
     expect(panels[0].body.match(/B2B LGS VN Weblogic Start/g)).toHaveLength(1);
     expect(panels[0].body).not.toContain('| Other Target|');
     const general = generateFarmWiki('B2B', 'V', data);
+    expect(general.split('\n')[0]).toBe(heading);
     expect(general).toContain('* Deployment LottoCN.B2B Start');
     expect(general).toContain('* Deployment LottoVN.B2B Start');
   });

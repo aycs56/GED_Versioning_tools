@@ -50,6 +50,9 @@ module.exports = async function outputCrossGroupJourney(browser, root) {
         each.push(await page.evaluate(() => window.copied.at(-1)));
       }
       assert.equal(all, each.join('\n'));
+      const b2bHeading = '* Execute on Farm1(B2B) Jenkins（https://jenkins.example.test/）';
+      assert.equal(each[0].split('\n')[0], b2bHeading);
+      assert.equal(each[1].split('\n')[0], '* Execute on Farm1 Jenkins（https://jenkins.example.test/）');
       assert.doesNotMatch(all, /\n[\t ]*\n/);
       const panels = panelsOf(each[0]);
       assert.deepEqual(panels.map(p => p.title), ['B2B-LGS-GWBO01', 'B2B-LGS-CN01-A']);
@@ -67,6 +70,7 @@ module.exports = async function outputCrossGroupJourney(browser, root) {
       await page.locator('[data-mode="V"]').click();
       await page.locator('#btnCopyAll').click();
       const normal = await page.evaluate(() => window.copied.at(-1));
+      assert.equal(normal.split('\n')[0], b2bHeading);
       assert.match(normal, /\* Deployment LottoCN.B2B Start/);
       assert.match(normal, /\* Deployment LottoVN.B2B Start/);
       results.push({ kind, crossGroupB2B: 'passed', copyAllAndEach: 'passed', versionsPreserved: true, differentEnvironmentsSeparate: true, generalGroupsPreserved: true });

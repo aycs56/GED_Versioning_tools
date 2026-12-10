@@ -1789,7 +1789,8 @@ function genEnv(farm, m){
     }));
   }
   const emitted = new Set();
-  const L = [`* Execute on ${farm} Jenkins（${url}）`];
+  const farmLabel = farm === 'B2B' ? 'Farm1(B2B)' : farm;
+  const L = [`* Execute on ${farmLabel} Jenkins（${url}）`];
   keys.forEach(g => {
     const rs = groups[g], db = rs.filter(x => x.db), nd = rs.filter(x => !x.db);
     if (db.length) { L.push(`* Deployment ${g} DB Start`, `** ||${g}||`, HEADER, ...db.map(rowLine)); if (m === 'V') L.push(''); }

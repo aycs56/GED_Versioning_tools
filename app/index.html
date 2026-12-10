@@ -2041,7 +2041,8 @@ function genEnv(farm, m){
     }));
   }
   const emitted = new Set();
-  const L = [applyWiki(wiki.executeOn, { farm, url })];
+  const farmLabel = farm === 'B2B' ? 'Farm1(B2B)' : farm;
+  const L = [applyWiki(wiki.executeOn, { farm: farmLabel, url })];
   keys.forEach(g => {
     const rs = groups[g], db = rs.filter(x => x.db), nd = rs.filter(x => !x.db);
     const gv = { group: g };
