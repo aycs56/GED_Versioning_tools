@@ -321,6 +321,10 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
 .trm-ticket .field input:read-only{background:#edf1f6}
 .trm-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .trm-fields.trm-classification{grid-template-columns:2fr 1fr 1fr}
+.trm-links{display:grid;gap:10px;margin-bottom:16px}
+.trm-links h2{margin:0}.trm-links p{margin:0;color:var(--fg2)}
+.trm-link-row{display:flex;align-items:center;gap:8px;margin:6px 0}
+.trm-link-row input{height:38px;min-width:0;width:min(480px,100%);padding:0 12px;border:1px solid #8592a3;border-radius:10px}
 .trm-ticket summary{cursor:pointer;width:fit-content}
 .trm-ticket pre{max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 .trm-submit{border-top:1px solid var(--stroke-soft);padding-top:12px}
@@ -527,7 +531,9 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
           <label><input type="radio" name="trm-mode" value="V" checked>一般（含 Weblogic 混排）</label>
           <label><input type="radio" name="trm-mode" value="W">獨立 Weblogic</label>
         </div>
-        <div class="trm-toolbar"><h2>步驟 2　編排 Jira 工單</h2><button class="btn" id="trmAdd">新增 Jira 工單</button></div>
+        <section class="card trm-links" aria-labelledby="trmLinksTitle"><div class="trm-ticket-head"><h2 id="trmLinksTitle">步驟 2　設定問題連結</h2><button class="btn" id="trmAddSource">新增問題連結</button></div>
+          <p>每張新工單都會關聯這些單號。第一筆帶入 QA ReleaseTRM 的來源 Jira。</p><div id="trmSources"></div></section>
+        <div class="trm-toolbar"><h2>步驟 3　編排 Jira 工單</h2><button class="btn" id="trmAdd">新增 Jira 工單</button></div>
         <div class="trm-layout">
           <aside class="card"><h2>已勾選的 Farm</h2><p>從「預覽與複製」勾選環境，再拖曳或點選標籤加入工單。</p><div id="trmPalette" class="trm-palette"></div></aside>
           <div id="trmCards"></div>
@@ -752,7 +758,7 @@ Please refresh the ticket and re-upload the files. Once completed, please rerun 
       </div>
       <h2>主流程</h2>
       <div class="flow" id="flowMain"></div>
-      <section class="card" data-design-only="true"><h2>設計說明｜Jira TRM建立</h2><p>預覽勾選 Farm → 選擇輸出格式 → 分單與排序 → 建立 Jira → 依單號更新內容</p>
+      <section class="card" data-design-only="true"><h2>設計說明｜Jira TRM建立</h2><p>預覽勾選 Farm → 選擇輸出格式 → 設定共用問題連結 → 分單與排序 → 建立 Jira → 依單號更新內容</p>
         <p class="legend" data-demo-content="true">示意資料｜設計稿使用記憶體模擬單號與連結。正式版由 Jira 回傳單號，點選可開啟該單。</p>
         <button class="btn" id="showTrmDesign">開啟 Jira TRM建立</button></section>
       <h2>推送 UAT 子流程</h2>
@@ -2420,8 +2426,9 @@ const h = location.hash.slice(1); if (h && h !== 'jira-trm') go(h);
 function initTrmDesign(){
   const panel = $('#otab-trm');
   const cards = $('#trmCards');
-  const fresh = () => ({farms:[], title:null, type:'PRD', time:'', source:null, key:'', notice:'', busy:false, preview:false});
+  const fresh = () => ({farms:[], title:null, type:'PRD', time:'', key:'', notice:'', busy:false, preview:false});
   const tickets = [fresh()];
+  const sources = [null];
   let serial = 0, format = 'V', drag = null;
   const keyOf = value => {
     let text = value.trim().toUpperCase();
@@ -2434,22 +2441,20 @@ function initTrmDesign(){
     }
     return text;
   };
-  const sourceOf = t => t.source ?? (keyOf($('#jiraSrc').value) || $('#jiraSrc').value.trim());
+  const sourceAt = i => sources[i] ?? (keyOf($('#jiraSrc').value) || $('#jiraSrc').value.trim());
   const titleOf = t => t.title ?? ['PROD', t.farms.map(farmLabel).join(' > '), 'Deployment - '].filter(Boolean).join(' ');
   const bodyOf = t => t.farms.filter(f => outSel[f]?.on).map(f => genEnv(f, format)).filter(Boolean).join(format === 'W' ? '\n' : '\n\n');
   const grip = '<svg aria-hidden="true" viewBox="0 0 12 16"><circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="9" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="9" cy="13" r="1.5"/></svg>';
   const chip = (f, title) => `<button type="button" class="trm-chip" draggable="true" data-chip="${esc(f)}" title="${esc(title)}">${grip}${esc(farmLabel(f))}</button>`;
   function render(){
+    $('#trmSources').innerHTML = sources.map((_,i) => `<div class="trm-link-row"><input data-source="${i}" value="${esc(sourceAt(i))}" aria-label="問題連結 ${i+1}" placeholder="Jira 單號或工單網址"><button class="btn sm" type="button" data-remove-source="${i}" aria-label="移除問題連結 ${i+1}">移除</button></div>`).join('');
     $('#trmPalette').innerHTML = picked().map(f => chip(f, '加入工單')).join('') || '尚未勾選環境';
     cards.innerHTML = tickets.map((t,i) => `<section class="card trm-ticket" data-ticket="${i}" aria-label="Jira 工單 ${i+1}">
       <header class="trm-ticket-head"><h3>Jira 工單 ${i+1}</h3>${!t.key && tickets.length>1 ? '<button type="button" class="btn sm" data-remove>移除草稿</button>' : ''}</header>
       <div class="trm-fields trm-classification"><label class="field">議題類型<select data-field="type" ${t.key?'disabled':''}><option value="PRD">正式 · PRD Release Ticket</option><option value="SIT" ${t.type==='SIT'?'selected':''}>測試 · SIT Release Ticket</option></select></label>
         <label class="field">模塊<input readonly value="GED.LGS"></label><label class="field">Environment<input readonly value="PROD"></label></div>
       <label class="field">標題<input data-field="title" value="${esc(titleOf(t))}" ${t.key?'readonly':''}></label>
-      <div class="trm-fields">
-        <label class="field">Deployment Time（台北時間）<input type="datetime-local" required data-field="time" value="${esc(t.time)}" ${t.key?'readonly':''}></label>
-        <label class="field">問題連結${t.type==='PRD'?'（必填）':''}<input data-field="source" value="${esc(sourceOf(t))}" placeholder="Jira 單號或工單網址" ${t.key?'readonly':''}></label>
-      </div>
+      <label class="field">Deployment Time（台北時間）<input type="datetime-local" required data-field="time" value="${esc(t.time)}" ${t.key?'readonly':''}></label>
       <div><h3 style="margin-bottom:6px">內容順序</h3><div class="trm-drop" data-drop>${t.farms.map(f => chip(f,'拖曳排序，或點選以調整位置、移除標籤')).join('') || '將 Farm 標籤拖到這裡'}</div></div>
       <details ${t.preview?'open':''}><summary>預覽 Jira 內容</summary><pre class="out">${esc(bodyOf(t))}</pre></details>
       <footer class="trm-submit"><span role="status">${t.key?`<a href="#jira-trm" data-issue>${esc(t.key)}</a>　`:''}${esc(t.notice)}</span>
@@ -2481,10 +2486,11 @@ function initTrmDesign(){
   }
   async function submit(t){
     if (t.busy) return;
-    const source = sourceOf(t);
+    const sourceValues = sources.map((_,i)=>sourceAt(i).trim()).filter(Boolean);
+    const keys = [...new Set(sourceValues.map(keyOf))];
     if (!t.key && !t.time) t.notice='請填寫 Deployment Time（台北時間）。';
-    else if (!t.key && !source && t.type==='PRD') t.notice='正式工單必須填寫問題連結。';
-    else if (!t.key && source && !keyOf(source)) t.notice='問題連結格式有誤，請填 Jira 單號或工單網址。';
+    else if (!t.key && !keys.length && t.type==='PRD') t.notice='請在步驟 2 填寫至少一個問題連結。';
+    else if (!t.key && keys.includes('')) t.notice='步驟 2 的問題連結格式有誤，請填 Jira 單號或工單網址。';
     else if (!titleOf(t).trim()) t.notice='請填寫工單標題。';
     else if (t.farms.some(f => !outSel[f]?.on || !genEnv(f,format))) t.notice='有 Farm 未勾選或沒有輸出內容，請調整標籤。';
     else if (t.farms.some(f => rowsOfFarm(f).some(x=>rowState(x.r.bind).k==='pending'))) t.notice='有 Job 缺少 UAT No.，請先到 SIT_UAT 補齊。';
@@ -2492,7 +2498,7 @@ function initTrmDesign(){
       const updating=!!t.key;
       t.busy=true; t.notice=''; render();
       await new Promise(resolve=>setTimeout(resolve,300));
-      if (!updating) { t.title=titleOf(t); t.source=keyOf(source); t.key='TRM-'+(++serial+90000); }
+      if (!updating) { t.title=titleOf(t); t.linkedKeys=keys; t.key='TRM-'+(++serial+90000); }
       t.sentBody=bodyOf(t);
       t.notice=updating?'已更新內容':'已建立'; t.busy=false;
     }
@@ -2502,15 +2508,17 @@ function initTrmDesign(){
     tickets.push(fresh()); render();
     $('.trm-ticket:last-child [data-field="title"]', cards).focus();
   };
+  $('#trmAddSource').onclick=()=>{sources.push('');render();$('#trmSources .trm-link-row:last-child input').focus();};
   panel.addEventListener('change',e=>{
     if (e.target.name==='trm-mode') { format=e.target.value; render(); }
     if (e.target.matches('[data-field="type"]')) { tickets[+e.target.closest('[data-ticket]').dataset.ticket].type=e.target.value; render(); }
-    if(e.target.matches('[data-field="source"]')) {
+    if(e.target.matches('[data-source]')) {
       const key=keyOf(e.target.value);
-      if(key){ tickets[+e.target.closest('[data-ticket]').dataset.ticket].source=key; e.target.value=key; }
+      if(key){ sources[+e.target.dataset.source]=key; e.target.value=key; }
     }
   });
   panel.addEventListener('input',e=>{
+    if(e.target.matches('[data-source]')){sources[+e.target.dataset.source]=e.target.value;return;}
     const field=e.target.dataset.field;
     if(!field) return;
     const card=e.target.closest('[data-ticket]'), t=tickets[+card.dataset.ticket];
@@ -2518,6 +2526,7 @@ function initTrmDesign(){
     $('pre',card).textContent=bodyOf(t);
   });
   panel.addEventListener('click',e=>{
+    if(e.target.matches('[data-remove-source]')){sources.splice(+e.target.dataset.removeSource,1);render();return;}
     const card=e.target.closest('[data-ticket]'), t=card && tickets[+card.dataset.ticket];
     const farm=e.target.closest('[data-chip]')?.dataset.chip;
     if(farm) { if(t) editChip(t,farm); else pickTicket(farm); }
@@ -2526,7 +2535,7 @@ function initTrmDesign(){
     else if(e.target.closest('[data-submit]')) submit(t);
     else if(e.target.closest('[data-issue]')){
       e.preventDefault();
-      modal(t.key, '<p data-demo-content="true">示意資料｜此為設計稿的工單預覽。</p><pre style="white-space:pre-wrap">'+esc(t.sentBody)+'</pre>',[{label:'關閉'}]);
+      modal(t.key, '<p data-demo-content="true">示意資料｜此為設計稿的工單預覽。</p><p>問題連結　'+esc(t.linkedKeys.join('、'))+'</p><pre style="white-space:pre-wrap">'+esc(t.sentBody)+'</pre>',[{label:'關閉'}]);
     }
   });
   panel.addEventListener('dragstart',e=>{

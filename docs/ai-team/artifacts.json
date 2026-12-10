@@ -2,7 +2,7 @@
   "schema_version": 1,
   "master": "專案功能主檔.md",
   "master_dependencies": [
-    "jira-trm-design-1",
+    "jira-trm-design-2",
     "history-design-17",
     "header-reference-design-2",
     "header-reference-acceptance-2",
@@ -19,6 +19,18 @@
     "output-spacing-acceptance-1"
   ],
   "artifacts": [
+    {
+      "id": "jira-trm-design-2",
+      "category": "design",
+      "purpose": "jira-trm-ticket-composer",
+      "sequence": 2,
+      "files": [
+        {"path": "docs/ai-team/design/screenshots/jira-trm-v2-draft.png", "sha256": "3b544d01285fe96080b6dfe9a1606a1c942583f3ca49cad94fcc743adbb24068"},
+        {"path": "docs/ai-team/design/screenshots/jira-trm-v2-linked.png", "sha256": "9e8755227196a7568669876f66eeecad942781f70070aef1500c0683de732093"}
+      ],
+      "depends_on": [],
+      "protected_reason": "步驟 2 共用問題連結，現行設計版本"
+    },
     {
       "id": "jira-trm-design-1",
       "category": "design",
