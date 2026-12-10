@@ -300,6 +300,39 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
   .btn.warn.solid{background:#E8B40A;color:#3F2E00}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+.trm-mode{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px;margin-bottom:16px}
+.trm-mode h2,.trm-toolbar h2,.trm-ticket h3{margin:0}
+.trm-mode label{display:inline-flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
+.trm-toolbar,.trm-ticket-head,.trm-submit{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.trm-toolbar{margin:18px 0 12px}
+.trm-layout{display:grid;grid-template-columns:minmax(180px,240px) minmax(0,1fr);align-items:start;gap:16px}
+.trm-layout>aside{position:sticky;top:0}
+.trm-layout p,.trm-layout summary{color:var(--fg2)}
+.trm-palette,.trm-drop{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.trm-palette{margin-top:12px}
+.trm-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #93afd0;border-radius:8px;padding:6px 10px;background:#f1f7ff;color:#124270;font-weight:600;min-height:32px;cursor:grab}
+.trm-chip svg{width:12px;height:16px;fill:currentColor}
+.trm-chip:focus-visible,#otab-trm button:focus-visible{outline:2px solid var(--accent-p);outline-offset:2px}
+.trm-drop{min-height:54px;padding:10px;border:1px dashed #7186a2;border-radius:10px;background:#f7faff;color:var(--fg2)}
+.trm-drop.over{border-color:var(--accent-p);background:#e0edff}
+.trm-ticket{display:grid;gap:14px;margin-bottom:16px}
+.trm-ticket h3{font-size:16px}
+.trm-ticket .field{font-size:13px;font-weight:600;color:var(--fg2);gap:6px}
+.trm-ticket .field input,.trm-ticket .field select{height:40px;color:var(--fg1);font-weight:400;border-color:#8592a3;min-width:0}
+.trm-ticket .field input:read-only{background:#edf1f6}
+.trm-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.trm-fields.trm-classification{grid-template-columns:2fr 1fr 1fr}
+.trm-links{display:grid;gap:10px;margin-bottom:16px}
+.trm-links h2{margin:0}.trm-links p{margin:0;color:var(--fg2)}
+.trm-link-row{display:flex;align-items:center;gap:8px;margin:6px 0}
+.trm-link-row input{height:38px;min-width:0;width:min(480px,100%);padding:0 12px;border:1px solid #8592a3;border-radius:10px}
+.trm-ticket summary{cursor:pointer;width:fit-content}
+.trm-ticket pre{max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.trm-submit{border-top:1px solid var(--stroke-soft);padding-top:12px}
+.trm-submit [role=status]{color:var(--fg2)}
+.trm-submit a{color:var(--accent-p);font-weight:700}
+@media(max-width:1040px){.trm-layout{grid-template-columns:1fr}.trm-layout>aside{position:static}}
+@media(max-width:720px){.trm-fields,.trm-fields.trm-classification{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -464,6 +497,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
       <p class="sub">選擇要輸出的環境與順序，預覽 Jira Wiki Markup，一鍵複製。</p>
       <div class="tabs" role="tablist" id="outTabs">
         <button role="tab" aria-selected="true" data-otab="preview">預覽與複製</button>
+        <button role="tab" aria-selected="false" data-otab="trm" aria-controls="otab-trm">Jira TRM建立</button>
         <button role="tab" aria-selected="false" data-otab="templates">模板與審批訊息</button>
         <button role="tab" aria-selected="false" data-otab="pso">PSO執行常用訊息模板</button>
       </div>
@@ -489,6 +523,20 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
             <div id="outChecks"></div>
             <pre class="out" id="outPre" tabindex="0" aria-label="Wiki Markup 預覽"></pre>
           </div>
+        </div>
+      </div>
+      <div id="otab-trm" data-screen="S05-trm" data-requirement="US-07-TRM" hidden>
+        <div class="card trm-mode" role="radiogroup" aria-labelledby="trmModeTitle">
+          <h2 id="trmModeTitle">步驟 1　選擇輸出格式</h2>
+          <label><input type="radio" name="trm-mode" value="V" checked>一般（含 Weblogic 混排）</label>
+          <label><input type="radio" name="trm-mode" value="W">獨立 Weblogic</label>
+        </div>
+        <section class="card trm-links" aria-labelledby="trmLinksTitle"><div class="trm-ticket-head"><h2 id="trmLinksTitle">步驟 2　設定問題連結</h2><button class="btn" id="trmAddSource">新增問題連結</button></div>
+          <p>每張新工單都會關聯這些單號。第一筆帶入 QA ReleaseTRM 的來源 Jira。</p><div id="trmSources"></div></section>
+        <div class="trm-toolbar"><h2>步驟 3　編排 Jira 工單</h2><button class="btn" id="trmAdd">新增 Jira 工單</button></div>
+        <div class="trm-layout">
+          <aside class="card"><h2>已勾選的 Farm</h2><p>從「預覽與複製」勾選環境，再拖曳或點選標籤加入工單。</p><div id="trmPalette" class="trm-palette"></div></aside>
+          <div id="trmCards"></div>
         </div>
       </div>
       <div id="otab-templates" hidden>
@@ -774,6 +822,7 @@ const snapshot = () => ({
   jiraSrc: $('#jiraSrc').value,
   tcgTickets: $('#tcgTickets').value,
   trmTickets: $('#trmTickets').value,
+  trmComposer: trmComposer.snapshot(),
   releaseTrmJenkins: readReleaseTrmJenkins(),
   rt, su, envs, outSel,
   colWidths: { rtGrid: Object.assign({}, colW.rtGrid), suGrid: Object.assign({}, colW.suGrid), envGrid: Object.assign({}, colW.envGrid) },
@@ -791,7 +840,7 @@ const applyDoc = doc => {
     incl: r.incl !== false, uatNo: r.uatNo || '', rollbackNo: r.rollbackNo == null ? undefined : String(r.rollbackNo), p: r.p || null, scriptEnvs: r.scriptEnvs || {}
   })) : [];
   envs = Array.isArray(doc.envs) ? doc.envs.map(e => ({...e, rows:e.rows.map(r => ({...r, incl:r.incl !== false}))})) : [];
-  if (doc.outSel) outSel = doc.outSel;
+  if (doc.outSel) outSel = Object.fromEntries(OUT_ENVS.map((name,i) => [name, doc.outSel[name] || {on:false,sort:40+i}]));
   if (doc.colWidths) {
     colW.rtGrid = doc.colWidths.rtGrid || {};
     colW.suGrid = doc.colWidths.suGrid || {};
@@ -799,6 +848,7 @@ const applyDoc = doc => {
   }
   if (doc.jiraSrc != null) $('#jiraSrc').value = doc.jiraSrc;
   if (doc.schemaVersion != null) {
+    trmComposer.restore(doc.trmComposer);
     $('#tcgTickets').value = doc.tcgTickets ?? '';
     $('#trmTickets').value = doc.trmTickets ?? doc.jiraSrc ?? '';
   }
@@ -2209,7 +2259,8 @@ function genEnv(farm, m){
   });
   return L.join('\n').replace(/\n+$/, '');
 }
-const picked = () => OUT_ENVS.filter(n => outSel[n].on).sort((a, b) => outSel[a].sort - outSel[b].sort || a.localeCompare(b));
+const orderedFarms = () => [...OUT_ENVS].sort((a, b) => outSel[a].sort - outSel[b].sort || a.localeCompare(b));
+const picked = () => orderedFarms().filter(n => outSel[n].on);
 const psoStepsField = $('#pso-steps');
 const psoStepsIntro = psoStepsField.defaultValue;
 function syncPsoSteps(){
@@ -2237,7 +2288,7 @@ function genAll(){ return picked().map(n => genEnv(n, mode)).filter(Boolean).joi
 function renderOut(){
   syncPsoSteps();
   const box = $('#outEnvs'); box.innerHTML = '';
-  const ordered = [...OUT_ENVS].sort((a, b) => outSel[a].sort - outSel[b].sort || a.localeCompare(b));
+  const ordered = orderedFarms();
   ordered.forEach(n => { const has = rowsOfFarm(n).length > 0, s = outSel[n];
     const l = document.createElement('label');
     l.draggable = true; l.dataset.farm = n;
@@ -2257,7 +2308,7 @@ function renderOut(){
       e.preventDefault(); l.classList.remove('drag-over');
       const from = e.dataTransfer.getData('text/plain') || box._dragFarm;
       if (!from || from === n) return;
-      const names = [...OUT_ENVS].sort((a, b) => outSel[a].sort - outSel[b].sort || a.localeCompare(b));
+      const names = orderedFarms();
       const fi = names.indexOf(from), ti = names.indexOf(n);
       if (fi < 0 || ti < 0) return;
       names.splice(fi, 1); names.splice(ti, 0, from);
@@ -2281,6 +2332,7 @@ function renderOut(){
   if (over) c.push(`<div class="callout warn"><span>⚠</span><span>總長度超過警示門檻，Jira 可能無法儲存；請用「依環境分別複製」。</span></div>`);
   if (mode === 'W') c.push(`<div class="callout" data-requirement="D36"><span>ℹ</span><span><b>獨立 Weblogic：</b>同一輸出環境內（可跨環境表與群組），Job 列的「Weblogic 名稱」或「VN Weblogic」欄位內容相同，才合併至同一個 <code>{panel}</code>；內容不同就分開，即使獨立輸出標籤相同也一樣。</span></div>`);
   $('#outChecks').innerHTML = c.join(''); $('#btnCopyAll').disabled = !!block || !txt;
+  if (!$('#otab-trm').hidden) trmComposer.render();
   $$('#outChecks [data-goto]').forEach(b => b.addEventListener('click', () => go(b.dataset.goto)));
   renderTpl();
 }
@@ -2336,6 +2388,7 @@ $('#charLimit').addEventListener('change', renderOut);
 /* ============ S06 設定 ============ */
 let jiraTokenSet = false;
 let jiraServiceAvailable = true;
+let jiraDeploymentAvailable = false;
 function showJiraTokenState(set){
   jiraTokenSet = set;
   $('#jiraTokenState').textContent = set ? '已設定' : '尚未設定';
@@ -2739,15 +2792,192 @@ function renderFlow(){
     else if (g==='envname') { go('env'); $('#btnAddEnv').click(); } else go(g); }));
 }
 
+function initTrmComposer(){
+  const panel = $('#otab-trm');
+  const cards = $('#trmCards');
+  const fresh = () => ({id:crypto.randomUUID(), farms:[], title:null, type:'PRD', time:'', key:'', pendingLinks:[]});
+  let tickets = [], sources = [null], format = 'V', drag = null;
+  const issueUrl = key => 'https://jira.tc-gaming.co/jira/browse/' + encodeURIComponent(key);
+  const keyOf = value => {
+    let text = value.trim().toUpperCase();
+    if (!/^[A-Z][A-Z0-9_]*-[1-9]\d*$/.test(text)) {
+      try {
+        const u = new URL(value.trim());
+        text = u.origin === 'https://jira.tc-gaming.co' && !u.username && !u.password
+          ? (u.pathname.match(/^\/jira\/browse\/([a-z][a-z0-9_]*-[1-9]\d*)\/?$/i)?.[1] || '').toUpperCase() : '';
+      } catch { return ''; }
+    }
+    return text;
+  };
+  const sourceAt = i => sources[i] ?? (keyOf($('#jiraSrc').value) || $('#jiraSrc').value.trim());
+  const titleOf = t => t.title ?? ['PROD', t.farms.map(farmLabel).join(' > '), 'Deployment - '].filter(Boolean).join(' ');
+  const bodyOf = t => t.farms.filter(f => outSel[f]?.on).map(f => genEnv(f, format)).filter(Boolean).join(format === 'W' ? '\n' : '\n\n');
+  const grip = '<svg aria-hidden="true" viewBox="0 0 12 16"><circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="9" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="9" cy="13" r="1.5"/></svg>';
+  const chip = (f, title) => `<button type="button" class="trm-chip" draggable="true" data-chip="${esc(f)}" title="${esc(title)}">${grip}${esc(farmLabel(f))}</button>`;
+  function render(){
+    if (!tickets.length) tickets.push(fresh());
+    panel.querySelector('[name="trm-mode"][value="'+format+'"]').checked = true;
+    $('#trmSources').innerHTML = sources.map((_,i) => `<div class="trm-link-row"><input data-source="${i}" value="${esc(sourceAt(i))}" aria-label="問題連結 ${i+1}" placeholder="Jira 單號或工單網址"><button class="btn sm" type="button" data-remove-source="${i}" aria-label="移除問題連結 ${i+1}">移除</button></div>`).join('');
+    $('#trmPalette').innerHTML = picked().map(f => chip(f, '加入工單')).join('') || '尚未勾選環境';
+    cards.innerHTML = tickets.map((t,i) => `<section class="card trm-ticket" data-ticket="${i}" aria-label="Jira 工單 ${i+1}">
+      <header class="trm-ticket-head"><h3>Jira 工單 ${i+1}</h3>${!t.key && tickets.length>1 ? '<button type="button" class="btn sm" data-remove>移除草稿</button>' : ''}</header>
+      <div class="trm-fields trm-classification"><label class="field">議題類型<select data-field="type" ${t.key?'disabled':''}><option value="PRD">正式 · PRD Release Ticket</option><option value="SIT" ${t.type==='SIT'?'selected':''}>測試 · SIT Release Ticket</option></select></label>
+        <label class="field">模塊<input readonly value="GED.LGS"></label><label class="field">Environment<input readonly value="PROD"></label></div>
+      <label class="field">標題<input data-field="title" value="${esc(titleOf(t))}" ${t.key?'readonly':''}></label>
+      <label class="field">Deployment Time（台北時間）<input type="datetime-local" required data-field="time" value="${esc(t.time)}" ${t.key?'readonly':''}></label>
+      <div><h3 style="margin-bottom:6px">內容順序</h3><div class="trm-drop" data-drop>${t.farms.map(f => chip(f,'拖曳排序，或點選以調整位置、移除標籤')).join('') || '將 Farm 標籤拖到這裡'}</div></div>
+      <details ${t.preview?'open':''}><summary>預覽 Jira 內容</summary><pre class="out">${esc(bodyOf(t))}</pre></details>
+      <footer class="trm-submit"><span role="status">${t.key?`<a href="${issueUrl(t.key)}" target="_blank" rel="noopener noreferrer" data-issue>${esc(t.key)}</a>　`:''}${esc(t.notice || (t.pendingLinks.length ? '有待完成的問題連結，可按更新重試。' : ''))}</span>
+        <button class="btn primary" type="button" data-submit ${t.busy||!t.farms.length?'disabled':''}>${t.busy?'送出中…':t.key?'更新Jira內容':'建立Jira'}</button></footer>
+    </section>`).join('');
+    $$('.trm-ticket details', cards).forEach((d,i) => d.ontoggle = () => { if (d.isConnected) tickets[i].preview = d.open; });
+    $$('.trm-ticket',cards).forEach((el,i) => { if (tickets[i].busy) el.inert = true; });
+  }
+  function put(t, farm, before){
+    if (t.busy || !outSel[farm]?.on || before === farm) return;
+    t.farms = t.farms.filter(f => f !== farm);
+    const index = t.farms.indexOf(before);
+    t.farms.splice(index < 0 ? t.farms.length : index, 0, farm);
+    t.notice = ''; dirtyMark(); render();
+  }
+  function pickTicket(farm){
+    if (tickets.length === 1) { put(tickets[0], farm); return; }
+    modal('加入哪張 Jira 工單？', `<p>${esc(farmLabel(farm))}</p>`, [
+      {label:'取消'}, ...tickets.map((t,i) => ({label:'Jira 工單 '+(i+1),fn:()=>put(t,farm)}))
+    ]);
+  }
+  function editChip(t, farm){
+    const i=t.farms.indexOf(farm);
+    const move = step => { t.farms.splice(i,1); t.farms.splice(i+step,0,farm); t.notice=''; dirtyMark(); render(); };
+    const actions = [{label:'取消'}, {label:'移除標籤',fn:()=>{ t.farms.splice(i,1); t.notice=''; dirtyMark(); render(); }}];
+    if (i>0) actions.push({label:'往前移',fn:()=>move(-1)});
+    if (i<t.farms.length-1) actions.push({label:'往後移',fn:()=>move(1)});
+    modal(farmLabel(farm), '<p>調整這個 Farm 在工單內容中的位置。</p>', actions);
+  }
+  async function submit(t){
+    if (t.busy) return;
+    const sourceValues = sources.map((_,i)=>sourceAt(i).trim()).filter(Boolean);
+    const keys = [...new Set(sourceValues.map(keyOf))];
+    if (!t.key && !t.time) t.notice='請填寫 Deployment Time（台北時間）。';
+    else if (!t.key && !keys.length && t.type==='PRD') t.notice='請在步驟 2 填寫至少一個問題連結。';
+    else if (!t.key && keys.includes('')) t.notice='步驟 2 的問題連結格式有誤，請填 Jira 單號或工單網址。';
+    else if (!titleOf(t).trim()) t.notice='請填寫工單標題。';
+    else if (t.farms.some(f => !outSel[f]?.on || !genEnv(f,format))) t.notice='有 Farm 未勾選或沒有輸出內容，請調整標籤。';
+    else if (t.farms.some(f => rowsOfFarm(f).some(x=>rowState(x.r.bind).k==='pending'))) t.notice='有 Job 缺少 UAT No.，請先到 SIT_UAT 補齊。';
+    else if (!jiraDeploymentAvailable) t.notice='請重新啟動本機服務，再建立或更新 Jira 工單。';
+    else {
+      const updating=!!t.key, title=titleOf(t), description=bodyOf(t);
+      t.busy=true; t.notice=''; render();
+      try {
+        if (updating) {
+          await api('/api/jira/deployment/update', {key:t.key, description});
+        } else {
+          const result=await api('/api/jira/deployment/create',{id:t.id, type:t.type, title, time:t.time, sources:keys, description});
+          if (!/^TRM-[1-9]\d*$/.test(result.key)) throw new Error('未取得有效的 Jira 單號，請先到 Jira 核對建單結果。');
+          t.key=result.key; t.title=title;
+          t.pendingLinks=result.sources;
+          if(tickets.includes(t)) { dirtyMark(); render(); }
+        }
+        if (t.pendingLinks.length) {
+          await api('/api/jira/deployment/links', {key:t.key,sources:t.pendingLinks});
+          t.pendingLinks=[];
+          if(tickets.includes(t)) dirtyMark();
+        }
+        t.notice=updating?'已更新內容':'已建立';
+      } catch (error) {
+        t.notice=(t.key && t.pendingLinks.length ? '工單 '+t.key+' 有待完成的問題連結。' : '') + error.message;
+      } finally { t.busy=false; }
+    }
+    if (tickets.includes(t)) render();
+  }
+  $('#trmAdd').onclick=()=>{
+    tickets.push(fresh()); dirtyMark(); render();
+    $('.trm-ticket:last-child [data-field="title"]', cards).focus();
+  };
+  $('#trmAddSource').onclick=()=>{sources.push('');dirtyMark();render();$('#trmSources .trm-link-row:last-child input').focus();};
+  panel.addEventListener('change',e=>{
+    if (e.target.name==='trm-mode') { format=e.target.value; dirtyMark(); render(); }
+    if (e.target.matches('[data-field="type"]')) { tickets[+e.target.closest('[data-ticket]').dataset.ticket].type=e.target.value; render(); }
+    if(e.target.matches('[data-source]')) {
+      const key=keyOf(e.target.value);
+      if(key){ sources[+e.target.dataset.source]=key; e.target.value=key; }
+    }
+  });
+  panel.addEventListener('input',e=>{
+    dirtyMark();
+    if(e.target.matches('[data-source]')){sources[+e.target.dataset.source]=e.target.value;return;}
+    const field=e.target.dataset.field;
+    if(!field) return;
+    const card=e.target.closest('[data-ticket]'), t=tickets[+card.dataset.ticket];
+    t[field]=field==='title' && !e.target.value ? null : e.target.value;
+  });
+  panel.addEventListener('click',e=>{
+    if(e.target.matches('[data-remove-source]')){sources.splice(+e.target.dataset.removeSource,1);dirtyMark();render();return;}
+    const card=e.target.closest('[data-ticket]'), t=card && tickets[+card.dataset.ticket];
+    const farm=e.target.closest('[data-chip]')?.dataset.chip;
+    if(farm) { if(t) editChip(t,farm); else pickTicket(farm); }
+    else if(e.target.closest('[data-remove]')) modal('移除這張工單草稿？','<p>這張草稿的標題、欄位與 Farm 排序將一併移除。</p>',
+      [{label:'取消'},{label:'移除草稿',cls:'danger',fn:()=>{tickets.splice(tickets.indexOf(t),1);dirtyMark();render();}}]);
+    else if(e.target.closest('[data-submit]')) submit(t);
+  });
+  panel.addEventListener('dragstart',e=>{
+    const tag=e.target.closest('[data-chip]');
+    if(!tag)return;
+    drag={farm:tag.dataset.chip, owner:tag.closest('[data-ticket]')?.dataset.ticket};
+    e.dataTransfer.setData('text/plain',drag.farm);
+  });
+  panel.addEventListener('dragover',e=>{
+    const zone=e.target.closest('[data-drop]');
+    if(drag && zone) { e.preventDefault(); zone.classList.add('over'); }
+  });
+  panel.addEventListener('dragleave',e=>e.target.closest('[data-drop]')?.classList.remove('over'));
+  panel.addEventListener('dragend',()=>{drag=null;$$('.trm-drop.over').forEach(z=>z.classList.remove('over'));});
+  panel.addEventListener('drop',e=>{
+    const zone=e.target.closest('[data-drop]');
+    if(!drag||!zone)return;
+    e.preventDefault();
+    const index=zone.closest('[data-ticket]').dataset.ticket, t=tickets[+index];
+    if(t.busy || !outSel[drag.farm]?.on) return;
+    if(drag.owner!=null && drag.owner!==index) {
+      const from=tickets[+drag.owner];
+      if(!from || from.busy)return;
+      from.farms=from.farms.filter(f=>f!==drag.farm);
+      dirtyMark();
+    }
+    put(t,drag.farm,e.target.closest('[data-chip]')?.dataset.chip);
+    drag=null;
+  });
+  $('[data-otab="trm"]').addEventListener('click',render);
+  return {
+    render,
+    snapshot(){
+      if (!tickets.length) return undefined;
+      return {mode:format, sources:[...sources], tickets:tickets.map(({id,type,title,time,farms,key,pendingLinks}) =>
+        ({id,type,title,time,farms:[...farms],key,pendingLinks:[...pendingLinks]}))};
+    },
+    restore(state){
+      format=state?.mode || 'V';
+      sources=state ? [...state.sources] : [null];
+      tickets=state ? state.tickets.map(t=>({...t,farms:[...t.farms],pendingLinks:[...t.pendingLinks]})) : [];
+      drag=null;
+    }
+  };
+}
+
+const trmComposer = initTrmComposer();
+
 /* ============ 初始化 ============ */
 renderRt(); renderSu(); renderEnv(); renderOut(); setTplState(false); status('就緒');
-const h = location.hash.slice(1); if (h) go(h);
+const h = location.hash.slice(1);
+if (h === 'jira-trm') { go('output'); $('[data-otab="trm"]').click(); }
+else if (h) go(h);
 window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 (async () => {
   try {
     const s = await api('/api/session');
     csrf = s.csrf || '';
     jiraServiceAvailable = typeof s.jiraTokenSet === 'boolean';
+    jiraDeploymentAvailable = s.jiraDeployment === true;
     showJiraTokenState(s.jiraTokenSet === true);
     if (!jiraServiceAvailable) {
       $('#jiraTokenState').textContent = '請重新執行「啟動.bat」以啟用 Jira';

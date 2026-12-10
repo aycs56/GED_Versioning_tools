@@ -2,6 +2,7 @@
   "schema_version": 1,
   "master": "專案功能主檔.md",
   "master_dependencies": [
+    "jira-trm-product-1",
     "jira-trm-design-2",
     "history-design-17",
     "header-reference-design-2",
@@ -19,6 +20,17 @@
     "output-spacing-acceptance-1"
   ],
   "artifacts": [
+    {
+      "id": "jira-trm-product-1",
+      "category": "qa",
+      "purpose": "jira-trm-product-acceptance",
+      "sequence": 1,
+      "files": [
+        {"path": "docs/ai-team/qa/screenshots/jira-trm-product.png", "sha256": "dc299029f4e2293296fcc218230e539c582cfa5e48a9fb648fe83ef6da776c70"}
+      ],
+      "depends_on": ["jira-trm-design-2"],
+      "protected_reason": "產品驗收對照"
+    },
     {
       "id": "jira-trm-design-2",
       "category": "design",

@@ -2000,7 +2000,8 @@ function genEnv(farm, m){
   });
   return L.join('\n').replace(/\n+$/, '');
 }
-const picked = () => OUT_ENVS.filter(n => outSel[n].on).sort((a, b) => outSel[a].sort - outSel[b].sort || a.localeCompare(b));
+const orderedFarms = () => [...OUT_ENVS].sort((a, b) => outSel[a].sort - outSel[b].sort || a.localeCompare(b));
+const picked = () => orderedFarms().filter(n => outSel[n].on);
 const psoStepsField = $('#pso-steps');
 const psoStepsIntro = psoStepsField.defaultValue;
 function syncPsoSteps(){
@@ -2028,7 +2029,7 @@ function genAll(){ return picked().map(n => genEnv(n, mode)).filter(Boolean).joi
 function renderOut(){
   syncPsoSteps();
   const box = $('#outEnvs'); box.innerHTML = '';
-  const ordered = [...OUT_ENVS].sort((a, b) => outSel[a].sort - outSel[b].sort || a.localeCompare(b));
+  const ordered = orderedFarms();
   ordered.forEach(n => { const has = rowsOfFarm(n).length > 0, s = outSel[n];
     const l = document.createElement('label');
     l.draggable = true; l.dataset.farm = n;
@@ -2048,7 +2049,7 @@ function renderOut(){
       e.preventDefault(); l.classList.remove('drag-over');
       const from = e.dataTransfer.getData('text/plain') || box._dragFarm;
       if (!from || from === n) return;
-      const names = [...OUT_ENVS].sort((a, b) => outSel[a].sort - outSel[b].sort || a.localeCompare(b));
+      const names = orderedFarms();
       const fi = names.indexOf(from), ti = names.indexOf(n);
       if (fi < 0 || ti < 0) return;
       names.splice(fi, 1); names.splice(ti, 0, from);

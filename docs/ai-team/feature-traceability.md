@@ -8,6 +8,7 @@
 | SIT_UAT、缺漏、推送對話框 | US-03、US-04、US-05、D17、D20–D24、D32、D40、D41 | `app/index.html`、`src/domain/gaps.ts`、`src/server/jenkins.ts` | 已接。確認後真實 POST；401 不寫 UAT No.。 |
 | 環境表 | US-06、D16、D20、D35 | `app/index.html`、`src/domain/envName.ts` | 已接（設計稿行為）。 |
 | 輸出預覽／複製 | US-07、US-08、D17、D22、D36、U12 | `app/index.html`、`src/domain/output.ts` | 已接。面板／表頭／Weblogic 列格式可編輯並可還原預設。尚未用黃金樣本逐字比對。 |
+| Jira TRM建立 | US-07-TRM | `app/index.html#jira-trm`、`src/server/jiraDeployment.ts`、`src/domain/schema.ts` | 模擬 Jira 驗證分單、共用連結、逐單更新與重試。兩份 Farm 排序依使用者分別在預覽和工單內的操作決定。[瀏覽器驗證](../../tests/browser/jira-trm-journey.cjs) |
 | 存檔／開檔／.bak | US-09、FR-7、D27、D33 | `src/server/files.ts`、`schema.ts`、`app/index.html` | 固定 version history；統一儲存、檔名建議、即時同名／覆蓋確認、關鍵字下拉開啟。實際旅程見 qa/history-acceptance.md。 |
 | 憑證與本機服務 | US-04、D10、L1 | `src/server/credentials.ts`、`index.ts`、`security.ts` | 已接。僅 127.0.0.1；CSRF。 |
 | UAT 網址設定與引導 | US-04、S03／S06 | `app/index.html`、`src/server/index.ts`、`src/server/settings.ts` | 設定查詢成功後保存；K 欄、退版號、版本差距、推送共用設定。未設定時可從提示直接前往設定。 |

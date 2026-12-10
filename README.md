@@ -18,6 +18,8 @@ npm start
 ## 這版做得到
 
 - 貼上並編輯 QA ReleaseTRM、SIT_UAT、環境表；輸出頁預覽與複製 Jira Wiki。
+- 在「輸出 → Jira TRM建立」選擇一般或獨立 Weblogic 格式，新增共用問題連結，再將 Farm 拖到各張工單。左側 Farm 順序跟隨「預覽與複製」，各單的標題與內容依單內順序產生。
+- 正式工單用 PRD Release Ticket，測試工單用 SIT Release Ticket。模塊固定 GED.LGS，Environment 固定 PROD，Deployment Time 使用台北時間。建單後由單號開啟 Jira，按「更新Jira內容」可重新上傳描述。儲存上版檔後可再開啟同一組工單。
 - 在「設定 → Jira 連線」儲存 Jira 個人存取 Token，再到 QA ReleaseTRM 的「來源 Jira」輸入單號或工單網址。按「同步Jira內容至此」會先讀取描述，必要時從最新留言往前找表格。套用後可直接編輯或複製為 Jira 格式。
 - 載入模板會帶入各區段表頭的 DEV BUILD # 和 SIT BUILD #。舊模板若缺少這兩個欄名，工具會在載入時補齊。
 - QA ReleaseTRM 發現有 SIT 版號但缺少 SIT_UAT 對應時，黃色提示會列出 Job 名稱與列號。按「定位第 N 列」可直接捲到該列並標亮。
