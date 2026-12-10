@@ -565,21 +565,12 @@ please execute the deployment following  job steps below.
 
 
 
-Job Steps:
-1. Farm2
-2. FarmH1
-3. FarmS2
-4. Farm7
-5. Farm6
-6. Farm5
-7. Farm3
-8. Farm1
-9. Farm1(B2B)
-
-After Step 1 is deployed, please wait for my confirmation before proceeding with Steps 2-9.
-Thanks!</textarea>
+Job Steps:</textarea>
               </label>
-              <button type="button" class="btn primary" data-copy-pso="pso-steps">複製首次安排</button>
+              <div class="field">
+                <button type="button" class="btn primary" data-copy-pso="pso-steps">複製首次安排</button>
+                <span id="pso-steps-reset" hidden><button type="button" class="btn sm">還原目前 Farm 排序的預設訊息</button></span>
+              </div>
             </div>
             <div class="pso-message">
               <label class="field" for="pso-continue"><span>繼續指定步驟</span>
@@ -2006,6 +1997,7 @@ function refreshPushAllBtn(){
 
 /* ============ S04 環境表 ============ */
 const farmOf = n => n.replace(/^(CN|VN|OTHER)\s+/, '');
+const farmLabel = farm => farm === 'B2B' ? 'Farm1(B2B)' : farm;
 const validEnvName = n => /^(CN|VN|OTHER)\s+\S+/.test(n) || /^DCS(\s|$)/.test(n) || /^Lotto PCSO$/.test(n);
 const envSettingFields = ['url', 'wlL', 'vnL', 'wlS', 'vnS'];
 let savingEnvSettings = false;
@@ -2153,8 +2145,7 @@ function genEnv(farm, m){
     }));
   }
   const emitted = new Set();
-  const farmLabel = farm === 'B2B' ? 'Farm1(B2B)' : farm;
-  const L = [applyWiki(wiki.executeOn, { farm: farmLabel, url })];
+  const L = [applyWiki(wiki.executeOn, { farm: farmLabel(farm), url })];
   keys.forEach(g => {
     const rs = groups[g], db = rs.filter(x => x.db), nd = rs.filter(x => !x.db);
     const gv = { group: g };
@@ -2187,8 +2178,32 @@ function genEnv(farm, m){
   return L.join('\n').replace(/\n+$/, '');
 }
 const picked = () => OUT_ENVS.filter(n => outSel[n].on).sort((a, b) => outSel[a].sort - outSel[b].sort || a.localeCompare(b));
+const psoStepsField = $('#pso-steps');
+const psoStepsIntro = psoStepsField.defaultValue;
+function syncPsoSteps(){
+  const farms = picked();
+  const lines = [psoStepsIntro, ...farms.map((farm, i) => `${i + 1}. ${farmLabel(farm)}`), ''];
+  if (farms.length > 1) {
+    const remaining = farms.length === 2 ? 'Step 2' : `Steps 2-${farms.length}`;
+    lines.push(`After Step 1 is deployed, please wait for my confirmation before proceeding with ${remaining}.`);
+  }
+  lines.push('Thanks!');
+  const message = lines.join('\n');
+  if (message === psoStepsField.defaultValue) return;
+  const usingDefault = psoStepsField.value === psoStepsField.defaultValue;
+  psoStepsField.defaultValue = message;
+  if (usingDefault) psoStepsField.value = message;
+  $('#pso-steps-reset').hidden = psoStepsField.value === message;
+}
+psoStepsField.addEventListener('input', () => { $('#pso-steps-reset').hidden = psoStepsField.value === psoStepsField.defaultValue; });
+$('#pso-steps-reset button').addEventListener('click', () => {
+  psoStepsField.value = psoStepsField.defaultValue;
+  $('#pso-steps-reset').hidden = true;
+  psoStepsField.focus();
+});
 function genAll(){ return picked().map(n => genEnv(n, mode)).filter(Boolean).join(mode === 'W' ? '\n' : '\n\n'); }
 function renderOut(){
+  syncPsoSteps();
   const box = $('#outEnvs'); box.innerHTML = '';
   const ordered = [...OUT_ENVS].sort((a, b) => outSel[a].sort - outSel[b].sort || a.localeCompare(b));
   ordered.forEach(n => { const has = rowsOfFarm(n).length > 0, s = outSel[n];

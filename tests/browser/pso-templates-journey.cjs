@@ -19,9 +19,8 @@ module.exports = async function psoTemplatesJourney(browser, root) {
     });
     const steps = [
       'HI @psoPH ', '', 'please execute the deployment following  job steps below.', '', '', '',
-      'Job Steps:', '1. Farm2', '2. FarmH1', '3. FarmS2', '4. Farm7', '5. Farm6', '6. Farm5',
-      '7. Farm3', '8. Farm1', '9. Farm1(B2B)', '',
-      'After Step 1 is deployed, please wait for my confirmation before proceeding with Steps 2-9.', 'Thanks!'
+      'Job Steps:', '1. FarmH1', '2. Farm1', '3. Farm1(B2B)', '',
+      'After Step 1 is deployed, please wait for my confirmation before proceeding with Steps 2-3.', 'Thanks!'
     ].join('\n');
     const messages = [
       ["Hi @psoPH  help to upload the ticket, don't deploy, thanks"],
@@ -64,6 +63,36 @@ module.exports = async function psoTemplatesJourney(browser, root) {
       assert.equal(await page.evaluate(() => window.copiedMessage), edited);
       await page.getByRole('tab', { name: '預覽與複製' }).click();
       assert.equal(await page.locator('#otab-preview').isVisible(), true);
+      const farm = name => page.locator('#outEnvs [data-farm="' + name + '"]');
+      const preview = page.getByRole('tab', { name: '預覽與複製' });
+      const firstMessage = page.getByRole('textbox', { name: '首次安排' });
+      const copySteps = page.getByRole('button', { name: '複製首次安排' });
+      const b2bSort = farm('B2B').getByRole('spinbutton');
+      await b2bSort.fill('5');
+      await b2bSort.press('Tab');
+      await farm('Farm1').getByRole('checkbox').uncheck();
+      await pso.click();
+      await groups.nth(2).locator('summary').click();
+      assert.match(await firstMessage.inputValue(), /Job Steps:\n1\. Farm1\(B2B\)\n2\. FarmH1\n\n/);
+      assert.match(await firstMessage.inputValue(), /proceeding with Step 2\./);
+      await copySteps.click();
+      assert.equal(await page.evaluate(() => window.copiedMessage), await firstMessage.inputValue());
+
+      await preview.click();
+      await farm('FarmH1').dragTo(farm('B2B'));
+      await pso.click();
+      assert.match(await firstMessage.inputValue(), /Job Steps:\n1\. FarmH1\n2\. Farm1\(B2B\)\n\n/);
+      await firstMessage.fill('Custom PSO instructions');
+      await preview.click();
+      await farm('FarmH1').getByRole('checkbox').uncheck();
+      await pso.click();
+      assert.equal(await firstMessage.inputValue(), 'Custom PSO instructions');
+      await page.getByRole('button', { name: '還原目前 Farm 排序的預設訊息' }).click();
+      assert.match(await firstMessage.inputValue(), /Job Steps:\n1\. Farm1\(B2B\)\n\nThanks!$/);
+      await preview.click();
+      await farm('B2B').getByRole('checkbox').uncheck();
+      await pso.click();
+      assert.match(await firstMessage.inputValue(), /Job Steps:\n\nThanks!$/);
       await page.close();
     }
   } finally { await context.close(); }
