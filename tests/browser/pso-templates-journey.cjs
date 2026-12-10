@@ -29,8 +29,8 @@ module.exports = async function psoTemplatesJourney(browser, root) {
       ['HI @psoPH How about the status now?'],
       ['HI @psoPH Please restart  [ ]   Weblogic'],
       ['HI @psoPH help to rollback the job [ ]'],
-      ['HI @psoPH,\nCould you please re-execute [ ]  and proceed with the upload and deployment again.\nThank you.',
-        'Could you please re-execute Farm1 and proceed with the upload and deployment again.\nThank you.']
+      ['Hi @psoPH,\n\nPlease refresh the ticket and re-upload the files. Once completed, please rerun the deployment job [ ]. Thank you.',
+        'Hi @psoPH,\n\nPlease refresh the ticket and re-upload the files. Once completed, please rerun the deployment job Farm1. Thank you.']
     ];
     for (const route of ['/', '/design']) {
       const page = await context.newPage();
