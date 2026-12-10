@@ -57,7 +57,7 @@ module.exports = async function jiraTrmJourney(browser, root) {
     await tab.click();
     const first=page.locator('[data-ticket="0"]'), second=page.locator('[data-ticket="1"]');
     const palette=page.locator('#trmPalette');
-    const suffix=page.getByRole('textbox',{name:'共用標題後墜名稱',exact:true});
+    const suffix=page.getByRole('textbox',{name:'共用標題後綴名稱',exact:true});
     const firstTitle=first.getByRole('textbox',{name:'標題',exact:true});
     const slot=card=>card.locator('.trm-title-slot');
     const source=n=>page.getByRole('textbox',{name:'問題連結 '+n,exact:true});
@@ -75,7 +75,7 @@ module.exports = async function jiraTrmJourney(browser, root) {
     assert.equal(await slot(first).innerText(),'12 月例行上版');
     await suffix.fill('');
     assert.equal(await firstTitle.inputValue(),'PROD Farm1 > Farm2 Deployment - ');
-    assert.equal(await slot(first).innerText(),'（共用標題後墜名稱）');
+    assert.equal(await slot(first).innerText(),'（共用標題後綴名稱）');
     await suffix.fill('12 月例行上版');
     const preview = page.locator('[data-otab="preview"]');
     const farmRow = name => page.locator('#outEnvs [data-farm="'+name+'"]');

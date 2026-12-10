@@ -540,7 +540,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <section class="card trm-links" aria-labelledby="trmLinksTitle"><div class="trm-ticket-head"><h2 id="trmLinksTitle">步驟 2　設定問題連結</h2><button class="btn" id="trmAddSource">新增問題連結</button></div>
           <p>每張新工單都會關聯這些單號。第一筆帶入 QA ReleaseTRM 的來源 Jira。</p><div id="trmSources"></div></section>
         <div class="trm-toolbar"><h2>步驟 3　編排 Jira 工單</h2>
-          <label class="field">共用標題後墜名稱<input id="trmTitleSuffix" placeholder="例如 12 月例行上版"></label>
+          <label class="field">共用標題後綴名稱<input id="trmTitleSuffix" placeholder="例如 12 月例行上版"></label>
           <button class="btn cta" id="trmAdd">新增 Jira 工單區塊</button></div>
         <div class="trm-layout">
           <aside class="card"><h2>已勾選的 Farm</h2><p>從「預覽與複製」勾選環境，再拖曳或點選標籤加入工單。</p><div id="trmPalette" class="trm-palette"></div></aside>
@@ -2479,7 +2479,7 @@ function initTrmDesign(){
         <label class="field">模塊<input readonly value="GED.LGS"></label><label class="field">Environment<input readonly value="PROD"></label></div>
       <label class="field">標題<span class="trm-title-editor">
         <input data-field="title" aria-label="標題" value="${esc(titleBase(t))}" ${t.key?'readonly':`aria-describedby="trm-title-slot-${i}"`}>
-        ${t.key?'':`<span class="trm-title-slot" id="trm-title-slot-${i}">${esc(suffixField.value.trim() || '（共用標題後墜名稱）')}</span>`}
+        ${t.key?'':`<span class="trm-title-slot" id="trm-title-slot-${i}">${esc(suffixField.value.trim() || '（共用標題後綴名稱）')}</span>`}
       </span></label>
       <label class="field">Deployment Time（台北時間）<input type="datetime-local" required data-field="time" value="${esc(t.time)}" ${t.key?'readonly':''}></label>
       <div><h3 style="margin-bottom:6px">內容順序</h3><div class="trm-drop" data-drop>${t.farms.map(f => chip(f,'拖曳排序，或點選以調整位置、移除標籤')).join('') || '將 Farm 標籤拖到這裡'}</div></div>
@@ -2533,7 +2533,7 @@ function initTrmDesign(){
   }
   suffixField.addEventListener('input', () => {
     $$('.trm-title-slot',cards).forEach(slot => {
-      slot.textContent = suffixField.value.trim() || '（共用標題後墜名稱）';
+      slot.textContent = suffixField.value.trim() || '（共用標題後綴名稱）';
     });
   });
   $('#trmAdd').onclick=()=>{

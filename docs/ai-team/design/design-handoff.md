@@ -234,6 +234,6 @@ PM 已以兩張不同類型的工單驗證共用同一組關聯、更新後單�
 使用者檢視 v2 後指定「已勾選的 Farm 顯示標籤順序要與預覽與複製相同」。產品與設計稿共用各自預覽頁的排序函式，設計稿目前 SHA-256 為 `8929a25c54d12b05407786ce50924b22a26a3e7e35205e16b7a8300cfc4d79e4`。
 
 產品瀏覽器驗收涵蓋預覽的數字排序、拖曳與取消勾選，並核對單內排列獨立保存。兩張示範工單採 PRD、SIT 類型，帶入兩筆相同的共用連結。模擬關聯失敗後，重開資料仍更新原單，成功後再更新只送描述。已對照產品與設計的頁籤、三個步驟、欄位與建單後狀態，未發現必須修正的視覺差異。[產品截圖](../qa/screenshots/jira-trm-product.png)、[操作驗證](../../../tests/browser/jira-trm-journey.cjs)
-## S05 Jira TRM建立 · 共用標題後墜名稱
+## S05 Jira TRM建立 · 共用標題後綴名稱
 
-步驟 3 在「新增 Jira 工單區塊」旁設置「共用標題後墜名稱」。每張草稿的標題末端顯示共用文字，留空時顯示佔位提示。建單送出當下的完整標題，上版檔記錄共用值與各張草稿原有的文字。已建立的工單顯示建單時的標題。[設計畫面](screenshots/jira-trm-shared-title.png)、[產品畫面](../qa/screenshots/jira-trm-shared-title-product.png)
+步驟 3 在「新增 Jira 工單區塊」旁設置「共用標題後綴名稱」。每張草稿的標題末端顯示共用文字，留空時顯示佔位提示。建單送出當下的完整標題，上版檔記錄共用值與各張草稿原有的文字。已建立的工單顯示建單時的標題。[設計畫面](screenshots/jira-trm-shared-title.png)、[產品畫面](../qa/screenshots/jira-trm-shared-title-product.png)

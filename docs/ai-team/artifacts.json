@@ -29,7 +29,7 @@
         {"path": "docs/ai-team/design/screenshots/jira-trm-shared-title.png", "sha256": "ab61047297267dd787eedefea33482faf2a816d2eae1cdb4ec6fc644d781a74b"}
       ],
       "depends_on": [],
-      "protected_reason": "步驟 3 共用標題後墜名稱"
+      "protected_reason": "步驟 3 共用標題後綴名稱"
     },
     {
       "id": "jira-trm-product-2",
