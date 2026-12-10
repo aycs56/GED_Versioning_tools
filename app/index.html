@@ -1314,17 +1314,25 @@ function go(id){
   status('目前畫面：' + ({releasetrm:'QA ReleaseTRM',situat:'SIT_UAT',env:'環境表',output:'輸出',templates:'模板',settings:'設定',flow:'畫面流程'}[id]));
 }
 function showUatSettingsPrompt(){
+  if (!uatSettingsReady) return;
+  settingsPrompt('尚未設定 UAT Jenkins 網址', '<p id="uatSettingsHelp" data-screen="S03-uat-settings">請在設定頁填入 UAT Jenkins 基底網址，再按「讀取最新建置號」。查詢成功後，工具會自動保存網址。</p>', 'uatSettingsHelp', '#jBase', document.activeElement);
+}
+function showJiraSettingsPrompt(expired = false){
+  const title = !jiraServiceAvailable ? '請重新啟動本機服務以啟用 Jira' : expired ? 'Jira Token 無效或已過期' : '尚未設定 Jira Token';
+  const help = (jiraServiceAvailable ? '' : '目前的服務版本尚未支援 Jira。請關閉舊服務，重新執行「啟動.bat」。') + '請到「設定 → Jira 連線」儲存有效的個人存取 Token，再回到 QA ReleaseTRM 同步工單。';
+  settingsPrompt(title, '<p id="jiraSettingsHelp">' + help + '</p>', 'jiraSettingsHelp', '#jiraToken', $('#btnSyncJira'));
+}
+function settingsPrompt(title, body, helpId, field, returnFocus){
   const scrim = $('#scrim');
-  if (!uatSettingsReady || scrim.classList.contains('on')) return;
-  const returnFocus = document.activeElement;
-  modal('尚未設定 UAT Jenkins 網址', '<p id="uatSettingsHelp" data-screen="S03-uat-settings">請在設定頁填入 UAT Jenkins 基底網址，再按「讀取最新建置號」。查詢成功後，工具會自動保存網址。</p>', [
+  if (scrim.classList.contains('on')) return;
+  modal(title, body, [
     {label:'稍後設定'},
-    {label:'前往設定', cls:'primary', fn:() => { go('settings'); $('#jBase').focus(); }}
+    {label:'前往設定', cls:'primary', fn:() => { go('settings'); $(field).focus(); }}
   ], () => {
     modalReturnFocus = returnFocus;
     $('.app').inert = true;
     scrim.setAttribute('role', 'alertdialog');
-    scrim.setAttribute('aria-describedby', 'uatSettingsHelp');
+    scrim.setAttribute('aria-describedby', helpId);
   });
 }
 $$('[data-nav]').forEach(b => b.addEventListener('click', () => go(b.dataset.nav)));
@@ -2329,6 +2337,7 @@ $('#charLimit').addEventListener('change', renderOut);
 
 /* ============ S06 設定 ============ */
 let jiraTokenSet = false;
+let jiraServiceAvailable = true;
 function showJiraTokenState(set){
   jiraTokenSet = set;
   $('#jiraTokenState').textContent = set ? '已設定' : '尚未設定';
@@ -2360,7 +2369,12 @@ $('#btnClearJiraToken').addEventListener('click', () => modal('清除 Jira Token
   [{ label:'取消' }, { label:'清除', cls:'danger solid', fn:() => changeJiraToken(true) }]));
 $('#btnSyncJira').addEventListener('click', async event => {
   const source = $('#jiraSrc').value.trim(), button = event.currentTarget;
-  if (!source) { jiraSyncStatus('請填寫 Jira 單號或工單網址。'); $('#jiraSrc').focus(); return; }
+  if (!jiraServiceAvailable) { showJiraSettingsPrompt(); return; }
+  if (!source) {
+    if (!jiraTokenSet) showJiraSettingsPrompt();
+    else { jiraSyncStatus('請填寫 Jira 單號或工單網址。'); $('#jiraSrc').focus(); }
+    return;
+  }
   const before = rt, original = JSON.stringify(rt);
   const current = () => source === $('#jiraSrc').value.trim() && before === rt && original === JSON.stringify(rt) && $('#releasetrm').classList.contains('on');
   button.disabled = true;
@@ -2383,7 +2397,8 @@ $('#btnSyncJira').addEventListener('click', async event => {
   } catch (e) {
     jiraSyncStatus(e.message);
     if (current() && (e.code === 'JIRA_TOKEN_MISSING' || e.status === 401)) {
-      go('settings'); $('#jiraToken').focus(); toast(e.message);
+      if (e.code === 'JIRA_TOKEN_MISSING') showJiraTokenState(false);
+      showJiraSettingsPrompt(e.status === 401);
     }
   } finally { button.disabled = false; }
 });
@@ -2734,7 +2749,13 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
   try {
     const s = await api('/api/session');
     csrf = s.csrf || '';
+    jiraServiceAvailable = typeof s.jiraTokenSet === 'boolean';
     showJiraTokenState(s.jiraTokenSet === true);
+    if (!jiraServiceAvailable) {
+      $('#jiraTokenState').textContent = '請重新執行「啟動.bat」以啟用 Jira';
+      $('#jiraToken').readOnly = true;
+      $('#btnSaveJiraToken').disabled = true;
+    }
     googleSheetUrlImport = s.googleSheetUrlImport === true;
     sitVersionCheck = s.sitVersionCheck === true && s.sitVersionCheckVersion >= 2;
     if(s.historyDir) historyPath=s.historyDir;

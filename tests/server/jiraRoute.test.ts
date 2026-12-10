@@ -55,6 +55,7 @@ it('saves only through the protected settings route and reads the selected issue
   expect((await post(settings, {token}, 'wrong')).status).toBe(403);
   expect((await post(settings, {token:'bad token'})).status).toBe(400);
   expect(await (await post(sync, {source})).json()).toMatchObject({code:'JIRA_TOKEN_MISSING'});
+  expect(await (await post(sync, {source:'尚未輸入單號'})).json()).toMatchObject({code:'JIRA_TOKEN_MISSING'});
   expect(await (await post(settings, {token})).json()).toEqual({set:true});
   const session = await (await fetch(base + '/api/session')).json();
   expect(session.jiraTokenSet).toBe(true);

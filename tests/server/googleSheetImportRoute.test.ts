@@ -15,6 +15,7 @@ const googleFetch = vi.fn<typeof fetch>();
 let server: http.Server, base: string, csrf: string, workbook: Uint8Array<ArrayBuffer>;
 
 beforeAll(async () => {
+  vi.stubEnv('GED_NO_BROWSER', '1');
   const create = http.createServer;
   vi.spyOn(http, 'createServer').mockImplementation(((...args: Parameters<typeof http.createServer>) => {
     server = create(...args);
@@ -38,7 +39,7 @@ beforeAll(async () => {
 });
 afterAll(async () => {
   if (server) { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); }
-  vi.unstubAllGlobals(); vi.restoreAllMocks();
+  vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks();
 });
 
 const post = (body: unknown) => request(base + '/api/import', {

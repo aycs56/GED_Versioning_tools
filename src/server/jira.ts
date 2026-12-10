@@ -84,5 +84,5 @@ export async function fetchReleaseTrm(key: string, token: string, get = requestJ
     start += comments.length;
     if (!comments.length || start >= (page.total ?? start)) break;
   } while (true);
-  throw new JiraError(422, '工單描述與留言中找不到含 DEV job、DEV 版號、Script List、SIT job、SIT 版號及 Job 資料的表格。');
+  throw new JiraError(422, '工單描述與留言中找不到包含 DEV job、DEV 版號、SIT job、SIT 版號及 Job 資料的表格。');
 }

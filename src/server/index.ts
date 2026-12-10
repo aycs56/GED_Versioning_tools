@@ -111,8 +111,8 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === '/api/jira/release-trm' && req.method === 'POST') {
       const body = JSON.parse(await readBody(req));
-      const key = jiraIssueKey(typeof body?.source === 'string' ? body.source : '');
       if (!hasJiraToken()) return json(res, 400, { code: 'JIRA_TOKEN_MISSING', error: '請先到設定儲存 Jira Token。' });
+      const key = jiraIssueKey(typeof body?.source === 'string' ? body.source : '');
       return json(res, 200, await fetchReleaseTrm(key, readJiraToken()));
     }
     if (url.pathname === '/api/history' && req.method === 'GET') {
@@ -234,19 +234,20 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-const listen = (port: number) => {
-  server.listen(port, '127.0.0.1', () => {
-    const url = `http://127.0.0.1:${port}/`;
-    console.log('GED 上版工具 ' + url);
-    if (process.env.GED_NO_BROWSER !== '1') exec(`cmd /c start ${url}`);
-  });
-  server.on('error', (err: NodeJS.ErrnoException) => {
-    if (err.code === 'EADDRINUSE' && port < 4190) listen(port + 1);
-    else {
-      console.error(err);
-      process.exit(1);
-    }
-  });
-};
-
-listen(Number(process.env.PORT) || 4173);
+let port = Number(process.env.PORT) || 4173;
+server.once('listening', () => {
+  const address = server.address();
+  if (!address || typeof address === 'string') throw new Error('無法取得本機服務的連接埠');
+  const url = `http://127.0.0.1:${address.port}/`;
+  console.log('GED 上版工具 ' + url);
+  if (process.env.GED_NO_BROWSER !== '1') exec(`cmd /c start ${url}`);
+});
+server.on('error', (err: NodeJS.ErrnoException) => {
+  if (err.code === 'EADDRINUSE' && port < 4190) {
+    server.listen(++port, '127.0.0.1');
+    return;
+  }
+  console.error(err);
+  process.exit(1);
+});
+server.listen(port, '127.0.0.1');

@@ -19,7 +19,9 @@ function tableRows(cells: string[][]): ReleaseRow[] {
       labels[4] ||= 'sitbuild';
     }
     const indices = columnNames.map(name => labels.findIndex(label => name.test(label)));
-    if (indices.every(i => i >= 0)) {
+    // Some sections omit Script List and move the SIT columns one place to the left.
+    const [devJob, devBuild, , sitJob, sitBuild] = indices;
+    if ([devJob, devBuild, sitJob, sitBuild].every(i => i >= 0)) {
       columns = indices;
       rows.push({ ...releaseHeader });
       continue;
@@ -29,7 +31,7 @@ function tableRows(cells: string[][]): ReleaseRow[] {
       continue;
     }
     if (!columns) continue;
-    const [a, b, c, d, e] = columns.map(i => row[i] || '');
+    const [a, b, c, d, e] = columns.map(i => i < 0 ? '' : row[i] || '');
     if (a || d) rows.push({ a, b: normalizeBuildCell(b), c, d, e: normalizeBuildCell(e) });
   }
   return rows.some(row => !isHeaderRow(row) && !isSectionRow(row)) ? rows : [];

@@ -46,6 +46,20 @@ describe('Jira import', () => {
     expect(renderedReleaseRows(table)[2]).toEqual({ a:'Build', b:'6', c:'two\nthree', d:'SIT B', e:'2' });
   });
 
+  it('remaps each repeated header when a section omits Script List', () => {
+    const full = Object.values(rows[1]);
+    const compact = ['DEV job', 'DEV BUILD #', 'SIT job', 'SIT BUILD #', 'SIT Latest #', ''];
+    const cells = [full, ['Build A', '1', 'a.sql', 'SIT A', '2'],
+      compact, ['Build B', '3', 'SIT B', '4 5', '5', ''],
+      full, ['Build C', '6', 'c.sql', 'SIT C', '7']];
+    const table = '<table>' + cells.map(row => '<tr>' + row.map(cell => '<td>' + cell + '</td>').join('') + '</tr>').join('') + '</table>';
+    expect(renderedReleaseRows(table)).toEqual([
+      rows[1], { a:'Build A', b:'1', c:'a.sql', d:'SIT A', e:'2' },
+      rows[1], { a:'Build B', b:'3', c:'', d:'SIT B', e:'4 5' },
+      rows[1], { a:'Build C', b:'6', c:'c.sql', d:'SIT C', e:'7' }
+    ]);
+  });
+
   it('reads the description first and does not request comments if it matches', async () => {
     for (const response of [{ renderedFields: { description: html } }, { fields: { description: wiki } }]) {
       const get = vi.fn().mockResolvedValue(response);
