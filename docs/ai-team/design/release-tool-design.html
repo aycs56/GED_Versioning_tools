@@ -1468,7 +1468,7 @@ function renderTplLib(){
       <button class="btn primary" data-tl="${x.id}" title="載入後取代 ReleaseTRM／SIT_UAT／環境表">載入模板</button>
       <button class="btn folder" data-tf="${x.id}" title="用檔案總管開啟此模板資料夾">開啟資料夾</button>
       ${x.id === 't1' ? `<button class="btn cta" type="button" data-sheet-refresh title="下載整份試算表並儲存到本機模板">從 Google Sheet模板 更新</button>
-        <a class="btn" href="https://docs.google.com/spreadsheets/d/1ILvQp1aTp-xJlAZqD-RqLHQvsdjwhl6-GTfcgrnMBCg/edit?gid=1213934080#gid=1213934080" target="_blank" rel="noopener noreferrer" aria-description="在新分頁開啟">開啟 Google Sheet模板來源</a>` : ''}
+        <a class="btn violet" href="https://docs.google.com/spreadsheets/d/1ILvQp1aTp-xJlAZqD-RqLHQvsdjwhl6-GTfcgrnMBCg/edit?gid=1213934080#gid=1213934080" target="_blank" rel="noopener noreferrer" aria-description="在新分頁開啟">開啟 Google Sheet模板來源</a>` : ''}
       ${x.def
         ? '<span class="tpl-span">此為預設模板，不可刪除；可另存新模板後再切換預設</span>'
         : `<button class="btn rename" data-td="${x.id}">設為預設模板</button><button class="btn danger solid" data-tx="${x.id}">刪除</button>`}
