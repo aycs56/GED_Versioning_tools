@@ -492,7 +492,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
           </div>
           <h2 style="margin-top:16px">步驟 2：審批訊息</h2>
           <div class="row approval-fields">
-            <label class="field"><span>「請審批」模板</span><textarea id="tplApprove" rows="12">Hi @Waili  please approve this ticket thanks.
+            <label class="field"><span>「請審批」模板</span><textarea id="tplApprove" rows="14">Hi @Waili  please approve this ticket thanks.
 {TRM單號}
 
 更新內容：
@@ -502,8 +502,10 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
 佈署順序：
 {環境順序}
 
-風險:&#32;
-原因:</textarea></label>
+風險:：
+原因：
+
+1. 不停機開發待命，有問題退版</textarea></label>
             <label class="field"><span>「請開發檢查」模板</span><textarea id="tplDev" rows="6">Hi 開發 ，
 麻煩協助確認以下機器腳本與服務是否皆正確，謝謝
 {TRM單號}
@@ -694,8 +696,13 @@ const applyDoc = doc => {
     const field = $('#tplApprove');
     const oldDefault = 'Hi @approver please approve this ticket thanks.\n\n更新內容：{TRM單號}\n佈署順序：{環境順序}';
     const previousDefault = 'Hi @Waili  approver please approve this ticket thanks.\n{TRM單號}\n\n更新內容：{TCG單號}\n佈署順序：{環境順序}';
+    const defaultWithEmptyRisk = [
+      'Hi @Waili  please approve this ticket thanks.', '{TRM單號}', '',
+      '更新內容：', '{TCG單號}', '', '預計佈署時間：Now', '佈署順序：', '{環境順序}', '',
+      '風險: ', '原因:'
+    ].join('\n');
     const saved = doc.tplApprove.replace(/\r\n/g, '\n');
-    const usedDefault = saved === previousDefault || (doc.trmTickets == null && saved === oldDefault);
+    const usedDefault = saved === defaultWithEmptyRisk || saved === previousDefault || (doc.trmTickets == null && saved === oldDefault);
     field.value = usedDefault ? field.defaultValue : doc.tplApprove;
   }
   if (doc.tplDev != null) {

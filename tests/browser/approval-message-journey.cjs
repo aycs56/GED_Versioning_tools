@@ -35,7 +35,7 @@ module.exports = async function approvalMessageJourney(browser, root) {
     const expected = [
       'Hi @Waili  please approve this ticket thanks.', 'TRM-201', '',
       '更新內容：', 'TCG-101', 'TCG-102', '', '預計佈署時間：Now', '佈署順序：', 'Farm1', '',
-      '風險: ', '原因:'
+      '風險:：', '原因：', '', '1. 不停機開發待命，有問題退版'
     ].join('\n');
     const dev = [
       'Hi 開發 ，', '麻煩協助確認以下機器腳本與服務是否皆正確，謝謝', 'TRM-201', '',
@@ -56,6 +56,13 @@ module.exports = async function approvalMessageJourney(browser, root) {
     await page.evaluate(doc => applyDoc(doc), doc);
     assert.equal(await tcg.inputValue(), 'TCG-101\nTCG-102');
     assert.equal(await trm.inputValue(), 'TRM-201');
+    doc.tplApprove = [
+      'Hi @Waili  please approve this ticket thanks.', '{TRM單號}', '',
+      '更新內容：', '{TCG單號}', '', '預計佈署時間：Now', '佈署順序：', '{環境順序}', '',
+      '風險: ', '原因:'
+    ].join('\r\n');
+    await page.evaluate(doc => applyDoc(doc), doc);
+    assert.equal(await page.locator('#tplApprove').inputValue(), defaultTemplate);
     doc.tplApprove = 'Hi @Waili  approver please approve this ticket thanks.\r\n{TRM單號}\r\n\r\n更新內容：{TCG單號}\r\n佈署順序：{環境順序}';
     doc.tplDev = 'Hi @dev 請檢查 {TRM單號} 的內容。\r\n佈署順序：{環境順序}';
     await page.evaluate(doc => applyDoc(doc), doc);
