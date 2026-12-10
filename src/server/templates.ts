@@ -23,6 +23,8 @@ export type TplLibrary = { lastTplId: string; tpls: TplBundle[]; revision?: stri
 
 export const libraryPath = (): string => path.join(tplDir(), 'library.json');
 
+const isRetiredDemo = (t: TplBundle) => t.id === 't2' && t.name === 'B/F_DCS 精簡示範';
+
 const slug = (s: string) => String(s || 'tpl').replace(/[^\w\u4e00-\u9fff-]+/g, '_').slice(0, 40) || 'tpl';
 
 export const loadLibrary = (): TplLibrary => {
@@ -33,6 +35,7 @@ export const loadLibrary = (): TplLibrary => {
   const root = tplDir();
   if (fs.lstatSync(root).isSymbolicLink()) throw new Error('模板資料夾不能使用連結');
   for (const entry of lib.tpls) {
+    if (isRetiredDemo(entry)) continue;
     const folder = resolveTplFolder(entry.folder, entry.id, entry.name, root);
     const directory = fs.lstatSync(folder, { throwIfNoEntry: false });
     if (!directory) continue;
@@ -88,7 +91,7 @@ export const saveLibrary = (lib: { lastTplId?: string; tpls?: TplBundle[]; expec
     if (lib.expectedRevision !== revision) throw new Error('模板庫已在其他視窗更新，請重新整理後再試');
   }
   const folders = new Set<string>();
-  const tpls = (lib.tpls || []).map((x, i) => {
+  const tpls = (lib.tpls || []).filter(x => !isRetiredDemo(x)).map((x, i) => {
     const id = String(x.id || 't' + (i + 1));
     const baseFolder = resolveTplFolder(x.folder, id, String(x.name || id), root);
     let folder = baseFolder;
@@ -111,7 +114,7 @@ export const saveLibrary = (lib: { lastTplId?: string; tpls?: TplBundle[]; expec
     };
   });
   if (!tpls.some(t => t.def) && tpls[0]) tpls[0].def = true;
-  const lastTplId = String(lib.lastTplId || tpls.find(t => t.def)?.id || tpls[0]?.id || '');
+  const lastTplId = tpls.find(t => t.id === lib.lastTplId)?.id || tpls.find(t => t.def)?.id || '';
   const out: TplLibrary = { lastTplId, tpls };
   const json = JSON.stringify(out, null, 2);
   for (const bundle of tpls) writeJson(path.join(bundle.folder, 'template.json'), JSON.stringify(bundle, null, 2));

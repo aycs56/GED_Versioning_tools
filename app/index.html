@@ -329,7 +329,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
     <button class="btn folder solid" data-act="open"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg>開啟舊檔</button>
     <button class="btn primary" data-act="save"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg>儲存</button>
     <button class="btn cta" data-act="import"><svg class="ico" aria-hidden="true"><use href="#i-import"/></svg>匯入 Google Sheet</button>
-    <a id="header-service-reference" class="btn primary"
+    <a id="header-service-reference" class="btn warn solid"
        href="https://igxy0zaeo1r.sg.larksuite.com/wiki/DTv4w1WeWiAVfxkZ7IXlXIV4gOh?from=from_copylink"
        target="_blank" rel="noopener noreferrer" aria-description="在新分頁開啟">上版服務與功能對照</a>
   </div>
@@ -1519,9 +1519,7 @@ const seedEnvsClean = () => envsFromTpl().map(e => ({name:e.name, url:e.url, wlL
   rows:e.rows.map(r => ({bind:r.bind, group:r.group, prod:r.prod, wl:r.wl, vn:r.vn, remark:r.remark, sort:r.sort, upload:r.upload, manual:r.manual||'', noRb:!!r.noRb}))}));
 let tpls = [
   {id:'t1', name:'Google Sheet 整包預設', updated:'2026-11-23', def:true, note:'ReleaseTRM＋SIT_UAT＋36 環境表', folder: TPL_ROOT + '\\google-sheet-default',
-    ...makeBundle(TPL.map(a => a.slice()), seedSu(), seedEnvsClean())},
-  {id:'t2', name:'B/F_DCS 精簡示範', updated:'2026-11-23', def:false, note:'較小的示範整包', folder: TPL_ROOT + '\\bf-dcs',
-    ...makeBundle(TPL.slice(0, 12).map(a => a.slice()), seedSu().slice(0, 8), seedEnvsClean().filter(e => /DCS|Farm1/.test(e.name)).slice(0, 4))}
+    ...makeBundle(TPL.map(a => a.slice()), seedSu(), seedEnvsClean())}
 ];
 let curTpl = 't1';
 const legacySheetBundle = clone(tpls[0]);
@@ -2769,7 +2767,7 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
     const absWin = p => /^[A-Za-z]:[\\/]/.test(p || '');
     let folderFix = false;
     tpls.forEach(x => {
-      const slug = x.id === 't2' ? 'bf-dcs' : (x.folder && String(x.folder).replace(/^\\+|^\/+/, '').replace(/[^\w\u4e00-\u9fff-]+/g, '_').slice(0, 40) || 'google-sheet-default');
+      const slug = x.folder && String(x.folder).replace(/^\\+|^\/+/, '').replace(/[^\w\u4e00-\u9fff-]+/g, '_').slice(0, 40) || 'google-sheet-default';
       const next = absWin(x.folder) && TPL_ROOT && x.folder.toLowerCase().indexOf(TPL_ROOT.toLowerCase()) === 0
         ? x.folder
         : (TPL_ROOT ? TPL_ROOT + '\\' + slug : x.folder);

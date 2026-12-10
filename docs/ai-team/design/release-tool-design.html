@@ -329,7 +329,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
     <button class="btn primary" data-act="save"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg>儲存</button>
 
     <button class="btn cta" data-act="import"><svg class="ico" aria-hidden="true"><use href="#i-import"/></svg>匯入 Google Sheet</button>
-    <a id="header-service-reference" class="btn primary" data-requirement="R1,R2"
+    <a id="header-service-reference" class="btn warn solid" data-requirement="R1,R2"
        href="https://igxy0zaeo1r.sg.larksuite.com/wiki/DTv4w1WeWiAVfxkZ7IXlXIV4gOh?from=from_copylink"
        target="_blank" rel="noopener noreferrer" aria-description="在新分頁開啟">上版服務與功能對照</a>
   </div>
@@ -1419,9 +1419,7 @@ const seedEnvsClean = () => envsFromTpl().map(e => ({name:e.name, url:e.url, wlL
   rows:e.rows.map(r => ({bind:r.bind, group:r.group, prod:r.prod, wl:r.wl, vn:r.vn, remark:r.remark, sort:r.sort, upload:r.upload, manual:r.manual||'', noRb:!!r.noRb}))}));
 let tpls = [
   {id:'t1', name:'Google Sheet 整包預設', updated:'2026-11-23', def:true, note:'ReleaseTRM＋SIT_UAT＋36 環境表', folder: TPL_ROOT + '\\google-sheet-default',
-    ...makeBundle(TPL.map(a => a.slice()), seedSu(), seedEnvsClean())},
-  {id:'t2', name:'B/F_DCS 精簡示範', updated:'2026-11-23', def:false, note:'較小的示範整包', folder: TPL_ROOT + '\\bf-dcs',
-    ...makeBundle(TPL.slice(0, 12).map(a => a.slice()), seedSu().slice(0, 8), seedEnvsClean().filter(e => /DCS|Farm1/.test(e.name)).slice(0, 4))}
+    ...makeBundle(TPL.map(a => a.slice()), seedSu(), seedEnvsClean())}
 ];
 let curTpl = 't1';
 let lastTplId = 't1';   /* 本機偏好：下次未開上版檔時載入此模板 */
