@@ -304,6 +304,12 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
 .trm-mode label{display:inline-flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
 .trm-toolbar,.trm-ticket-head,.trm-submit{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .trm-toolbar{margin:18px 0 12px}
+.trm-toolbar .field{flex:1 1 250px;max-width:440px}
+.trm-title-editor{display:flex;align-items:center;gap:6px;min-width:0;min-height:40px;padding:0 12px;background:white;border:1px solid #8592a3;border-radius:var(--r-xs);cursor:text}
+.trm-title-editor:focus-within{outline:2px solid var(--accent-p);outline-offset:1px}
+.trm-ticket .field .trm-title-editor input{field-sizing:content;flex:0 1 auto;min-width:2ch;max-width:100%;height:38px;padding:0;border:0;outline:0;box-shadow:none;background:transparent}
+.trm-title-editor:has(input:read-only){background:#edf1f6}
+.trm-title-slot{max-width:48%;overflow-wrap:anywhere;color:var(--fg2)}
 .trm-layout{display:grid;grid-template-columns:minmax(180px,240px) minmax(0,1fr);align-items:start;gap:16px}
 .trm-layout>aside{position:sticky;top:0}
 .trm-layout p,.trm-layout summary{color:var(--fg2)}
@@ -533,7 +539,9 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         </div>
         <section class="card trm-links" aria-labelledby="trmLinksTitle"><div class="trm-ticket-head"><h2 id="trmLinksTitle">步驟 2　設定問題連結</h2><button class="btn" id="trmAddSource">新增問題連結</button></div>
           <p>每張新工單都會關聯這些單號。第一筆帶入 QA ReleaseTRM 的來源 Jira。</p><div id="trmSources"></div></section>
-        <div class="trm-toolbar"><h2>步驟 3　編排 Jira 工單</h2><button class="btn" id="trmAdd">新增 Jira 工單</button></div>
+        <div class="trm-toolbar"><h2>步驟 3　編排 Jira 工單</h2>
+          <label class="field">共用標題後墜名稱<input id="trmTitleSuffix" placeholder="例如 12 月例行上版"></label>
+          <button class="btn" id="trmAdd">新增 Jira 工單</button></div>
         <div class="trm-layout">
           <aside class="card"><h2>已勾選的 Farm</h2><p>從「預覽與複製」勾選環境，再拖曳或點選標籤加入工單。</p><div id="trmPalette" class="trm-palette"></div></aside>
           <div id="trmCards"></div>
@@ -2443,7 +2451,13 @@ function initTrmDesign(){
     return text;
   };
   const sourceAt = i => sources[i] ?? (keyOf($('#jiraSrc').value) || $('#jiraSrc').value.trim());
-  const titleOf = t => t.title ?? ['PROD', t.farms.map(farmLabel).join(' > '), 'Deployment - '].filter(Boolean).join(' ');
+  const suffixField = $('#trmTitleSuffix');
+  const titleBase = t => t.title ?? ['PROD', t.farms.map(farmLabel).join(' > '), 'Deployment - '].filter(Boolean).join(' ');
+  function titleOf(t){
+    const base = titleBase(t);
+    const suffix = suffixField.value.trim();
+    return t.key || !suffix ? base : base.trimEnd() + ' ' + suffix;
+  }
   const bodyOf = t => t.farms.filter(f => outSel[f]?.on).map(f => genEnv(f, format)).filter(Boolean).join(format === 'W' ? '\n' : '\n\n');
   const grip = '<svg aria-hidden="true" viewBox="0 0 12 16"><circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="9" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="9" cy="13" r="1.5"/></svg>';
   const chip = (f, title) => `<button type="button" class="trm-chip" draggable="true" data-chip="${esc(f)}" title="${esc(title)}">${grip}${esc(farmLabel(f))}</button>`;
@@ -2454,7 +2468,10 @@ function initTrmDesign(){
       <header class="trm-ticket-head"><h3>Jira 工單 ${i+1}</h3>${!t.key && tickets.length>1 ? '<button type="button" class="btn sm" data-remove>移除草稿</button>' : ''}</header>
       <div class="trm-fields trm-classification"><label class="field">議題類型<select data-field="type" ${t.key?'disabled':''}><option value="PRD">正式 · PRD Release Ticket</option><option value="SIT" ${t.type==='SIT'?'selected':''}>測試 · SIT Release Ticket</option></select></label>
         <label class="field">模塊<input readonly value="GED.LGS"></label><label class="field">Environment<input readonly value="PROD"></label></div>
-      <label class="field">標題<input data-field="title" value="${esc(titleOf(t))}" ${t.key?'readonly':''}></label>
+      <label class="field">標題<span class="trm-title-editor">
+        <input data-field="title" aria-label="標題" value="${esc(titleBase(t))}" ${t.key?'readonly':`aria-describedby="trm-title-slot-${i}"`}>
+        ${t.key?'':`<span class="trm-title-slot" id="trm-title-slot-${i}">${esc(suffixField.value.trim() || '（共用標題後墜名稱）')}</span>`}
+      </span></label>
       <label class="field">Deployment Time（台北時間）<input type="datetime-local" required data-field="time" value="${esc(t.time)}" ${t.key?'readonly':''}></label>
       <div><h3 style="margin-bottom:6px">內容順序</h3><div class="trm-drop" data-drop>${t.farms.map(f => chip(f,'拖曳排序，或點選以調整位置、移除標籤')).join('') || '將 Farm 標籤拖到這裡'}</div></div>
       <details ${t.preview?'open':''}><summary>預覽 Jira 內容</summary><pre class="out">${esc(bodyOf(t))}</pre></details>
@@ -2496,15 +2513,20 @@ function initTrmDesign(){
     else if (t.farms.some(f => !outSel[f]?.on || !genEnv(f,format))) t.notice='有 Farm 未勾選或沒有輸出內容，請調整標籤。';
     else if (t.farms.some(f => rowsOfFarm(f).some(x=>rowState(x.r.bind).k==='pending'))) t.notice='有 Job 缺少 UAT No.，請先到 SIT_UAT 補齊。';
     else {
-      const updating=!!t.key;
+      const updating=!!t.key, submittedTitle=titleOf(t);
       t.busy=true; t.notice=''; render();
       await new Promise(resolve=>setTimeout(resolve,300));
-      if (!updating) { t.title=titleOf(t); t.linkedKeys=keys; t.key='TRM-'+(++serial+90000); }
+      if (!updating) { t.title=submittedTitle; t.linkedKeys=keys; t.key='TRM-'+(++serial+90000); }
       t.sentBody=bodyOf(t);
       t.notice=updating?'已更新內容':'已建立'; t.busy=false;
     }
     render();
   }
+  suffixField.addEventListener('input', () => {
+    $$('.trm-title-slot',cards).forEach(slot => {
+      slot.textContent = suffixField.value.trim() || '（共用標題後墜名稱）';
+    });
+  });
   $('#trmAdd').onclick=()=>{
     tickets.push(fresh()); render();
     $('.trm-ticket:last-child [data-field="title"]', cards).focus();

@@ -10,6 +10,8 @@ describe('gedrel schema', () => {
         time:'2026-12-15T22:00', farms:['Farm2','Farm1'], pendingLinks:['TRM-7'] }
     ] };
     expect(loadDocument(saveDocument(doc)).trmComposer).toEqual(doc.trmComposer);
+    doc.trmComposer.titleSuffix='第二批 & 修正';
+    expect(loadDocument(saveDocument(doc)).trmComposer).toEqual(doc.trmComposer);
     doc.trmComposer.tickets[0].key='malformed';
     expect(()=>saveDocument(doc)).toThrow('工單資料');
   });

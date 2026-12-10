@@ -2,8 +2,8 @@
   "schema_version": 1,
   "master": "專案功能主檔.md",
   "master_dependencies": [
-    "jira-trm-product-1",
-    "jira-trm-design-2",
+    "jira-trm-product-2",
+    "jira-trm-design-3",
     "history-design-17",
     "header-reference-design-2",
     "header-reference-acceptance-2",
@@ -20,6 +20,28 @@
     "output-spacing-acceptance-1"
   ],
   "artifacts": [
+    {
+      "id": "jira-trm-design-3",
+      "category": "design",
+      "purpose": "jira-trm-ticket-composer",
+      "sequence": 3,
+      "files": [
+        {"path": "docs/ai-team/design/screenshots/jira-trm-shared-title.png", "sha256": "ab61047297267dd787eedefea33482faf2a816d2eae1cdb4ec6fc644d781a74b"}
+      ],
+      "depends_on": [],
+      "protected_reason": "步驟 3 共用標題後墜名稱"
+    },
+    {
+      "id": "jira-trm-product-2",
+      "category": "qa",
+      "purpose": "jira-trm-product-acceptance",
+      "sequence": 2,
+      "files": [
+        {"path": "docs/ai-team/qa/screenshots/jira-trm-shared-title-product.png", "sha256": "40fd61294a8bc1f563a7cf4ab24dc591499d06e0d32dbe084acdcbe178f7bb98"}
+      ],
+      "depends_on": ["jira-trm-design-3"],
+      "protected_reason": "產品驗收對照"
+    },
     {
       "id": "jira-trm-product-1",
       "category": "qa",

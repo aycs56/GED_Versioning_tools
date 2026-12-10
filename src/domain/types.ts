@@ -68,7 +68,7 @@ export type TrmTicket = {
   id: string; type: 'PRD'|'SIT'; title: string|null; time: string;
   farms: string[]; key: string; pendingLinks: string[];
 };
-export type TrmComposer = { mode: 'V'|'W'; sources: (string|null)[]; tickets: TrmTicket[] };
+export type TrmComposer = { mode: 'V'|'W'; titleSuffix?: string; sources: (string|null)[]; tickets: TrmTicket[] };
 
 export type GedDocument = {
   schemaVersion: number;

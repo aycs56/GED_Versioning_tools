@@ -11,7 +11,8 @@ function readTrmComposer(value: unknown): TrmComposer | undefined {
   if (value == null) return undefined;
   const state = value as TrmComposer;
   const strings = (v: unknown): v is string[] => Array.isArray(v) && v.every(s => typeof s === 'string');
-  if (!['V','W'].includes(state.mode) || !Array.isArray(state.sources) || !state.sources.every(s => s === null || typeof s === 'string') ||
+  if (!['V','W'].includes(state.mode) || (state.titleSuffix !== undefined && typeof state.titleSuffix !== 'string') ||
+    !Array.isArray(state.sources) || !state.sources.every(s => s === null || typeof s === 'string') ||
     !Array.isArray(state.tickets)) throw new Error('Jira TRM 工單資料格式有誤');
   const ids = new Set<string>();
   const tickets = state.tickets.map(t => {
@@ -22,7 +23,7 @@ function readTrmComposer(value: unknown): TrmComposer | undefined {
     ids.add(t.id);
     return {id:t.id, type:t.type, title:t.title, time:t.time, farms:[...new Set(t.farms)], key:t.key, pendingLinks:[...new Set(t.pendingLinks)]};
   });
-  return { mode:state.mode, sources:state.sources, tickets };
+  return { mode:state.mode, titleSuffix:state.titleSuffix, sources:state.sources, tickets };
 }
 const asNum = (v: unknown, fallback: number): number => {
   const n = Number(v);

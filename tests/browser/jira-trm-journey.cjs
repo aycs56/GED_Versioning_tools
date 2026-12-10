@@ -57,6 +57,9 @@ module.exports = async function jiraTrmJourney(browser, root) {
     await tab.click();
     const first=page.locator('[data-ticket="0"]'), second=page.locator('[data-ticket="1"]');
     const palette=page.locator('#trmPalette');
+    const suffix=page.getByRole('textbox',{name:'共用標題後墜名稱',exact:true});
+    const firstTitle=first.getByRole('textbox',{name:'標題',exact:true});
+    const slot=card=>card.locator('.trm-title-slot');
     const source=n=>page.getByRole('textbox',{name:'問題連結 '+n,exact:true});
     assert.equal(await source(1).inputValue(),'TRM-1234');
     await page.locator('#trmAddSource').click();
@@ -65,10 +68,15 @@ module.exports = async function jiraTrmJourney(browser, root) {
     assert.equal(await source(2).inputValue(),'TRM-5678');
     await page.locator('#trmAddSource').click();
     await source(3).fill('trm-1234');
+    await suffix.fill('12 月例行上版');
     await palette.locator('[data-chip="Farm2"]').dragTo(first.locator('[data-drop]'));
     await palette.locator('[data-chip="Farm1"]').click();
     await first.locator('[data-chip="Farm1"]').dragTo(first.locator('[data-chip="Farm2"]'));
-    assert.equal(await first.getByLabel('標題',{exact:true}).inputValue(),'PROD Farm1 > Farm2 Deployment - ');
+    assert.equal(await slot(first).innerText(),'12 月例行上版');
+    await suffix.fill('');
+    assert.equal(await firstTitle.inputValue(),'PROD Farm1 > Farm2 Deployment - ');
+    assert.equal(await slot(first).innerText(),'（共用標題後墜名稱）');
+    await suffix.fill('12 月例行上版');
     const preview = page.locator('[data-otab="preview"]');
     const farmRow = name => page.locator('#outEnvs [data-farm="'+name+'"]');
     async function comparePickerOrder(){
@@ -95,6 +103,10 @@ module.exports = async function jiraTrmJourney(browser, root) {
     await palette.locator('[data-chip="Farm2"]').dragTo(second.locator('[data-drop]'));
     await second.locator('[data-field="title"]').fill('SIT 測試工單');
     await second.locator('[data-field="time"]').fill('2026-12-15T23:00');
+    assert.equal(await slot(second).innerText(),'12 月例行上版');
+    await suffix.fill('12 月例行上版 B');
+    assert.equal(await slot(first).innerText(),'12 月例行上版 B');
+    assert.equal(await slot(second).innerText(),'12 月例行上版 B');
     await source(3).fill('bad-link');
     await first.locator('[data-submit]').click();
     assert.equal(calls.length,0);
@@ -109,17 +121,24 @@ module.exports = async function jiraTrmJourney(browser, root) {
     assert.deepEqual(calls[0].payload.sources,['TRM-1234','TRM-5678']);
     assert.equal(calls[0].payload.description,wiki);
     assert.equal(calls[0].payload.type,'PRD');
+    assert.equal(calls[0].payload.title,'PROD Farm1 > Farm2 Deployment - 12 月例行上版 B');
     assert.equal(await first.locator('[data-issue]').getAttribute('href'),'https://jira.tc-gaming.co/jira/browse/TRM-90001');
     await page.locator('[data-act="save"]').click();
     await page.locator('#saveName').fill(file);
     await page.locator('#historySave').click();
     await page.locator('#scrim').waitFor({state:'hidden'});
     assert.equal(history.openHistory(fixture,file).doc.trmComposer.tickets[0].key,'TRM-90001');
+    assert.equal(history.openHistory(fixture,file).doc.trmComposer.titleSuffix,'12 月例行上版 B');
     await page.locator('[data-act="open"]').click();
     await page.locator('#historySelect').fill('TRM-composer');
     await page.locator('#historyOptions [role="option"]').filter({hasText:file}).click();
     await page.locator('#historyOpen').click();
     await page.locator('#scrim').waitFor({state:'hidden'});
+    assert.equal(await suffix.inputValue(),'12 月例行上版 B');
+    assert.equal(await slot(second).innerText(),'12 月例行上版 B');
+    await suffix.fill('第二批 & 修正');
+    assert.equal(await firstTitle.inputValue(),calls[0].payload.title);
+    assert.equal(await slot(second).innerText(),'第二批 & 修正');
     await first.locator('[data-submit]').click();
     await page.waitForFunction(()=>document.querySelector('[data-ticket="0"] [role=status]').textContent.includes('已更新內容'));
     assert.deepEqual(calls.slice(2).map(c=>c.action),['update','links']);
@@ -133,11 +152,11 @@ module.exports = async function jiraTrmJourney(browser, root) {
     assert.equal(creations.length,2);
     assert.equal(creations[1].payload.type,'SIT');
     assert.deepEqual(creations[1].payload.sources,creations[0].payload.sources);
-    assert.equal(creations[1].payload.title,'SIT 測試工單');
+    assert.equal(creations[1].payload.title,'SIT 測試工單 第二批 & 修正');
     assert.notEqual(creations[0].payload.id,creations[1].payload.id);
     await page.getByRole('button',{name:'移除問題連結 3'}).click();
     await page.evaluate(()=>document.querySelector('main').scrollTo(0,0));
-    await page.screenshot({path:path.join(root,'docs/ai-team/qa/screenshots/jira-trm-product.png'),animations:'disabled'});
+    await page.screenshot({path:path.join(root,'docs/ai-team/qa/screenshots/jira-trm-shared-title-product.png'),animations:'disabled'});
     assert.deepEqual(errors,[]);
   } finally {
     await context.close();
