@@ -203,6 +203,12 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);cursor:po
 .approval-fields{align-items:flex-start}
 .approval-fields>.field{flex:1 1 260px;min-width:0}
 .pso-templates{max-width:880px}
+.tg-notices{max-width:880px}
+.tg-notices .card{margin-block:12px}
+.tg-notices h2{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.tg-message{display:flex;align-items:center;gap:16px;padding:12px 14px;background:#f6f9fd;border:1px solid #d5e0ee;border-radius:10px}
+.tg-message + .tg-message{margin-top:8px}
+.tg-message pre{flex:1;min-width:0;margin:0;color:var(--fg1);font:14px/1.65 var(--font);white-space:pre-wrap;overflow-wrap:anywhere}
 .pso-templates details + details{border-top:1px solid var(--stroke-soft)}
 .pso-templates summary{padding:var(--sp-3) 0;cursor:pointer;font-weight:600}
 .pso-message{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:var(--sp-3);margin-bottom:var(--sp-4)}
@@ -539,6 +545,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <button role="tab" aria-selected="false" data-otab="trm" aria-controls="otab-trm" aria-label="步驟 2，Jira TRM建立"><span aria-hidden="true">➁</span> Jira TRM建立</button>
         <button role="tab" aria-selected="false" data-otab="templates" aria-label="步驟 3，模板與審批訊息"><span aria-hidden="true">➂</span> 模板與審批訊息</button>
         <button role="tab" aria-selected="false" data-otab="pso" aria-label="步驟 4，PSO執行常用訊息模板"><span aria-hidden="true">④</span> PSO執行常用訊息模板</button>
+        <button type="button" role="tab" aria-selected="false" data-otab="tg" id="tab-tg" aria-controls="otab-tg" aria-label="步驟 5，生產上板通知訊息模板(TG)"><span aria-hidden="true">⑤</span> 生產上板通知訊息模板(TG)</button>
       </div>
       <div id="otab-preview">
         <div style="display:grid;grid-template-columns:380px minmax(0,1fr);gap:var(--sp-4);align-items:start">
@@ -714,6 +721,7 @@ Please refresh the ticket and re-upload the files. Once completed, please rerun 
           </details>
         </div>
       </div>
+      <div id="otab-tg" class="tg-notices" role="tabpanel" aria-labelledby="tab-tg" hidden></div>
     </section>
 
     <!-- S12 模板（整包：ReleaseTRM + SIT_UAT + 環境表；導覽與設定同區） -->
@@ -821,6 +829,8 @@ Please refresh the ticket and re-upload the files. Once completed, please rerun 
             <button type="button" class="journey-action" data-journey="output" data-output-tab="templates"><strong>準備審批訊息</strong><small>核對工單連結與環境順序，複製審批內容。</small></button>
             <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
             <button type="button" class="journey-action" data-journey="output" data-output-tab="pso"><strong>複製 PSO 訊息</strong><small>依部署順序選取執行通知。</small></button>
+            <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+            <button type="button" class="journey-action" data-journey="output" data-output-tab="tg"><strong>複製 TG 上板通知</strong><small>依工單與 Farm 順序取得每則訊息。</small></button>
           </div>
         </div></li>
         <li><span class="journey-step" aria-hidden="true">4</span><div class="card">
@@ -2163,6 +2173,7 @@ function renderOut(){
   $('#outChecks').innerHTML = c.join(''); $('#btnCopyAll').disabled = !!block || !txt;
   $$('#outChecks [data-goto]').forEach(b => b.addEventListener('click', () => go(b.dataset.goto)));
   renderTpl();
+  if (!$('#otab-tg').hidden) trmComposer.renderTgNotices();
 }
 function approvalMessage(id){
   const values = {TCG單號:$('#tcgTickets').value, TRM單號:trmComposer.createdIssueLinks().join('\n'), 環境順序:trmComposer.deploymentOrder()};
@@ -2201,6 +2212,7 @@ $$('#outTabs [data-otab]').forEach(tab => tab.addEventListener('click', () => {
     $('#otab-' + item.dataset.otab).hidden = !selected;
   });
   if (tab.dataset.otab === 'templates') renderTpl();
+  if (tab.dataset.otab === 'tg') trmComposer.renderTgNotices();
 }));
 $$('[data-copy-pso]').forEach(button => button.addEventListener('click', () => {
   copy(document.getElementById(button.dataset.copyPso).value);
@@ -2528,6 +2540,28 @@ function renderFlow(){
 function initTrmDesign(){
   const panel = $('#otab-trm');
   const cards = $('#trmCards');
+  const issueUrl = key => 'https://jira.tc-gaming.co/jira/browse/' + encodeURIComponent(key);
+  const tgPanel = $('#otab-tg');
+  function renderTgNotices(){
+    const groups = tickets.map((ticket,index) => {
+      if (!ticket.farms.length) return '';
+      const url = ticket.key ? issueUrl(ticket.key) : '';
+      const messages = ticket.farms.map(farm => {
+        const name = farmLabel(farm);
+        const lines = ['HI CS', '【' + name + '】   GED 開始上版'];
+        if (url) lines.push(url);
+        return `<div class="tg-message"><pre>${esc(lines.join('\n'))}</pre>
+          <button class="btn primary" type="button" data-copy-tg aria-label="複製 ${esc(name)} 的 TG 通知">複製訊息</button></div>`;
+      }).join('');
+      return `<section class="card" aria-labelledby="tg-ticket-${index}">
+        <h2 id="tg-ticket-${index}">Jira 工單 ${index+1}<span class="badge ${url ? 'b-info' : 'b-mute'}">${esc(ticket.key || '尚未建單')}</span></h2>${messages}</section>`;
+    }).join('');
+    tgPanel.innerHTML = groups || '<p class="card">請先在「➁ Jira TRM建立」將 Farm 加入工單，即可在這裡複製通知。</p>';
+  }
+  tgPanel.addEventListener('click', event => {
+    const button = event.target.closest('[data-copy-tg]');
+    if (button) copy(button.closest('.tg-message').querySelector('pre').textContent, '已複製 TG 通知');
+  });
   function taipeiNowMinute() {
     const parts = new Intl.DateTimeFormat('en-GB', {
       timeZone:'Asia/Taipei', year:'numeric', month:'2-digit', day:'2-digit',
@@ -2613,6 +2647,7 @@ function initTrmDesign(){
     </section>`).join('');
     $$('.trm-ticket details', cards).forEach((d,i) => d.ontoggle = () => { if (d.isConnected) tickets[i].preview = d.open; });
     $$('.trm-ticket',cards).forEach((el,i) => { if (tickets[i].busy) el.inert = true; });
+    if (!tgPanel.hidden) renderTgNotices();
   }
   function put(t, farm, before){
     if (t.busy || !outSel[farm]?.on || before === farm) return;
@@ -2763,6 +2798,7 @@ function initTrmDesign(){
   $('#showTrmDesign').onclick=()=>{go('output'); $('[data-otab="trm"]').click();};
   return {
     deploymentOrder,
+    renderTgNotices,
     templateSnapshot(){
       const shared = suffixField.value.trim();
       const drafts = tickets.map(t => {
@@ -2795,6 +2831,7 @@ const trmComposer = initTrmDesign();
 renderRt(); renderSu(); renderEnv(); renderOut(); setTplState(false); status('就緒（上次開啟模板：' + ((tplById(lastTplId)||{}).name || '—') + '）');
 const h = location.hash.slice(1);
 if (h === 'jira-trm') { go('output'); $('[data-otab="trm"]').click(); }
+else if (h === 'tg-notices') { go('output'); $('[data-otab="tg"]').click(); }
 else if (h) go(h);
 $$('[data-history-state]').forEach(b=>b.addEventListener('click',()=>{historyDemo.state=b.dataset.historyState;historyDemo.failSave=false;historyDemo.failOpen=false;openOld();}));
 $('#demoSaveError').addEventListener('click',()=>{historyDemo.failSave=true;saveDialog('儲存','TRM-測試新檔');});
