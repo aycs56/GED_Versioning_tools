@@ -2,6 +2,8 @@
   "schema_version": 1,
   "master": "專案功能主檔.md",
   "master_dependencies": [
+    "tg-farm-notices-design-1",
+    "tg-farm-notices-test-1",
     "jira-farm-direction-design-2",
     "jira-farm-direction-test-2",
     "user-flow-design-1",
@@ -28,6 +30,28 @@
     "output-spacing-acceptance-1"
   ],
   "artifacts": [
+    {
+      "id": "tg-farm-notices-design-1",
+      "category": "design",
+      "purpose": "tg-farm-notices",
+      "sequence": 1,
+      "files": [
+        {"path": "docs/ai-team/design/screenshots/tg-farm-notices.png", "sha256": "647c18c3d735397cd2a3a9a2656b059555624abd98c567a9aa3c59fdada8e082"}
+      ],
+      "depends_on": [],
+      "protected_reason": "使用者確認的已建單與草稿通知畫面"
+    },
+    {
+      "id": "tg-farm-notices-test-1",
+      "category": "test",
+      "purpose": "tg-farm-notices",
+      "sequence": 1,
+      "files": [
+        {"path": "docs/ai-team/qa/screenshots/tg-farm-notices-product.png", "sha256": "647c18c3d735397cd2a3a9a2656b059555624abd98c567a9aa3c59fdada8e082"}
+      ],
+      "depends_on": ["tg-farm-notices-design-1"],
+      "protected_reason": "本機 4173 通知預覽及複製驗收"
+    },
     {
       "id": "jira-farm-direction-design-2",
       "category": "design",

@@ -23,7 +23,7 @@ module.exports = async function userFlowJourney(browser, root) {
     const flow = page.locator('#flow');
     const showFlow = () => page.getByRole('button', { name: '使用者流程圖', exact: true }).click();
     assert.ok(await flow.getByRole('heading', { name: '使用者流程圖' }).isVisible());
-    assert.equal(await flow.locator('[data-journey]').count(), 12);
+    assert.equal(await flow.locator('[data-journey]').count(), 13);
     assert.deepEqual(await flow.locator('.journey-step').allTextContents(), ['1', '2', '3', '4']);
     for (const width of [800, 1024, 1280, 1440]) {
       await page.setViewportSize({ width, height: 1000 });
@@ -58,7 +58,7 @@ module.exports = async function userFlowJourney(browser, root) {
       await dialog.getByRole('button', { name: '取消', exact: true }).click();
     }
     const tabs = page.locator('#outTabs');
-    for (const target of ['preview', 'trm', 'templates', 'pso']) {
+    for (const target of ['preview', 'trm', 'templates', 'pso', 'tg']) {
       await showFlow();
       await flow.locator('[data-output-tab="' + target + '"]').press('Enter');
       const active = tabs.locator('[aria-selected=true]');
@@ -66,7 +66,7 @@ module.exports = async function userFlowJourney(browser, root) {
       assert.ok(await active.evaluate(el => el === document.activeElement));
       assert.ok(await page.locator('#otab-' + target).isVisible());
     }
-    assert.deepEqual(await tabs.locator('span[aria-hidden=true]').allTextContents(), ['①', '➁', '➂', '④']);
+    assert.deepEqual(await tabs.locator('span[aria-hidden=true]').allTextContents(), ['①', '➁', '➂', '④', '⑤']);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

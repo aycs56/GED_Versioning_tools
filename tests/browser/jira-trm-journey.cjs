@@ -12,6 +12,8 @@ module.exports = async function jiraTrmJourney(browser, root) {
   const file = 'TRM-composer-QA.gedrel';
   let failLinks = true, failUpdate = false;
   let templates;
+  let releaseCreate;
+  const createResponse = new Promise(resolve=>{ releaseCreate=resolve; });
   try {
     await context.route('**/*', async route => {
       const url = new URL(route.request().url());
@@ -34,6 +36,7 @@ module.exports = async function jiraTrmJourney(browser, root) {
         assert.equal(route.request().headers()['x-csrf'],'fixture');
         calls.push({action,payload});
         if(action==='create') {
+          await createResponse;
           const key='TRM-'+(90000+calls.filter(c=>c.action==='create').length);
           return route.fulfill({json:{key,url:'https://jira.tc-gaming.co/jira/browse/'+key,sources:payload.sources}});
         }
@@ -167,6 +170,12 @@ module.exports = async function jiraTrmJourney(browser, root) {
     const wiki=await page.evaluate(()=>['Farm1','Farm2'].map(f=>genEnv(f,'W')).join('\n'));
     assert.equal(await first.locator('pre').textContent(),wiki);
     await first.locator('[data-submit]').click();
+    const tgTab=page.locator('[data-otab="tg"]');
+    await tgTab.click();
+    assert.equal(await page.locator('#otab-tg pre').first().textContent(),'HI CS\n【Farm1】   GED 開始上版');
+    releaseCreate();
+    await page.waitForFunction(()=>document.querySelector('#otab-tg pre').textContent.endsWith('/TRM-90001'));
+    await tab.click();
     await first.getByRole('button',{name:'更新Jira內容'}).waitFor();
     await page.waitForFunction(()=>document.querySelector('[data-ticket="0"] [role=status]').textContent.includes('關聯連線中斷'));
     assert.equal(calls[0].action,'create');
@@ -295,6 +304,10 @@ module.exports = async function jiraTrmJourney(browser, root) {
     }
     const again=await loadDrafts();
     assert.notEqual(again.tickets[0].id,drafts.tickets[0].id);
+    await tgTab.click();
+    const draftMessages=await page.locator('#otab-tg pre').allTextContents();
+    assert.ok(draftMessages.length>0 && draftMessages.every(message=>message.split('\n').length===2));
+    await tab.click();
     assert.equal(calls.length,beforeTemplate);
     // Older files can contain the same Farm on multiple tickets and an auto title saved before a Farm was added.
     const saved=history.openHistory(fixture,file).doc;

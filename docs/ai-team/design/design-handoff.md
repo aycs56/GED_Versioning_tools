@@ -1,5 +1,9 @@
 # 設計交接（產品實作用）
 
+## S05｜生產上板通知訊息模板(TG)（2026-12-11）
+
+頁籤 ⑤ 依 Jira 工單分組，每個 Farm 的通知右側有獨立複製按鈕。使用者確認草稿可先複製沒有連結的通知，並採用這版畫面。建單回傳後，即使操作者仍停留在 TG 頁籤，畫面也會帶入同一張 Jira 的網址。實測核對逐則複製的大小寫、空白、換行及網址，也測試重新載入上版檔、套用模板與流程圖入口。Chrome 在 1280、1440 px 驗證頁籤配置。設計 HTML SHA-256 為 `236cc7fcb94af40ab37b9e791d34fea8a45674ccecd6a7cf18cb59fbb727b92c`。[設計](screenshots/tg-farm-notices.png)、[本機 4173 畫面](../qa/screenshots/tg-farm-notices-product.png)
+
 ## S05｜移除單張工單的所有 Farm（2026-12-11）
 
 「移除全部」採既有紅色實心按鈕，與方向提示相隔 8 px。點選後清空該單標籤，保留其他單的編排，仍勾選且可用的 Farm 依預覽順序回到左側。空清單及送出中停用按鈕。使用者已確認這版。Chrome 在 1280、1440 px 核對位置，1440 px 的設計與產品截圖一致。設計 HTML SHA-256 為 `542f160bebe03620412b8de28f7495747e3e6a07e2c05f2c13a63409683aff1b`。[設計](screenshots/jira-trm-clear-farms.png)、[產品](../qa/screenshots/jira-trm-clear-farms-product.png)

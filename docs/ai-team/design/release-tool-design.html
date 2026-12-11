@@ -2551,7 +2551,7 @@ function initTrmDesign(){
         const lines = ['HI CS', '【' + name + '】   GED 開始上版'];
         if (url) lines.push(url);
         return `<div class="tg-message"><pre>${esc(lines.join('\n'))}</pre>
-          <button class="btn primary" type="button" data-copy-tg aria-label="複製 ${esc(name)} 的 TG 通知">複製訊息</button></div>`;
+          <button class="btn primary" type="button" data-copy-tg aria-label="複製訊息（${esc(name)}）">複製訊息</button></div>`;
       }).join('');
       return `<section class="card" aria-labelledby="tg-ticket-${index}">
         <h2 id="tg-ticket-${index}">Jira 工單 ${index+1}<span class="badge ${url ? 'b-info' : 'b-mute'}">${esc(ticket.key || '尚未建單')}</span></h2>${messages}</section>`;

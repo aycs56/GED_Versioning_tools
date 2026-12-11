@@ -65,14 +65,30 @@ module.exports = async function approvalMessageJourney(browser, root) {
       assert.equal(await page.evaluate(() => window.copiedMessage), message);
     }
     const doc = await page.evaluate(() => snapshot());
+    const tg=page.getByRole('tabpanel',{name:'步驟 5，生產上板通知訊息模板(TG)'});
+    await page.getByRole('tab',{name:'步驟 5，生產上板通知訊息模板(TG)'}).click();
+    const notices=[
+      ['Farm1',createdKeys[0]],['FarmH1',createdKeys[0]],['Farm3'],['Farm1(B2B)'],['Farm2'],
+      ['FarmH1',createdKeys[1]],['Farm1',createdKeys[1]]
+    ].map(([farm,key])=>'HI CS\n【'+farm+'】   GED 開始上版'+(key?'\nhttps://jira.tc-gaming.co/jira/browse/'+key:''));
+    assert.deepEqual(await tg.locator('pre').allTextContents(),notices);
+    assert.equal(await tg.getByRole('button').count(),notices.length);
+    for(const [i,message] of notices.entries()){
+      await tg.getByRole('button').nth(i).press('Enter');
+      assert.equal(await page.evaluate(()=>window.copiedMessage),message);
+    }
     const defaultTemplate = doc.tplApprove;
     const defaultDevTemplate = doc.tplDev;
     await page.evaluate(doc=>applyDoc({...doc,trmComposer:undefined}), doc);
+    assert.equal(await tg.getByRole('button').count(),0);
+    assert.ok(await tg.getByText(/請先在.*將 Farm 加入工單/).isVisible());
     assert.ok((await page.locator('#tplPre').textContent()).includes('佈署順序：\n（無）\n'));
     assert.doesNotMatch(await page.locator('#tplPre').textContent(), /TRM-|unrelated Jira source|\{TRM單號\}/);
     await page.evaluate(() => applyDoc(snapshot()));
     assert.doesNotMatch(await page.locator('#tplPre').textContent(), /TRM-|unrelated Jira source/);
     await page.evaluate(doc => applyDoc(doc), doc);
+    assert.deepEqual(await tg.locator('pre').allTextContents(),notices);
+    await page.locator('[data-otab="templates"]').click();
     assert.equal(await tcg.inputValue(), 'TCG-101\nTCG-102');
     assert.equal(await page.locator('#tplPre').textContent(), expected + '\n\n———\n\n' + dev);
     doc.tplApprove = [
