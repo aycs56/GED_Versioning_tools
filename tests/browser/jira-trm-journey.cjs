@@ -11,13 +11,16 @@ module.exports = async function jiraTrmJourney(browser, root) {
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(),'ged-browser-trm-'));
   const file = 'TRM-composer-QA.gedrel';
   let failLinks = true, failUpdate = false;
+  let templates;
   try {
     await context.route('**/*', async route => {
       const url = new URL(route.request().url());
       assert.equal(url.origin,'https://ged-qa.test');
       if (url.pathname === '/') return route.fulfill({path:path.join(root,'app/index.html')});
-      if (url.pathname === '/api/session') return route.fulfill({json:{csrf:'fixture',jiraTokenSet:true,jiraDeployment:true,jiraDeploymentUpdateFields:true}});
-      if (url.pathname === '/api/templates') return route.fulfill({json:route.request().postDataJSON()});
+      if (url.pathname === '/api/session') return route.fulfill({json:{csrf:'fixture',jiraTokenSet:true,jiraDeployment:true,
+        jiraDeploymentUpdateFields:true,jiraDeploymentSourceCheck:true,jiraDraftTemplates:true,templateFiles:true,templates}});
+      if (url.pathname === '/api/templates') {templates=route.request().postDataJSON();return route.fulfill({json:templates});}
+      if (url.pathname === '/api/templates/load') return route.fulfill({json:templates});
       if (url.pathname === '/api/history') return route.fulfill({json:history.listHistory(fixture)});
       if (url.pathname === '/api/save') {
         const {name,doc}=route.request().postDataJSON();
@@ -146,6 +149,8 @@ module.exports = async function jiraTrmJourney(browser, root) {
     await first.locator('[data-submit]').click();
     assert.equal(calls.length,0);
     await source(3).fill('TRM-1234');
+    await source(1).fill('TRM-888');
+    await source(1).press('Tab');
     await page.locator('[name="trm-mode"][value="W"]').check();
     const wiki=await page.evaluate(()=>['Farm1','Farm2'].map(f=>genEnv(f,'W')).join('\n'));
     assert.equal(await first.locator('pre').textContent(),wiki);
@@ -153,7 +158,9 @@ module.exports = async function jiraTrmJourney(browser, root) {
     await first.getByRole('button',{name:'更新Jira內容'}).waitFor();
     await page.waitForFunction(()=>document.querySelector('[data-ticket="0"] [role=status]').textContent.includes('關聯連線中斷'));
     assert.equal(calls[0].action,'create');
-    assert.deepEqual(calls[0].payload.sources,['TRM-1234','TRM-5678']);
+    assert.deepEqual(calls[0].payload.sources,['TRM-888','TRM-5678','TRM-1234']);
+    assert.equal(calls[0].payload.qaSource,'https://jira.tc-gaming.co/jira/browse/TRM-1234?x=1');
+    assert.equal(calls[0].payload.skipEmptyQaSource,false);
     assert.equal(calls[0].payload.description,wiki);
     assert.equal(calls[0].payload.type,'PRD');
     assert.equal(calls[0].payload.title,'PROD Farm1 > Farm2 Deployment - 12 月例行上版 B');
@@ -203,11 +210,26 @@ module.exports = async function jiraTrmJourney(browser, root) {
     await page.waitForFunction(()=>document.querySelector('[data-ticket="0"] [role=status]').textContent.includes('已更新內容'));
     assert.deepEqual(calls.slice(4).map(c=>c.action),['update']);
     assert.deepEqual(calls[4].payload,{key:'TRM-90001',title:'自訂標題 & 第二批',time:'2026-12-16T09:15',description:updatedWiki});
+    await page.locator('[data-nav="releasetrm"]').click();
+    await page.locator('#jiraSrc').fill('');
+    await page.locator('[data-nav="output"]').click();
+    await tab.click();
     await second.locator('[data-submit]').click();
+    const beforeGuide=calls.length;
+    const sourceDialog=page.getByRole('dialog',{name:'尚未填寫來源 Jira'});
+    await sourceDialog.getByRole('button',{name:'前往填寫來源'}).click();
+    assert.ok(await page.locator('#jiraSrc').evaluate(el=>document.activeElement===el));
+    assert.equal(calls.length,beforeGuide);
+    await page.locator('[data-nav="output"]').click();
+    await tab.click();
+    await second.locator('[data-submit]').click();
+    await sourceDialog.getByRole('button',{name:'仍然建立'}).click();
     await page.waitForFunction(()=>document.querySelector('[data-ticket="1"] [role=status]').textContent.includes('已建立'));
     const creations=calls.filter(c=>c.action==='create');
     assert.equal(creations.length,2);
     assert.equal(creations[1].payload.type,'SIT');
+    assert.equal(creations[1].payload.qaSource,'');
+    assert.equal(creations[1].payload.skipEmptyQaSource,true);
     assert.deepEqual(creations[1].payload.sources,creations[0].payload.sources);
     assert.equal(creations[1].payload.title,'SIT 測試工單 第二批 & 修正');
     assert.notEqual(creations[0].payload.id,creations[1].payload.id);
@@ -220,7 +242,49 @@ module.exports = async function jiraTrmJourney(browser, root) {
     await page.getByRole('button',{name:'移除問題連結 3'}).click();
     await page.evaluate(()=>document.querySelector('main').scrollTo(0,0));
     await page.waitForFunction(()=>getComputedStyle(document.querySelector('#toast')).opacity==='0');
-    await first.screenshot({path:path.join(root,'docs/ai-team/qa/screenshots/jira-trm-edit-issued-product.png'),animations:'disabled'});
+    const firstOrder=first.getByRole('group',{name:'內容順序'});
+    assert.ok(await first.getByText('由左至右').isVisible());
+    assert.equal(await firstOrder.locator('.trm-order-arrow').count(),2);
+    assert.equal(await second.getByRole('group',{name:'內容順序'}).locator('.trm-order-arrow').count(),0);
+    assert.equal(await palette.locator('.trm-order-arrow').count(),0);
+    await firstOrder.locator('..').screenshot({path:path.join(root,'docs/ai-team/qa/screenshots/jira-trm-order-issued-product.png'),animations:'disabled'});
+    const original=await page.evaluate(()=>trmComposer.snapshot());
+    const beforeTemplate=calls.length;
+    await page.locator('[data-nav="templates"]').click();
+    await page.locator('#btnSaveTpl').click();
+    await page.locator('input[name="sv"][value="new"]').check();
+    await page.locator('#svName').fill('Jira 編排測試');
+    await page.locator('#svSave').click();
+    await page.locator('#scrim').waitFor({state:'hidden'});
+    const template=templates.tpls.find(x=>x.name==='Jira 編排測試');
+    assert.equal(template.jiraDrafts.mode,'W');
+    assert.deepEqual(template.jiraDrafts.sources,['TRM-888','TRM-5678']);
+    async function loadDrafts(){
+      await page.locator('[data-nav="templates"]').click();
+      await page.locator('[data-tl="'+template.id+'"]').click();
+      await page.getByRole('dialog').getByRole('button',{name:'載入模板'}).click();
+      await page.locator('#scrim').waitFor({state:'hidden'});
+      await page.locator('[data-nav="output"]').click();
+      await tab.click();
+      return page.evaluate(()=>trmComposer.snapshot());
+    }
+    const drafts=await loadDrafts();
+    assert.equal(drafts.titleSuffix,original.titleSuffix);
+    assert.equal(await page.locator('[name="trm-mode"][value="W"]').isChecked(),true);
+    assert.equal(await palette.innerText(),'勾選的 Farm 已全部加入工單。');
+    assert.equal(await page.locator('[data-issue]').count(),0);
+    assert.equal(await page.getByRole('button',{name:'建立Jira',exact:true}).count(),2);
+    for (const [i,ticket] of drafts.tickets.entries()) {
+      const from=original.tickets[i];
+      assert.notEqual(ticket.id,from.id);
+      assert.deepEqual([ticket.type,ticket.time,ticket.farms,ticket.key,ticket.pendingLinks],[from.type,from.time,from.farms,'',[]]);
+      const card=page.locator('[data-ticket="'+i+'"]');
+      const visible=[await card.locator('[data-field=title]').inputValue(),await slot(card).innerText()].filter(Boolean).join(' ');
+      assert.equal(visible,from.title);
+    }
+    const again=await loadDrafts();
+    assert.notEqual(again.tickets[0].id,drafts.tickets[0].id);
+    assert.equal(calls.length,beforeTemplate);
     // Older files can contain the same Farm on multiple tickets and an auto title saved before a Farm was added.
     const saved=history.openHistory(fixture,file).doc;
     const [legacy,custom]=saved.trmComposer.tickets;
@@ -247,6 +311,11 @@ module.exports = async function jiraTrmJourney(browser, root) {
     await page.locator('#trmAdd').click();
     const third=page.locator('[data-ticket="2"]');
     await palette.locator('[data-chip="Farm2"]').dragTo(third.locator('[data-drop]'));
+    await third.locator('[data-remove]').click();
+    const cancelRemove=page.getByRole('dialog').getByRole('button',{name:'取消',exact:true});
+    assert.equal(await cancelRemove.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(226, 228, 231)');
+    await cancelRemove.press('Enter');
+    assert.ok(await third.isVisible());
     await third.locator('[data-remove]').click();
     await page.getByRole('dialog').getByRole('button',{name:'移除草稿'}).click();
     assert.equal(await palette.locator('[data-chip="Farm2"]').count(),1);

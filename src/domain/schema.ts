@@ -1,31 +1,49 @@
 import { normalizeFileName } from './fileName.js';
 import { mergeWikiTpl } from './output.js';
 import { readReleaseTrmJenkins } from './jiraWiki.js';
-import type { GedDocument, TrmComposer, WikiTpl } from './types.js';
+import type { GedDocument, TrmComposer, TrmTemplate, WikiTpl } from './types.js';
 
 export const SCHEMA_VERSION = 1;
 
 const asString = (v: unknown): string => (v == null ? '' : String(v));
 const asBool = (v: unknown): boolean => !!v;
-function readTrmComposer(value: unknown): TrmComposer | undefined {
-  if (value == null) return undefined;
-  const state = value as TrmComposer;
-  const strings = (v: unknown): v is string[] => Array.isArray(v) && v.every(s => typeof s === 'string');
+const strings = (v: unknown): v is string[] => Array.isArray(v) && v.every(s => typeof s === 'string');
+function trmOptions(state: TrmTemplate | TrmComposer) {
   if (!['V','W'].includes(state.mode) || (state.titleSuffix !== undefined && typeof state.titleSuffix !== 'string') ||
     !Array.isArray(state.sources) || !state.sources.every(s => s === null || typeof s === 'string') ||
     !Array.isArray(state.tickets)) throw new Error('Jira TRM 工單資料格式有誤');
+  return {mode:state.mode, titleSuffix:state.titleSuffix, sources:[...state.sources]};
+}
+function trmFields(t: TrmTemplate['tickets'][number]) {
+  if (!t || !['PRD','SIT'].includes(t.type) || !(t.title === null || typeof t.title === 'string') ||
+    (t.autoTitleSuffix != null && typeof t.autoTitleSuffix !== 'string') || typeof t.time !== 'string' || !strings(t.farms))
+    throw new Error('Jira TRM 工單資料格式有誤');
+  return {type:t.type, title:t.title, autoTitleSuffix:t.autoTitleSuffix, time:t.time, farms:[...new Set(t.farms)]};
+}
+export function readTrmTemplate(value?: TrmTemplate): TrmTemplate | undefined {
+  if (value == null) return undefined;
+  const options = trmOptions(value);
+  if (!value.outSel || typeof value.outSel !== 'object' || Array.isArray(value.outSel)) throw new Error('模板的 Farm 設定有誤');
+  const outSel = Object.fromEntries(Object.entries(value.outSel).map(([name, item]) => {
+    if (!item || typeof item.on !== 'boolean' || !Number.isFinite(item.sort)) throw new Error('模板的 Farm 設定有誤');
+    return [name, {on:item.on,sort:item.sort}];
+  }));
+  return {...options, outSel, tickets:value.tickets.map(trmFields)};
+}
+function readTrmComposer(value: unknown): TrmComposer | undefined {
+  if (value == null) return undefined;
+  const state = value as TrmComposer;
+  const options = trmOptions(state);
   const ids = new Set<string>();
   const tickets = state.tickets.map(t => {
+    const fields = trmFields(t);
     if (!t || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(t.id) || ids.has(t.id) ||
-      !['PRD','SIT'].includes(t.type) || !(t.title === null || typeof t.title === 'string') || typeof t.time !== 'string' ||
-      (t.autoTitleSuffix != null && typeof t.autoTitleSuffix !== 'string') ||
-      !strings(t.farms) || typeof t.key !== 'string' || (t.key && !/^TRM-[1-9]\d*$/.test(t.key)) || !strings(t.pendingLinks))
+      typeof t.key !== 'string' || (t.key && !/^TRM-[1-9]\d*$/.test(t.key)) || !strings(t.pendingLinks))
       throw new Error('Jira TRM 工單資料格式有誤');
     ids.add(t.id);
-    return {id:t.id, type:t.type, title:t.title, autoTitleSuffix:t.autoTitleSuffix, time:t.time,
-      farms:[...new Set(t.farms)], key:t.key, pendingLinks:[...new Set(t.pendingLinks)]};
+    return {...fields, id:t.id, key:t.key, pendingLinks:[...new Set(t.pendingLinks)]};
   });
-  return { mode:state.mode, titleSuffix:state.titleSuffix, sources:state.sources, tickets };
+  return {...options, tickets};
 }
 const asNum = (v: unknown, fallback: number): number => {
   const n = Number(v);

@@ -64,6 +64,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.republish:active{background:var(--accent-p);border-color:var(--accent-p);color:var(--on-accent)}
 .btn.danger{background:var(--err);border-color:var(--err);color:#fff;box-shadow:0 8px 20px rgba(185,28,28,.28)}
 .btn.danger:hover{background:#9F1239;border-color:#9F1239;color:#fff}
+.btn.neutral{background:#e2e4e7;border-color:#858b94;color:#32373e;box-shadow:none}
+.btn.neutral:hover{background:#d1d4d9;border-color:#747a83}
+.btn.neutral:active{background:#c2c6cc;border-color:#646b75}
 .btn.danger.solid,.btn.danger.big{background:var(--err);border-color:var(--err);color:#fff;box-shadow:0 8px 20px rgba(185,28,28,.28)}
 .btn.danger.solid:hover,.btn.danger.big:hover{background:#9F1239;border-color:#9F1239;color:#fff}
 .btn.cta{background:var(--cta);border-color:var(--cta);color:#fff;box-shadow:0 8px 20px rgba(21,128,61,.28)}
@@ -273,23 +276,29 @@ pre.out{margin:0;padding:var(--sp-3);background:#1F1F1F;color:#E8E8E8;border-rad
 .toast{position:fixed;right:24px;bottom:44px;background:rgba(11,18,32,.88);color:#fff;padding:10px 16px;border-radius:var(--r);border:1px solid rgba(255,255,255,.18);box-shadow:var(--shadow-8);z-index:60;opacity:0;transform:translateY(8px);transition:all .18s var(--ease);pointer-events:none;backdrop-filter:blur(16px)}
 .toast.on{opacity:1;transform:none}
 .status{grid-column:1/3;display:flex;gap:var(--sp-4);align-items:center;padding:0 var(--sp-5);background:rgba(255,255,255,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--stroke);font-size:12px;color:var(--fg2)}
-/* flow */
-.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:var(--sp-3) 0}
-.node{border:1px solid var(--stroke);background:var(--surface);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:var(--r);padding:12px 16px;min-width:150px;cursor:pointer;text-align:left;box-shadow:var(--shadow-2)}
-.node:hover{box-shadow:var(--shadow-8)}
-.node b{display:block;color:var(--accent-p)}.node small{color:var(--fg2)}
-.node.d{border-style:dashed}
-.arrow{color:var(--fg3);font-size:18px}
+/* 使用者流程圖 */
+.journey{--row-gap:16px;--marker-size:32px;--line-clearance:calc(var(--marker-size) / 2 + 6px);display:grid;gap:var(--row-gap);list-style:none;margin:20px 0;padding:0;max-width:min(1160px,calc(100vw - 220px - 2 * var(--sp-6)))}
+.journey>li{position:relative;display:grid;grid-template-columns:var(--marker-size) minmax(0,1fr);align-items:center;column-gap:16px}
+.journey>li:not(:first-child)::before,.journey>li:not(:last-child)::after{content:"";position:absolute;left:calc(var(--marker-size) / 2 - 1px);width:2px;background:#a8bed7}
+.journey>li:not(:first-child)::before{top:0;bottom:calc(50% + var(--line-clearance))}
+.journey>li:not(:last-child)::after{top:calc(50% + var(--line-clearance));bottom:calc(0px - var(--row-gap))}
+.journey-step{display:grid;place-items:center;height:var(--marker-size);width:var(--marker-size);border-radius:50%;background:var(--accent-p);color:white;font-weight:700}
+.journey .card{padding:15px 18px}.journey h2{margin:0 0 9px}
+.journey-actions{display:flex;align-items:stretch;gap:12px}.journey-actions>.ico{align-self:center;color:#4c6681}
+.journey-action{flex:1;min-width:0;border:1px solid #adc0d6;border-radius:10px;padding:9px 12px;background:#f7fbff;text-align:left;cursor:pointer}
+.journey-action:hover{border-color:var(--accent-p);background:#e8f2ff}
+.journey-action strong,.journey-action small{display:block}.journey-action strong{color:#134777}.journey-action small{margin-top:3px;font-size:12px;color:var(--fg2)}
+@media(max-width:1040px){.journey-actions{flex-direction:column;gap:6px}.journey-actions>.ico{transform:rotate(90deg)}}
 .legend{font-size:12px;color:var(--fg2)}
 table.plain{border-collapse:collapse;width:100%;font-size:13px}
 table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding:6px 8px;text-align:left;vertical-align:top}
 .sel{outline:2px dashed var(--accent);outline-offset:2px}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .topbar,.nav,.card,.list,.modal,.jira-src,.status,.btn,.callout,.node{background:#fff;backdrop-filter:none}
+  .topbar,.nav,.card,.list,.modal,.jira-src,.status,.btn,.callout{background:#fff;backdrop-filter:none}
 }
 @media (prefers-reduced-transparency:reduce){
   .aurora{background:#EEF4FF}
-  .topbar,.nav,.card,.list,.modal,.jira-src,.status,.btn,.callout,.node,.gridwrap,.kpi{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .topbar,.nav,.card,.list,.modal,.jira-src,.status,.btn,.callout,.gridwrap,.kpi{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
   .kpi::after{display:none}
   .btn.primary,.btn.republish{background:var(--accent-p);color:#fff}
   .btn.cta,.btn.copy{background:var(--cta);color:#fff}
@@ -329,6 +338,13 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
 .trm-drop.over{border-color:var(--accent-p);background:#e0edff}
 .trm-ticket{display:grid;gap:14px;margin-bottom:16px}
 .trm-ticket h3{font-size:16px}
+.trm-order-heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.trm-direction{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:5px;background:#e8f1fb;color:#314e70;font-size:13px;font-weight:600;line-height:1.4;white-space:nowrap}
+.trm-order-item{display:inline-flex;align-items:center;gap:8px}
+.trm-order-arrow{color:#405d7f;font-size:16px;font-weight:600;line-height:1}
+.trm-ticket [data-remove]{background:#fce8eb;border-color:#b96072;color:#84213a}
+.trm-ticket [data-remove]:hover{background:#f8d5dc;border-color:#9c3d54}
+.trm-ticket [data-remove]:active{background:#f2c3cd}
 .trm-ticket .field{font-size:13px;font-weight:600;color:var(--fg2);gap:6px}
 .trm-ticket .field input,.trm-ticket .field select{height:40px;color:var(--fg1);font-weight:400;border-color:#8592a3;min-width:0}
 .trm-ticket .field input:read-only{background:#edf1f6}
@@ -337,6 +353,9 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
 .trm-fields.trm-classification{grid-template-columns:2fr 1fr 1fr}
 .trm-links{display:grid;gap:10px;margin-bottom:16px}
 .trm-links h2{margin:0}.trm-links p{margin:0;color:var(--fg2)}
+.trm-links .trm-ticket-head{justify-content:flex-start;gap:var(--sp-3)}
+#trmAddSource:hover{background:#004aab;border-color:#004aab}
+#trmAddSource:active{background:#003e91;border-color:#003e91}
 .trm-link-row{display:flex;align-items:center;gap:8px;margin:6px 0}
 .trm-link-row input{height:38px;min-width:0;width:min(480px,100%);padding:0 12px;border:1px solid #8592a3;border-radius:10px}
 .trm-ticket summary{cursor:pointer;width:fit-content}
@@ -389,8 +408,8 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
     <button data-nav="templates" data-requirement="D39"><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg>模板</button>
     <button data-nav="settings"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg>設定</button>
     <div class="sep"></div>
-    <small>設計審閱專用</small>
-    <button data-nav="flow"><svg class="ico" aria-hidden="true"><use href="#i-flow"/></svg>畫面流程</button>
+    <small>操作指南</small>
+    <button data-nav="flow"><svg class="ico" aria-hidden="true"><use href="#i-flow"/></svg>使用者流程圖</button>
   </nav>
 
   <main>
@@ -400,7 +419,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <h1>QA ReleaseTRM</h1>
         <label class="jira-src" title="紀錄這次上版對應的 Jira 來源依據，會存進上版檔案">
           <span>來源 Jira</span>
-          <input id="jiraSrc" value="TRM-42634" placeholder="工單單號或 Jira 網址" aria-label="來源 Jira 內容依據">
+          <input id="jiraSrc" placeholder="工單單號或 Jira 網址" aria-label="來源 Jira 內容依據">
         </label>
         <button type="button" class="btn primary" id="btnSyncJira">同步Jira內容至此</button>
       </div>
@@ -509,10 +528,10 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
       <h1>輸出</h1>
       <p class="sub">選擇要輸出的環境與順序，預覽 Jira Wiki Markup，一鍵複製。</p>
       <div class="tabs" role="tablist" id="outTabs">
-        <button role="tab" aria-selected="true" data-otab="preview">預覽與複製</button>
-        <button role="tab" aria-selected="false" data-otab="trm" aria-controls="otab-trm">Jira TRM建立</button>
-        <button role="tab" aria-selected="false" data-otab="templates">模板與審批訊息</button>
-        <button role="tab" aria-selected="false" data-otab="pso">PSO執行常用訊息模板</button>
+        <button role="tab" aria-selected="true" data-otab="preview" aria-label="步驟 1，預覽與複製"><span aria-hidden="true">①</span> 預覽與複製</button>
+        <button role="tab" aria-selected="false" data-otab="trm" aria-controls="otab-trm" aria-label="步驟 2，Jira TRM建立"><span aria-hidden="true">➁</span> Jira TRM建立</button>
+        <button role="tab" aria-selected="false" data-otab="templates" aria-label="步驟 3，模板與審批訊息"><span aria-hidden="true">➂</span> 模板與審批訊息</button>
+        <button role="tab" aria-selected="false" data-otab="pso" aria-label="步驟 4，PSO執行常用訊息模板"><span aria-hidden="true">④</span> PSO執行常用訊息模板</button>
       </div>
       <div id="otab-preview">
         <div style="display:grid;grid-template-columns:380px minmax(0,1fr);gap:var(--sp-4);align-items:start">
@@ -544,7 +563,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
           <label><input type="radio" name="trm-mode" value="V" checked>一般（含 Weblogic 混排）</label>
           <label><input type="radio" name="trm-mode" value="W">獨立 Weblogic</label>
         </div>
-        <section class="card trm-links" aria-labelledby="trmLinksTitle"><div class="trm-ticket-head"><h2 id="trmLinksTitle">步驟 2　設定問題連結</h2><button class="btn" id="trmAddSource">新增問題連結</button></div>
+        <section class="card trm-links" aria-labelledby="trmLinksTitle"><div class="trm-ticket-head"><h2 id="trmLinksTitle">步驟 2　設定問題連結</h2><button class="btn primary" id="trmAddSource">新增問題連結</button></div>
           <p>每張新工單都會關聯這些單號。第一筆帶入 QA ReleaseTRM 的來源 Jira。</p><div id="trmSources"></div></section>
         <div class="trm-toolbar"><h2>步驟 3　編排 Jira 工單</h2>
           <label class="field trm-suffix-field">共用標題後綴名稱<input id="trmTitleSuffix" placeholder="例如 12 月例行上版"></label>
@@ -767,38 +786,51 @@ Please refresh the ticket and re-upload the files. Once completed, please rerun 
       </div>
     </section>
 
-    <!-- S10 畫面流程 -->
-    <section class="screen" id="flow" data-screen="S10-flow" data-requirement="design-flow">
-      <h1>畫面流程（審閱用）</h1>
-      <p class="sub">點選任一節點可跳到對應畫面或對話框。虛線節點是對話框。</p>
-      <div class="card" data-component="design-legend" style="margin-bottom:var(--sp-4)">
-        <h2>設計語彙 v1.1</h2>
-        <p class="legend" style="margin:0">磨砂玻璃殼層＋極光底（官方示例 DataPulse：藍／紫光暈、白亮邊）。表格內芯用不透明白底，列高 32px、錯誤紅標維持可掃讀。主色 <span class="mono">#0080FF</span>（按下 <span class="mono">#0058C7</span>）、CTA 綠 <span class="mono">#15803D</span>。系統若偏好降低透明度，會改成實色卡片。</p>
-      </div>
-      <h2>主流程</h2>
-      <div class="flow" id="flowMain"></div>
-      <h2>推送 UAT 子流程</h2>
-      <div class="flow" id="flowPush"></div>
-      <h2>存檔與匯入</h2>
-      <div class="flow" id="flowSave"></div>
-      <h2>畫面 ID 對照</h2>
-      <table class="plain"><tr><th>ID</th><th>畫面／對話框</th><th>進入方式</th><th>離開／下一步</th></tr>
-        <tr><td>S01</td><td>App 外殼（標題列、導覽、狀態列）</td><td>啟動</td><td>切換 S02~S06</td></tr>
-        <tr><td>S02</td><td>QA ReleaseTRM</td><td>導覽①</td><td>② SIT_UAT</td></tr>
-        <tr><td>S03</td><td>SIT_UAT</td><td>導覽②</td><td>S09 推送確認、③ 環境表</td></tr>
-        <tr><td>S04</td><td>環境表（含 D12 新增／複製對話框）</td><td>導覽③</td><td>④ 輸出</td></tr>
-        <tr><td>S05</td><td>輸出（預覽／審批訊息）</td><td>導覽④</td><td>複製、儲存</td></tr>
-        <tr><td>S12</td><td>模板（整包載入／儲存）</td><td>導覽「模板」（與設定同區）</td><td>載入後可至 S02～S04 檢視</td></tr>
-        <tr><td>S06</td><td>設定</td><td>導覽「設定」</td><td>回原畫面</td></tr>
-        <tr><td>S07</td><td>匯入報告</td><td>匯入 Google Sheet</td><td>完成後進 S02</td></tr>
-        <tr><td>S08</td><td>開啟舊檔／儲存／覆蓋確認</td><td>標題列按鈕</td><td>回原畫面</td></tr>
-        <tr><td>S09</td><td>推送 UAT 確認</td><td>S03 列內按鈕</td><td>成功／失敗（失敗 UAT No. 空白）</td></tr>
-        <tr><td>S09b／S09c</td><td>全部推送（缺漏檢查／結果）</td><td>S03「全部推送到 UAT…」</td><td>有阻擋缺漏不可開始；失敗略過</td></tr>
-        <tr><td>S03g</td><td>缺漏項目明細</td><td>S03「缺漏 N 項」</td><td>阻擋／提醒清單</td></tr>
-        <tr><td>S11</td><td>新增／複製環境表</td><td>S04 按鈕</td><td>回 S04</td></tr>
-        <tr><td>S02b／S02c</td><td>載入確認／儲存模板對話框</td><td>S12</td><td>回 S12</td></tr>
-      </table>
+    <!-- S10 使用者流程圖 -->
+    <section class="screen" id="flow" data-screen="S10-flow" data-requirement="US-12">
+      <h1>使用者流程圖</h1>
+      <p class="sub">從準備資料到儲存上版作業，點選步驟即可前往對應畫面。</p>
+      <ol class="journey" aria-label="上版作業流程">
+        <li><span class="journey-step" aria-hidden="true">1</span><div class="card">
+          <h2>選擇開始方式</h2>
+          <div class="journey-actions">
+            <button type="button" class="journey-action" data-journey="open"><strong>開啟上版檔</strong><small>繼續編輯已儲存的上版作業。</small></button>
+            <button type="button" class="journey-action" data-journey="templates"><strong>載入模板</strong><small>帶入環境、Job 與 Jira 草稿。</small></button>
+            <button type="button" class="journey-action" data-journey="import"><strong>匯入 Google Sheet</strong><small>選擇來源並核對匯入結果。</small></button>
+          </div>
+        </div></li>
+        <li><span class="journey-step" aria-hidden="true">2</span><div class="card">
+          <h2>整理資料與推送 UAT</h2>
+          <div class="journey-actions">
+            <button type="button" class="journey-action" data-journey="releasetrm"><strong>同步 QA ReleaseTRM</strong><small>從來源 Jira 帶入 Job 與版本。</small></button>
+            <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+            <button type="button" class="journey-action" data-journey="situat"><strong>核對與推送 UAT</strong><small>在 SIT_UAT 檢查缺漏、確認推送及核對版號。</small></button>
+            <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+            <button type="button" class="journey-action" data-journey="env"><strong>整理環境表</strong><small>勾選本次上版項目，確認機器與腳本。</small></button>
+          </div>
+        </div></li>
+        <li><span class="journey-step" aria-hidden="true">3</span><div class="card">
+          <h2>輸出與編排 Jira 工單</h2>
+          <div class="journey-actions">
+            <button type="button" class="journey-action" data-journey="output" data-output-tab="preview"><strong>選擇 Farm 與排序</strong><small>預覽輸出，可複製全部或分環境複製。</small></button>
+            <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+            <button type="button" class="journey-action" data-journey="output" data-output-tab="trm"><strong>建立或更新 Jira 工單</strong><small>將 Farm 分單，填寫標題與部署時間。</small></button>
+            <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+            <button type="button" class="journey-action" data-journey="output" data-output-tab="templates"><strong>準備審批訊息</strong><small>核對工單連結與環境順序，複製審批內容。</small></button>
+            <svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+            <button type="button" class="journey-action" data-journey="output" data-output-tab="pso"><strong>複製 PSO 訊息</strong><small>依部署順序選取執行通知。</small></button>
+          </div>
+        </div></li>
+        <li><span class="journey-step" aria-hidden="true">4</span><div class="card">
+          <h2>選擇儲存方式</h2>
+          <div class="journey-actions">
+            <button type="button" class="journey-action" data-journey="save"><strong>儲存上版檔</strong><small>保留 Jira 單號，下次接續編輯同一張工單。</small></button>
+            <button type="button" class="journey-action" data-journey="save-template"><strong>儲存為模板</strong><small>保留設定與工單編排，下次帶入為新草稿。</small></button>
+          </div>
+        </div></li>
+      </ol>
     </section>
+
   </main>
 
   <div class="status" id="statusBar"><span id="stMsg">就緒</span><span class="spacer"></span><span>檔案位置：專案 version history</span><span>本機服務 127.0.0.1:4173</span></div>
@@ -1375,9 +1407,9 @@ function status(m){ $('#stMsg').textContent = m; }
 function go(id){
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   $$('[data-nav]').forEach(b => b.setAttribute('aria-current', b.dataset.nav === id ? 'page' : 'false'));
-  if (id==='situat') renderSu(); if (id==='env') renderEnv(); if (id==='output') renderOut(); if (id==='releasetrm') renderRt(); if (id==='templates') renderTplLib(); if (id==='flow') renderFlow();
+  if (id==='situat') renderSu(); if (id==='env') renderEnv(); if (id==='output') renderOut(); if (id==='releasetrm') renderRt(); if (id==='templates') renderTplLib();
   if (id === 'situat' && !U) showUatSettingsPrompt();
-  status('目前畫面：' + ({releasetrm:'QA ReleaseTRM',situat:'SIT_UAT',env:'環境表',output:'輸出',templates:'模板',settings:'設定',flow:'畫面流程'}[id]));
+  status('目前畫面：' + ({releasetrm:'QA ReleaseTRM',situat:'SIT_UAT',env:'環境表',output:'輸出',templates:'模板',settings:'設定',flow:'使用者流程圖'}[id]));
 }
 function showUatSettingsPrompt(){
   if (!uatSettingsReady) return;
@@ -1578,7 +1610,7 @@ const snapRt = (rows = rt) => rows.map(row => {
 const snapSu = (rows = su) => rows.map(r => ({alias:r.alias, sit:r.sit, uat:r.uat, wl:!!r.wl}));
 const snapEnvs = (tables = envs) => tables.map(e => ({name:e.name, url:e.url, wlL:e.wlL, vnL:e.vnL, wlS:e.wlS, vnS:e.vnS,
   rows:e.rows.map(r => ({bind:r.bind, group:r.group, prod:r.prod, wl:r.wl, vn:r.vn, remark:r.remark, sort:r.sort, upload:r.upload, manual:r.manual, noRb:!!r.noRb}))}));
-const snapBundle = () => ({rt:snapRt(), su:snapSu(), envs:snapEnvs(), releaseTrmJenkins:readReleaseTrmJenkins()});
+const snapBundle = () => ({rt:snapRt(), su:snapSu(), envs:snapEnvs(), releaseTrmJenkins:readReleaseTrmJenkins(), jiraDrafts:trmComposer.templateSnapshot()});
 const makeBundle = (rtRows, suRows, envRows) => ({rt:clone(rtRows), su:clone(suRows), envs:clone(envRows)});
 const seedSu = () => suFromTpl().map(r => ({alias:r.alias, sit:r.sit, uat:r.uat, wl:!!r.wl}));
 const seedEnvsClean = () => envsFromTpl().map(e => ({name:e.name, url:e.url, wlL:e.wlL, vnL:e.vnL, wlS:e.wlS, vnS:e.vnS,
@@ -1642,6 +1674,10 @@ function applyBundle(x, {remember} = {remember:true}){
   su.forEach(r => { if (!last[r.uat]) last[r.uat] = {n:0, r:'SUCCESS'}; });
   envs = clone(x.envs || []).map(e => ({...e, rows:e.rows.map(r => ({...r, incl:true}))}));
   restoreReleaseTrmJenkins(x.releaseTrmJenkins);
+  if (x.jiraDrafts) {
+    trmComposer.applyTemplate(x.jiraDrafts);
+    renderTpl();
+  }
   envIdx = 0; curTpl = x.id;
   if (remember) rememberLastTpl(x.id);
   setTplState(true); dirtyMark();
@@ -1652,7 +1688,7 @@ function confirmLoadTpl(id){
   const filled = rt.filter(r => !isHeader(r) && (r.b || r.e)).length;
   const uatN = su.filter(r => r.p || uatNoOf(r)).length;
   modal('載入模板？', `<div data-screen="S02b-template-load" data-requirement="D39">
-    <div class="callout warn"><span>⚠</span><span>會<b>一次取代</b> QA ReleaseTRM、SIT_UAT、環境表三塊內容。<br>
+    <div class="callout warn"><span>⚠</span><span>會<b>一次取代</b> QA ReleaseTRM、SIT_UAT、環境表。${x.jiraDrafts ? 'Jira 工單編排也會以模板內容取代，每張都載入為新草稿。' : ''}<br>
     模板：<b>${esc(x.name)}</b><br>${esc(tplSummary(x))}<br>
     ${filled || uatN ? `目前工作區有 ${filled} 列版號、${uatN} 列已填／已推 UAT No.，載入後會清除。` : '目前工作區尚無版號／UAT No。'}</span></div></div>`,
     [{label:'取消'},{label:'載入模板',cls:'primary',keep:true,fn:async () => {
@@ -1683,9 +1719,10 @@ function confirmLoadTpl(id){
     }}]);
 }
 function saveTplDialog(){
+  if (!jiraDraftTemplatesAvailable) { toast('請重新啟動本機服務，再儲存含 Jira 工單編排的模板。'); return; }
   const snap = snapBundle();
   modal('儲存為整包模板', `<div data-screen="S02c-template-save" data-requirement="D26,D39">
-    <div class="callout info"><span>ⓘ</span><span>會把目前 <b>ReleaseTRM＋SIT_UAT＋環境表</b> 存成一份模板，並清除版號／UAT No.／推送狀態。<br>
+    <div class="callout info"><span>ⓘ</span><span>保存 ReleaseTRM、SIT_UAT、環境表及 Jira 工單編排。套用時清除版號、UAT No. 與推送狀態，每張 Jira 工單都會成為新草稿。<br>
     ${snap.rt.length} 列 RT｜${snap.su.length} 列 SIT_UAT｜${snap.envs.length} 個環境表。</span></div>
     <label style="display:flex;gap:8px;align-items:center;margin:8px 0 4px"><input type="radio" name="sv" value="over" checked> <b>覆蓋既有模板</b>
       <select id="svSel" style="flex:1;height:28px">${tpls.map(x => `<option value="${x.id}" ${x.id === curTpl ? 'selected' : ''}>${esc(x.name)}（${esc(tplSummary(x))}）</option>`).join('')}</select></label>
@@ -2405,6 +2442,8 @@ let jiraTokenSet = false;
 let jiraServiceAvailable = true;
 let jiraDeploymentAvailable = false;
 let jiraDeploymentFieldsAvailable = false;
+let jiraSourceCheckAvailable = false;
+let jiraDraftTemplatesAvailable = false;
 function showJiraTokenState(set){
   jiraTokenSet = set;
   $('#jiraTokenState').textContent = set ? '已設定' : '尚未設定';
@@ -2797,16 +2836,21 @@ $$('[data-act]').forEach(b => b.addEventListener('click', () => ({save, open:ope
 $('#jiraSrc').addEventListener('input', dirtyMark);
 
 /* ============ S10 流程 ============ */
-function renderFlow(){
-  const N = (go, t, s, d) => `<button class="node ${d?'d':''}" data-fgo="${go}"><b>${t}</b><small>${s}</small></button>`, A = '<span class="arrow">→</span>';
-  $('#flowMain').innerHTML = [N('releasetrm','S02 QA ReleaseTRM','貼上 A2；F 自動算出'),A,N('situat','S03 SIT_UAT','逐列比對、本次上版'),A,N('env','S04 環境表','維護機器、腳本帶入 Comment'),A,N('output','S05 輸出','勾選環境、預覽、複製'),A,N('save','存檔','儲存（S08）',true)].join('');
-  $('#flowPush').innerHTML = [N('situat','S03 缺漏檢查','阻擋須先排除'),A,N('situat','單列／全部推送','逐條執行'),A,N('push','S09／S09b','確認',true),A,N('situat','成功','寫入 UAT No.'), '<span class="arrow">｜</span>',N('situat','失敗','UAT No. 空白')].join('');
-  $('#flowSave').innerHTML = [N('import','S07 匯入報告','一次性匯入 Google Sheet',true),A,N('releasetrm','S02','檢視匯入結果'),'<span class="arrow">｜</span>',N('templates','S12 模板','整包載入／儲存',true),'<span class="arrow">｜</span>',N('open','S08 開啟舊檔','version history 下拉清單',true),'<span class="arrow">｜</span>',N('save','S08 儲存','覆蓋確認、.bak',true),'<span class="arrow">｜</span>',N('envname','S11 新增／複製環境表','名稱規則驗證',true)].join('');
-  $$('[data-fgo]').forEach(b => b.addEventListener('click', () => { const g = b.dataset.fgo;
-    if (g==='save') save(); else if (g==='open') openOld(); else if (g==='import') importDlg();
-    else if (g==='push') { go('situat'); pushAllDialog(); }
-    else if (g==='envname') { go('env'); $('#btnAddEnv').click(); } else go(g); }));
-}
+$('#flow').addEventListener('click',event=>{
+  const step=event.target.closest('[data-journey]');
+  if (!step) return;
+  const target=step.dataset.journey;
+  if (target==='open') return openOld();
+  if (target==='save') return save();
+  if (target==='import') return importDlg();
+  if (target==='save-template') { go('templates'); return saveTplDialog(); }
+  go(target);
+  if (step.dataset.outputTab) {
+    const tab=$('#outTabs [data-otab="'+step.dataset.outputTab+'"]');
+    tab.click();
+    tab.focus();
+  }
+});
 
 function initTrmComposer(){
   const panel = $('#otab-trm');
@@ -2850,15 +2894,20 @@ function initTrmComposer(){
   }
   const farmTitle = t => ['PROD', t.farms.map(farmLabel).join(' > '), 'Deployment - '].filter(Boolean).join(' ');
   const titleBase = t => t.title ?? farmTitle(t);
+  const draftSuffix = t => t.autoTitleSuffix ?? suffixField.value.trim();
   function titleOf(t){
     if (t.key && t.autoTitleSuffix == null) return titleBase(t);
     const base = t.key ? farmTitle(t) : titleBase(t);
-    const suffix = t.key ? t.autoTitleSuffix : suffixField.value.trim();
+    const suffix = t.key ? t.autoTitleSuffix : draftSuffix(t);
     return suffix ? base.trimEnd() + ' ' + suffix : base;
   }
   const bodyOf = t => t.farms.filter(f => outSel[f]?.on).map(f => genEnv(f, format)).filter(Boolean).join(format === 'W' ? '\n' : '\n\n');
   const grip = '<svg aria-hidden="true" viewBox="0 0 12 16"><circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="9" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="9" cy="13" r="1.5"/></svg>';
   const chip = (f, title) => `<button type="button" class="trm-chip" draggable="true" data-chip="${esc(f)}" title="${esc(title)}">${grip}${esc(farmLabel(f))}</button>`;
+  function orderedChip(farm,index){
+    const arrow = index ? '<span class="trm-order-arrow" aria-hidden="true">→</span>' : '';
+    return `<span class="trm-order-item">${arrow}${chip(farm,'拖曳排序，或點選以調整位置、移除標籤')}</span>`;
+  }
   function render(){
     if (!tickets.length) tickets.push(fresh());
     panel.querySelector('[name="trm-mode"][value="'+format+'"]').checked = true;
@@ -2874,10 +2923,13 @@ function initTrmComposer(){
         <label class="field">模塊<input readonly value="GED.LGS"></label><label class="field">Environment<input readonly value="PROD"></label></div>
       <label class="field">標題<span class="trm-title-editor">
         <input data-field="title" aria-label="標題" required value="${esc(t.key ? titleOf(t) : titleBase(t))}" ${t.key?'':`aria-describedby="trm-title-slot-${i}"`}>
-        ${t.key?'':`<span class="trm-title-slot" id="trm-title-slot-${i}">${esc(suffixField.value.trim() || '（共用標題後綴名稱）')}</span>`}
+        ${t.key?'':`<span class="trm-title-slot" id="trm-title-slot-${i}">${esc(draftSuffix(t) || (t.autoTitleSuffix == null ? '（共用標題後綴名稱）' : ''))}</span>`}
       </span></label>
       <label class="field trm-time-field">Deployment Time（台北時間）<input type="datetime-local" required data-field="time" value="${esc(t.time)}"></label>
-      <div><h3 style="margin-bottom:6px">內容順序</h3><div class="trm-drop" data-drop>${t.farms.map(f => chip(f,'拖曳排序，或點選以調整位置、移除標籤')).join('') || '將 Farm 標籤拖到這裡'}</div></div>
+      <div>
+        <div class="trm-order-heading"><h3 id="trm-order-${i}">內容順序</h3><span class="trm-direction" id="trm-direction-${i}">由左至右 <span aria-hidden="true">→</span></span></div>
+        <div class="trm-drop" data-drop role="group" aria-labelledby="trm-order-${i}" aria-describedby="trm-direction-${i}">${t.farms.map(orderedChip).join('') || '將 Farm 標籤拖到這裡'}</div>
+      </div>
       <details ${t.preview?'open':''}><summary>預覽 Jira 內容</summary><pre class="out">${esc(bodyOf(t))}</pre></details>
       <footer class="trm-submit"><span role="status">${t.key?`<a href="${issueUrl(t.key)}" target="_blank" rel="noopener noreferrer" data-issue>${esc(t.key)}</a>　`:''}${esc(t.notice || (t.pendingLinks.length ? '有待完成的問題連結，可按更新重試。' : ''))}</span>
         <button class="btn primary" type="button" data-submit ${t.busy||!t.farms.length?'disabled':''}>${t.busy?'送出中…':t.key?'更新Jira內容':'建立Jira'}</button></footer>
@@ -2906,7 +2958,7 @@ function initTrmComposer(){
     if (i<t.farms.length-1) actions.push({label:'往後移',fn:()=>move(1)});
     modal(farmLabel(farm), '<p>調整這個 Farm 在工單內容中的位置。</p>', actions);
   }
-  async function submit(t){
+  async function submit(t, skipEmptyQaSource=false){
     if (t.busy) return;
     const sourceValues = sources.map((_,i)=>sourceAt(i).trim()).filter(Boolean);
     const keys = [...new Set(sourceValues.map(keyOf))];
@@ -2921,22 +2973,34 @@ function initTrmComposer(){
       input.reportValidity();
       return;
     }
-    if (!t.key && !keys.length && t.type==='PRD') t.notice='請在步驟 2 填寫至少一個問題連結。';
+    const qaSource = $('#jiraSrc').value.trim();
+    if (!t.key && !qaSource && !skipEmptyQaSource) {
+      modal('尚未填寫來源 Jira', '<p>可前往「QA ReleaseTRM」填寫來源單號，或略過來源單的狀態檢查，繼續建立這張工單。</p>', [
+        {label:'取消'},
+        {label:'仍然建立',cls:'cta',fn:()=>submit(t,true)},
+        {label:'前往填寫來源',cls:'primary',fn:()=>{go('releasetrm');$('#jiraSrc').focus();}}
+      ]);
+      return;
+    }
+    if (!t.key && qaSource && !keyOf(qaSource)) t.notice='請到 QA ReleaseTRM 確認來源 Jira 單號或網址。';
+    else if (!t.key && !keys.length && t.type==='PRD') t.notice='請在步驟 2 填寫至少一個問題連結。';
     else if (!t.key && keys.includes('')) t.notice='步驟 2 的問題連結格式有誤，請填 Jira 單號或工單網址。';
     else if (titleOf(t).trim().length > 255) t.notice='工單標題最多 255 個字元。';
     else if (t.farms.some(f => !outSel[f]?.on || !genEnv(f,format))) t.notice='有 Farm 未勾選或沒有輸出內容，請調整標籤。';
     else if (t.farms.some(f => rowsOfFarm(f).some(x=>rowState(x.r.bind).k==='pending'))) t.notice='有 Job 缺少 UAT No.，請先到 SIT_UAT 補齊。';
-    else if (!jiraDeploymentAvailable) t.notice='請重新啟動本機服務，再建立或更新 Jira 工單。';
+    else if (!jiraDeploymentAvailable || (!t.key && !jiraSourceCheckAvailable)) t.notice='請重新啟動本機服務，再建立或更新 Jira 工單。';
     else if (t.key && !jiraDeploymentFieldsAvailable) t.notice='請重新啟動本機服務，再更新 Jira 工單的標題、時間與內容。';
     else {
       const updating=!!t.key, title=titleOf(t), description=bodyOf(t);
-      const autoTitleSuffix=t.title == null ? suffixField.value.trim() : null;
+      const autoTitleSuffix=t.title == null ? draftSuffix(t) : null;
       t.busy=true; t.notice=''; render();
       try {
         if (updating) {
           await api('/api/jira/deployment/update', {key:t.key, title, time:t.time, description});
         } else {
-          const result=await api('/api/jira/deployment/create',{id:t.id, type:t.type, title, time:t.time, sources:keys, description});
+          const result=await api('/api/jira/deployment/create',{
+            id:t.id, type:t.type, title, time:t.time, sources:keys, description, qaSource, skipEmptyQaSource
+          });
           if (!/^TRM-[1-9]\d*$/.test(result.key)) throw new Error('未取得有效的 Jira 單號，請先到 Jira 核對建單結果。');
           t.key=result.key; t.title=title; t.autoTitleSuffix=autoTitleSuffix;
           t.pendingLinks=result.sources;
@@ -2955,6 +3019,7 @@ function initTrmComposer(){
     if (tickets.includes(t)) render();
   }
   suffixField.addEventListener('input', () => {
+    for (const t of tickets) if (!t.key) delete t.autoTitleSuffix;
     $$('.trm-title-slot',cards).forEach(slot => {
       slot.textContent = suffixField.value.trim() || '（共用標題後綴名稱）';
     });
@@ -2996,7 +3061,7 @@ function initTrmComposer(){
     const farm=e.target.closest('[data-chip]')?.dataset.chip;
     if(farm) { if(t) editChip(t,farm); else pickTicket(farm); }
     else if(e.target.closest('[data-remove]')) modal('移除這張工單草稿？','<p>這張草稿的標題、欄位與 Farm 排序將一併移除。</p>',
-      [{label:'取消'},{label:'移除草稿',cls:'danger',fn:()=>{tickets.splice(tickets.indexOf(t),1);dirtyMark();render();}}]);
+      [{label:'取消',cls:'neutral'},{label:'移除草稿',cls:'danger',fn:()=>{tickets.splice(tickets.indexOf(t),1);dirtyMark();render();}}]);
     else if(e.target.closest('[data-submit]')) submit(t);
   });
   panel.addEventListener('dragstart',e=>{
@@ -3023,16 +3088,40 @@ function initTrmComposer(){
       from.farms=from.farms.filter(f=>f!==drag.farm);
       dirtyMark();
     }
-    put(t,drag.farm,e.target.closest('[data-chip]')?.dataset.chip);
+    const nextFarm=e.target.closest('.trm-order-item')?.querySelector('[data-chip]')?.dataset.chip;
+    put(t,drag.farm,nextFarm);
     drag=null;
   });
   $('[data-otab="trm"]').addEventListener('click',render);
   return {
     render,
     deploymentOrder,
+    templateSnapshot(){
+      const shared = suffixField.value.trim();
+      const drafts = tickets.map(t => {
+        let title = t.title, suffix = t.autoTitleSuffix;
+        if (t.key) {
+          if (typeof suffix === 'string') title = null;
+          else if (shared && title?.endsWith(' ' + shared)) {
+            title = title.slice(0, -(shared.length + 1));
+            suffix = shared;
+          } else suffix = '';
+        }
+        return {type:t.type, title, autoTitleSuffix:suffix === shared ? undefined : suffix, time:t.time, farms:[...t.farms]};
+      });
+      return {mode:format, titleSuffix:suffixField.value, sources:sources.map((_,i)=>sourceAt(i)),
+        tickets:drafts, outSel:clone(outSel)};
+    },
+    applyTemplate(state){
+      format=state.mode;
+      suffixField.value=state.titleSuffix ?? '';
+      sources=[...state.sources];
+      tickets=state.tickets.map(t=>({...fresh(), type:t.type, title:t.title, autoTitleSuffix:t.autoTitleSuffix, time:t.time, farms:[...t.farms]}));
+      outSel=Object.fromEntries(OUT_ENVS.map((name,i)=>[name,{...(state.outSel[name] || {on:false,sort:40+i})}]));
+      drag=null;
+    },
     createdIssueLinks: () => tickets.filter(t => t.key).map(t => issueUrl(t.key)),
     snapshot(){
-      if (!tickets.length) return undefined;
       return {mode:format, titleSuffix:suffixField.value, sources:[...sources], tickets:tickets.map(t =>
         ({id:t.id, type:t.type, title:t.key ? titleOf(t) : t.title, autoTitleSuffix:t.autoTitleSuffix,
           time:t.time, farms:[...t.farms], key:t.key, pendingLinks:[...t.pendingLinks]}))};
@@ -3072,6 +3161,8 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
     jiraServiceAvailable = typeof s.jiraTokenSet === 'boolean';
     jiraDeploymentAvailable = s.jiraDeployment === true;
     jiraDeploymentFieldsAvailable = s.jiraDeploymentUpdateFields === true;
+    jiraSourceCheckAvailable = s.jiraDeploymentSourceCheck === true;
+    jiraDraftTemplatesAvailable = s.jiraDraftTemplates === true;
     showJiraTokenState(s.jiraTokenSet === true);
     if (!jiraServiceAvailable) {
       $('#jiraTokenState').textContent = '請重新執行「啟動.bat」以啟用 Jira';

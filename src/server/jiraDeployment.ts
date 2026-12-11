@@ -42,6 +42,51 @@ function deploymentTime(value: unknown) {
 const addLink = (key: string) => ({ issuelinks: [{ add: { type: { name: 'Relates' }, outwardIssue: { key } } }] });
 const uncertain = () => new JiraError(409, '上次建立尚未取得確定結果。請先到 Jira 依標題核對，確認沒有建立後才另開草稿。');
 
+const actionNeeded = 'ACTION NEEDED';
+const readyToCreate = (status: string) => status === 'CLOSED' || status === actionNeeded;
+const statusName = (name: unknown) => string(name).replace(/\s+/g,' ').toUpperCase();
+
+async function readSourceStatus(key: string, token: string) {
+  const issue = await requestJira<{ fields?: { status?: { name?: string } } }>(
+    endpoint('issue/' + key + '?fields=status'), token);
+  const status = statusName(issue.fields?.status?.name);
+  if (!status) throw new JiraError(422, 'Jira 未回傳來源單的狀態。');
+  return status;
+}
+
+async function runForIssue(queue: Map<string, Promise<void>>, key: string, action: () => Promise<void>) {
+  const work = (queue.get(key) || Promise.resolve()).catch(() => {}).then(action);
+  queue.set(key,work);
+  try { await work; }
+  finally { if (queue.get(key) === work) queue.delete(key); }
+}
+
+const sourceChecks = new Map<string, Promise<void>>();
+async function checkQaSource(key: string, token: string) {
+  await runForIssue(sourceChecks, key, async () => {
+    const current = await readSourceStatus(key,token);
+    if (readyToCreate(current)) return;
+    const url = endpoint('issue/' + key + '/transitions');
+    const data = await requestJira<{transitions?: {id: string; to?: {name?: string}}[]}>(url,token);
+    const direct = data.transitions?.find(t => t.id && statusName(t.to?.name) === actionNeeded);
+    const latest = await readSourceStatus(key,token);
+    if (readyToCreate(latest)) return;
+    if (latest !== current) throw new JiraError(409, '來源單的狀態已變更為 ' + latest + '，請重試。');
+    if (!direct) {
+      throw new JiraError(409, '目前狀態為 ' + current + '，沒有直接到 ACTION NEEDED 的可用轉換。');
+    }
+    try {
+      await requestJira(url,token,'POST',{transition:{id:direct.id}});
+    } catch (error) {
+      // Jira may have committed the transition even if its response was lost.
+      if (readyToCreate(await readSourceStatus(key,token))) return;
+      throw error;
+    }
+    const after = await readSourceStatus(key,token);
+    if (!readyToCreate(after)) throw new JiraError(409, '轉換後的狀態為 ' + after + '，請核對來源單再重試。');
+  });
+}
+
 export async function createDeployment(body: Record<string, unknown>, token: string): Promise<Receipt> {
   const id = string(body.id);
   if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)) throw new JiraError(400, '無效的工單草稿識別碼。');
@@ -60,6 +105,9 @@ export async function createDeployment(body: Record<string, unknown>, token: str
   if (!issueType) throw new JiraError(400, '請選擇議題類型。');
   const time = deploymentTime(body.time);
   const sources = issueKeys(body.sources);
+  if (typeof body.qaSource !== 'string') throw new JiraError(400, '請重新整理建單頁面，再確認 QA ReleaseTRM 的來源 Jira。');
+  const qaSource = body.qaSource.trim() ? jiraIssueKey(body.qaSource) : '';
+  if (!qaSource && body.skipEmptyQaSource !== true) throw new JiraError(400, '請填寫來源 Jira，或在提示視窗選擇「仍然建立」。');
   if (body.type === 'PRD' && !sources.length) throw new JiraError(400, '正式工單至少需要一個問題連結。');
   const project = await requestJira<{ issueTypes: ProjectItem[]; components: ProjectItem[] }>(endpoint('project/TRM'), token);
   const type = project.issueTypes.find(t => t.name === issueType);
@@ -74,6 +122,15 @@ export async function createDeployment(body: Record<string, unknown>, token: str
   }
   try { fs.writeFileSync(marker, 'pending', { flag:'wx', mode:0o600 }); }
   catch (e) { if ((e as NodeJS.ErrnoException).code === 'EEXIST') return previous(); throw e; }
+  if (qaSource) {
+    try { await checkQaSource(qaSource,token); }
+    catch (error) {
+      // No create request has been sent. The same draft can retry the source check.
+      fs.unlinkSync(marker);
+      const message = error instanceof Error ? error.message : '無法確認來源單狀態。';
+      throw new JiraError(error instanceof JiraError ? error.status : 502, '來源 Jira ' + qaSource + '：' + message + ' 尚未建單。');
+    }
+  }
   // Jira accepts only one link during issue creation. Attach the first (required for PRD)
   // atomically, then return the key before attempting the remaining links.
   let created: { key: string };
@@ -125,8 +182,6 @@ export async function completeDeploymentLinks(body: Record<string, unknown>, tok
       if (!linked.has(target)) await requestJira(issue, token, 'PUT', { update:addLink(target) });
     }
   };
-  const work = (linking.get(key) || Promise.resolve()).catch(() => {}).then(sync);
-  linking.set(key,work);
-  try { await work; return { key }; }
-  finally { if (linking.get(key) === work) linking.delete(key); }
+  await runForIssue(linking,key,sync);
+  return { key };
 }

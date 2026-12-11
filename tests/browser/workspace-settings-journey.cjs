@@ -17,7 +17,7 @@ module.exports = async function workspaceSettingsJourney(browser, root) {
     if (url.hostname !== 'ged-qa.test') { errors.push(url.href); return route.abort(); }
     if (url.pathname === '/') return route.fulfill({ path: path.join(root, 'app/index.html') });
     if (url.pathname.endsWith('/ged-mark.svg')) return route.fulfill({ path: path.join(root, 'app/assets/ged-mark.svg') });
-    if (url.pathname === '/api/session') return json({ csrf: 'fixture', historyDir: directory, releaseTrmJenkins, environmentSettings, templates });
+    if (url.pathname === '/api/session') return json({ csrf: 'fixture', historyDir: directory, jiraDraftTemplates:true, releaseTrmJenkins, environmentSettings, templates });
     if (url.pathname === '/api/settings/release-trm') {
       releaseTrmJenkins = route.request().postDataJSON();
       return json(releaseTrmJenkins);

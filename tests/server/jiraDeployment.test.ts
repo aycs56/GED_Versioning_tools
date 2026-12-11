@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as jira from '../../src/server/jira.js';
 import { completeDeploymentLinks, createDeployment, updateDeployment } from '../../src/server/jiraDeployment.js';
 
@@ -11,7 +11,8 @@ let temporary: string;
 beforeEach(() => { temporary=dir(); vi.stubEnv('APPDATA',temporary); });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); fs.rmSync(temporary,{recursive:true,force:true}); });
 const draft = () => ({ id:randomUUID(), type:'PRD', title:'PROD Farm1 Deployment - Release', time:'2026-12-15T22:15',
-  description:'* Execute on Farm1', sources:['https://jira.tc-gaming.co/jira/browse/TRM-7?x=1','trm-7','TCG-8'] });
+  description:'* Execute on Farm1', qaSource:'', skipEmptyQaSource:true,
+  sources:['https://jira.tc-gaming.co/jira/browse/TRM-7?x=1','trm-7','TCG-8'] });
 const project = {issueTypes:[{id:'11',name:'PRD Release Ticket'},{id:'12',name:'SIT Release Ticket'}],components:[{id:'24',name:'GED.LGS'}]};
 const token = 'fixture';
 
@@ -34,7 +35,8 @@ it.each([['PRD','11'],['SIT','12']])('creates %s with the fixed fields, validate
 
 it('requires valid fields and at least one related issue for PRD, allows SIT without links',async()=>{
   const req=vi.spyOn(jira,'requestJira');
-  for(const diff of [{time:'2026-02-31T23:00'},{time:''},{type:'unknown'},{sources:[]},{sources:['not an issue']},{description:''}]){
+  for(const diff of [{time:'2026-02-31T23:00'},{time:''},{type:'unknown'},{sources:[]},{sources:['not an issue']},{description:''},
+    {qaSource:'',skipEmptyQaSource:false},{qaSource:'not a Jira issue'},{qaSource:undefined}]){
     await expect(createDeployment({...draft(),...diff},token)).rejects.toBeInstanceOf(jira.JiraError);
   }
   expect(req).not.toHaveBeenCalled();
@@ -52,6 +54,55 @@ it('remembers uncertain writes and permits retry after a definitive Jira validat
   await expect(createDeployment(body,token)).rejects.toThrow('核對');
   await expect(createDeployment(body,token)).rejects.toThrow('核對');
   expect(req).toHaveBeenCalledTimes(4);
+});
+
+describe('QA ReleaseTRM source status before creation', () => {
+  const issue = (state: string) => ({fields:{status:{name:state}}});
+  const withSource = () => ({...draft(),type:'SIT',sources:[],qaSource:'https://jira.tc-gaming.co/jira/browse/TRM-12',skipEmptyQaSource:false});
+
+  it.each(['Closed','Action Needed'])('creates without touching a QA source already in %s',async state=>{
+    const req=vi.spyOn(jira,'requestJira').mockResolvedValueOnce(project).mockResolvedValueOnce(issue(state))
+      .mockResolvedValueOnce({key:'TRM-91'});
+    const result=await createDeployment(withSource(),token);
+    expect(result.key).toBe('TRM-91');
+    expect(req.mock.calls.map(c=>[c[0].pathname,c[2] || 'GET'])).toEqual([
+      ['/jira/rest/api/2/project/TRM','GET'],['/jira/rest/api/2/issue/TRM-12','GET'],['/jira/rest/api/2/issue','POST']]);
+    expect(req.mock.calls[1][0].search).toBe('?fields=status');
+  });
+
+  it.each(['OPEN','IN PROGRESS','Waiting'])('moves %s directly by destination and verifies the source before creation',async state=>{
+    const transitions={transitions:[
+      {id:'17',name:'ACTION NEEDED',to:{name:'IN PROGRESS'}},{id:'63',name:'Escalate',to:{name:'Action Needed'}}]};
+    const req=vi.spyOn(jira,'requestJira').mockResolvedValueOnce(project).mockResolvedValueOnce(issue(state))
+      .mockResolvedValueOnce(transitions).mockResolvedValueOnce(issue(state)).mockResolvedValueOnce({})
+      .mockResolvedValueOnce(issue('ACTION NEEDED')).mockResolvedValueOnce({key:'TRM-91'});
+    const body=withSource();
+    await createDeployment(body,token);
+    expect(req.mock.calls[4][0].pathname).toBe('/jira/rest/api/2/issue/TRM-12/transitions');
+    expect(req.mock.calls[4].slice(1)).toEqual([token,'POST',{transition:{id:'63'}}]);
+    expect(req.mock.calls[5][0].search).toBe('?fields=status');
+    expect(req.mock.calls[6][0].pathname).toBe('/jira/rest/api/2/issue');
+    await createDeployment(body,token);
+    expect(req).toHaveBeenCalledTimes(7);
+  });
+
+  it('stops without intermediate transitions, then allows retry of the same draft',async()=>{
+    const req=vi.spyOn(jira,'requestJira').mockResolvedValueOnce(project).mockResolvedValueOnce(issue('OPEN'))
+      .mockResolvedValueOnce({transitions:[{id:'17',to:{name:'IN PROGRESS'}}]}).mockResolvedValueOnce(issue('OPEN'));
+    const body=withSource();
+    await expect(createDeployment(body,token)).rejects.toThrow(/TRM-12.*OPEN.*沒有直接到 ACTION NEEDED/);
+    expect(req.mock.calls.every(c=>!c[2] || c[2]==='GET')).toBe(true);
+    req.mockResolvedValueOnce(project).mockResolvedValueOnce(issue('CLOSED')).mockResolvedValueOnce({key:'TRM-91'});
+    expect((await createDeployment(body,token)).key).toBe('TRM-91');
+  });
+
+  it('stops creation if the transition did not reach the required state',async()=>{
+    const req=vi.spyOn(jira,'requestJira').mockResolvedValueOnce(project).mockResolvedValueOnce(issue('OPEN'))
+      .mockResolvedValueOnce({transitions:[{id:'63',to:{name:'ACTION NEEDED'}}]}).mockResolvedValueOnce(issue('OPEN'))
+      .mockResolvedValueOnce({}).mockResolvedValueOnce(issue('OPEN'));
+    await expect(createDeployment(withSource(),token)).rejects.toThrow(/TRM-12.*轉換後的狀態為 OPEN/);
+    expect(req.mock.calls.some(c=>c[2]==='POST' && c[0].pathname.endsWith('/issue'))).toBe(false);
+  });
 });
 
 it('resumes incomplete relations on the same key and never adds a relation already present',async()=>{

@@ -1,5 +1,12 @@
 # 設計交接（產品實作用）
 
+## S05、S10、S12｜建單、儲存與使用者流程圖（2026-12-11）
+
+- 步驟 2 的新增問題連結按鈕位於標題右方 12 px。移除草稿入口採淡紅底，確認視窗以灰色「取消」保留資料，以紅色「移除草稿」執行刪除。來源空白時，對話框提供「前往填寫來源」及「仍然建立」。[新增問題連結](screenshots/jira-trm-add-link.png)、[移除草稿](screenshots/jira-trm-remove-draft.png)、[確認視窗](screenshots/jira-trm-cancel-remove.png)、[來源提示](screenshots/jira-trm-source-missing.png)
+- 流程圖改由使用者的四個操作階段串連 12 個入口。每個數字位於同列卡片的中心高度。中間三段線在圓點上下各留 6 px。輸出頁籤依序加上 ①、➁、➂、④。設計審閱資料位於設計稿的 `#flow-review`。[使用者流程圖](screenshots/user-journey-flow.png)、[輸出頁籤](screenshots/output-tab-steps.png)
+- 每張工單在「內容順序」旁標示「由左至右 →」，下方相鄰 Farm 之間各有一個箭頭。拖曳到箭頭會插在該箭頭右側的 Farm 之前，僅有一個 Farm 時省略間隔箭頭。使用者已確認此版本。[設計](screenshots/jira-trm-order-direction.png)、[已建單畫面](../qa/screenshots/jira-trm-order-issued-product.png)
+- Chrome 在 800、1024、1280、1440 px 核對流程圖對齊與間距，並驗證取消移除及鍵盤操作。套用模板的資料驗收包括保留編排、清除單號，每次重新載入都產生新的草稿識別碼。設計 HTML 的 SHA-256 為 `346aa16532e7608c14e82fbd6908d32263b4b8a2ea39a9531fdc0a955e1f20b9`。
+
 ## S02／S12｜缺對應列定位與 Google Sheet 模板更新（2026-12-09）
 
 - S02、US-03，`#rtCallouts` 裡的「定位第 N 列」沿用 32 px 高的小按鈕。按下後將 `#rtGrid` 的目標列捲進可視區，黃色底與 2 px 焦點框指向該列對應狀態。從 SIT_UAT 補上對應後，回到 S02 即移除相應的定位提示。

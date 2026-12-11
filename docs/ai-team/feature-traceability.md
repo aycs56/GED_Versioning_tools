@@ -4,6 +4,8 @@
 
 | 產品面 | User Story／需求 | 實作位置 | 第一版狀態 |
 | --- | --- | --- | --- |
+| 使用者流程圖與輸出頁籤編號 | US-12 | `app/index.html#flow`、`#outTabs` | [操作驗收](../../tests/browser/user-flow-journey.cjs)涵蓋 12 個入口、鍵盤切換、數字置中與連接線間距。 |
+| 建單前檢查來源及模板草稿 | US-07-TRM、US-09 | `src/server/jiraDeployment.ts`、`src/server/templates.ts`、`trmComposer` | [來源狀態](../../tests/server/jiraDeployment.test.ts)、[模板存取](../../tests/server/templates.test.ts)、[建單、更新與重複載入](../../tests/browser/jira-trm-journey.cjs)。 |
 | QA ReleaseTRM 貼上／F 欄 | US-01、US-02、D8、D9、D18、D25、D28、D29、D34 | `app/index.html`、`src/domain/releaseTrm.ts`、`jiraWiki.ts` | 已接。`302.0` 取 `302`。vanilla 表格，無 Handsontable。 |
 | SIT_UAT、缺漏、推送對話框 | US-03、US-04、US-05、D17、D20–D24、D32、D40、D41 | `app/index.html`、`src/domain/gaps.ts`、`src/server/jenkins.ts` | 已接。確認後真實 POST；401 不寫 UAT No.。 |
 | 環境表 | US-06、D16、D20、D35 | `app/index.html`、`src/domain/envName.ts` | 已接（設計稿行為）。 |

@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { tplDir } from './paths.js';
-import type { ReleaseTrmJenkins } from '../domain/types.js';
+import type { ReleaseTrmJenkins, TrmTemplate } from '../domain/types.js';
+import { readTrmTemplate } from '../domain/schema.js';
 import { readReleaseTrmJenkins } from '../domain/jiraWiki.js';
 
 export type TplBundle = {
@@ -16,6 +17,7 @@ export type TplBundle = {
   su: unknown;
   envs: unknown;
   releaseTrmJenkins?: ReleaseTrmJenkins;
+  jiraDrafts?: TrmTemplate;
   snapshotDate?: string;
 };
 
@@ -49,7 +51,7 @@ export const loadLibrary = (): TplLibrary => {
     if (![saved.rt, saved.su, saved.envs].every(Array.isArray)) throw new Error('模板檔案缺少整包資料');
     Object.assign(entry, {
       rt:saved.rt, su:saved.su, envs:saved.envs, updated:saved.updated,
-      releaseTrmJenkins:saved.releaseTrmJenkins, snapshotDate:saved.snapshotDate
+      releaseTrmJenkins:saved.releaseTrmJenkins, snapshotDate:saved.snapshotDate, jiraDrafts:saved.jiraDrafts
     });
   }
   return saveLibrary(lib);
@@ -110,6 +112,7 @@ export const saveLibrary = (lib: { lastTplId?: string; tpls?: TplBundle[]; expec
       su: x.su,
       envs: x.envs,
       releaseTrmJenkins: readReleaseTrmJenkins(x.releaseTrmJenkins),
+      jiraDrafts: readTrmTemplate(x.jiraDrafts),
       snapshotDate: typeof x.snapshotDate === 'string' ? x.snapshotDate : undefined
     };
   });

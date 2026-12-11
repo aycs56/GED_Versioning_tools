@@ -2,6 +2,10 @@
   "schema_version": 1,
   "master": "專案功能主檔.md",
   "master_dependencies": [
+    "user-flow-design-1",
+    "jira-trm-actions-design-1",
+    "jira-farm-direction-design-1",
+    "jira-farm-direction-test-1",
     "jira-trm-product-3",
     "jira-trm-design-4",
     "jira-trm-product-2",
@@ -22,6 +26,80 @@
     "output-spacing-acceptance-1"
   ],
   "artifacts": [
+    {
+      "id": "user-flow-design-1",
+      "category": "design",
+      "purpose": "user-flow",
+      "files": [
+        {
+          "path": "docs/ai-team/design/screenshots/user-journey-flow.png",
+          "sha256": "7aeb538b992320039a21fe9410f915747fd9e416c5b34e20fa544e82727b2c2c"
+        },
+        {
+          "path": "docs/ai-team/design/screenshots/output-tab-steps.png",
+          "sha256": "54ff8a601281d6b430d553107061028a60c6fb899d8164f02e488c4eb6d64036"
+        }
+      ],
+      "depends_on": [],
+      "sequence": 1,
+      "protected_reason": ""
+    },
+    {
+      "id": "jira-trm-actions-design-1",
+      "category": "design",
+      "purpose": "jira-trm-source-and-draft-actions",
+      "files": [
+        {
+          "path": "docs/ai-team/design/screenshots/jira-trm-source-missing.png",
+          "sha256": "6702c70b175d350069544a6d109bf682de57b9f676cd27c2b690ff20f35f0f8a"
+        },
+        {
+          "path": "docs/ai-team/design/screenshots/jira-trm-add-link.png",
+          "sha256": "748ef3ff43bed9fd2de46b1e080d1a60e0ef6eae7372a20fef8582f609b33cbb"
+        },
+        {
+          "path": "docs/ai-team/design/screenshots/jira-trm-remove-draft.png",
+          "sha256": "f31c6d9d4fcb8397ecab6b1de82df8c74ba6b465eb523c77e78f2e3af5bd38a8"
+        },
+        {
+          "path": "docs/ai-team/design/screenshots/jira-trm-cancel-remove.png",
+          "sha256": "c47ed89f996aaf8dddfac5dce34b1485640bf76fc531b88afcc6e92dd3fedf32"
+        }
+      ],
+      "depends_on": [],
+      "sequence": 1,
+      "protected_reason": ""
+    },
+    {
+      "id": "jira-farm-direction-design-1",
+      "category": "design",
+      "purpose": "jira-farm-order-direction",
+      "files": [
+        {
+          "path": "docs/ai-team/design/screenshots/jira-trm-order-direction.png",
+          "sha256": "76884b868ffd5ef1753dbbea1228f7a864386345deff9af90e5caa425d2a41ac"
+        }
+      ],
+      "depends_on": [],
+      "sequence": 1,
+      "protected_reason": ""
+    },
+    {
+      "id": "jira-farm-direction-test-1",
+      "category": "test",
+      "purpose": "jira-farm-order-direction",
+      "files": [
+        {
+          "path": "docs/ai-team/qa/screenshots/jira-trm-order-issued-product.png",
+          "sha256": "a641803cb4083e80ab2496d142cc8e1e812482e025166be7706d208b924adc26"
+        }
+      ],
+      "depends_on": [
+        "jira-farm-direction-design-1"
+      ],
+      "sequence": 1,
+      "protected_reason": ""
+    },
     {
       "id": "jira-trm-product-3",
       "category": "test",

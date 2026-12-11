@@ -75,6 +75,8 @@ const server = http.createServer(async (req, res) => {
         jiraTokenSet: hasJiraToken(),
         jiraDeployment: true,
         jiraDeploymentUpdateFields: true,
+        jiraDeploymentSourceCheck: true,
+        jiraDraftTemplates: true,
         googleSheetUrlImport: true,
         templateFiles: true,
         sitVersionCheck: true,

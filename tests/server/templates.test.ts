@@ -39,6 +39,21 @@ describe('template library store', () => {
     expect(back.tpls[0].envs).toEqual([{ name: 'CN Farm1', url: 'farm1 jenkins ap url', wlL: 'general', vnL: 'general VN', wlS: 'independent', vnS: 'independent VN', rows: [] }]);
   });
 
+  it('reads Jira drafts from each template file and strips issued keys, request IDs and pending links', () => {
+    const ticket = {type:'SIT' as const,title:'測試批次',autoTitleSuffix:'',time:'2026-12-11T08:31',farms:['Farm2','Farm1'],
+      key:'TRM-77',id:'old-request',pendingLinks:['TCG-8']};
+    const jiraDrafts = {mode:'W' as const,titleSuffix:'共用',sources:['TRM-7','TCG-8'],
+      outSel:{Farm2:{on:true,sort:1},Farm1:{on:true,sort:2}},tickets:[ticket]};
+    const template={id:'t9',name:'Jira 編排',updated:'2026-12-11',def:true,note:'',folder:'',rt:[],su:[],envs:[],jiraDrafts};
+    const saved=saveLibrary({tpls:[template]}).tpls[0];
+    const file=path.join(saved.folder,'template.json');
+    const disk=JSON.parse(fs.readFileSync(file,'utf8'));
+    expect(disk.jiraDrafts.tickets[0]).toEqual({type:'SIT',title:'測試批次',autoTitleSuffix:'',time:ticket.time,farms:ticket.farms});
+    disk.jiraDrafts.titleSuffix='已編輯';
+    fs.writeFileSync(file,JSON.stringify(disk));
+    expect(loadLibrary().tpls[0].jiraDrafts).toEqual(disk.jiraDrafts);
+  });
+
   it('keeps each template in its own folder when their directory names collide', () => {
     const first = { id:'t1', name:'a b', updated:'2026-12-07', def:true, note:'', folder:'', rt:[], su:[], envs:[] };
     const second = { ...first, id:'t2', name:'a-b', folder:'a_b', def:false };

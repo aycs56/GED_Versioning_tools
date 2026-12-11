@@ -71,6 +71,10 @@ export type TrmTicket = {
   farms: string[]; key: string; pendingLinks: string[];
 };
 export type TrmComposer = { mode: 'V'|'W'; titleSuffix?: string; sources: (string|null)[]; tickets: TrmTicket[] };
+export type TrmTemplate = Pick<TrmComposer, 'mode'|'titleSuffix'|'sources'> & {
+  tickets: Pick<TrmTicket, 'type'|'title'|'autoTitleSuffix'|'time'|'farms'>[];
+  outSel: OutSel;
+};
 
 export type GedDocument = {
   schemaVersion: number;

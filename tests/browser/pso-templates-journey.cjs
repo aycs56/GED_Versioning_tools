@@ -36,7 +36,7 @@ module.exports = async function psoTemplatesJourney(browser, root) {
       const page = await context.newPage();
       await page.goto('http://ged-qa.test' + route);
       await page.locator('[data-nav="output"]').click();
-      const pso = page.getByRole('tab', { name: 'PSO執行常用訊息模板', exact: true });
+      const pso = page.getByRole('tab', { name: '步驟 4，PSO執行常用訊息模板', exact: true });
       await pso.click();
       assert.equal(await pso.getAttribute('aria-selected'), 'true');
       assert.equal(await page.locator('#otab-preview').isVisible(), false);
