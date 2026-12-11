@@ -2438,7 +2438,15 @@ function renderFlow(){
 function initTrmDesign(){
   const panel = $('#otab-trm');
   const cards = $('#trmCards');
-  const fresh = () => ({farms:[], title:null, type:'PRD', time:'', key:'', notice:'', busy:false, preview:false});
+  function taipeiNowMinute() {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone:'Asia/Taipei', year:'numeric', month:'2-digit', day:'2-digit',
+      hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+    }).formatToParts(new Date());
+    const {year, month, day, hour, minute} = Object.fromEntries(parts.map(p => [p.type, p.value]));
+    return `${year}-${month}-${day}T${hour}:${minute}`;
+  }
+  const fresh = () => ({farms:[], title:null, type:'PRD', time:taipeiNowMinute(), key:'', notice:'', busy:false, preview:false});
   const tickets = [fresh()];
   const sources = [null];
   let serial = 0, format = 'V', drag = null;
@@ -2491,7 +2499,7 @@ function initTrmDesign(){
       <div class="trm-fields trm-classification"><label class="field">議題類型<select data-field="type" ${t.key?'disabled':''}><option value="PRD">正式 · PRD Release Ticket</option><option value="SIT" ${t.type==='SIT'?'selected':''}>測試 · SIT Release Ticket</option></select></label>
         <label class="field">模塊<input readonly value="GED.LGS"></label><label class="field">Environment<input readonly value="PROD"></label></div>
       <label class="field">標題<span class="trm-title-editor">
-        <input data-field="title" aria-label="標題" value="${esc(t.key ? titleOf(t) : titleBase(t))}" ${t.key?'':`aria-describedby="trm-title-slot-${i}"`}>
+        <input data-field="title" aria-label="標題" required value="${esc(t.key ? titleOf(t) : titleBase(t))}" ${t.key?'':`aria-describedby="trm-title-slot-${i}"`}>
         ${t.key?'':`<span class="trm-title-slot" id="trm-title-slot-${i}">${esc(suffixField.value.trim() || '（共用標題後綴名稱）')}</span>`}
       </span></label>
       <label class="field trm-time-field">Deployment Time（台北時間）<input type="datetime-local" required data-field="time" value="${esc(t.time)}"></label>
@@ -2528,10 +2536,19 @@ function initTrmDesign(){
     if (t.busy) return;
     const sourceValues = sources.map((_,i)=>sourceAt(i).trim()).filter(Boolean);
     const keys = [...new Set(sourceValues.map(keyOf))];
-    if (!t.time) t.notice='請填寫 Deployment Time（台北時間）。';
-    else if (!t.key && !keys.length && t.type==='PRD') t.notice='請在步驟 2 填寫至少一個問題連結。';
+    const titleInput = t.key ? titleOf(t) : titleBase(t);
+    if (!titleInput.trim() || !t.time) {
+      const missing = titleInput.trim() ? 'time' : 'title';
+      t.notice = missing === 'title' ? '請填寫工單標題。' : '請填寫 Deployment Time（台北時間）。';
+      render();
+      const input = cards.querySelector(`[data-ticket="${tickets.indexOf(t)}"] [data-field="${missing}"]`);
+      input.setCustomValidity(t.notice);
+      input.focus();
+      input.reportValidity();
+      return;
+    }
+    if (!t.key && !keys.length && t.type==='PRD') t.notice='請在步驟 2 填寫至少一個問題連結。';
     else if (!t.key && keys.includes('')) t.notice='步驟 2 的問題連結格式有誤，請填 Jira 單號或工單網址。';
-    else if (!titleOf(t).trim()) t.notice='請填寫工單標題。';
     else if (titleOf(t).trim().length > 255) t.notice='工單標題最多 255 個字元。';
     else if (t.farms.some(f => !outSel[f]?.on || !genEnv(f,format))) t.notice='有 Farm 未勾選或沒有輸出內容，請調整標籤。';
     else if (t.farms.some(f => rowsOfFarm(f).some(x=>rowState(x.r.bind).k==='pending'))) t.notice='有 Job 缺少 UAT No.，請先到 SIT_UAT 補齊。';
@@ -2568,8 +2585,9 @@ function initTrmDesign(){
     if(e.target.matches('[data-source]')){sources[+e.target.dataset.source]=e.target.value;return;}
     const field=e.target.dataset.field;
     if(!field) return;
+    e.target.setCustomValidity('');
     const card=e.target.closest('[data-ticket]'), t=tickets[+card.dataset.ticket];
-    t[field]=field==='title' && !t.key && !e.target.value ? null : e.target.value;
+    t[field]=e.target.value;
     if (field === 'title' && t.key) {
       const prefix = farmTitle(t);
       t.autoTitleSuffix = t.title.startsWith(prefix) ? t.title.slice(prefix.length) : null;

@@ -66,6 +66,8 @@ export type WikiTpl = {
 export type ReleaseTrmJenkins = { dev: string; sit: string };
 export type TrmTicket = {
   id: string; type: 'PRD'|'SIT'; title: string|null; time: string;
+  /** Created tickets keep their own suffix. Null denotes a manually written full title. */
+  autoTitleSuffix?: string|null;
   farms: string[]; key: string; pendingLinks: string[];
 };
 export type TrmComposer = { mode: 'V'|'W'; titleSuffix?: string; sources: (string|null)[]; tickets: TrmTicket[] };

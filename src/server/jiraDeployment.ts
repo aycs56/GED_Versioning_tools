@@ -14,6 +14,12 @@ function description(value: unknown) {
   return value;
 }
 
+function issueTitle(value: unknown) {
+  const title = string(value);
+  if (!title || title.length > 255) throw new JiraError(400, '請填寫 255 字元以內的工單標題。');
+  return title;
+}
+
 function ticketKey(value: unknown) {
   const key = jiraIssueKey(string(value));
   if (!/^TRM-[1-9]\d*$/.test(key)) throw new JiraError(400, '請指定 TRM 專案的工單。');
@@ -49,9 +55,9 @@ export async function createDeployment(body: Record<string, unknown>, token: str
   };
   if (fs.existsSync(marker)) return previous();
   const issueType = body.type === 'PRD' ? 'PRD Release Ticket' : body.type === 'SIT' ? 'SIT Release Ticket' : '';
-  const summary = string(body.title);
+  const summary = issueTitle(body.title);
   const content = description(body.description);
-  if (!issueType || !summary || summary.length > 255) throw new JiraError(400, '請選擇議題類型並填寫 255 字元以內的標題。');
+  if (!issueType) throw new JiraError(400, '請選擇議題類型。');
   const time = deploymentTime(body.time);
   const sources = issueKeys(body.sources);
   if (body.type === 'PRD' && !sources.length) throw new JiraError(400, '正式工單至少需要一個問題連結。');
@@ -95,7 +101,13 @@ export async function createDeployment(body: Record<string, unknown>, token: str
 
 export async function updateDeployment(body: Record<string, unknown>, token: string) {
   const key = ticketKey(body.key);
-  await requestJira(endpoint('issue/' + key), token, 'PUT', { fields:{ description:description(body.description) } });
+  const fields: { description: string; summary?: string; customfield_10200?: string } = { description:description(body.description) };
+  // Older clients only send a description. New clients update all three fields atomically.
+  if ('title' in body || 'time' in body) {
+    fields.summary = issueTitle(body.title);
+    fields.customfield_10200 = deploymentTime(body.time);
+  }
+  await requestJira(endpoint('issue/' + key), token, 'PUT', { fields });
   return { key, url:new URL('browse/' + key, jiraBase).href };
 }
 

@@ -18,11 +18,12 @@ npm start
 ## 這版做得到
 
 - 貼上並編輯 QA ReleaseTRM、SIT_UAT、環境表；輸出頁預覽與複製 Jira Wiki。
-- 在「輸出 → Jira TRM建立」選擇一般或獨立 Weblogic 格式，新增共用問題連結，再將 Farm 拖到各張工單。左側 Farm 順序跟隨「預覽與複製」，各單的標題與內容依單內順序產生。
+- 在「輸出 → Jira TRM建立」選擇輸出格式與問題連結，再將 Farm 拖到各張工單。左側只顯示已勾選、尚未加入任何工單的 Farm，順序與「預覽與複製」相同。從最後一張使用它的工單移除後，仍勾選的 Farm 會回到左側。
 - 在「模板與審批訊息」填寫「更新內容 TCG 單」。「請審批」和「請開發檢查」中的 `{TRM單號}` 會依「Jira TRM建立」的區塊順序帶入已建立工單的網址，每行一個。
 - `{環境順序}` 依 Jira 工單區塊順序編號，每張一行，例如 `1. 2026/12/10 下午 07:51 ： Farm1 > FarmH1`。填好 Deployment Time 並加入 Farm 後，草稿也會列入。時間採台北時間，Farm 依各單的「內容順序」排列。
-- 步驟 3 的「共用標題後綴名稱」會帶到每張草稿的標題末端。例如填入「12 月例行上版」，預設標題會顯示為 `PROD Farm1 > Farm2 Deployment - 12 月例行上版`。上版檔會一起保存共用名稱與各單自訂的標題。
-- 正式工單用 PRD Release Ticket，測試工單用 SIT Release Ticket。模塊固定 GED.LGS，Environment 固定 PROD，Deployment Time 使用台北時間。建單後由單號開啟 Jira，按「更新Jira內容」可重新上傳描述。儲存上版檔後可再開啟同一組工單。
+- 步驟 3 淡藍區塊的「共用標題後綴名稱」會帶到每張草稿的標題末端，例如 `PROD Farm1 > Farm2 Deployment - 12 月例行上版`。建單後，自動標題會跟著該單的 Farm 順序更新，並保留建單時的後綴。也可直接改寫整個標題。
+- 每張新工單預填新增當下的台北日期與時間。點選 Deployment Time 欄位任一處可開啟日曆。標題與 Deployment Time 在建立及更新時都必填。
+- 正式工單用 PRD Release Ticket，測試工單用 SIT Release Ticket，模塊為 GED.LGS，Environment 為 PROD。建單後仍可編輯標題和時間。按「更新Jira內容」會將標題、Deployment Time 與描述一起寫回原單號。儲存上版檔後可再開啟同一組工單。
 - 在「設定 → Jira 連線」儲存 Jira 個人存取 Token，再到 QA ReleaseTRM 的「來源 Jira」輸入單號或工單網址。按「同步Jira內容至此」會先讀取描述，必要時從最新留言往前找表格。套用後可直接編輯或複製為 Jira 格式。
 - 載入模板會帶入各區段表頭的 DEV BUILD # 和 SIT BUILD #。舊模板若缺少這兩個欄名，工具會在載入時補齊。
 - QA ReleaseTRM 發現有 SIT 版號但缺少 SIT_UAT 對應時，黃色提示會列出 Job 名稱與列號。按「定位第 N 列」可直接捲到該列並標亮。

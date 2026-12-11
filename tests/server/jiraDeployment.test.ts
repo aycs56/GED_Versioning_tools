@@ -67,11 +67,20 @@ it('resumes incomplete relations on the same key and never adds a relation alrea
     .map(key=>({update:{issuelinks:[{add:{type:{name:'Relates'},outwardIssue:{key}}}]}})));
 });
 
-it('updates only the description of the given TRM key, even when additional fields are supplied',async()=>{
+it('updates the summary, Taipei deployment time and description of the same TRM issue in one request',async()=>{
   const req=vi.spyOn(jira,'requestJira').mockResolvedValue({});
   await expect(updateDeployment({...draft(),key:'TCG-7'},token)).rejects.toThrow();
   await updateDeployment({...draft(),key:'TRM-38'},token);
   expect(req).toHaveBeenCalledTimes(1);
   expect(req.mock.calls[0][0].pathname).toMatch(/\/issue\/TRM-38$/);
-  expect(req.mock.calls[0].slice(2)).toEqual(['PUT',{fields:{description:'* Execute on Farm1'}}]);
+  expect(req.mock.calls[0].slice(2)).toEqual(['PUT',{fields:{description:'* Execute on Farm1',summary:'PROD Farm1 Deployment - Release',
+    customfield_10200:'2026-12-15T22:15:00.000+0800'}}]);
+});
+
+it('rejects invalid edits before sending any Jira update',async()=>{
+  const req=vi.spyOn(jira,'requestJira');
+  for (const diff of [{title:''},{title:'a'.repeat(256)},{time:''},{time:'2026-02-30T09:15'},{description:''}]) {
+    await expect(updateDeployment({...draft(),key:'TRM-38',...diff},token)).rejects.toBeInstanceOf(jira.JiraError);
+  }
+  expect(req).not.toHaveBeenCalled();
 });

@@ -18,10 +18,12 @@ function readTrmComposer(value: unknown): TrmComposer | undefined {
   const tickets = state.tickets.map(t => {
     if (!t || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(t.id) || ids.has(t.id) ||
       !['PRD','SIT'].includes(t.type) || !(t.title === null || typeof t.title === 'string') || typeof t.time !== 'string' ||
+      (t.autoTitleSuffix != null && typeof t.autoTitleSuffix !== 'string') ||
       !strings(t.farms) || typeof t.key !== 'string' || (t.key && !/^TRM-[1-9]\d*$/.test(t.key)) || !strings(t.pendingLinks))
       throw new Error('Jira TRM 工單資料格式有誤');
     ids.add(t.id);
-    return {id:t.id, type:t.type, title:t.title, time:t.time, farms:[...new Set(t.farms)], key:t.key, pendingLinks:[...new Set(t.pendingLinks)]};
+    return {id:t.id, type:t.type, title:t.title, autoTitleSuffix:t.autoTitleSuffix, time:t.time,
+      farms:[...new Set(t.farms)], key:t.key, pendingLinks:[...new Set(t.pendingLinks)]};
   });
   return { mode:state.mode, titleSuffix:state.titleSuffix, sources:state.sources, tickets };
 }
