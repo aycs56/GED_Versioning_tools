@@ -2,6 +2,8 @@
   "schema_version": 1,
   "master": "專案功能主檔.md",
   "master_dependencies": [
+    "jira-farm-direction-design-2",
+    "jira-farm-direction-test-2",
     "user-flow-design-1",
     "jira-trm-actions-design-1",
     "jira-farm-direction-design-1",
@@ -26,6 +28,28 @@
     "output-spacing-acceptance-1"
   ],
   "artifacts": [
+    {
+      "id": "jira-farm-direction-design-2",
+      "category": "design",
+      "purpose": "jira-farm-order-direction",
+      "sequence": 2,
+      "files": [
+        {"path": "docs/ai-team/design/screenshots/jira-trm-clear-farms.png", "sha256": "b2709e35e205b8d9ecac0cd4af162778a3b5020082a4d680f8aedde638156630"}
+      ],
+      "depends_on": [],
+      "protected_reason": "使用者確認的整張工單移除 Farm 操作"
+    },
+    {
+      "id": "jira-farm-direction-test-2",
+      "category": "test",
+      "purpose": "jira-farm-order-direction",
+      "sequence": 2,
+      "files": [
+        {"path": "docs/ai-team/qa/screenshots/jira-trm-clear-farms-product.png", "sha256": "b2709e35e205b8d9ecac0cd4af162778a3b5020082a4d680f8aedde638156630"}
+      ],
+      "depends_on": ["jira-farm-direction-design-2"],
+      "protected_reason": "本機 4173 正式畫面驗收"
+    },
     {
       "id": "user-flow-design-1",
       "category": "design",

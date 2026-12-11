@@ -65,6 +65,9 @@ module.exports = async function jiraTrmJourney(browser, root) {
     const suffix=page.getByRole('textbox',{name:'共用標題後綴名稱',exact:true});
     const firstTitle=first.getByRole('textbox',{name:'標題',exact:true});
     const firstTime=first.locator('[data-field="time"]');
+    const clearFarms = card => card.getByRole('button',{name:'移除全部',exact:true});
+    const farmNames = container => container.locator('[data-chip]').evaluateAll(chips=>chips.map(chip=>chip.dataset.chip));
+    assert.ok(await clearFarms(first).isDisabled());
     assert.equal(await firstTime.inputValue(),'2026-12-11T00:08');
     async function checkPicker(card) {
       const input=card.locator('[data-field="time"]'), bounds=await input.boundingBox();
@@ -79,6 +82,15 @@ module.exports = async function jiraTrmJourney(browser, root) {
       await card.locator('h3').first().click();
     }
     await checkPicker(first);
+    const originalPalette = await farmNames(palette);
+    await palette.locator('[data-chip="Farm2"]').click();
+    await palette.locator('[data-chip="Farm1"]').click();
+    await clearFarms(first).press('Enter');
+    assert.deepEqual(await farmNames(first),[]);
+    assert.deepEqual(await farmNames(palette),originalPalette);
+    assert.ok(await clearFarms(first).isDisabled());
+    assert.equal(await first.locator('[data-drop] .trm-order-arrow').count(),0);
+    assert.equal(calls.length,0);
     const slot=card=>card.locator('.trm-title-slot');
     const source=n=>page.getByRole('textbox',{name:'問題連結 '+n,exact:true});
     assert.equal(await source(1).inputValue(),'TRM-1234');
@@ -247,7 +259,6 @@ module.exports = async function jiraTrmJourney(browser, root) {
     assert.equal(await firstOrder.locator('.trm-order-arrow').count(),2);
     assert.equal(await second.getByRole('group',{name:'內容順序'}).locator('.trm-order-arrow').count(),0);
     assert.equal(await palette.locator('.trm-order-arrow').count(),0);
-    await firstOrder.locator('..').screenshot({path:path.join(root,'docs/ai-team/qa/screenshots/jira-trm-order-issued-product.png'),animations:'disabled'});
     const original=await page.evaluate(()=>trmComposer.snapshot());
     const beforeTemplate=calls.length;
     await page.locator('[data-nav="templates"]').click();
@@ -330,6 +341,30 @@ module.exports = async function jiraTrmJourney(browser, root) {
     await page.waitForFunction(()=>document.querySelector('[data-ticket="1"] [role=status]').textContent.includes('已更新內容'));
     assert.deepEqual(calls.slice(beforeRetry).map(c=>c.action),['update','update']);
     assert.deepEqual(calls[beforeRetry],calls[beforeRetry+1]);
+
+    // A reopened file can contain shared Farms and a Farm later unchecked in preview.
+    saved.trmComposer.tickets[1].farms.push('Farm7');
+    saved.outSel.Farm7.on=false;
+    await page.evaluate(doc=>applyDoc(doc),saved);
+    const beforeClear=await page.evaluate(()=>trmComposer.snapshot());
+    const remoteCalls=calls.length;
+    await clearFarms(second).click();
+    const afterClear=await page.evaluate(()=>trmComposer.snapshot());
+    assert.deepEqual(afterClear.tickets[0],beforeClear.tickets[0]);
+    assert.deepEqual(afterClear.tickets[1],{...beforeClear.tickets[1],farms:[]});
+    assert.ok(await clearFarms(second).isDisabled());
+    assert.equal(await second.locator('h3[tabindex]').evaluate(el=>el===document.activeElement),true);
+    assert.equal(await page.evaluate(()=>dirty),true);
+    const remaining=await page.evaluate(()=>picked().filter(f=>!trmComposer.snapshot().tickets[0].farms.includes(f)));
+    assert.deepEqual(await farmNames(palette),remaining);
+    assert.ok(remaining.includes('Farm3') && !remaining.includes('Farm2') && !remaining.includes('Farm7'));
+    assert.deepEqual(await page.evaluate(()=>trmComposer.templateSnapshot().tickets[1].farms),[]);
+    await page.evaluate(()=>applyDoc(snapshot()));
+    assert.deepEqual(await farmNames(second),[]);
+    await palette.locator('[data-chip="Farm3"]').dragTo(second.locator('[data-drop]'));
+    assert.deepEqual(await farmNames(second),['Farm3']);
+    assert.ok(await clearFarms(second).isEnabled());
+    assert.equal(calls.length,remoteCalls);
     assert.deepEqual(errors,[]);
   } finally {
     await context.close();

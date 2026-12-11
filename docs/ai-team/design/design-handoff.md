@@ -1,5 +1,9 @@
 # 設計交接（產品實作用）
 
+## S05｜移除單張工單的所有 Farm（2026-12-11）
+
+「移除全部」採既有紅色實心按鈕，與方向提示相隔 8 px。點選後清空該單標籤，保留其他單的編排，仍勾選且可用的 Farm 依預覽順序回到左側。空清單及送出中停用按鈕。使用者已確認這版。Chrome 在 1280、1440 px 核對位置，1440 px 的設計與產品截圖一致。設計 HTML SHA-256 為 `542f160bebe03620412b8de28f7495747e3e6a07e2c05f2c13a63409683aff1b`。[設計](screenshots/jira-trm-clear-farms.png)、[產品](../qa/screenshots/jira-trm-clear-farms-product.png)
+
 ## S05、S10、S12｜建單、儲存與使用者流程圖（2026-12-11）
 
 - 步驟 2 的新增問題連結按鈕位於標題右方 12 px。移除草稿入口採淡紅底，確認視窗以灰色「取消」保留資料，以紅色「移除草稿」執行刪除。來源空白時，對話框提供「前往填寫來源」及「仍然建立」。[新增問題連結](screenshots/jira-trm-add-link.png)、[移除草稿](screenshots/jira-trm-remove-draft.png)、[確認視窗](screenshots/jira-trm-cancel-remove.png)、[來源提示](screenshots/jira-trm-source-missing.png)

@@ -2927,7 +2927,10 @@ function initTrmComposer(){
       </span></label>
       <label class="field trm-time-field">Deployment Time（台北時間）<input type="datetime-local" required data-field="time" value="${esc(t.time)}"></label>
       <div>
-        <div class="trm-order-heading"><h3 id="trm-order-${i}">內容順序</h3><span class="trm-direction" id="trm-direction-${i}">由左至右 <span aria-hidden="true">→</span></span></div>
+        <div class="trm-order-heading">
+          <h3 id="trm-order-${i}" tabindex="-1">內容順序</h3><span class="trm-direction" id="trm-direction-${i}">由左至右 <span aria-hidden="true">→</span></span>
+          <button type="button" class="btn sm danger solid" data-clear-farms title="移除這張工單的全部 Farm 標籤" ${t.farms.length && !t.busy ? '' : 'disabled'}>移除全部</button>
+        </div>
         <div class="trm-drop" data-drop role="group" aria-labelledby="trm-order-${i}" aria-describedby="trm-direction-${i}">${t.farms.map(orderedChip).join('') || '將 Farm 標籤拖到這裡'}</div>
       </div>
       <details ${t.preview?'open':''}><summary>預覽 Jira 內容</summary><pre class="out">${esc(bodyOf(t))}</pre></details>
@@ -3060,6 +3063,14 @@ function initTrmComposer(){
     const card=e.target.closest('[data-ticket]'), t=card && tickets[+card.dataset.ticket];
     const farm=e.target.closest('[data-chip]')?.dataset.chip;
     if(farm) { if(t) editChip(t,farm); else pickTicket(farm); }
+    else if(e.target.closest('[data-clear-farms]') && t && !t.busy && t.farms.length) {
+      const headingId='trm-order-'+card.dataset.ticket;
+      t.farms=[];
+      t.notice='';
+      dirtyMark();
+      render();
+      document.getElementById(headingId).focus({preventScroll:true});
+    }
     else if(e.target.closest('[data-remove]')) modal('移除這張工單草稿？','<p>這張草稿的標題、欄位與 Farm 排序將一併移除。</p>',
       [{label:'取消',cls:'neutral'},{label:'移除草稿',cls:'danger',fn:()=>{tickets.splice(tickets.indexOf(t),1);dirtyMark();render();}}]);
     else if(e.target.closest('[data-submit]')) submit(t);
