@@ -2,6 +2,7 @@
   "schema_version": 1,
   "master": "專案功能主檔.md",
   "master_dependencies": [
+    "jira-trm-design-4",
     "jira-trm-product-2",
     "jira-trm-design-3",
     "history-design-17",
@@ -21,6 +22,17 @@
   ],
   "artifacts": [
     {
+      "id": "jira-trm-design-4",
+      "category": "design",
+      "purpose": "jira-trm-ticket-composer",
+      "sequence": 4,
+      "files": [
+        {"path": "docs/ai-team/design/screenshots/jira-trm-allocation.png", "sha256": "5a18cf21e11dcebfb559c4e292a843944f12105af2be438335e45d126ca57fc9"}
+      ],
+      "depends_on": [],
+      "protected_reason": "使用者確認的共用標題後綴區塊及 Farm 分配畫面"
+    },
+    {
       "id": "jira-trm-design-3",
       "category": "design",
       "purpose": "jira-trm-ticket-composer",
@@ -33,7 +45,7 @@
     },
     {
       "id": "jira-trm-product-2",
-      "category": "qa",
+      "category": "test",
       "purpose": "jira-trm-product-acceptance",
       "sequence": 2,
       "files": [
@@ -44,7 +56,7 @@
     },
     {
       "id": "jira-trm-product-1",
-      "category": "qa",
+      "category": "test",
       "purpose": "jira-trm-product-acceptance",
       "sequence": 1,
       "files": [
@@ -63,19 +75,7 @@
         {"path": "docs/ai-team/design/screenshots/jira-trm-v2-linked.png", "sha256": "9e8755227196a7568669876f66eeecad942781f70070aef1500c0683de732093"}
       ],
       "depends_on": [],
-      "protected_reason": "步驟 2 共用問題連結，現行設計版本"
-    },
-    {
-      "id": "jira-trm-design-1",
-      "category": "design",
-      "purpose": "jira-trm-ticket-composer",
-      "sequence": 1,
-      "files": [
-        {"path": "docs/ai-team/design/screenshots/jira-trm-draft.png", "sha256": "60cb4eba99d5d550df849c59e807da91492a5b6c45ae037265af019bf72a6bad"},
-        {"path": "docs/ai-team/design/screenshots/jira-trm-linked.png", "sha256": "de37ceb104c6e201f1be4e2ff9ff29047635e5f6989feaafcb6037719f725a56"}
-      ],
-      "depends_on": [],
-      "protected_reason": "S05 Jira TRM建立，畫面確認與實作對照"
+      "protected_reason": "步驟 2 共用問題連結，第一版產品驗收對照"
     },
     {
       "id": "history-design-15",

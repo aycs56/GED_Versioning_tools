@@ -211,7 +211,7 @@
 - v1.2～v1.4 以上歷史段落中的截圖名稱屬已退休版本，復原來源為本地 Git `1e5ba38:docs/ai-team/design/screenshots/<檔名>`，不再指向現行檔案。
 # S05 Jira TRM建立 · 2026-12-10
 
-互動稿位於 [輸出頁籤](release-tool-design.html#jira-trm)。[建單畫面](screenshots/jira-trm-draft.png)與[建立後畫面](screenshots/jira-trm-linked.png)以 Chrome、1440 × 1000、DPR 1、繁體中文拍攝。這次沿用既有 S05 樣式，畫面版本待使用者確認。
+互動稿位於 [輸出頁籤](release-tool-design.html#jira-trm)。初版建單與建立後截圖以 Chrome、1440 × 1000、DPR 1、繁體中文拍攝。初版截圖可從本機 Git `a4f5886:docs/ai-team/design/screenshots/` 取得（`jira-trm-draft.png`、`jira-trm-linked.png`）。
 
 | 操作 | 畫面與驗收條件 |
 | --- | --- |
@@ -237,3 +237,11 @@ PM 已以兩張不同類型的工單驗證共用同一組關聯、更新後單�
 ## S05 Jira TRM建立 · 共用標題後綴名稱
 
 步驟 3 在「新增 Jira 工單區塊」旁設置「共用標題後綴名稱」。每張草稿的標題末端顯示共用文字，留空時顯示佔位提示。建單送出當下的完整標題，上版檔記錄共用值與各張草稿原有的文字。已建立的工單顯示建單時的標題。[設計畫面](screenshots/jira-trm-shared-title.png)、[產品畫面](../qa/screenshots/jira-trm-shared-title-product.png)
+
+### 2026-12-11 · 步驟 3 的共用欄位與待分配 Farm
+
+US-07-TRM 的本次設計調整位於 `#trmTitleSuffix` 與 `#trmPalette`。標籤與輸入框沿用 Text Field（`labeled-input`）及既有鍵盤焦點樣式。共用欄位視覺調整 1/3，將標籤與輸入框一起設置在工具列的淡藍底區塊中。左欄沿用現有可點選及拖曳的 Farm 標籤，按右側所有工單的內容順序清單計算剩餘項目。
+
+PM 核對兩項需求後，使用者看過[步驟 3 截圖](screenshots/jira-trm-allocation.png)，確認「採用這版，套用到正式頁面」。確認稿 SHA-256 為 `bec8d71257798e75ae144b462d3b81585ec18a5da392f80d8cddb6b030a94a72`。正式頁面沿用相同元件 ID、文字與握把 SVG。區塊最寬 460 px，輸入框高 40 px，左側藍線寬 4 px。可操作標籤沿用 Chip，操作為加入、排序、移動與移除。[Text Field](https://huangchiyu.com/Vibe-UI-Atlas/components/text-field/)、[Chip](https://huangchiyu.com/Vibe-UI-Atlas/components/chip/)
+
+設計稿已於 Chrome 驗證 1280、1440 px 兩種寬度、鍵盤焦點與草稿後綴連動。依使用者範例將 FarmH1、FarmS2 加入工單後，左側立即隱藏，其他 Farm 依預覽順序顯示。另已操作跨單移動、刪除草稿、移除最後一個標籤、取消勾選及兩種空清單狀態。新增提示「勾選的 Farm 已全部加入工單。」已完成繁中校對。
