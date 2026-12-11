@@ -368,6 +368,7 @@ h1. Criteria
 * 環境順序以排序數字由小到大排列，預設沿用現行順序（FarmH1 > Farm1 > FarmS2 > Farm7 > Farm6 > Farm5 > Farm4 > Farm3 > Farm2 > B2B），可拖曳調整。
 * 群組排序：Front 與 TAC 為 10、IMS 為 20、CBS 為 30、其餘為 1，可自訂。
 * 編排 Jira 工單時，上版人員能一眼找到「共用標題後綴名稱」，並從左側找到還要分配的 Farm。例如工單 1 已有 FarmH1 和 FarmS2 時，左側只列出其餘已勾選的 Farm。
+* 工單建立後，上版人員仍可增減或重排 Farm、修改標題及 Deployment Time，再將變更更新到原 Jira 工單。
 * 輸出前檢查：版號衝突、別稱找不到、Weblogic 必要欄位缺漏；阻擋項目會停用複製。
 
 ----

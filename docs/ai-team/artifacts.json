@@ -27,7 +27,8 @@
       "purpose": "jira-trm-ticket-composer",
       "sequence": 4,
       "files": [
-        {"path": "docs/ai-team/design/screenshots/jira-trm-allocation.png", "sha256": "5a18cf21e11dcebfb559c4e292a843944f12105af2be438335e45d126ca57fc9"}
+        {"path": "docs/ai-team/design/screenshots/jira-trm-allocation.png", "sha256": "5a18cf21e11dcebfb559c4e292a843944f12105af2be438335e45d126ca57fc9"},
+        {"path": "docs/ai-team/design/screenshots/jira-trm-edit-issued.png", "sha256": "ffe8128b9c9ee862a775234dc08a8a1f3eb5c80cf45350f1febbc7eea6425a70"}
       ],
       "depends_on": [],
       "protected_reason": "使用者確認的共用標題後綴區塊及 Farm 分配畫面"

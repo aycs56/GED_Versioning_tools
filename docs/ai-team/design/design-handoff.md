@@ -245,3 +245,5 @@ US-07-TRM 的本次設計調整位於 `#trmTitleSuffix` 與 `#trmPalette`。標�
 PM 核對兩項需求後，使用者看過[步驟 3 截圖](screenshots/jira-trm-allocation.png)，確認「採用這版，套用到正式頁面」。確認稿 SHA-256 為 `bec8d71257798e75ae144b462d3b81585ec18a5da392f80d8cddb6b030a94a72`。正式頁面沿用相同元件 ID、文字與握把 SVG。區塊最寬 460 px，輸入框高 40 px，左側藍線寬 4 px。可操作標籤沿用 Chip，操作為加入、排序、移動與移除。[Text Field](https://huangchiyu.com/Vibe-UI-Atlas/components/text-field/)、[Chip](https://huangchiyu.com/Vibe-UI-Atlas/components/chip/)
 
 設計稿已於 Chrome 驗證 1280、1440 px 兩種寬度、鍵盤焦點與草稿後綴連動。依使用者範例將 FarmH1、FarmS2 加入工單後，左側立即隱藏，其他 Farm 依預覽順序顯示。另已操作跨單移動、刪除草稿、移除最後一個標籤、取消勾選及兩種空清單狀態。新增提示「勾選的 Farm 已全部加入工單。」已完成繁中校對。
+
+同日新增的[已建單編輯畫面](screenshots/jira-trm-edit-issued.png)經使用者確認「套用到正式頁面」。在原工單修改 Farm、自訂標題或時間後，由「更新Jira內容」將標題、部署時間和描述一起送出。草稿與已建單共用原生日期時間輸入框。設計稿已實測點選標籤、日期文字、空白處與日曆圖示，均開啟原生日曆，且更新後的示範單號可查閱新值。SHA-256 為 `fd67896247d332c26fa28b22d618e014a9e21c3c05ab8641f6232dc67192e5a4`。

@@ -331,6 +331,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
 .trm-ticket .field{font-size:13px;font-weight:600;color:var(--fg2);gap:6px}
 .trm-ticket .field input,.trm-ticket .field select{height:40px;color:var(--fg1);font-weight:400;border-color:#8592a3;min-width:0}
 .trm-ticket .field input:read-only{background:#edf1f6}
+.trm-time-field,.trm-time-field input{cursor:pointer}
 .trm-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .trm-fields.trm-classification{grid-template-columns:2fr 1fr 1fr}
 .trm-links{display:grid;gap:10px;margin-bottom:16px}
@@ -2467,11 +2468,13 @@ function initTrmDesign(){
     }
     return lines.join('\n') || '（無）';
   }
-  const titleBase = t => t.title ?? ['PROD', t.farms.map(farmLabel).join(' > '), 'Deployment - '].filter(Boolean).join(' ');
+  const farmTitle = t => ['PROD', t.farms.map(farmLabel).join(' > '), 'Deployment - '].filter(Boolean).join(' ');
+  const titleBase = t => t.title ?? farmTitle(t);
   function titleOf(t){
-    const base = titleBase(t);
-    const suffix = suffixField.value.trim();
-    return t.key || !suffix ? base : base.trimEnd() + ' ' + suffix;
+    if (t.key && t.autoTitleSuffix == null) return titleBase(t);
+    const base = t.key ? farmTitle(t) : titleBase(t);
+    const suffix = t.key ? t.autoTitleSuffix : suffixField.value.trim();
+    return suffix ? base.trimEnd() + ' ' + suffix : base;
   }
   const bodyOf = t => t.farms.filter(f => outSel[f]?.on).map(f => genEnv(f, format)).filter(Boolean).join(format === 'W' ? '\n' : '\n\n');
   const grip = '<svg aria-hidden="true" viewBox="0 0 12 16"><circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="3" r="1.5"/><circle cx="3" cy="8" r="1.5"/><circle cx="9" cy="8" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="9" cy="13" r="1.5"/></svg>';
@@ -2488,10 +2491,10 @@ function initTrmDesign(){
       <div class="trm-fields trm-classification"><label class="field">議題類型<select data-field="type" ${t.key?'disabled':''}><option value="PRD">正式 · PRD Release Ticket</option><option value="SIT" ${t.type==='SIT'?'selected':''}>測試 · SIT Release Ticket</option></select></label>
         <label class="field">模塊<input readonly value="GED.LGS"></label><label class="field">Environment<input readonly value="PROD"></label></div>
       <label class="field">標題<span class="trm-title-editor">
-        <input data-field="title" aria-label="標題" value="${esc(titleBase(t))}" ${t.key?'readonly':`aria-describedby="trm-title-slot-${i}"`}>
+        <input data-field="title" aria-label="標題" value="${esc(t.key ? titleOf(t) : titleBase(t))}" ${t.key?'':`aria-describedby="trm-title-slot-${i}"`}>
         ${t.key?'':`<span class="trm-title-slot" id="trm-title-slot-${i}">${esc(suffixField.value.trim() || '（共用標題後綴名稱）')}</span>`}
       </span></label>
-      <label class="field">Deployment Time（台北時間）<input type="datetime-local" required data-field="time" value="${esc(t.time)}" ${t.key?'readonly':''}></label>
+      <label class="field trm-time-field">Deployment Time（台北時間）<input type="datetime-local" required data-field="time" value="${esc(t.time)}"></label>
       <div><h3 style="margin-bottom:6px">內容順序</h3><div class="trm-drop" data-drop>${t.farms.map(f => chip(f,'拖曳排序，或點選以調整位置、移除標籤')).join('') || '將 Farm 標籤拖到這裡'}</div></div>
       <details ${t.preview?'open':''}><summary>預覽 Jira 內容</summary><pre class="out">${esc(bodyOf(t))}</pre></details>
       <footer class="trm-submit"><span role="status">${t.key?`<a href="#jira-trm" data-issue>${esc(t.key)}</a>　`:''}${esc(t.notice)}</span>
@@ -2525,18 +2528,20 @@ function initTrmDesign(){
     if (t.busy) return;
     const sourceValues = sources.map((_,i)=>sourceAt(i).trim()).filter(Boolean);
     const keys = [...new Set(sourceValues.map(keyOf))];
-    if (!t.key && !t.time) t.notice='請填寫 Deployment Time（台北時間）。';
+    if (!t.time) t.notice='請填寫 Deployment Time（台北時間）。';
     else if (!t.key && !keys.length && t.type==='PRD') t.notice='請在步驟 2 填寫至少一個問題連結。';
     else if (!t.key && keys.includes('')) t.notice='步驟 2 的問題連結格式有誤，請填 Jira 單號或工單網址。';
     else if (!titleOf(t).trim()) t.notice='請填寫工單標題。';
+    else if (titleOf(t).trim().length > 255) t.notice='工單標題最多 255 個字元。';
     else if (t.farms.some(f => !outSel[f]?.on || !genEnv(f,format))) t.notice='有 Farm 未勾選或沒有輸出內容，請調整標籤。';
     else if (t.farms.some(f => rowsOfFarm(f).some(x=>rowState(x.r.bind).k==='pending'))) t.notice='有 Job 缺少 UAT No.，請先到 SIT_UAT 補齊。';
     else {
-      const updating=!!t.key, submittedTitle=titleOf(t);
+      const updating=!!t.key, submittedTitle=titleOf(t), submittedTime=t.time, submittedBody=bodyOf(t);
+      const autoTitleSuffix=t.title == null ? suffixField.value.trim() : null;
       t.busy=true; t.notice=''; render();
       await new Promise(resolve=>setTimeout(resolve,300));
-      if (!updating) { t.title=submittedTitle; t.linkedKeys=keys; t.key='TRM-'+(++serial+90000); renderTpl(); }
-      t.sentBody=bodyOf(t);
+      if (!updating) { t.autoTitleSuffix=autoTitleSuffix; t.title=submittedTitle; t.linkedKeys=keys; t.key='TRM-'+(++serial+90000); }
+      t.sentTitle=submittedTitle; t.sentTime=submittedTime; t.sentBody=submittedBody; renderTpl();
       t.notice=updating?'已更新內容':'已建立'; t.busy=false;
     }
     render();
@@ -2564,10 +2569,19 @@ function initTrmDesign(){
     const field=e.target.dataset.field;
     if(!field) return;
     const card=e.target.closest('[data-ticket]'), t=tickets[+card.dataset.ticket];
-    t[field]=field==='title' && !e.target.value ? null : e.target.value;
+    t[field]=field==='title' && !t.key && !e.target.value ? null : e.target.value;
+    if (field === 'title' && t.key) {
+      const prefix = farmTitle(t);
+      t.autoTitleSuffix = t.title.startsWith(prefix) ? t.title.slice(prefix.length) : null;
+    }
     $('pre',card).textContent=bodyOf(t);
   });
   panel.addEventListener('click',e=>{
+    if (e.target.matches('input[data-field="time"]')) {
+      try { e.target.showPicker?.(); }
+      catch (error) { if (!['NotAllowedError','SecurityError'].includes(error.name)) throw error; }
+      return;
+    }
     if(e.target.matches('[data-remove-source]')){sources.splice(+e.target.dataset.removeSource,1);render();return;}
     const card=e.target.closest('[data-ticket]'), t=card && tickets[+card.dataset.ticket];
     const farm=e.target.closest('[data-chip]')?.dataset.chip;
@@ -2577,7 +2591,7 @@ function initTrmDesign(){
     else if(e.target.closest('[data-submit]')) submit(t);
     else if(e.target.closest('[data-issue]')){
       e.preventDefault();
-      modal(t.key, '<p data-demo-content="true">示意資料｜此為設計稿的工單預覽。</p><p>問題連結　'+esc(t.linkedKeys.join('、'))+'</p><pre style="white-space:pre-wrap">'+esc(t.sentBody)+'</pre>',[{label:'關閉'}]);
+      modal(t.key, '<p data-demo-content="true">示意資料｜此為設計稿的工單預覽。</p><p>標題　'+esc(t.sentTitle)+'</p><p>Deployment Time（台北時間）　'+esc(t.sentTime.replace('T',' '))+'</p><p>問題連結　'+esc(t.linkedKeys.join('、'))+'</p><pre style="white-space:pre-wrap">'+esc(t.sentBody)+'</pre>',[{label:'關閉'}]);
     }
   });
   panel.addEventListener('dragstart',e=>{
