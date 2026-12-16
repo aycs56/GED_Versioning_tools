@@ -15,6 +15,7 @@ import { tplDir } from './paths.js';
 import { isUnderTplDir, loadLibrary, saveLibrary } from './templates.js';
 import { loadOfficialHosts } from './seed.js';
 import { loadSettings, saveSettings } from './settings.js';
+import { windowsSecret } from './windowsSecret.js';
 import { importXlsx } from './xlsxImport.js';
 import { downloadGoogleSheet, TEMPLATE_GOOGLE_SHEET_URL } from './googleSheet.js';
 
@@ -55,6 +56,12 @@ const readBody = (req: http.IncomingMessage): Promise<string> =>
 
 const requireCsrf = (req: http.IncomingMessage): boolean => req.headers['x-csrf'] === csrf;
 const jenkinsBase = (): string => validJenkinsBase(loadSettings().jenkinsBase);
+const defaultSitBase = 'https://dev-jenkins01.tc168.cloud/';
+const sitConnection = (settings: ReturnType<typeof loadSettings>) => ({
+  base: validJenkinsBase(settings.releaseTrmJenkins?.sit) || defaultSitBase,
+  user: settings.sitAccount?.user || '',
+  set: !!settings.sitAccount?.encrypted
+});
 const deploymentRoutes = { create:createDeployment, update:updateDeployment, links:completeDeploymentLinks };
 
 const server = http.createServer(async (req, res) => {
@@ -83,6 +90,7 @@ const server = http.createServer(async (req, res) => {
         sitVersionCheckVersion: 2,
         credSet: c.set,
         credUser: c.user,
+        sitJenkins: sitConnection(settings),
         live: process.env.GED_JENKINS_LIVE !== '0',
         tplDir: tplDir(),
         historyDir: path.join(root, 'version history'),
@@ -158,12 +166,53 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === '/api/settings/release-trm' && req.method === 'POST') {
       const body = JSON.parse(await readBody(req) || '{}') as { dev?: unknown; sit?: unknown };
-      const releaseTrmJenkins = { dev: validJenkinsBase(body.dev), sit: validJenkinsBase(body.sit) };
-      if (!releaseTrmJenkins.dev || !releaseTrmJenkins.sit) {
+      const settings = loadSettings();
+      const sit = body.sit === undefined ? sitConnection(settings).base : validJenkinsBase(body.sit);
+      if (settings.sitAccount && sit !== sitConnection(settings).base) {
+        return json(res, 409, { error: '請到設定頁變更 SIT Jenkins 網址。' });
+      }
+      const releaseTrmJenkins = { dev: validJenkinsBase(body.dev), sit };
+      if (!releaseTrmJenkins.dev || (body.sit !== undefined && !sit)) {
         return json(res, 400, { error: '請填入有效的 DEV 和 SIT Jenkins 基底網址' });
       }
       saveSettings({ releaseTrmJenkins });
       return json(res, 200, releaseTrmJenkins);
+    }
+    if (url.pathname === '/api/settings/sit-jenkins' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req)); }
+      catch { return json(res, 400, { error: '無法讀取 SIT 帳號設定。' }); }
+      const clear = body?.clear === true;
+      const base = clear ? defaultSitBase : validJenkinsBase(body?.base);
+      const user = !clear && typeof body?.user === 'string' ? body.user.trim() : '';
+      if (!clear && (!base || !user || /[:\r\n]/.test(user) || typeof body?.token !== 'string' || !/^[\x21-\x7e]{1,8192}$/.test(body.token))) {
+        return json(res, 400, { error: '請填寫有效的 SIT 網址、帳號與 API Token。' });
+      }
+      const settings = loadSettings();
+      const encrypted = clear ? '' : windowsSecret(Buffer.from(body.token, 'utf8').toString('base64'), 'Protect');
+      const updated = { releaseTrmJenkins: { dev: settings.releaseTrmJenkins?.dev || '', sit: base }, sitAccount: { user, encrypted } };
+      saveSettings(updated);
+      return json(res, 200, sitConnection({ ...settings, ...updated }));
+    }
+    if (url.pathname === '/api/release-trm/sit-builds' && req.method === 'POST') {
+      const body = JSON.parse(await readBody(req) || '{}');
+      const settings = loadSettings(), connection = sitConnection(settings);
+      if (!connection.set || !connection.base) return json(res, 400, { error: '請先到設定頁儲存 SIT Jenkins 帳號。' });
+      if (body?.base !== connection.base) return json(res, 409, { error: 'SIT 設定已變更，請重新整理頁面。' });
+      if (!Array.isArray(body.jobs) || !body.jobs.length || body.jobs.length > 6 ||
+          body.jobs.some((job: unknown) => typeof job !== 'string' || !job.trim() || job.length > 1024)) {
+        return json(res, 400, { error: '請輸入 SIT job 名稱。' });
+      }
+      const credential = { user: connection.user, token: Buffer.from(windowsSecret(settings.sitAccount!.encrypted, 'Unprotect'), 'base64').toString('utf8') };
+      const jobs = [...new Set<string>(body.jobs.map((name: string) => name.trim()))];
+      const builds = await Promise.all(jobs.map(async job => {
+        if (/^https?:\/\/|^\.{1,2}$/i.test(job)) return { job, error: '請填寫 SIT job 名稱。' };
+        try {
+          const result = await fetchLastBuild(resolveJobUrl(connection.base, job), { credential });
+          return result.ok ? { job, number: result.number } : { job, error: result.msg };
+        } catch { return { job, error: '無法讀取 SIT 建置資料。' }; }
+      }));
+      return json(res, 200, { builds });
     }
     if (url.pathname === '/api/settings/environment' && req.method === 'POST') {
       const body = JSON.parse(await readBody(req) || '{}') as Record<string, unknown>;

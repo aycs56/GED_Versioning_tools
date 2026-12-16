@@ -164,7 +164,7 @@ body.col-resizing *{cursor:col-resize!important;user-select:none}
 .grid td.ro{background:#F7FAFF;color:var(--fg2)}
 .grid td.sit-gap{background:var(--warn-bg)!important;box-shadow:inset 0 0 0 1.5px #E8C873;color:var(--warn)}
 .sit-check-message{display:block;max-width:180px;white-space:normal;font-family:var(--font);font-size:12px;line-height:1.5}
-.grid td.miss{background:var(--err-bg)!important;box-shadow:inset 0 0 0 1.5px #EBA0A8;color:var(--err)}
+.grid td.miss,.grid td.rt-sit-error{background:var(--err-bg)!important;box-shadow:inset 0 0 0 1.5px #EBA0A8;color:var(--err)}
 .grid td.miss:focus{outline-color:var(--err);background:#fff!important;color:var(--fg1)}
 .grid td.miss input{background:transparent;color:var(--err);font-weight:600}
 .grid td.miss input:focus{color:var(--fg1);background:#fff}
@@ -439,8 +439,8 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
       </div>
       <div class="row" data-component="jira-job-bases" data-requirement="D25" style="max-width:760px">
         <label class="field" style="flex:1 1 260px"><span>DEV Jenkins 基底網址</span><input id="rtDevBase" type="url" value="https://dev-jenkins01.tc168.cloud/" placeholder="https://Jenkins 主機/" autocomplete="off" spellcheck="false" required></label>
-        <label class="field" style="flex:1 1 260px"><span>SIT Jenkins 基底網址</span><input id="rtSitBase" type="url" value="https://dev-jenkins01.tc168.cloud/" placeholder="https://Jenkins 主機/" autocomplete="off" spellcheck="false" required></label>
-        <button class="btn primary" type="button" id="rtSaveJobBases" title="在這台電腦保存 DEV 和 SIT 網址">儲存網址</button>
+        <label class="field" style="flex:1 1 260px"><span>SIT Jenkins 基底網址（與設定同步）</span><input id="rtSitBase" type="url" value="https://dev-jenkins01.tc168.cloud/" readonly></label>
+        <button class="btn primary" type="button" id="rtSaveJobBases" title="在這台電腦保存 DEV 網址">儲存 DEV 網址</button>
       </div>
       <div class="toolbar">
         <button class="btn primary" id="btnCopyJira" data-requirement="D25" title="使用上方網址產生 DEV 和 SIT Job 連結"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>複製為 Jira 格式</button>
@@ -452,6 +452,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <span id="rtStat" class="badge b-mute">0 列</span>
       </div>
       <div id="rtCallouts"></div>
+      <div id="rtSitReview" role="status" aria-live="polite"></div>
       <div class="gridwrap" data-component="grid-releasetrm">
         <table class="grid" id="rtGrid">
           <thead><tr><th style="width:40px">#</th><th style="min-width:190px">對應狀態</th>
@@ -747,7 +748,7 @@ Please refresh the ticket and re-upload the files. Once completed, please rerun 
       <h1>設定</h1>
       <p class="sub">這些設定屬於這台電腦，不會存進上版檔案。</p>
       <div class="card" style="max-width:760px" data-component="jenkins-credentials">
-        <h2>Jenkins 帳號</h2>
+        <h2>UAT Jenkins 帳號</h2>
         <div class="row">
           <label class="field"><span>帳號</span><input id="jUser" value="" autocomplete="off"></label>
           <label class="field"><span>API Token</span><input id="jToken" type="password" placeholder="尚未輸入" autocomplete="new-password"></label>
@@ -767,6 +768,23 @@ Please refresh the ticket and re-upload the files. Once completed, please rerun 
           <span id="probeState" class="badge b-mute">尚未測試</span>
         </div>
       </div>
+      <section class="card" style="max-width:760px;margin-top:var(--sp-3)" aria-labelledby="sitCredTitle">
+        <h2 id="sitCredTitle">SIT Jenkins 帳號</h2>
+        <p class="legend">QA ReleaseTRM 使用這組連線，比對 F 欄與 SIT 最新建置號。</p>
+        <div class="row">
+          <label class="field"><span>帳號</span><input id="sitCredUser" autocomplete="off"></label>
+          <label class="field"><span>API Token</span><input id="sitCredToken" type="password" placeholder="輸入 API Token" autocomplete="new-password"></label>
+          <span id="sitCredState" role="status" class="badge b-mute">尚未設定</span>
+        </div>
+        <div class="row" style="margin-top:12px"><button type="button" class="btn primary" id="saveSitCred" disabled>儲存 SIT 設定</button><button type="button" class="btn danger solid" id="clearSitCred" disabled>清除 SIT 設定</button></div>
+        <h2 style="margin-top:16px">讀取最新建置號</h2>
+        <p class="legend">輸入 SIT job 名稱，用已儲存的連線讀取最新建置號。</p>
+        <div class="row">
+          <label class="field" style="flex:1"><span>SIT Jenkins 基底網址</span><input id="sitCredBase" type="url" value="https://dev-jenkins01.tc168.cloud/" autocomplete="off" spellcheck="false"></label>
+          <label class="field" style="flex:1"><span>測試用 SIT job 名稱</span><input id="sitProbeJob" placeholder="輸入 SIT job 名稱" autocomplete="off"></label>
+        </div>
+        <div class="row" style="margin-top:8px"><button type="button" class="btn primary" id="probeSitBuild" disabled>讀取最新建置號</button><span id="sitProbeState" class="badge b-mute" role="status">尚未測試</span></div>
+      </section>
       <div class="card" style="max-width:760px;margin-top:var(--sp-3)" data-component="jira-connection">
         <h2>Jira 連線</h2>
         <p class="legend">使用 Jira 個人存取 Token 讀取 jira.tc-gaming.co 的 ReleaseTRM 工單。Token 由目前的 Windows 帳戶加密保存。</p>
@@ -1521,7 +1539,89 @@ function applyColWidths(table){
 }
 
 /* ============ S02 ReleaseTRM ============ */
+let sitAccount, rtSitTimer, rtSitRunning;
+let rtSitBuilds = new Map();
+const readSitBuilds = jobs => api('/api/release-trm/sit-builds', { base: sitAccount.base, jobs });
+
+// Only the view owns the live comparison. Saved files and push checks use the original F value.
+function paintRtSitReview(){
+  const mismatch = [], errors = [], rows = $('#rtGrid tbody').rows;
+  rt.forEach((r, i) => {
+    const tr = rows[i]; if (!tr) return;
+    const cell = tr.lastElementChild, eCell = tr.querySelector('[data-k=e]');
+    const dataRow = !isHeader(r) && !isSection(r);
+    const e = (r.e || '').trim(), f = dataRow ? lastNum(e) : '', job = (r.d || '').trim();
+    const missingE = dataRow && !e && hasVer(r.b);
+    let reason = '', detail = '', different = false;
+    if (missingE) reason = '請補 E 欄 SIT 版號';
+    else if (dataRow && e) {
+      const result = rtSitBuilds.get(job);
+      if (!f) reason = 'E 欄沒有可辨識的版號';
+      else if (!job) reason = '缺少 SIT job';
+      else if (sitAccount === null) reason = '請重新啟動本機服務後再比對';
+      else if (sitAccount && !sitAccount.set) reason = '請先設定 SIT Jenkins 帳號';
+      else if (result?.error) reason = result.error;
+      else if (!result) detail = '比對中…';
+      else if (Number(f) !== result.number) { different = true; detail = 'SIT 最新 ' + result.number; }
+    }
+    if (reason) errors.push((missingE ? 'E' : 'F') + (i + 2));
+    if (different) mismatch.push('F' + (i + 2));
+    eCell.classList.toggle('rt-sit-error', missingE);
+    if (missingE) eCell.title = reason;
+    cell.classList.toggle('rt-sit-error', !!reason);
+    cell.classList.toggle('sit-gap', different);
+    const message = reason || detail;
+    if (cell.textContent !== f + message) {
+      cell.textContent = f;
+      if (message) {
+        const label = document.createElement('small');
+        label.className = 'sit-check-message'; label.textContent = message; cell.append(label);
+      }
+    }
+  });
+  const warning = mismatch.length ? '<div class="callout warn"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 2 21h20z M12 9v5 M12 17v1"/></svg><div><b>有 ' + mismatch.length + ' 列版號與 SIT 最新建置不一致，請確認。</b> ' + mismatch.join('、') + '</div></div>' : '';
+  const error = errors.length ? '<div class="callout err"><div><b>有 ' + errors.length + ' 列無法比對 SIT 版號，請查看標示欄位。</b> ' + errors.join('、') + '</div></div>' : '';
+  const review = $('#rtSitReview');
+  const summaryKey = mismatch.join(',') + '|' + errors.join(',');
+  if (review.dataset.cells !== summaryKey) {
+    review.dataset.cells = summaryKey;
+    review.innerHTML = warning + error;
+  }
+}
+async function checkRtSitJobs(){
+  const results = rtSitBuilds;
+  if (!sitAccount?.set || rtSitRunning === results) return;
+  rtSitRunning = results;
+  try {
+    while (results === rtSitBuilds && $('#releasetrm').classList.contains('on')) {
+      const jobs = [...new Set(rt.filter(r => !isHeader(r) && !isSection(r) && lastNum(r.e))
+        .map(r => (r.d || '').trim()).filter(job => job && !results.has(job)))].slice(0, 6);
+      if (!jobs.length) break;
+      let builds = [], error;
+      try { ({ builds } = await readSitBuilds(jobs)); }
+      catch (e) { error = e.message; }
+      if (results !== rtSitBuilds) return;
+      for (const job of jobs) {
+        const entry = builds?.find(b => b.job === job);
+        results.set(job, Number.isSafeInteger(entry?.number) && entry.number > 0 ? entry : { error: entry?.error || error || '無法讀取 SIT 最新建置號' });
+      }
+      paintRtSitReview();
+    }
+  } finally {
+    if (rtSitRunning === results) rtSitRunning = null;
+  }
+}
+function scheduleRtSitReview(){
+  paintRtSitReview();
+  clearTimeout(rtSitTimer);
+  if (sitAccount?.set && $('#releasetrm').classList.contains('on')) rtSitTimer = setTimeout(checkRtSitJobs, 300);
+}
+window.addEventListener('focus', () => {
+  if (!$('#releasetrm').classList.contains('on')) return;
+  rtSitBuilds = new Map(); scheduleRtSitReview();
+});
 function renderRt(){
+  rtSitBuilds = new Map();
   const tb = $('#rtGrid tbody'); tb.innerHTML = '';
   rt.forEach((r, i) => {
     const tr = document.createElement('tr'); tr.dataset.i = i; if (isHeader(r)) tr.className = 'hdr'; else if (isSection(r)) tr.className = 'sec';
@@ -1533,7 +1633,7 @@ function renderRt(){
 function isDbJob(r){ return [r.a, r.d].some(s => /(^|[^A-Za-z])DB([^A-Za-z]|$)/i.test(s || '')); }
 function hasScript(c){ const t = String(c||'').trim(); return t !== '' && t.toUpperCase() !== 'N/A'; }
 function hasVer(v){ return String(v||'').trim() !== ''; }
-function setMiss(td, on, tip){ if (!td) return; td.classList.toggle('miss', !!on); if (on) td.title = tip; else if (td.dataset.k) td.removeAttribute('title'); }
+function setMiss(td, on, tip){ if (!td) return; td.classList.toggle('miss', !!on); if (on) td.title = tip; else td.removeAttribute('title'); }
 function refreshRtRow(i){
   const r = rt[i], tr = $(`#rtGrid tbody tr[data-i="${i}"]`); if (!tr) return;
   const f = lastNum(r.e); const fCell = $('[data-f]', tr); fCell.textContent = f;
@@ -1579,6 +1679,7 @@ function fillSuKpis(thisN, done, pend){
   set('kpiSuThis', thisN); set('kpiSuDone', done); set('kpiSuPend', pend); set('kpiSuGaps', g.total);
 }
 function rtSummary(){
+  scheduleRtSitReview();
   $('#rtStat').textContent = rt.filter(r => !isHeader(r) && !isSection(r)).length + ' 個 job（共 ' + rt.length + ' 列）'; $('#rtStat').className = 'badge ' + (rt.length ? 'b-info' : 'b-mute');
   const miss = rt.flatMap((r, index) =>
     !isHeader(r) && r.d && lastNum(r.e) && !su.some(x => x.sit.trim() === r.d.trim())
@@ -1598,7 +1699,13 @@ $('#rtCallouts').addEventListener('click', e => {
   $('[data-s]', row).focus({preventScroll: true});
   row.cells[0].scrollIntoView({block: 'center', inline: 'nearest'});
 });
-$('#rtGrid').addEventListener('input', e => { const td = e.target.closest('td[data-k]'); if (!td) return; const i = +td.parentElement.dataset.i; rt[i][td.dataset.k] = td.textContent; refreshRtRow(i); rtSummary(); dirtyMark(); setTplState(false); });
+$('#rtGrid').addEventListener('input', e => {
+  const td = e.target.closest('td[data-k]'); if (!td) return;
+  const i = +td.parentElement.dataset.i, key = td.dataset.k;
+  rt[i][key] = td.textContent;
+  if (key === 'd' || key === 'e') rtSitBuilds.delete((rt[i].d || '').trim());
+  refreshRtRow(i); rtSummary(); dirtyMark(); setTplState(false);
+});
 $('#rtGrid').addEventListener('paste', e => {
   const t = (e.clipboardData || window.clipboardData).getData('text/plain'); if (!t) return; e.preventDefault();
   const td = e.target.closest('td[data-k]'); const i0 = td ? +td.parentElement.dataset.i : 0, c0 = td ? ['a','b','c','d','e'].indexOf(td.dataset.k) : 0;
@@ -1845,8 +1952,8 @@ function readReleaseTrmJenkins(){
 }
 function restoreReleaseTrmJenkins(settings = localReleaseTrmJenkins){
   const [dev, sit] = jiraJobBaseFields;
-  dev.value = typeof settings?.dev === 'string' ? settings.dev : dev.defaultValue;
-  sit.value = typeof settings?.sit === 'string' ? settings.sit : sit.defaultValue;
+  dev.value = settings?.dev?.trim() || dev.defaultValue;
+  sit.value = sitAccount?.base || localReleaseTrmJenkins?.sit || sit.defaultValue;
   jiraJobBaseFields.forEach(input => input.setCustomValidity(''));
 }
 jiraJobBaseFields.forEach(input => input.addEventListener('input', () => { input.setCustomValidity(''); dirtyMark(); }));
@@ -1867,8 +1974,8 @@ $('#rtSaveJobBases').addEventListener('click', async event => {
   const [dev, sit] = jiraJobBaseFields.map(input => input.value.trim());
   button.disabled = true;
   try {
-    localReleaseTrmJenkins = await api('/api/settings/release-trm', { dev, sit });
-    toast('已儲存 DEV 和 SIT Jenkins 網址');
+    localReleaseTrmJenkins = await api('/api/settings/release-trm', sitAccount ? { dev } : { dev, sit });
+    toast('已儲存 DEV 網址');
   } catch (e) {
     toast(e.status === 404 ? '請重新啟動本機服務，再儲存網址' : '無法儲存 Jenkins 網址：' + e.message);
   } finally { button.disabled = false; }
@@ -2537,6 +2644,59 @@ $('#btnClearCred').addEventListener('click', () => modal('清除已存憑證？'
   $('#credState').className = 'badge b-err'; $('#credState').textContent = '✖ 未設定'; $('#jUser').value=''; toast('已清除');
   refreshPushAllBtn();
 }}]));
+function showSitAccount(account){
+  sitAccount = account;
+  const state = $('#sitCredState'), configured = account?.set === true;
+  $('#sitCredBase').value = account?.base || $('#rtSitBase').defaultValue;
+  $('#rtSitBase').value = $('#sitCredBase').value;
+  $('#sitCredUser').value = account?.user || '';
+  $('#sitCredToken').value = '';
+  $('#sitCredToken').placeholder = configured ? '已設定（不顯示）' : '輸入 API Token';
+  state.className = 'badge ' + (configured ? 'b-ok' : 'b-mute');
+  state.textContent = configured ? '已設定' : account ? '尚未設定' : '請重新啟動本機服務';
+  $('#saveSitCred').disabled = !account;
+  $('#clearSitCred').disabled = !configured;
+  $('#probeSitBuild').disabled = !account;
+  showSitProbe('尚未測試', 'b-mute');
+  rtSitBuilds = new Map(); scheduleRtSitReview();
+}
+function showSitProbe(text, style){
+  const state = $('#sitProbeState'); state.textContent = text; state.className = 'badge ' + style;
+}
+async function updateSitAccount(body){
+  const save = $('#saveSitCred'), clear = $('#clearSitCred');
+  save.disabled = clear.disabled = true;
+  try {
+    const account = await api('/api/settings/sit-jenkins', body);
+    if (localReleaseTrmJenkins) localReleaseTrmJenkins.sit = account.base;
+    showSitAccount(account);
+    toast(body.clear ? '已清除 SIT 設定' : '已儲存 SIT 設定');
+  } catch (e) { toast('無法更新 SIT 設定：' + e.message); }
+  finally { save.disabled = !sitAccount; clear.disabled = !sitAccount?.set; }
+}
+$('#saveSitCred').addEventListener('click', () => {
+  const base = $('#sitCredBase').value.trim(), user = $('#sitCredUser').value.trim(), token = $('#sitCredToken').value;
+  if (!jobBasePrefix(base) || !user || !token) { toast('請填寫 SIT 網址、帳號與 API Token。'); return; }
+  updateSitAccount({ base, user, token });
+});
+$('#clearSitCred').addEventListener('click', () => modal('清除 SIT 設定？', '<p>清除後，QA ReleaseTRM 將暫停比對 SIT 版號。</p>',
+  [{label:'取消'},{label:'清除 SIT 設定',cls:'danger solid',fn:() => updateSitAccount({clear:true})}]));
+$('#probeSitBuild').addEventListener('click', async event => {
+  const account = sitAccount, job = $('#sitProbeJob').value.trim();
+  if (!account?.set) return showSitProbe('請先儲存 SIT 設定', 'b-warn');
+  if ($('#sitCredBase').value.trim() !== account.base || $('#sitCredUser').value.trim() !== account.user || $('#sitCredToken').value) return showSitProbe('請先儲存變更後的 SIT 設定', 'b-warn');
+  if (!job) return showSitProbe('請輸入 SIT job 名稱', 'b-warn');
+  const button = event.currentTarget, field = $('#sitProbeJob');
+  button.disabled = field.disabled = true; showSitProbe('讀取中…', 'b-info');
+  try {
+    const { builds } = await readSitBuilds([job]);
+    if (sitAccount !== account) return;
+    const result = builds?.find(b => b.job === job);
+    if (!Number.isSafeInteger(result?.number) || result.number <= 0) throw new Error(result?.error || '無法讀取 SIT 最新建置號');
+    showSitProbe('最新建置 #' + result.number, 'b-ok');
+  } catch (e) { if (sitAccount === account) showSitProbe(e.message, 'b-err'); }
+  finally { button.disabled = !sitAccount; field.disabled = false; }
+});
 const setProbe = (ok, text) => {
   const el = $('#probeState'); if (!el) return;
   el.className = 'badge ' + (ok ? 'b-ok' : 'b-err');
@@ -3205,6 +3365,7 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
   try {
     const s = await api('/api/session');
     csrf = s.csrf || '';
+    showSitAccount(s.sitJenkins || null);
     jiraServiceAvailable = typeof s.jiraTokenSet === 'boolean';
     jiraDeploymentAvailable = s.jiraDeployment === true;
     jiraDeploymentFieldsAvailable = s.jiraDeploymentUpdateFields === true;
@@ -3268,6 +3429,7 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
     const hostHint = $$('#statusBar span')[3];
     if (hostHint) hostHint.textContent = '本機服務 127.0.0.1:' + port;
   } catch (e) {
+    if (sitAccount === undefined) showSitAccount(null);
     const credEl = $('#credState');
     if (credEl) { credEl.className = 'badge b-err'; credEl.textContent = '✖ 未設定'; }
     refreshPushAllBtn();

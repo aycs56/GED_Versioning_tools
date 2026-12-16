@@ -27,3 +27,8 @@
 ## US-09／D39 檔案流程驗收（2026-12-02）
 
 實作：`app/index.html`、`src/server/index.ts`、`versionHistory.ts`、`files.ts`。設計：v1.6 確認＋v1.7 使用者指定的關鍵字下拉選單。驗證：`tests/server/versionHistory.test.ts`、`historyWrites.test.ts`，以及 `tests/browser/history-journey.js`、`history-recovery.js` 的真實產品旅程。完整限制、狀態與證據見 [驗收紀錄](qa/history-acceptance.md)。
+
+### US-01 · SIT 最新建置比對與設定（2026-12-16）
+
+S06 的分環境帳號、讀取測試、S02 的共用網址及 E／F 欄狀態，詳見[條件式功能需求](functional-requirements.md)與[確認稿](design/design-handoff.md)。[連線測試](../../tests/server/uatSettingsRoute.test.ts)涵蓋儲存、清除、Token 加密及 SIT 身分的唯讀查詢。[瀏覽器旅程](../../tests/browser/rt-sit-builds-journey.cjs)涵蓋同版、差異、讀取失敗、空欄、跨表格回應與帶提醒繼續操作。[帳號卡片](qa/screenshots/rt-sit-settings.png)、[正式表格](qa/screenshots/rt-sit-review.png)
+2026-12-16 驗收通過 203 項 Vitest、TypeScript 型別檢查及 5 條 Chrome 旅程（SIT 比對、工作區設定、缺對應列、Jira 同步、UAT 設定）。使用者確認已儲存後，重啟本專案的 4173 服務。以該網址實測設定區可用、兩頁 SIT 網址一致及 B2 有值時 E2 的紅色提示。Jenkins 回應採測試資料。

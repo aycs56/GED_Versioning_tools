@@ -125,3 +125,38 @@ it('saves separate release URLs and complete settings per environment without lo
     jenkinsBase: localBase, releaseTrmJenkins: release, environmentSettings: { 'CN Farm1': first, 'VN Farm1': second }
   });
 });
+
+it('uses the saved SIT URL and SIT account for both job checks, independent of UAT', async () => {
+  const uat = (await session()).jenkinsBase;
+  const sit = 'https://sit.example.test/job/team/job/';
+  const token = 'fixture-sit-secret';
+  const save = '/api/settings/sit-jenkins', read = '/api/release-trm/sit-builds';
+  try {
+    const before = jenkinsFetch.mock.calls.length;
+    expect((await post(read, { base: sit, jobs: ['SIT Orders'] })).status).toBe(400);
+    expect((await post(save, { base: sit, user: 'sit.reader', token: '' })).status).toBe(400);
+    expect(await (await post(save, { base: sit, user: 'sit.reader', token })).json())
+      .toEqual({ base: sit, user: 'sit.reader', set: true });
+    expect(await session()).toMatchObject({ sitJenkins: { base: sit, set: true }, releaseTrmJenkins: { sit }, jenkinsBase: uat });
+    expect(JSON.stringify(await session())).not.toContain(token);
+    expect(fs.readFileSync(file, 'utf8')).not.toContain(token);
+    expect((await post('/api/settings/release-trm', { dev: sit, sit: newBase })).status).toBe(409);
+    expect((await post(read, { base: newBase, jobs: ['SIT Orders'] })).status).toBe(409);
+    expect(jenkinsFetch.mock.calls).toHaveLength(before);
+    jenkinsFetch.mockResolvedValueOnce(build(105)).mockResolvedValueOnce(new Response(null, { status: 404 }));
+    const body = await (await post(read, { base: sit, jobs: ['SIT Orders', 'SIT Orders', 'SIT Missing', 'https://elsewhere.example.test/'] })).json();
+    expect(body.builds).toEqual([{ job: 'SIT Orders', number: 105 }, { job: 'SIT Missing', error: expect.stringMatching(/404/) },
+      { job: 'https://elsewhere.example.test/', error: expect.any(String) }]);
+    expect(jenkinsFetch.mock.calls).toHaveLength(before + 2);
+    for (const [url, init] of jenkinsFetch.mock.calls.slice(before)) {
+      expect(String(url)).toMatch(/^https:\/\/sit\.example\.test\/job\/team\/job\/SIT%20(Orders|Missing)\/lastBuild\/api\/json/);
+      expect(init).toMatchObject({ method: 'GET', headers: { Authorization: 'Basic ' + Buffer.from('sit.reader:' + token).toString('base64') } });
+    }
+    expect(await (await post('/api/settings/release-trm', { dev: localBase })).json()).toEqual({ dev: localBase, sit });
+  } finally {
+    const cleared = await (await post(save, { clear: true })).json();
+    expect(cleared).toEqual({ set: false, base: 'https://dev-jenkins01.tc168.cloud/', user: '' });
+    expect(await session()).toMatchObject({ jenkinsBase: uat, credSet: true, releaseTrmJenkins: { sit: cleared.base } });
+    expect((await post(read, { base: sit, jobs: ['SIT Orders'] })).status).toBe(400);
+  }
+});

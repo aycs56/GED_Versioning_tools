@@ -1,6 +1,6 @@
 import http from 'node:http';
 import https from 'node:https';
-import { readCred } from './credentials.js';
+import { readCred, type JenkinsCred } from './credentials.js';
 import { parseDescriptionSitVersion } from '../domain/sitVersionGap.js';
 
 export type TriggerInput = {
@@ -184,7 +184,7 @@ const jenkinsGet = async (startUrl: string, auth: string, extra: ExtraHeaders = 
         tlsUnverified: unverified
       };
     }
-    if (next.host !== new URL(url).host) {
+    if (next.origin !== new URL(url).origin) {
       return {
         res: new Response('off-host-redirect', { status: 502, headers: { Location: next.href } }),
         tlsUnverified: unverified
@@ -195,7 +195,7 @@ const jenkinsGet = async (startUrl: string, auth: string, extra: ExtraHeaders = 
   return { res: new Response('too-many-redirects', { status: 508 }), tlsUnverified: unverified };
 };
 
-export const fetchLastBuild = async (jobUrl: string, options: { previous?: boolean } = {}): Promise<LastBuildResult> => {
+export const fetchLastBuild = async (jobUrl: string, options: { previous?: boolean; credential?: JenkinsCred } = {}): Promise<LastBuildResult> => {
   if (!/^https?:\/\//i.test(jobUrl)) return { ok: false, status: 400, msg: '網址必須是 http(s)' };
   if (/example\.local/i.test(jobUrl)) {
     return { ok: false, status: 400, msg: '這是遮罩用的示範網址，請在設定填入真實 Jenkins 基底網址' };
@@ -203,7 +203,7 @@ export const fetchLastBuild = async (jobUrl: string, options: { previous?: boole
   if (WRITE_API.test(jobUrl)) {
     return { ok: false, status: 400, msg: '只允許讀取 lastBuild，拒絕會觸發建置的網址' };
   }
-  const cred = readCred();
+  const cred = options.credential ?? readCred();
   if (!cred) return { ok: false, status: 401, msg: '尚未設定 Jenkins 憑證' };
   const auth = Buffer.from(`${cred.user}:${cred.token}`).toString('base64');
   const url = options.previous

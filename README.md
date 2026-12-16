@@ -33,10 +33,11 @@ npm start
 - 載入模板會帶入各區段表頭的 DEV BUILD # 和 SIT BUILD #。舊模板若缺少這兩個欄名，工具會在載入時補齊。
 - QA ReleaseTRM 發現有 SIT 版號但缺少 SIT_UAT 對應時，黃色提示會列出 Job 名稱與列號。按「定位第 N 列」可直接捲到該列並標亮。
 - 存成 `.gedrel`。覆蓋時會把舊檔備份到 `%APPDATA%\GED_Versioning_tools\bak`（預設留 3 份）。
-- Jenkins 帳號與 Token 存在 `%APPDATA%\GED_Versioning_tools\jenkins.cred.json`，**不會**寫進上版檔或專案目錄。
+- 原有的 UAT Jenkins 帳號與 Token 沿用 `%APPDATA%\GED_Versioning_tools\jenkins.cred.json`。SIT Jenkins Token 由目前 Windows 帳戶加密，兩組憑證分開儲存在本機。
 - 設定 UAT 網址：進入 SIT_UAT 時若尚未設定，按提示的「前往設定」。欄位預填 `https://uat-jenkins01.tc168.cloud`。按「讀取最新建置號」成功後，該網址會保存到這台電腦，同步用於 K 欄連結、退版號、版本差距和推送。
-- QA ReleaseTRM 的 DEV 和 SIT 網址可分別編輯。「複製為 Jira 格式」使用目前欄位值，按「儲存網址」即可在下次啟動時帶回。
-- 環境表的「儲存設定」會保存目前環境的 Jenkins 網址和四個 Weblogic 標籤。Header 的「儲存」與「儲存目前工作區為模板」會記錄當下的 DEV／SIT 網址及所有環境的五項設定，重新開啟該檔或模板時還原。
+- 在「設定 → SIT Jenkins 帳號」填入網址、帳號與 API Token，按「儲存 SIT 設定」。輸入測試用 SIT job 名稱，按「讀取最新建置號」可測試連線。QA ReleaseTRM 的 SIT 網址、複製的 Jira 連結與 F 欄比對共用這組網址。DEV 網址可在 QA ReleaseTRM 另外儲存。DEV 和 SIT 初始網址都是 `https://dev-jenkins01.tc168.cloud/`。
+- F 欄保留 E 欄最後一個版號。它與 SIT 最新建置不同時標黃，上方列出數量及位置。B 有值但 E 空白、E 無法算出版號、缺少 SIT job 或讀取失敗時標紅，可在 F 格查看原因。提醒不需按確認即可繼續作業。修正資料、回到 QA ReleaseTRM 或重新聚焦視窗時會再次比對。
+- 環境表的「儲存設定」會保存目前環境的 Jenkins 網址和四個 Weblogic 標籤。開啟上版檔或模板時會還原 DEV 網址及環境設定，SIT 連線沿用目前電腦的設定。
 - 在「模板」找到「Google Sheet 整包預設」，按「從 Google Sheet 更新」可重新下載整份試算表並保存到本機。更新後可按「載入模板」套用，平時也可離線載入。環境 Jenkins 網址取自原表 `Copy Page` 的 T、X 欄，保留完整網址與原表填寫的文字。
 - 模板的「開啟資料夾」可看到該份模板的 `template.json`。初次安裝用的快照在 `app/assets/google-sheet-default.local.json`，含內部網址，只存本機。搬到新電腦時可一併複製這個檔案。
 - 推送 UAT：SIT_UAT 按「確認推送」後會向真實 Jenkins 送出 `buildWithParameters`（`BUILD_NUMBER`、有腳本才傳 `LIST_FILE`）。失敗不寫 UAT No.。緊急關閉請設 `GED_JENKINS_LIVE=0`。

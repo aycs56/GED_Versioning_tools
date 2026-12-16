@@ -8,6 +8,7 @@ type EnvironmentSettings = Pick<EnvTable, 'url' | 'wlL' | 'vnL' | 'wlS' | 'vnS'>
 export type AppSettings = {
   jenkinsBase: string;
   releaseTrmJenkins?: ReleaseTrmJenkins;
+  sitAccount?: { user: string; encrypted: string };
   environmentSettings?: Record<string, EnvironmentSettings>;
 };
 
@@ -16,7 +17,7 @@ export const settingsPath = (): string => path.join(appDataDir(), 'settings.json
 export const loadSettings = (): AppSettings => {
   try {
     const o = JSON.parse(fs.readFileSync(settingsPath(), 'utf8')) as Partial<AppSettings>;
-    return { jenkinsBase: String(o.jenkinsBase || '').trim(), releaseTrmJenkins: o.releaseTrmJenkins, environmentSettings: o.environmentSettings };
+    return { jenkinsBase: String(o.jenkinsBase || '').trim(), releaseTrmJenkins: o.releaseTrmJenkins, sitAccount: o.sitAccount, environmentSettings: o.environmentSettings };
   } catch {
     return { jenkinsBase: '' };
   }
