@@ -264,3 +264,11 @@ PM 核對兩項需求後，使用者看過[步驟 3 截圖](screenshots/jira-trm
 同日新增的[已建單編輯畫面](screenshots/jira-trm-edit-issued.png)經使用者確認「套用到正式頁面」。在原工單修改 Farm、自訂標題或時間後，由「更新Jira內容」將標題、部署時間和描述一起送出。草稿與已建單共用原生日期時間輸入框。設計稿已實測點選標籤、日期文字、空白處與日曆圖示，均開啟原生日曆，且更新後的示範單號可查閱新值。SHA-256 為 `fd67896247d332c26fa28b22d618e014a9e21c3c05ab8641f6232dc67192e5a4`。
 
 依後續指示，新增工單時預填台北當下日期與時間，建立及更新皆要求標題和時間有值。正式頁面的[工單編排截圖](../qa/screenshots/jira-trm-allocation-product.png)與確認稿在相同資料、尺寸下相符。[已建單畫面](../qa/screenshots/jira-trm-edit-issued-product.png)已核對可編輯欄位、按鈕與原單號。Chrome 實測通過空白標題及時間攔截、台北午夜前後預填、日曆、舊檔與失敗後重試。
+## S02、S06 · SIT 建置版號與獨立帳號（2026-12-16）
+
+US-01 的局部調整沿用 Glassmorphism。S06 的 UAT 帳號保留原設定，SIT 卡片另存本機網址、帳號及 Token。S02 的 `#rtSitBase` 顯示同一網址。設定頁與上版表的關係見設計稿流程頁。規劃依據沿用 CEO 策略與風險報告 v1.0 的本機工具與憑證處理範圍。
+
+S02 的 `#rtSitReview` 在表格上方使用既有的 `.callout.warn`，對應 Atlas 的 Alert 與元件庫 `feedback-and-recovery`。查得差異才顯示黃色提示，列號從 A2 的 2 起算。F 格沿用 `.sit-gap` 黃底並在原值下方顯示 SIT 實際版號。不在該處要求確認或改變導覽焦點。S06 的 `#sitCredTitle` 卡片沿用 UAT 表單的輸入與按鈕，寬度上限 760 px。[Atlas Alert](https://huangchiyu.com/Vibe-UI-Atlas/components/alert/)
+
+可開啟 `release-tool-design.html?sit-review` 檢視範例。Chrome 已核對 F4 比最新號小、F5 相同、F6 比最新號大，並操作儲存 SIT 網址後回到 QA ReleaseTRM 核對欄位。以下為模擬資料的設計預覽。[S02 版號提醒](screenshots/rt-sit-latest-warning.png)、[S06 連線設定](screenshots/rt-sit-credentials.png)
+S06 的 SIT 卡片也提供獨立的「測試用 SIT job 名稱」及「讀取最新建置號」。測試與 F 欄使用同一組已儲存的 SIT 連線。
