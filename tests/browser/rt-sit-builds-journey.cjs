@@ -5,7 +5,8 @@ module.exports = async function rtSitBuildsJourney(browser, root, evidenceDirect
   const context = await browser.newContext({ viewport: {width: 1500, height: 1020}, serviceWorkers: 'block' });
   const defaultBase = 'https://dev-jenkins01.tc168.cloud/', calls = [], errors = [];
   let account = {base: defaultBase, user: '', set: false}, delayed, hold = false;
-  const numbers = new Map([['SIT Accounts', 105], ['SIT Orders', 32], ['SIT Reports', 78]]);
+  const defaultJob = 'TCG SIT - 01 LGS Patch DB';
+  const numbers = new Map([[defaultJob, 192], ['SIT Accounts', 105], ['SIT Orders', 32], ['SIT Reports', 78]]);
   try {
     await context.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {value: {writeText: async value => { window.copied = value; }}}));
     await context.route('**/*', async route => {
@@ -52,8 +53,10 @@ module.exports = async function rtSitBuildsJourney(browser, root, evidenceDirect
     await page.getByText('已儲存 SIT 設定',{exact:true}).waitFor();
     assert.equal(await page.locator('#jUser').inputValue(),'uat.writer');
     assert.equal(await page.locator('#sitCredToken').inputValue(),'');
-    await page.locator('#sitProbeJob').fill('SIT Accounts'); await page.locator('#probeSitBuild').click();
-    await page.getByText('最新建置 #105',{exact:true}).waitFor();
+    assert.equal(await page.locator('#sitProbeJob').inputValue(),defaultJob);
+    await page.locator('#probeSitBuild').click();
+    await page.getByText('最新建置 #192',{exact:true}).waitFor();
+    assert.deepEqual(calls.at(-1),[defaultJob]);
     if (evidenceDirectory) await page.locator('[aria-labelledby=sitCredTitle]').screenshot({path:path.join(evidenceDirectory,'rt-sit-settings.png')});
     await page.locator('#sitProbeJob').fill('Unknown'); await page.locator('#probeSitBuild').click();
     await page.locator('#sitProbeState.b-err').waitFor();
