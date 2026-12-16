@@ -272,3 +272,7 @@ S02 的 `#rtSitReview` 在表格上方使用既有的 `.callout.warn`，對應 A
 
 可開啟 `release-tool-design.html?sit-review` 檢視範例。Chrome 已核對 F4 比最新號小、F5 相同、F6 比最新號大，並操作儲存 SIT 網址後回到 QA ReleaseTRM 核對欄位。以下為模擬資料的設計預覽。[S02 版號提醒](screenshots/rt-sit-latest-warning.png)、[S06 連線設定](screenshots/rt-sit-credentials.png)
 S06 的 SIT 卡片也提供獨立的「測試用 SIT job 名稱」及「讀取最新建置號」。測試與 F 欄使用同一組已儲存的 SIT 連線。
+依使用者指定的 UAT 排版，SIT 網址與測試 job 並排於「讀取最新建置號」下方，帳號與 Token 維持在卡片上方。
+E 有值但 F 空白或 SIT 讀取失敗時，欄內使用既有紅色 `.miss` 顯示原因，上方獨立計數。範例 F7 讀不到建置號，F8 無法從 E 取得版號。
+使用者確認「採用這版，完成正式畫面」，並指定 DEV、SIT 均預設為 `https://dev-jenkins01.tc168.cloud/`。
+使用者補充 B 有值而 E 空白也要提示。沿用已確認的紅色缺漏樣式，摘要標示 E 的實際位置，範例為 E9。F 格保留「請補 E 欄 SIT 版號」供讀取原因。

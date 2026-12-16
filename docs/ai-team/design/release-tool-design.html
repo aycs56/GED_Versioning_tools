@@ -446,7 +446,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
       </div>
       <div class="row" data-component="jira-job-bases" data-requirement="D25" style="max-width:760px">
         <label class="field" style="flex:1 1 260px"><span>DEV Jenkins 基底網址</span><input id="rtDevBase" type="url" value="https://dev-jenkins01.tc168.cloud/" placeholder="https://Jenkins 主機/" autocomplete="off" spellcheck="false" required></label>
-        <label class="field" style="flex:1 1 260px"><span>SIT Jenkins 基底網址（與設定同步）</span><input id="rtSitBase" type="url" value="https://sit.example.test/" placeholder="請到設定頁填寫 SIT Jenkins 網址" readonly></label>
+        <label class="field" style="flex:1 1 260px"><span>SIT Jenkins 基底網址（與設定同步）</span><input id="rtSitBase" type="url" value="https://dev-jenkins01.tc168.cloud/" readonly></label>
         <button class="btn primary" type="button" id="rtSaveJobBases" title="在這台電腦保存 DEV 網址">儲存 DEV 網址</button>
       </div>
       <div class="toolbar">
@@ -773,7 +773,6 @@ Please refresh the ticket and re-upload the files. Once completed, please rerun 
       <section class="card" style="max-width:760px;margin-top:var(--sp-3)" aria-labelledby="sitCredTitle">
         <h2 id="sitCredTitle">SIT Jenkins 帳號</h2>
         <p class="legend">QA ReleaseTRM 使用這組連線，比對 F 欄與 SIT 最新建置號。</p>
-        <label class="field" style="margin-bottom:10px"><span>SIT Jenkins 基底網址</span><input id="sitCredBase" type="url" value="https://sit.example.test/" placeholder="https://jenkins.example.com/" autocomplete="off" spellcheck="false"></label>
         <div class="row">
           <label class="field"><span>帳號</span><input id="sitCredUser" value="sit.reader" autocomplete="off"></label>
           <label class="field"><span>API Token</span><input id="sitCredToken" type="password" placeholder="已設定（不顯示）" autocomplete="new-password"></label>
@@ -782,7 +781,10 @@ Please refresh the ticket and re-upload the files. Once completed, please rerun 
         <div class="row" style="margin-top:12px"><button type="button" class="btn primary" id="saveSitCred">儲存 SIT 設定</button><button type="button" class="btn danger solid" id="clearSitCred">清除 SIT 設定</button></div>
         <h2 style="margin-top:16px">讀取最新建置號</h2>
         <p class="legend">輸入 SIT job 名稱，用已儲存的連線讀取最新建置號。</p>
-        <label class="field"><span>測試用 SIT job 名稱</span><input id="sitProbeJob" value="SIT Accounts" placeholder="輸入 SIT job 名稱" autocomplete="off"></label>
+        <div class="row">
+          <label class="field" style="flex:1"><span>SIT Jenkins 基底網址</span><input id="sitCredBase" type="url" value="https://dev-jenkins01.tc168.cloud/" autocomplete="off" spellcheck="false"></label>
+          <label class="field" style="flex:1"><span>測試用 SIT job 名稱</span><input id="sitProbeJob" value="SIT Accounts" placeholder="輸入 SIT job 名稱" autocomplete="off"></label>
+        </div>
         <div class="row" style="margin-top:8px"><button type="button" class="btn primary" id="probeSitBuild">讀取最新建置號</button><span id="sitProbeState" class="badge b-mute" role="status">尚未測試</span></div>
       </section>
       <div class="card" style="max-width:760px;margin-top:var(--sp-3)" data-component="jira-connection">
@@ -1484,16 +1486,25 @@ const demoSitBuilds = new Map([
 ]);
 let demoSitConfigured = true, demoSitBase = $('#sitCredBase').value;
 function renderDemoSitReview(){
-  const mismatch = [], unknown = [];
+  const mismatch = [], errors = [];
   rt.forEach((row, index) => {
     const cell = $('#rtGrid tbody').rows[index]?.querySelector('[data-f]');
     if (!cell) return;
     const f = lastNum(row.e);
+    const missingE = !isHeader(row) && !isSection(row) && !!String(row.b || '').trim() && !String(row.e || '').trim();
+    if (missingE) setMiss(cell.parentElement.querySelector('[data-k=e]'), true, '已填 DEV 版號，請補 E 欄 SIT 版號');
     cell.classList.remove('sit-gap');
+    if (cell.hasAttribute('data-sit-error')) { cell.classList.remove('miss'); cell.removeAttribute('data-sit-error'); }
     cell.querySelector('.sit-check-message')?.remove();
-    if (isHeader(row) || isSection(row) || !row.d.trim() || !f) return;
+    if (isHeader(row) || isSection(row) || (!missingE && !String(row.e || '').trim())) return;
     const latest = demoSitConfigured && demoSitBuilds.get(row.d.trim());
-    if (!latest) { unknown.push('F' + (index + 2)); return; }
+    const reason = missingE ? '請補 E 欄 SIT 版號' : !f ? 'E 欄沒有可辨識的版號' : !row.d.trim() ? '缺少 SIT job' : !demoSitConfigured ? '請先設定 SIT Jenkins 帳號' : !latest ? '無法讀取 SIT 最新建置號' : '';
+    if (reason) {
+      errors.push((missingE ? 'E' : 'F') + (index + 2));
+      cell.classList.add('miss'); cell.dataset.sitError = '';
+      const detail = document.createElement('small'); detail.className = 'sit-check-message';
+      detail.textContent = reason; cell.append(detail); return;
+    }
     if (Number(f) === Number(latest)) return;
     mismatch.push('F' + (index + 2));
     cell.classList.add('sit-gap');
@@ -1503,7 +1514,7 @@ function renderDemoSitReview(){
   });
   const warning = mismatch.length
     ? '<div class="callout warn"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 2 21h20z M12 9v5 M12 17v1"/></svg><div><b>有 ' + mismatch.length + ' 列版號與 SIT 最新建置不一致，請確認。</b> ' + mismatch.join('、') + '</div></div>' : '';
-  const note = unknown.length ? '<p class="legend">' + (demoSitConfigured ? '未能比對 ' + unknown.join('、') + '，請確認 SIT 連線與 Job 名稱。' : '尚未比對 F 欄。請先到設定頁儲存 SIT Jenkins 帳號。') + '</p>' : '';
+  const note = errors.length ? '<div class="callout err"><div><b>有 ' + errors.length + ' 列無法比對 SIT 版號，請查看標示欄位。</b> ' + errors.join('、') + '</div></div>' : '';
   $('#rtSitReview').innerHTML = warning + note;
 }
 function renderRt(){
@@ -2356,7 +2367,7 @@ $('#saveSitCred').addEventListener('click', () => {
   showDemoSitCredential(true); toast('已儲存 SIT 設定');
 });
 $('#clearSitCred').addEventListener('click', () => modal('清除 SIT 設定？', '<p>清除後，QA ReleaseTRM 將暫停比對 SIT 版號。</p>', [{label:'取消'},{label:'清除 SIT 設定',cls:'danger solid',fn:() => {
-  $('#sitCredUser').value = ''; $('#sitCredBase').value = ''; showDemoSitCredential(false);
+  $('#sitCredUser').value = ''; $('#sitCredBase').value = $('#sitCredBase').defaultValue; showDemoSitCredential(false);
 }}]));
 $('#btnSaveCred').addEventListener('click', () => { $('#credState').className = 'badge b-ok'; $('#credState').textContent = '✔ 已設定'; $('#jToken').value = ''; toast('憑證已保存在這台電腦'); });
 $('#btnClearCred').addEventListener('click', () => modal('清除已存憑證？', '<p>會從這台電腦的憑證庫刪除 Jenkins 帳號與 Token，之後推送前需要重新輸入。</p>', [{label:'取消'},{label:'清除',cls:'danger',fn:() => { $('#credState').className = 'badge b-err'; $('#credState').textContent = '✖ 未設定'; $('#jUser').value=''; toast('已清除'); }}]));
@@ -2902,11 +2913,12 @@ function initTrmDesign(){
 }
 const trmComposer = initTrmDesign();
 if (new URLSearchParams(location.search).has('sit-review')) {
-  const sample = [['Accounts','102 104'],['Orders','32'],['Reports','79']];
+  const sample = [['Accounts','102 104'],['Orders','32'],['Reports','79'],['Billing','18'],['Portal','待確認']];
   rt = [{a:'範例服務',b:'',c:'',d:'',e:''}, withBuildHeaders({a:'DEV job',b:'',c:'Script List',d:'SIT job',e:''}),
     ...sample.map(([job, e]) => ({a:'DEV ' + job,b:e,c:'N/A',d:'SIT ' + job,e}))];
   sample.forEach(([job]) => su.push({...su[0],alias:job,sit:'SIT ' + job,uat:'UAT ' + job,scriptEnvs:{}}));
-  $('#jiraSrc').value = ''; $('#rtDevBase').value = 'https://dev.example.test/';
+  rt.push({a:'DEV Search',b:'62',c:'N/A',d:'SIT Search',e:''});
+  $('#jiraSrc').value = '';
   $('#jBase').value = 'https://uat.example.test/'; $('#jProbeJob').value = 'UAT Accounts';
 }
 renderRt(); renderSu(); renderEnv(); renderOut(); setTplState(false); status('就緒（上次開啟模板：' + ((tplById(lastTplId)||{}).name || '—') + '）');
