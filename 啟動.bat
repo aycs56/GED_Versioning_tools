@@ -1,4 +1,14 @@
 @echo off
+setlocal
+set "GED_CODEPAGE="
+for /f "tokens=2 delims=:" %%P in ('chcp') do set "GED_CODEPAGE=%%P"
+chcp 65001 >nul
+call :launch
+set "GED_EXIT=%errorlevel%"
+if defined GED_CODEPAGE chcp %GED_CODEPAGE% >nul
+exit /b %GED_EXIT%
+
+:launch
 cd /d "%~dp0"
 where node >nul 2>nul
 if errorlevel 1 (
