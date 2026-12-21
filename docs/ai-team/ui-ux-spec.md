@@ -1,5 +1,17 @@
 # UI/UX 規格（上版工具）
 
+## 機器維護 v3.2
+
+2026-12-21 核對 Atlas、共用 HTML 元件庫及專案原型。沿用 Glassmorphism，畫面與渲染證據見[設計交接](design/design-handoff.md)。S13 為使用者指定的獨立引導畫面，一次只開一個步驟，返回保留草稿，取消回模板。未建立另一份對應檔。
+
+| 元件及共用模式 | 專案操作 |
+| --- | --- |
+| [Context Menu](https://huangchiyu.com/Vibe-UI-Atlas/components/context-menu/)、[Menu Button](https://huangchiyu.com/Vibe-UI-Atlas/components/menu-button/) · command-menu | 右鍵、聚焦列號後按 Enter 或選列再按工具列新增。上下方向鍵、Esc、點外部與還原焦點。 |
+| [Stepper](https://huangchiyu.com/Vibe-UI-Atlas/components/stepper/)、[Select](https://huangchiyu.com/Vibe-UI-Atlas/components/select/)、[Number Input](https://huangchiyu.com/Vibe-UI-Atlas/components/number-input/) · picker-range | 順序填寫、區段和同表機器切換、輸出排序。區段為目前模板的短清單，使用原生選擇。 |
+| [Text Field](https://huangchiyu.com/Vibe-UI-Atlas/components/text-field/)、[Textarea](https://huangchiyu.com/Vibe-UI-Atlas/components/textarea/) · labeled-input，[Checkbox](https://huangchiyu.com/Vibe-UI-Atlas/components/checkbox/) · input-and-choice | 範例常駐，腳本可多行。停啟與退版分開處理。 |
+| [Button](https://huangchiyu.com/Vibe-UI-Atlas/components/button/) · action-feedback，[Alert](https://huangchiyu.com/Vibe-UI-Atlas/components/alert/) · feedback-and-recovery | 錯誤聚焦到待補欄位，完成畫面可前往新增列。 |
+| [Search Field](https://huangchiyu.com/Vibe-UI-Atlas/components/search-field/) · search-filter-list，[Data Table](https://huangchiyu.com/Vibe-UI-Atlas/components/data-table/) · data-and-media | S13 搜尋環境或只看已填寫。S14 可查詢、清除篩選、展開多筆及返回原表。即時讀取所有機器，獨立於當次上版篩選。 |
+
 - 版本：v0.3（2026-12-01）
 - 狀態：風格已由使用者選定為 Glassmorphism（官方示例 DataPulse）；HTML 設計 v1.1 **已確認**（見 `design/README.md`）
 

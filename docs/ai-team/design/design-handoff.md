@@ -1,5 +1,19 @@
 # 設計交接（產品實作用）
 
+## 機器維護 v3.2 · 2026-12-21
+
+需求為機器維護 v3。使用者已取消 TabSetting 匯入，總表直接從目前工作區讀取。設計來源 [release-tool-design.html](release-tool-design.html#machine)（SHA-256 `6F9BFCA359339DE59312530B107599DC04863DCC20C6F07571E7EE62C13055A7`）。PM 於 2026-12-21 以 Chrome、1440 × 960、DPR 1、1280 × 800 檢視操作與畫面，以下範圍 passed，使用者視覺確認 awaiting-user-confirmation。
+
+| 需求與結果 | 畫面、元件與證據 | PM 覆核及修正 |
+| --- | --- | --- |
+| M1　指定位置插入並保留舊對應 | S02～04，#rowInsertMenu，[列選單](screenshots/machine-insert.png) | 三表各試上、下。SIT_UAT 插入兩列後原索引 1 變 3。自動捲動誤關選單已修正，重測通過。 |
+| M2、M3　區段、腳本及欄位帶入 | S13，#machineForm，[QA](screenshots/machine-qa.png)、[SIT_UAT](screenshots/machine-sit.png) | 必填、N/A、腳本帶入、別稱修改、取消不寫入通過。 |
+| M4　多機器及未填略過 | S13，#machineList、#machineEnvFields，[環境](screenshots/machine-env.png)、[完成](screenshots/machine-done.png) | 測試返回及跨表保留，2 表共 3 列。環境欄位排三欄並固定底部按鈕，重檢可見。 |
+| M5　目前工作區的機器總表 | S14，#masterGrid，[環境對照](screenshots/machine-matrix.png)、[機器明細](screenshots/machine-detail.png) | 展開、搜尋、清除、無結果及返回原列均通過。1,001 筆新增後 1,004 筆。 |
+| 導覽與回復 | S10，[機器維護流程](screenshots/machine-flow.png) | 設計專用流程圖串接 S02～04、S13、S14，不帶入產品。 |
+
+正式目標為 app/index.html，沿用原 GED 標誌、Glassmorphism、Segoe UI／微軟正黑體、既有狀態色。S13 使用獨立頁面單一表單，寬度上限 1060 px，欄高至少 44 px，範例 13 px。S14 固定前 182、255 px 與表頭，明細在表內雙向捲動。列選單內嵌方向 SVG 19 px，鍵盤可開啟、切換及取消。藍色按鈕 #0756b9 配白字，範例 #42536a 配近白色，焦點框外留 2 px。變更字串已做繁中校對。相同視窗下對照邊界及焦點，以 2 CSS px 排版差為檢查線，欄位或操作不可遮蔽。設計使用去識別示例，無真實外部操作。
+
 ## S05｜生產上板通知訊息模板(TG)（2026-12-11）
 
 頁籤 ⑤ 依 Jira 工單分組，每個 Farm 的通知右側有獨立複製按鈕。使用者確認草稿可先複製沒有連結的通知，並採用這版畫面。建單回傳後，即使操作者仍停留在 TG 頁籤，畫面也會帶入同一張 Jira 的網址。實測核對逐則複製的大小寫、空白、換行及網址，也測試重新載入上版檔、套用模板與流程圖入口。Chrome 在 1280、1440 px 驗證頁籤配置。設計 HTML SHA-256 為 `236cc7fcb94af40ab37b9e791d34fea8a45674ccecd6a7cf18cb59fbb727b92c`。[設計](screenshots/tg-farm-notices.png)、[本機 4173 畫面](../qa/screenshots/tg-farm-notices-product.png)

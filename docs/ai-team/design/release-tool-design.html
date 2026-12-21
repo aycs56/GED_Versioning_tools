@@ -377,6 +377,100 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
 .trm-submit a{color:var(--accent-p);font-weight:700}
 @media(max-width:1040px){.trm-layout{grid-template-columns:1fr}.trm-layout>aside{position:static}}
 @media(max-width:720px){.trm-fields,.trm-fields.trm-classification{grid-template-columns:1fr}}
+/* FR-M1 · 列操作 */
+.grid td.rn[role=button]{color:#334861;cursor:pointer;user-select:none}
+.grid td.rn[role=button]:focus-visible{outline-offset:-3px}
+.grid tbody tr.insert-target td{border-top:2px solid #165fc1;border-bottom:2px solid #165fc1}
+.grid tbody tr.insert-target td.rn{background:#1256ad;color:white;font-weight:700}
+.insert-menu{position:fixed;z-index:50;background:#fff;border:1px solid #94a6be;border-radius:14px;box-shadow:var(--shadow-16);min-width:198px;padding:6px}
+.insert-menu>strong{display:block;padding:6px 12px;color:var(--fg2);font-size:13px}
+.insert-menu button{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;background:#fff;border:none;border-radius:9px;cursor:pointer;padding:0 12px}
+.insert-menu button:hover,.insert-menu button:focus{color:#004aab;background:#e6f1ff;outline-offset:-2px}
+.insert-menu svg{color:#0058b6;width:19px;height:19px}
+.insert-menu button:last-child svg{transform:rotate(180deg)}
+/* FR-M2 · 新增機器 */
+#machine{max-width:1060px;margin:0 auto}
+#machine [hidden],#machine .machine-summary[hidden]{display:none}
+.machine-head,.machine-controls,.machine-flex{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.machine-head{justify-content:space-between;margin-bottom:16px}
+.machine-head h1,#machine h2{margin:0}
+.machine-head p,#machine p{color:var(--fg2);margin:5px 0 0}
+.machine-head span{font-size:13px;color:#124884;background:#e0eeff;padding:7px 13px;border-radius:12px;overflow-wrap:anywhere}
+#machine .card{padding:0;background:rgba(255,255,255,.89)}
+.machine-steps{display:flex;list-style:none;margin:0;padding:0;border-bottom:1px solid #cdd8e7}
+.machine-steps li{flex:1;display:flex;gap:10px;align-items:center;justify-content:center;padding:17px 4px;color:var(--fg2);font-size:15px;font-weight:600;border-bottom:3px solid transparent}
+.machine-steps b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#e6edf6}
+.machine-steps [aria-current=step]{color:#054ca6;border-color:#075dc6}
+.machine-steps [aria-current=step] b{background:#0756b9;color:#fff}
+.machine-steps .done b{background:#d7f4e5;color:#155e3e}
+.machine-pane{padding:24px 28px}
+.machine-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;margin-top:20px}
+.machine-fields .wide{grid-column:1/-1}
+#machine label{display:flex;flex-direction:column;min-width:0;gap:5px;font-weight:600;color:var(--fg1)}
+#machine small{display:block;color:#42536a;font-size:13px;font-weight:400;overflow-wrap:anywhere}
+#machine :is(input:not([type=checkbox]),select,textarea){display:block;background:white;border:1px solid #728198;border-radius:10px;padding:9px 12px;min-height:44px;width:100%;font-weight:400}
+#machine textarea{resize:vertical;min-height:75px}
+#machine :is(input,textarea,select):focus{border-color:#0756b9;outline:2px solid #0756b9;outline-offset:2px}
+#machine input[type=checkbox]{accent-color:#0756b9;width:19px;height:19px;margin:0}
+#machine .checkline{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+#machine .btn{min-height:44px;height:auto;padding:8px 17px}
+#machine .machine-controls{position:sticky;bottom:0;z-index:1;background:#f7faff;border-radius:0 0 20px 20px;padding:16px 28px;border-top:1px solid #d2deec;justify-content:space-between}
+#machine .machine-controls small{margin-right:auto}
+#machine .machine-summary{background:#eef5fe;border-left:4px solid #0756b9;border-radius:8px;margin-top:16px;padding:12px 16px;display:grid;gap:6px;overflow-wrap:anywhere;white-space:pre-wrap;max-height:155px;overflow:auto}
+#machine .machine-summary span{color:#233e60}
+#machine .machine-summary b{margin-right:12px}
+#machine .machine-split{display:grid;grid-template-columns:234px minmax(0,1fr);gap:26px;margin-top:18px}
+#machine .machine-split aside{display:block;border-right:1px solid #d4dfed;padding-right:18px;min-width:0}
+#machine .machine-list{max-height:228px;overflow:auto;margin-top:7px;padding:4px}
+#machine .machine-list button{display:flex;justify-content:space-between;text-align:left;align-items:center;gap:5px;overflow-wrap:anywhere;min-height:44px;padding:8px 10px;border-radius:9px;border:1px solid transparent;background:transparent;color:#27384e;width:100%;cursor:pointer}
+#machine .machine-list button:hover{background:#ecf2fa}
+#machine .machine-list button[aria-current=true]{background:#e1efff;color:#06499e;border-color:#0756b9;font-weight:700}
+#machine .machine-list strong{color:#146234;font-size:12px;flex-shrink:0}
+#machine .machine-split .machine-fields{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px;margin-top:10px}
+#machine .machine-split h3{font-size:17px;margin:0 auto 0 0;overflow-wrap:anywhere}
+#machine .machine-split .btn{padding:6px 12px}
+#machine [role=alert]{color:#991b1b;background:#fff0ee;margin:0 28px 14px;padding:11px 14px;border-radius:10px}
+#machine [aria-invalid=true]{border-color:#a82323}
+#machine .machine-result{padding:32px}
+#machine .machine-result .machine-flex{margin-top:20px}
+#machine .machine-result h2{color:#16613e;font-size:21px}
+#machine .machine-result p{overflow-wrap:anywhere}
+#machine .machine-batch{margin-top:14px;color:#144881;font-weight:600;overflow-wrap:anywhere}
+#machine h2:focus{outline:none}
+#machine textarea:disabled{background:#edf2f7;color:#36485f}
+#machine .machine-filter{display:flex;align-items:center;gap:7px;min-height:44px;flex-direction:row;font-size:13px;cursor:pointer}
+#machine .machine-filter input{flex-shrink:0}
+@media(max-height:840px){.machine-pane{padding:16px 24px}.machine-fields{margin-top:14px;gap:12px 22px}.machine-steps li{padding:12px 4px}#machine .machine-controls{padding:12px 24px}}
+/* FR-M3 · 環境對照與機器明細 */
+.nav{overflow-y:auto}
+#machines .machine-head{margin-bottom:16px}
+#machines .machine-head p{margin:5px 0 0}
+#machines .machine-modes{display:flex;background:#fff;border:1px solid #687c99;border-radius:14px;padding:3px}
+.machine-modes button{color:#23405e;cursor:pointer;font-weight:600;height:44px;border:0;border-radius:10px;padding:0 18px;background:#fff}
+.machine-modes button:hover{background:#e1efff}
+.machine-modes button[aria-pressed=true]{background:#0955b6;color:#fff}
+#machines :is(input,select){height:44px;border:1px solid #677b96;border-radius:12px;background:white;padding:0 12px}
+#masterQuery{flex:1;min-width:255px;max-width:440px}
+#masterEnv{min-width:170px;max-width:235px}
+#masterStats{color:#254262;font-weight:600;margin:14px 0 9px}
+#machines .gridwrap{max-height:calc(100vh - 305px);min-height:145px;isolation:isolate}
+#masterGrid{width:max-content;min-width:100%;border-spacing:0;font-size:13px;text-align:left;color:#172f4a}
+#masterGrid :is(th,td){min-width:165px;max-width:260px;padding:9px 13px;background:#fff;border-right:1px solid #d8e1ee;border-bottom:1px solid #d8e1ee;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}
+#masterGrid thead th{position:sticky;top:0;z-index:2;background:#e9f1fb;padding:13px;vertical-align:middle}
+#masterGrid tr:nth-child(even) td{background:#f6f9fd}
+#masterGrid tr:hover td{background:#eef6ff}
+#masterGrid :is(th,td):first-child{position:sticky;left:0;z-index:1;min-width:182px;max-width:182px;width:182px;background:#f0f6ff}
+#masterGrid :is(th,td):nth-child(2){position:sticky;left:182px;z-index:1;width:255px;min-width:255px;max-width:255px;background:#f5f9ff;box-shadow:4px 0 6px -4px #587ba3}
+#masterGrid thead th:nth-child(-n+2){z-index:3;background:#dfebfc}
+#masterGrid button{display:block;text-align:left;cursor:pointer;min-height:32px;white-space:normal;overflow-wrap:anywhere;padding:4px 0;border:0;background:transparent;font-weight:600;color:#054da2}
+#masterGrid button:hover{text-decoration:underline}
+#masterGrid summary{cursor:pointer;color:#154f8c;font-weight:600;padding:5px 0}
+#masterGrid td.master-empty{position:static;max-width:none}
+#masterQuery::placeholder{color:#526379}
+#masterGrid button:focus-visible{outline-offset:0}
+#masterGrid small{display:block;font-size:12px;color:#425872}
+#masterGrid .master-blank{color:#536980}
+#masterGrid .master-empty{padding:32px 16px}
 </style>
 </head>
 <body>
@@ -419,6 +513,8 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
     <button data-nav="output">④ 輸出</button>
     <div class="sep"></div>
     <button data-nav="templates" data-requirement="D39"><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg>模板</button>
+    <button data-nav="machine" data-requirement="FR-M2"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增機器</button>
+    <button data-nav="machines" data-requirement="FR-M3"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 10v10"/></svg>機器總表</button>
     <button data-nav="settings"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg>設定</button>
     <div class="sep"></div>
     <small>操作指南</small>
@@ -746,6 +842,46 @@ Please refresh the ticket and re-upload the files. Once completed, please rerun 
       <div id="tplList" class="list" style="max-height:calc(100vh - 360px);margin-top:12px" data-component="template-library"></div>
     </section>
 
+    <section class="screen" id="machine" data-screen="S13-machine" data-requirement="US-M2,FR-M2">
+      <div class="machine-head">
+        <div><h1>新增機器</h1><p>依序填寫三張表的資料。按下「完成新增」後才會更新工作區。</p></div>
+        <span id="machineTemplate"></span>
+      </div>
+      <form class="card" id="machineForm" novalidate>
+        <ol class="machine-steps" aria-label="新增機器步驟" data-component="machine-steps">
+          <li><b>1</b>QA ReleaseTRM</li><li><b>2</b>SIT_UAT</li><li><b>3</b>環境表</li>
+        </ol>
+        <div class="machine-pane" id="machinePane" data-component="machine-fields"></div>
+        <div role="alert" id="machineError" hidden></div>
+        <div class="machine-controls">
+          <button type="button" class="btn neutral" id="machineCancel">取消</button>
+          <small>新增後可另存為模板，原模板不會自動覆蓋。</small>
+          <button type="button" class="btn neutral" id="machineBack">上一步</button>
+          <button type="submit" class="btn primary" id="machineNext">下一步</button>
+        </div>
+      </form>
+      <div class="card" id="machineResult" hidden></div>
+    </section>
+    <section class="screen" id="machines" data-screen="S14-machines" data-requirement="US-M3,FR-M3">
+      <div class="machine-head">
+        <div><h1>機器總表</h1><p>顯示目前工作區的全部機器，包含本次不上版的列。點選名稱可回到原表修改。</p></div>
+        <button class="btn cta big" type="button" id="fromMaster"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增機器</button>
+      </div>
+      <div class="machine-flex" data-component="machine-filters">
+        <div class="machine-modes" role="group" aria-label="檢視方式">
+          <button type="button" aria-pressed="true" id="matrixView">環境對照</button>
+          <button type="button" aria-pressed="false" id="detailView">機器明細</button>
+        </div>
+        <input type="search" id="masterQuery" aria-label="搜尋機器" placeholder="搜尋別稱、Job、環境或機器名稱">
+        <select id="masterEnv" aria-label="篩選環境表"></select>
+        <button type="button" class="btn neutral big" id="masterReset">清除篩選</button>
+      </div>
+      <p id="masterStats" role="status"></p>
+      <div class="gridwrap" tabindex="0" role="region" aria-label="機器對應清單" data-component="machine-data">
+        <table id="masterGrid"></table>
+      </div>
+    </section>
+
     <!-- S06 設定 -->
     <section class="screen" id="settings" data-screen="S06-settings" data-requirement="FR-10,D10,D12">
       <h1>設定</h1>
@@ -818,6 +954,22 @@ Please refresh the ticket and re-upload the files. Once completed, please rerun 
     <section class="screen" id="flow" data-screen="S10-flow" data-requirement="US-12">
       <h1>使用者流程圖</h1>
       <p class="sub">從準備資料到儲存上版作業，點選步驟即可前往對應畫面。</p>
+      <div class="card" data-design-only="true" data-component="machine-paths" style="margin-bottom:20px">
+        <h2>機器維護流程 · v3.2</h2>
+        <div class="machine-flex">
+          <button class="btn primary big" data-journey="machine">S13 新增機器</button>
+          <b>選區段、填 QA　→　核對 SIT_UAT　→　填寫環境表　→　完成新增</b>
+        </div>
+        <p>上一步可修改資料。相同的 SIT 和 UAT 組合需先更正。取消會放棄草稿並回到模板。</p>
+        <div class="machine-flex">
+          <button class="btn cta big" data-journey="releasetrm">S02 QA ReleaseTRM</button>
+          <button class="btn cta big" data-journey="situat">S03 SIT_UAT</button>
+          <button class="btn cta big" data-journey="env">S04 環境表</button>
+          <b>右鍵或選列後按新增　→　選上方或下方</b>
+        </div>
+        <div class="machine-flex"><button class="btn violet big" data-journey="machines">S14 機器總表</button><b>環境對照或機器明細　→　搜尋、篩選　→　點選名稱回原表</b></div>
+        <p>按 Esc 關閉選單。新增後可回表格檢查，再儲存上版檔或模板。</p>
+      </div>
       <ol class="journey" aria-label="上版作業流程">
         <li><span class="journey-step" aria-hidden="true">1</span><div class="card">
           <h2>選擇開始方式</h2>
@@ -1104,6 +1256,135 @@ const OUT_ENVS = ['Farm1','B2B','Farm2','Farm3','Farm4','Farm5','Farm6','Farm7',
 let outSel = {Farm1:{on:true,sort:20},B2B:{on:true,sort:30},FarmH1:{on:true,sort:10}};
 OUT_ENVS.forEach((n,i)=>{ if(!outSel[n]) outSel[n]={on:false,sort:40+i}; });
 let envIdx = 0, mode = 'V', dirty = true;
+/* FR-M1 · 以資料列物件定位，畫面篩選與重新繪製都不影響插入位置。 */
+const rowInsert = (() => {
+  const menu = document.createElement('div');
+  menu.className = 'insert-menu';
+  menu.hidden = true;
+  menu.id = 'rowInsertMenu';
+  menu.dataset.component = 'row-insert';
+  menu.setAttribute('role','menu');
+  menu.setAttribute('aria-labelledby','insertHeading');
+  const icon = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M12 15V4M6 10l6-6 6 6"/></svg>';
+  menu.innerHTML = `<strong id="insertHeading"></strong>
+    <button role="menuitem" tabindex="-1">${icon}往上新增一列</button>
+    <button role="menuitem" tabindex="-1">${icon}往下新增一列</button>`;
+  document.body.append(menu);
+  const actions = $$('button',menu);
+  let selection, returnTo;
+  const grids = {
+    rtGrid: {button:$('#btnAddRow'), rows:()=>rt, render:renderRt, focus:'[data-k=a]', blank:()=>({a:'',b:'',c:'',d:'',e:''})},
+    suGrid: {button:$('#btnAddSu'), rows:()=>su, render:renderSu, focus:'[data-f=alias]', filter:$('#onlyThis'),
+      blank:()=>({alias:'',sit:'',uat:'',wl:false,incl:true,uatNo:'',p:null,scriptEnvs:{}})},
+    envGrid: {button:$('#btnAddEnvRow'), rows:()=>envs[envIdx].rows, render:renderEnv, focus:'[data-ef=bind]', filter:$('#envOnlyThis'),
+      blank:()=>R(0,'','','','','',1)}
+  };
+  function close(restore=false){
+    if (menu.hidden) return;
+    menu.hidden = true;
+    selection?.grid.button.setAttribute('aria-expanded','false');
+    if (restore) returnTo?.focus({preventScroll:true});
+  }
+  function select(grid,tr){
+    const item = grid.rows()[Number(tr.dataset.i)];
+    if (!item) return;
+    if (selection?.tr !== tr) {
+      close();
+      selection?.tr.classList.remove('insert-target');
+      selection = {grid, item, tr};
+      tr.classList.add('insert-target');
+    }
+  }
+  function prepare(id){
+    const grid = grids[id], body = $('#'+id+' tbody');
+    close();
+    for (const cell of $$('td.rn',body)) {
+      cell.tabIndex = 0;
+      cell.setAttribute('role','button');
+      cell.title = '選取第 '+cell.textContent+' 列，按新增或按右鍵選擇位置';
+      cell.setAttribute('aria-label',cell.title);
+    }
+    if (selection?.grid !== grid) return;
+    const index = grid.rows().indexOf(selection.item);
+    const row = $('tr[data-i="'+index+'"]',body);
+    if (row) select(grid,row);
+    else selection = null;
+  }
+  function insert(grid,index){
+    close();
+    if (grid === grids.envGrid && !su.length) { toast('請先在 SIT_UAT 新增一列。'); return; }
+    const item = grid.blank();
+    if (grid === grids.suGrid) {
+      for (const env of envs) for (const row of env.rows) {
+        if (row.bind >= index) row.bind++;
+      }
+    }
+    grid.rows().splice(index,0,item);
+    if (grid.filter) grid.filter.checked = false;
+    dirtyMark(); setTplState(false); grid.render();
+    reveal(grid,index);
+  }
+  function reveal(grid,index){
+    const tr = $('tbody tr[data-i="'+index+'"]',grid.button.closest('.screen'));
+    if (!tr) return;
+    select(grid,tr);
+    const field = $(grid.focus,tr);
+    field?.focus({preventScroll:true});
+    (field || tr).scrollIntoView({block:'center',inline:'nearest'});
+  }
+  function open(anchor,x,y){
+    returnTo = anchor;
+    const box = anchor.getBoundingClientRect();
+    $('#insertHeading').textContent = '第 '+selection.tr.cells[0].textContent+' 列';
+    menu.hidden = false;
+    menu.style.left = Math.max(8, Math.min(x ?? box.left, innerWidth-menu.offsetWidth-8))+'px';
+    menu.style.top = Math.max(8, Math.min(y ?? box.bottom+5, innerHeight-menu.offsetHeight-8))+'px';
+    selection.grid.button.setAttribute('aria-expanded','true');
+    actions[0].focus({preventScroll:true});
+  }
+  actions.forEach((action,offset)=> action.onclick=()=>{
+    const {grid,item} = selection, i = grid.rows().indexOf(item);
+    if (i < 0) return close();
+    insert(grid,i+offset);
+  });
+  menu.onkeydown = event => {
+    if (event.key === 'Escape') { event.preventDefault(); close(true); }
+    if (event.key === 'Tab') close(true);
+    if (['ArrowDown','ArrowUp','Home','End'].includes(event.key)) {
+      event.preventDefault();
+      const index = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : 1-actions.indexOf(document.activeElement);
+      actions[index].focus();
+    }
+  };
+  document.addEventListener('pointerdown',e=>{ if (!menu.contains(e.target)) close(); });
+  document.addEventListener('wheel',()=>close(),{passive:true});
+  window.addEventListener('resize',()=>close());
+  for (const [id,grid] of Object.entries(grids)){
+    const table = $('#'+id);
+    grid.button.title = '選列後可往上或往下新增，未選列時加在最後';
+    grid.button.setAttribute('aria-haspopup','menu');
+    grid.button.setAttribute('aria-controls',menu.id);
+    grid.button.setAttribute('aria-expanded','false');
+    grid.button.onclick = ()=>{
+      if (selection?.grid === grid && selection.tr.isConnected) open(grid.button);
+      else insert(grid,grid.rows().length);
+    };
+    for (const type of ['click','focusin','contextmenu','keydown']) table.addEventListener(type,e=>{
+      const tr = e.target.closest('tbody tr[data-i]');
+      if (!tr) return;
+      const key = type === 'keydown';
+      if (key && !(e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10') ||
+        (e.target === tr.cells[0] && ['Enter',' '].includes(e.key)))) return;
+      select(grid,tr);
+      if (key || type === 'contextmenu') {
+        e.preventDefault();
+        const pointer = !key && (e.clientX || e.clientY);
+        open(tr.cells[0],pointer ? e.clientX : undefined,pointer ? e.clientY : undefined);
+      }
+    });
+  }
+  return {prepare, reveal:(id,index)=>reveal(grids[id],index)};
+})();
 
 /* ============ 衍生資料 ============ */
 const lastNum = e => { const m = String(e||'').match(/\d+/g); return m ? m[m.length-1] : ''; };
@@ -1379,7 +1660,9 @@ function go(id){
   $$('[data-nav]').forEach(b => b.setAttribute('aria-current', b.dataset.nav === id ? 'page' : 'false'));
   if (id==='situat') renderSu(); if (id==='env') renderEnv(); if (id==='output') renderOut(); if (id==='releasetrm') renderRt(); if (id==='templates') renderTplLib(); if (id==='flow-review') renderFlow();
   if (id === 'situat' && !U) showUatSettingsPrompt();
-  status('目前畫面：' + ({releasetrm:'QA ReleaseTRM',situat:'SIT_UAT',env:'環境表',output:'輸出',templates:'模板',settings:'設定',flow:'使用者流程圖','flow-review':'設計參考'}[id]));
+  if (id === 'machine') machineWizard.enter();
+  if (id === 'machines') renderMachines();
+  status('目前畫面：' + ({releasetrm:'QA ReleaseTRM',situat:'SIT_UAT',env:'環境表',output:'輸出',templates:'模板',machine:'新增機器',machines:'機器總表',settings:'設定',flow:'使用者流程圖','flow-review':'設計參考'}[id]));
 }
 function showUatSettingsPrompt(){
   settingsPrompt('尚未設定 UAT Jenkins 網址', '<p id="uatSettingsHelp" data-screen="S03-uat-settings">請在設定頁填入 UAT Jenkins 基底網址，再按「讀取最新建置號」。查詢成功後，工具會自動保存網址。</p>', 'uatSettingsHelp', '#jBase', document.activeElement);
@@ -1525,6 +1808,7 @@ function renderRt(){
     tb.appendChild(tr);
   });
   rt.forEach((_, i) => refreshRtRow(i)); rtSummary(); applyColWidths($("#rtGrid"));
+  rowInsert.prepare('rtGrid');
 }
 function isDbJob(r){ return [r.a, r.d].some(s => /(^|[^A-Za-z])DB([^A-Za-z]|$)/i.test(s || '')); }
 function hasScript(c){ const t = String(c||'').trim(); return t !== '' && t.toUpperCase() !== 'N/A'; }
@@ -1789,7 +2073,6 @@ $('#btnCopyJira').addEventListener('click', () => {
 });
 $('#btnSaveTpl').addEventListener('click', saveTplDialog);
 $('#btnGoTpl').addEventListener('click', () => go('templates'));
-$('#btnAddRow').addEventListener('click', () => { rt.push({a:'',b:'',c:'',d:'',e:''}); renderRt(); dirtyMark(); setTplState(false); });
 $('#btnClearRt').addEventListener('click', () => modal('清空 ReleaseTRM？', '<p>目前 ' + rt.length + ' 列內容會被清空。可用「開啟舊檔」或復原找回，確定嗎？</p>', [{label:'取消'},{label:'清空',cls:'danger solid',fn:() => { rt = []; renderRt(); dirtyMark(); setTplState(false); }}]));
 setTplState(false);
 
@@ -1824,6 +2107,7 @@ function renderSu(){
     tb.appendChild(tr);
   });
   applyColWidths($('#suGrid'));
+  rowInsert.prepare('suGrid');
   $('#suStat').textContent = `本次 ${thisN} 列｜已推送／已填 ${done}｜待處理 ${pend}`; $('#suStat').className = 'badge ' + (pend ? 'b-warn' : 'b-ok');
   fillSuKpis(thisN, done, pend);
   refreshPushAllBtn();
@@ -1845,7 +2129,6 @@ function renderSu(){
 }
 $('#btnCheckSitVersion').addEventListener('click', () => U ? refreshSitVersionChecks(true) : showUatSettingsPrompt());
 $('#onlyThis').addEventListener('change', renderSu);
-$('#btnAddSu').addEventListener('click', () => { su.push({alias:'',sit:'',uat:'',wl:false,incl:true,p:null,scriptEnvs:{}}); renderSu(); dirtyMark(); });
 $('#btnPushAll').addEventListener('click', pushAllDialog);
 $('#btnGaps').addEventListener('click', showGapsDialog);
 $('#suGrid').addEventListener('change', e => { const el = e.target.closest('[data-f]'); if (!el) return; const i = +el.closest('tr').dataset.i, f = el.dataset.f;
@@ -2054,6 +2337,7 @@ function renderEnv(){
     tb.appendChild(tr);
   });
   applyColWidths($('#envGrid'));
+  rowInsert.prepare('envGrid');
   const shown = tb.rows.length, dimN = tb.querySelectorAll('tr.dim').length;
   if (!shown) tb.innerHTML = '<tr><td colspan="15" class="legend">' + ($('#envOnlyThis').checked ? '沒有符合條件的列；取消「只看本次上板」可檢視全部。' : '尚無機器列，請按「新增機器列」。') + '</td></tr>';
   $('#envStat').textContent = '顯示 ' + shown + '／' + e.rows.length + ' 列' + (dimN ? '｜灰階 ' + dimN + '（未勾選或無 SIT 版號）' : '');
@@ -2065,7 +2349,6 @@ $('#envSettings').addEventListener('click', e => {
 });
 $('#envOnlyThis').addEventListener('change', renderEnv);
 $('#envGrid').addEventListener('change', e => { const f = e.target.dataset.ef; if (!f) return; const i = +e.target.closest('tr').dataset.i; const rr = envs[envIdx].rows[i]; if (f==='incl') rr.incl = e.target.checked; else if (f==='rbOk') rr.noRb = !e.target.checked; else rr[f] = f==='bind' ? +e.target.value : e.target.value; dirtyMark(); renderEnv(); });
-$('#btnAddEnvRow').addEventListener('click', () => { envs[envIdx].rows.push(R(0,'','','','','',1)); $('#envOnlyThis').checked = false; dirtyMark(); renderEnv(); });
 function envNameDialog(title, init, ok, opts){
   const okLabel = (opts && opts.okLabel) || '建立';
   const excludeIdx = opts && opts.excludeIdx != null ? opts.excludeIdx : -1;
@@ -2910,6 +3193,364 @@ function initTrmDesign(){
     },
     createdIssueLinks: () => tickets.filter(t => t.key).map(t => 'https://jira.example.test/jira/browse/' + t.key)
   };
+}
+/* FR-M2 · 引導資料只存於草稿，完成後一次更新三張表。 */
+const machineWizard = (() => {
+  const form = $('#machineForm'), pane = $('#machinePane'), result = $('#machineResult');
+  const error = $('#machineError'), next = $('#machineNext'), back = $('#machineBack');
+  let draft, step, active, envPage;
+  const sections = () => rt.flatMap((row,i)=>isSection(row) ? [{row,i}] : []);
+  function start(){
+    draft = {source:rt, tables:envs, jobs:su, section:sections()[0]?.row, a:'', d:'', script:false, c:'',
+      alias:'', renamed:false, wl:false, uat:'', entries:new Map()};
+    active = envs[0]; envPage = 0;
+    show(1);
+  }
+  function enter(){
+    $('#machineTemplate').textContent = '目前模板　'+(tplById(curTpl)?.name || '目前工作區');
+    if (!draft || draft.source!==rt || draft.tables!==envs || draft.jobs!==su) start();
+    else show(step);
+  }
+  function field(key,label,value,example,type='text',required=false){
+    return `<label><span>${label}${required?'（必填）':''}</span>
+      <input name="${key}" type="${type}" value="${esc(value)}" ${required?'required':''} autocomplete="off" spellcheck="false" aria-describedby="example-${key}">
+      <small id="example-${key}">例如　${esc(example)}</small></label>`;
+  }
+  function check(key,label,value,hint){
+    return `<label><span class="checkline"><input type="checkbox" name="${key}" ${value?'checked':''} aria-describedby="example-${key}">${label}</span>
+      <small id="example-${key}">${esc(hint)}</small></label>`;
+  }
+  function fail(key,message){
+    error.textContent = message; error.hidden = false;
+    const field = form.elements.namedItem(key);
+    if (field) { field.setAttribute('aria-invalid','true'); field.focus({preventScroll:true}); }
+    error.scrollIntoView({block:'nearest'});
+  }
+  const read = key => form.elements.namedItem(key);
+  const qaMatch = () => rt.find(r=>!isHeader(r) && !isSection(r) && draft.d.trim() && r.d.trim()===draft.d.trim());
+  const scriptValue = () => draft.script ? draft.c.trim() : 'N/A';
+  function show(n){
+    step=n; error.hidden=true; result.hidden=true; form.hidden=false;
+    form.dataset.state='step-'+n;
+    $$('.machine-steps li',form).forEach((li,i)=>{
+      li.setAttribute('aria-current',n===i+1?'step':'false'); li.classList.toggle('done',i+1<n);
+    });
+    back.hidden=n===1; next.textContent=n===3?'完成新增':'下一步';
+    next.className='btn big '+(n===3?'cta':'primary');
+    if (n===1) {
+      const choices = sections();
+      if (!choices.some(x=>x.row===draft.section)) draft.section=choices[0]?.row;
+      pane.innerHTML=`<h2>設定 QA ReleaseTRM</h2>
+        <p>${choices.length?'新機器會加在所選區段的最後一列。':'目前沒有區段標題，新機器會加在表格最後。'}</p>
+        <div class="machine-fields">
+          <label class="wide">區段標題
+            <select name="section" aria-describedby="example-section">${choices.length ? choices.map(({row,i})=>
+              `<option value="${i}" ${draft.section===row?'selected':''}>${esc(row.a)}　（第 ${i+2} 列）</option>`).join('') : '<option value="">表格末端</option>'}</select>
+            <small id="example-section">例如　${esc(choices[0]?.row.a || 'B/F_DCS')}　依目前模板的標題分區。</small>
+          </label>
+          ${field('a','A　DEV job',draft.a,'DEV-200 DCS Deployment','text',true)}
+          ${field('d','D　SIT job',draft.d,'TCG SIT - 10 DCS Deployment','text',true)}
+          ${check('script','C　有 Script List',draft.script,'例如　DCS Deployment 無腳本，未勾選時自動填入 N/A。')}
+          <label>Script List
+            <textarea rows="2" name="c" aria-describedby="example-c" spellcheck="false"></textarea>
+            <small id="example-c">例如　draw-admin.lst。有腳本但尚未取得清單時可先留空。</small>
+          </label>
+        </div><div class="machine-summary" id="machineMatch" hidden></div>`;
+      toggleScript();
+      showMatch();
+    } else if (n===2) {
+      pane.innerHTML=`<h2>核對 SIT_UAT</h2>
+        <p>確認從 QA ReleaseTRM 帶入的資料，再決定是否勾選 Weblogic 並填寫 UAT job。</p>
+        <div class="machine-summary"><span><b>A　DEV job</b>${esc(draft.a)}</span><span><b>D　SIT job</b>${esc(draft.d)}</span><span><b>J　腳本</b>${esc(scriptValue()||'待補')}</span></div>
+        <div class="machine-fields">
+          ${field('alias','C　別稱',draft.alias,'DCS，可修改從 A 欄帶入的名稱。','text',true)}
+          ${field('uat','F　UAT job',draft.uat,'UAT - 10 TCG DCS Deployment','text',true)}
+          ${check('wl','B　Weblogic 停啟',draft.wl,'例如　DCS 需輸出 Weblogic 停啟列，請勾選。')}
+        </div>`;
+    } else showEnvironments();
+    const heading = $('h2',pane);
+    heading.tabIndex=-1; if (n!==1) heading.focus({preventScroll:true}); $('main').scrollTop=0;
+  }
+  function toggleScript(){
+    read('c').disabled=!draft.script;
+    read('c').value=draft.script ? draft.c : 'N/A';
+  }
+  function showMatch(){
+    const match=qaMatch(), note=$('#machineMatch');
+    note.hidden=!match;
+    note.textContent=match ? '同一個 SIT job 已在 QA 第 '+(rt.indexOf(match)+2)+' 列。新增其他 UAT 對應時會沿用這列的 A 欄、區段和腳本。' : '';
+  }
+  function validateQa(){
+    draft.a=draft.a.trim(); draft.d=draft.d.trim();
+    if (!draft.d) return fail('d','請填寫 D 欄 SIT job。');
+    const existing=qaMatch();
+    if (existing) {
+      draft.a=existing.a; draft.c=existing.c; draft.script=existing.c.trim().toUpperCase()!=='N/A';
+    } else {
+      if (!draft.a || draft.a==='DEV job') return fail('a','請填寫 A 欄的 DEV job 名稱，請勿使用表頭。');
+      if (draft.script && draft.c.trim().toUpperCase()==='N/A') return fail('c','若沒有腳本，請取消勾選「有 Script List」。');
+    }
+    if (!draft.renamed) draft.alias=draft.a;
+    show(2);
+  }
+  function validateSu(){
+    draft.alias=draft.alias.trim(); draft.uat=draft.uat.trim();
+    if (!draft.alias) return fail('alias','請填寫 C 欄別稱。');
+    if (!draft.uat) return fail('uat','請填寫 F 欄 UAT job。');
+    if (su.some(r=>r.sit.trim()===draft.d && r.uat.trim()===draft.uat))
+      return fail('uat','SIT_UAT 已有這組 SIT 和 UAT job。請改填其他 UAT job，或到機器總表查看原有對應。');
+    show(3);
+  }
+  const filled = row => Object.entries(row).some(([k,v])=>k==='noRb' ? v : String(v).trim()!=='');
+  const populated = () => [...draft.entries].filter(([,rows])=>rows.some(filled));
+  const envRows = () => {
+    if (!draft.entries.has(active)) draft.entries.set(active,[{}]);
+    return draft.entries.get(active);
+  };
+  function showEnvironments(){
+    if (!envs.includes(active)) { active=envs[0]; envPage=0; }
+    pane.innerHTML=`<h2>填寫環境表</h2>
+      <p>選擇左側環境，填入「${esc(draft.alias)}」的機器資料。切換環境會保留輸入，空白列會略過。</p>
+      <div class="machine-split">
+        <aside>
+          <label>搜尋環境表<input type="search" id="machineSearch" aria-describedby="machineSearchEg" autocomplete="off">
+          <small id="machineSearchEg">例如　Farm1、CN 或 DCS</small></label>
+          <label class="machine-filter"><input id="machineFilled" type="checkbox">只看已填寫的環境</label>
+          <small id="machineCount"></small>
+          <div id="machineList" class="machine-list"></div>
+        </aside>
+        <div id="machineEnvFields"></div>
+      </div>
+      <div class="machine-batch" id="machineBatch" aria-live="polite"></div>`;
+    $('#machineSearch').oninput=$('#machineFilled').onchange=renderList;
+    renderList(); renderEnvFields();
+  }
+  function renderList(){
+    const query=$('#machineSearch').value.trim().toLowerCase(), only=$('#machineFilled').checked;
+    const list=$('#machineList'), scroll=list.scrollTop;
+    const chosen=populated();
+    const buttons=envs.flatMap((env,i)=>{
+      const n=draft.entries.get(env)?.filter(filled).length || 0;
+      if ((only&&!n) || !env.name.toLowerCase().includes(query)) return [];
+      return [`<button type="button" data-table="${i}" aria-current="${env===active}">${esc(env.name)}${n?`<strong>已填 ${n} 列</strong>`:''}</button>`];
+    });
+    $('#machineCount').textContent='顯示 '+buttons.length+' / '+envs.length+' 張';
+    list.innerHTML=buttons.join('') || '<p>找不到環境表。請清除搜尋或取消篩選。</p>';
+    list.scrollTop=scroll;
+    list.onclick=e=>{
+      const b=e.target.closest('[data-table]'); if (!b) return;
+      active=envs[Number(b.dataset.table)]; envPage=0;
+      renderList(); renderEnvFields();
+      $('[aria-current=true]',list)?.focus({preventScroll:true});
+    };
+    $('#machineBatch').textContent=chosen.length ? '將新增至 '+chosen.length+' 張環境表　'+chosen.map(([env,rows])=>env.name+'（'+rows.filter(filled).length+' 列）').join('、') :
+      '尚未填寫環境。可先新增 QA ReleaseTRM 和 SIT_UAT，稍後再補環境資料。';
+  }
+  function renderEnvFields(){
+    const holder=$('#machineEnvFields');
+    if (!active) { holder.textContent='目前沒有環境表，可先完成新增。'; return; }
+    const rows=envRows(), row=rows[envPage];
+    const example=active.rows.find(r=>r.prod&&r.group&&r.wl) || active.rows.find(r=>r.prod&&r.group);
+    holder.innerHTML=`<div class="machine-flex">
+        <h3>${esc(active.name)}</h3>
+        ${rows.length>1?`<select id="machineRow" aria-label="切換機器列" style="width:auto">${rows.map((_,i)=>`<option value="${i}" ${i===envPage?'selected':''}>第 ${i+1} 台</option>`).join('')}</select>`:''}
+        <button type="button" class="btn neutral" id="machineClear">清除此列</button>
+        <button type="button" class="btn cta" id="machineMore">再加一台</button>
+      </div>
+      <div class="machine-fields">
+        ${field('group','群組',row.group,example?.group || 'LottoCN.Farm1')}
+        ${field('prod','PROD 子系統名稱',row.prod,example?.prod || 'TCG LGS01-A Deploy')}
+        ${field('wl','Weblogic 名稱',row.wl,example?.wl || 'TCG-LGS01-A')}
+        ${field('vn','VN Weblogic',row.vn,example?.vn || 'TCG-LGS-VN01-A')}
+        ${field('upload','Upload',row.upload,'X')}
+        ${field('remark','Remark',row.remark,'TCG Upload LGS')}
+        ${field('sort','排序',row.sort,'1，留空也會使用 1。','number')}
+        ${check('noRb','不支援退版',row.noRb,'例如　DB Patch 顯示 X。')}
+        ${hasScript(scriptValue()) ? '<small class="wide">Comment 會帶入腳本。請在 SIT_UAT 選擇要輸出腳本的環境。</small>' : field('manual','Comment（M）',row.manual,'上傳完成後通知維運人員')}
+      </div>`;
+    if ($('#machineRow')) $('#machineRow').onchange=e=>{envPage=Number(e.target.value); renderEnvFields();};
+    $('#machineMore').onclick=()=>{
+      if (!filled(row)) { read('group').focus(); return; }
+      rows.push({}); envPage=rows.length-1; renderEnvFields(); read('group').focus();
+    };
+    $('#machineClear').onclick=()=>{
+      rows.splice(envPage,1); if (!rows.length) rows.push({});
+      envPage=Math.min(envPage,rows.length-1); renderList(); renderEnvFields(); read('group').focus();
+    };
+  }
+  form.addEventListener('input',e=>{
+    const el=e.target, key=el.name;
+    if (!key) return;
+    el.removeAttribute('aria-invalid'); error.hidden=true;
+    const value=el.type==='checkbox' ? el.checked : el.value;
+    if (step===3) {
+      envRows()[envPage][key]=value; renderList();
+    } else {
+      draft[key]=key==='section' ? rt[Number(value)] : value;
+      if (key==='alias') draft.renamed=true;
+      if (key==='script') toggleScript();
+      if (key==='d') showMatch();
+    }
+  });
+  function finish(){
+    if (draft.source!==rt || draft.jobs!==su || draft.tables!==envs || (draft.section&&!rt.includes(draft.section)) ||
+        populated().some(([e])=>!envs.includes(e))) {
+      start(); fail('section','工作區已變更，請依目前資料重新填寫。'); return;
+    }
+    const qa=qaMatch();
+    if (su.some(r=>r.sit.trim()===draft.d && r.uat.trim()===draft.uat)) {
+      show(2); fail('uat','這組 SIT 和 UAT job 已經存在，請改填其他 UAT job。'); return;
+    }
+    const bind=su.length;
+    const additions=populated().map(([env,rows])=>({
+      env, index:env.rows.length,
+      rows:rows.filter(filled).map(r=>({
+        ...R(bind,r.group?.trim()||'',r.prod?.trim()||'',r.wl?.trim()||'',r.vn?.trim()||'',r.remark?.trim()||'',Number(r.sort||1),r.upload?.trim()||''),
+        manual:hasScript(scriptValue())?'':r.manual?.trim()||'', noRb:!!r.noRb
+      }))
+    }));
+    let index=qa ? rt.indexOf(qa) : rt.length;
+    if (!qa) {
+      const end=rt.findIndex((r,i)=>i>rt.indexOf(draft.section) && isSection(r));
+      if (end>=0) index=end;
+      rt.splice(index,0,{a:draft.a,b:'',c:scriptValue(),d:draft.d,e:''});
+    }
+    su.push({alias:draft.alias,sit:draft.d,uat:draft.uat,wl:draft.wl,incl:true,uatNo:'',p:null,scriptEnvs:{}});
+    for (const item of additions) item.env.rows.push(...item.rows);
+    $('#onlyThis').checked=false; $('#envOnlyThis').checked=false;
+    dirtyMark(); setTplState(false);
+    const alias=draft.alias;
+    draft=null; form.hidden=true; result.hidden=false;
+    result.innerHTML=`<div class="machine-result" data-state="completed">
+      <h2 tabindex="-1">已新增「${esc(alias)}」</h2>
+      <p>${qa?'沿用':'新增'} QA ReleaseTRM 第 ${index+2} 列，新增 SIT_UAT 第 ${bind+2} 列。
+      共寫入 ${additions.length} 張環境表、${additions.reduce((n,a)=>n+a.rows.length,0)} 台機器。</p>
+      <p>變更已套用到目前工作區。請儲存上版檔，或到「模板」另存。</p>
+      <div class="machine-flex">
+        <button class="btn primary" data-show="qa">查看 QA ReleaseTRM</button>
+        <button class="btn primary" data-show="su">查看 SIT_UAT</button>
+        ${additions.map((item,i)=>`<button class="btn primary" data-env="${i}">${esc(item.env.name)}</button>`).join('')}
+        <button class="btn violet" data-show="master">機器總表</button>
+        <button class="btn cta" data-show="again">繼續新增</button>
+      </div></div>`;
+    result.onclick=e=>{
+      const b=e.target.closest('button'); if (!b) return;
+      if (b.dataset.show==='again') return start();
+      if (b.dataset.show==='master') return go('machines');
+      if (b.dataset.show==='qa') { go('releasetrm'); rowInsert.reveal('rtGrid',index); }
+      else if (b.dataset.show==='su') { go('situat'); rowInsert.reveal('suGrid',bind); }
+      else {
+        const item=additions[Number(b.dataset.env)]; envIdx=envs.indexOf(item.env);
+        go('env'); rowInsert.reveal('envGrid',item.index);
+      }
+    };
+    $('h2',result).focus(); $('main').scrollTop=0;
+  }
+  form.addEventListener('keydown',e=>{
+    if (step===3 && e.key==='Enter' && e.target.tagName==='INPUT') e.preventDefault();
+  });
+  form.onsubmit=e=>{
+    e.preventDefault();
+    if (!draft) return;
+    if (step===1) validateQa();
+    else if (step===2) validateSu();
+    else finish();
+  };
+  back.onclick=()=>show(step-1);
+  $('#machineCancel').onclick=()=>{ draft=null; go('templates'); };
+  return {enter};
+})();
+/* 用 SIT_UAT 的實際列序號分組。同名 job 與同環境多台機器都保留。 */
+function renderMachines(){
+  const grid=$('#masterGrid'), q=$('#masterQuery'), selector=$('#masterEnv');
+  const matrix=$('#matrixView'), details=$('#detailView');
+  const previous=selector.selectedOptions[0]?.dataset.name;
+  selector.innerHTML='<option value="">全部環境表</option>'+envs.map((e,i)=>
+    `<option value="${i}" data-name="${esc(e.name)}" ${previous===e.name?'selected':''}>${esc(e.name)}</option>`).join('');
+  const byJob=su.map(()=>new Map()), all=[];
+  envs.forEach((env,j)=>env.rows.forEach((r,i)=>{
+    const item={env,j,r,i};
+    all.push(item);
+    const linked=byJob[r.bind]; if (!linked) return;
+    if (!linked.has(j)) linked.set(j,[]);
+    linked.get(j).push(item);
+  }));
+  const qa=rtMap(), jobs=new Set(su.map(r=>r.sit.trim()).filter(Boolean));
+  const records=su.map((s,k)=>({s,k,r:qa.get(s.sit.trim()),matches:byJob[k]}));
+  for (const r of rt) {
+    if (!isHeader(r) && !isSection(r) && (r.a||r.d) && !jobs.has(r.d.trim()))
+      records.push({r,matches:new Map()});
+  }
+  const jump=(target,i,label,j='')=>`<button type="button" data-jump="${target}" data-index="${i}" data-env="${j}">${esc(label)}</button>`;
+  const dash='<span class="master-blank">—</span>';
+  const cell=v=>v==='' || v==null ? dash : esc(v);
+  const linkJob=(s,k)=>s ? jump('su',k,s.alias || '未填別稱')+'<small>SIT_UAT 第 '+(k+2)+' 列</small>' : '未對應 SIT_UAT';
+  const linkQa=r=>r ? jump('rt',rt.indexOf(r),r.a || '查看 QA') : '<small>未對應 QA</small>';
+  const linkMachine=({env,j,r,i})=>jump('env',i,r.prod || r.wl || r.vn || '未填名稱（第 '+(i+1)+' 列）',j);
+  function groupCell(items){
+    if (!items?.length) return dash;
+    const name=item=>linkMachine(item)+'<small>'+cell(item.r.group)+'</small>';
+    if (items.length===1) return name(items[0]);
+    return name(items[0])+'<details><summary>另有 '+(items.length-1)+' 台</summary>'+items.slice(1).map(name).join('')+'</details>';
+  }
+  const table=(heads,rows)=>`<thead><tr>${heads.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')}</tr></thead><tbody>${rows.map(cells=>'<tr>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')}</tbody>`;
+  function paint(){
+    const keyword=q.value.trim().toLowerCase(), filter=selector.value;
+    const contains=(...items)=>!keyword || items.some(v=>String(v??'').toLowerCase().includes(keyword));
+    const hasJob=(s,r)=>contains(s?.alias,s?.sit,s?.uat,r?.a,r?.d,r?.c);
+    const hasMachine=({env,r})=>contains(env.name,r.group,r.prod,r.wl,r.vn,r.remark,r.manual,r.upload);
+    const cols=envs.flatMap((env,j)=>filter==='' || +filter===j ? [j] : []);
+    const detailed=details.getAttribute('aria-pressed')==='true';
+    const rows=[];
+    let heads, count=0;
+    if (!detailed){
+      heads=['別稱 / SIT_UAT','SIT job / QA ReleaseTRM',...cols.map(j=>envs[j].name),'UAT job'];
+      for (const {s,k,r,matches} of records){
+        if (filter!=='' && !matches.has(+filter)) continue;
+        const items=cols.flatMap(j=>matches.get(j)||[]);
+        if (!hasJob(s,r) && !items.some(hasMachine)) continue;
+        count+=items.length;
+        rows.push([linkJob(s,k),cell(s?.sit||r?.d)+linkQa(r),
+          ...cols.map(j=>groupCell(matches.get(j))),
+          cell(s?.uat)]);
+      }
+    } else {
+      heads=['環境表 / 列號','PROD 子系統名稱','別稱 / SIT_UAT','群組','Weblogic 名稱','VN Weblogic','此次需上板','支援退版',
+        'SIT','退版','UAT','Comment（M）','Upload','Remark','排序','DEV job','SIT job','UAT job','Script List','B Weblogic'];
+      const derived=new Map();
+      for (const item of all){
+        const {env,j,r,i}=item, s=su[r.bind], source=s && qa.get(s.sit.trim());
+        if (filter!=='' && j!==+filter || !hasJob(s,source) && !hasMachine(item)) continue;
+        if (s && !derived.has(r.bind)) derived.set(r.bind,derive(r.bind));
+        const d=derived.get(r.bind);
+        const comment=d?.script ? s.scriptEnvs[farmOf(env.name)] ?? d.script : r.manual;
+        rows.push([jump('env',i,env.name+' · 第 '+(i+1)+' 列',j),linkMachine(item),linkJob(s,r.bind),
+          ...[r.group,r.wl,r.vn,r.incl===false?'否':'是',r.noRb?'否':'是',d?.ver,r.noRb?'X':s&&rollbackNoOf(s),
+            s&&uatNoOf(s),comment,r.upload,r.remark,r.sort].map(cell),
+          linkQa(source),cell(s?.sit),cell(s?.uat),cell(source?.c),s ? (s.wl?'是':'否') : dash]);
+      }
+      count=rows.length;
+    }
+    $('#masterStats').textContent=`${cols.length} 張環境表　·　${detailed?'':rows.length+' 列對應　·　'}${count} / ${all.length} 筆機器資料`;
+    grid.innerHTML=rows.length ? table(heads,rows) : '<tbody><tr><td class="master-empty">沒有符合的資料。請清除篩選或新增機器。</td></tr></tbody>';
+    grid.parentElement.scrollTo(0,0);
+  }
+  function switchView(detail){
+    matrix.setAttribute('aria-pressed',!detail); details.setAttribute('aria-pressed',detail); paint();
+  }
+  matrix.onclick=()=>switchView(false); details.onclick=()=>switchView(true);
+  q.oninput=selector.onchange=paint;
+  $('#fromMaster').onclick=()=>go('machine');
+  $('#masterReset').onclick=()=>{q.value='';selector.value='';paint();q.focus();};
+  grid.onclick=e=>{
+    const button=e.target.closest('[data-jump]'); if (!button) return;
+    const {jump,index,env}=button.dataset;
+    if (jump==='env') { envIdx=Number(env); $('#envOnlyThis').checked=false; go('env'); }
+    if (jump==='su') { $('#onlyThis').checked=false; go('situat'); }
+    if (jump==='rt') go('releasetrm');
+    rowInsert.reveal(jump+'Grid',Number(index));
+  };
+  paint();
 }
 const trmComposer = initTrmDesign();
 if (new URLSearchParams(location.search).has('sit-review')) {
