@@ -2,12 +2,12 @@
 
 ## 機器維護 v3.4 · 2026-12-21
 
-v3.2 收到使用者圈選「群組」與 Upload 說明後已修訂。最新 [HTML](release-tool-design.html#machine) SHA-256 為 `9F47B41A9AA7E3874383C5E890DF3CB1A767626755AEAC75955FC62DCAB6F55A`。PM 在 Chrome 1440 × 960、DPR 1 檢視 M1～M5，結果 passed。2026-12-21 使用者確認「採用 v3.4，完成實作與驗收」，狀態 confirmed。M1～M3、總表第一屏及成功畫面沿用前版版面。切換篩選時清除舊選列，避免誤插。
+使用者於 2026-12-21 確認「採用 v3.4，完成實作與驗收」，隨後補充「Upload 填了 X 確實不能退版」。沿用確認版配置與欄位，X 使既有退版選項自動鎖定。已確認版本為 3945534，補正後 [HTML](release-tool-design.html#machine) SHA-256 為 `5EE7B54760307DEBDC9DEBDBB74C4570C7632360F36C5A3C96458F382CFB2656`。M1～M5 在 Chrome 兩種視窗下均通過[正式頁面驗收](../qa/machine-maintenance.md)。
 
 | 調整 | 覆核畫面 | 預期及實際操作 |
 | --- | --- | --- |
-| M4 群組 | [S13 環境表](screenshots/machine-v34-env.png)、[展開輸出群組](screenshots/machine-v34-change.png) | 收起輸入，顯示目前環境最常用的群組，等量取先出現者，允許單台自訂。只瀏覽沒有新增，三筆資料分別保留手選及兩個環境的預設值。 |
-| M4、M5 Upload | [S14 明細](screenshots/machine-v34-detail.png)、[S10 流程圖](screenshots/machine-v34-flow.png) | 可事先上傳存空白，不可存 X。以同一環境兩台分別驗證，未改退版勾選。保留現有其他 Upload 文字。 |
+| M4 群組 | [S13 環境表](screenshots/machine-v34-env-upload.png)、[展開輸出群組](screenshots/machine-v34-change-upload.png) | 預帶目前環境最常用的群組，次數相同取先出現者，允許單台自訂。只瀏覽不會新增機器。 |
+| M4、M5 Upload | [S14 明細](screenshots/machine-v34-detail-upload.png)、[S10 流程圖](screenshots/machine-v34-flow.png) | 可事先上傳存空白。不可事先上傳存 X，同時不支援退版。沿用 DB 與個別手動限制，保留舊有其他 Upload 文字。 |
 
 按鈕沿用原框架，輸出群組的展開狀態以方向 SVG 和 aria-expanded 同步，Upload 使用原生選單。已校對範例、提示和欄名。v3.3 的中間檢查為 [預帶](screenshots/machine-v33-env.png)、[改群組](screenshots/machine-v33-change.png)、[流程](screenshots/machine-v33-flow.png)，由本版取代。
 
