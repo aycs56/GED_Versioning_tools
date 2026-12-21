@@ -209,6 +209,11 @@ describe('generateFarmWiki', () => {
     const text = generateFarmWiki('Farm1', 'V', { rt, su, envs });
     expect(text).toContain('| LGS1| Y| 76| 298| 302|');
     expect(text).toContain('| LGS2| Y| 76| X| 302|');
+    // A legacy document can still have noRb=false alongside an Upload X.
+    envs[0].rows[0].upload = 'X';
+    for (const mode of ['V', 'W'] as const) {
+      expect(generateFarmWiki('Farm1', mode, { rt, su, envs })).toContain('| LGS1| Y| 76| X| 302| | X|');
+    }
     expect(su[0].p).toBeNull();
   });
   it('emits Execute on, panel header and a data row for a farm with content', () => {

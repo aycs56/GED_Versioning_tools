@@ -1,5 +1,5 @@
 import { looksLikeSecret } from './secrets.js';
-import { isDbSitRow, withBuildHeaders } from './releaseTrm.js';
+import { withBuildHeaders } from './releaseTrm.js';
 import type { EnvMachineRow, EnvTable, ReleaseRow, SitUatRow } from './types.js';
 
 export type SheetCell = { v: string; f?: string };
@@ -188,8 +188,7 @@ export const importGedSheet = (wb: WorkbookCells): SheetImportResult => {
         upload,
         sort: Number.isFinite(sort) && sortRaw ? sort : 1,
         manual: formula(r, commentCol) ? '' : text(r, commentCol),
-        // Upload X only prohibits pre-upload. Rollback has its own column and DB rule.
-        noRb: /^x$/i.test(text(r, rollbackCol)) || (bind >= 0 && isDbSitRow(su[bind]))
+        noRb: /^x$/i.test(upload) || /^x$/i.test(text(r, rollbackCol))
       });
     }
     envs.push({

@@ -1510,6 +1510,9 @@ function refreshSitVersionChecks(force = false){
 }
 
 const isDbName = r => [r.alias, r.sit, r.uat].some(s => /(^|[^A-Za-z])DB([^A-Za-z]|$)/i.test(s || ''));
+const preUploadBlocked = r => /^x$/i.test(String(r.upload ?? '').trim());
+const rollbackLocked = (r,job) => preUploadBlocked(r) || !!(job && isDbName(job));
+const rollbackBlocked = (r,job) => !!r.noRb || rollbackLocked(r,job);
 const rollbackNoOf = row => isDbName(row) ? 'X' : String(row.rollbackNo ?? (row.p ? row.p.rb : '') ?? '');
 const manualRollbackState = new WeakMap();
 function rollbackView(row){
@@ -2337,10 +2340,10 @@ function renderEnv(){
       <td><select data-ef="bind" style="min-width:250px">${su.map((s, k) => `<option value="${k}" ${k===r.bind?'selected':''}>${esc(s.alias)} – ${esc(s.sit.replace('TCG SIT - ',''))}</option>`).join('')}</select></td>
       <td><input type="text" data-ef="group" value="${esc(r.group)}" style="min-width:140px"></td><td><input type="text" data-ef="wl" value="${esc(r.wl)}"></td><td><input type="text" data-ef="vn" value="${esc(r.vn)}"></td>
       <td><input type="text" data-ef="prod" value="${esc(r.prod)}" style="min-width:200px"></td>
-      <td style="text-align:center"><input type="checkbox" data-ef="rbOk" ${r.noRb?'':'checked'} aria-label="支援退版"></td>
-      <td class="ro mono">${d.has?d.ver:'—'}</td><td class="ro mono">${r.noRb?'X':esc(rollbackNoOf(row)||'—')}</td><td class="ro mono">${uatNoOf(row)||'—'}</td>
+      <td style="text-align:center"><input type="checkbox" data-ef="rbOk" ${rollbackBlocked(r,row)?'':'checked'} ${rollbackLocked(r,row)?'disabled':''} aria-label="支援退版"></td>
+      <td class="ro mono">${d.has?d.ver:'—'}</td><td class="ro mono">${rollbackBlocked(r,row)?'X':esc(rollbackNoOf(row)||'—')}</td><td class="ro mono">${uatNoOf(row)||'—'}</td>
       <td>${scr ? (farmOf(e.name) in row.scriptEnvs ? `<span class="mono" title="${esc(row.scriptEnvs[farmOf(e.name)])}" style="display:inline-block;max-width:200px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle">${esc(row.scriptEnvs[farmOf(e.name)])}</span> ${row.scriptEnvs[farmOf(e.name)].trim() === scr ? '<span class="badge b-info">來自腳本</span>' : '<span class="badge b-info">✎ 已修改</span>'}` : `<span class="mono" style="color:var(--fg3);display:inline-block;max-width:150px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle" title="${esc(scr)}">${esc(scr)}</span> <span class="badge b-warn">⚠ 此環境未勾選，不輸出</span>`) : `<input type="text" data-ef="manual" value="${esc(r.manual)}" placeholder="（備註）">`}</td>
-      <td><input type="text" data-ef="upload" value="${esc(r.upload)}" style="width:50px"></td><td><input type="text" data-ef="remark" value="${esc(r.remark)}"></td>
+      <td><input type="text" data-ef="upload" title="X 代表不可事先上傳，也不可退版" value="${esc(r.upload)}" style="width:50px"></td><td><input type="text" data-ef="remark" value="${esc(r.remark)}"></td>
       <td><input type="text" data-ef="sort" value="${esc(r.sort)}" style="width:44px"></td>`;
     tb.appendChild(tr);
   });
@@ -2388,7 +2391,7 @@ function rowsOfFarm(farm){
     const d = derive(r.bind), row = su[r.bind]; if (r.incl === false || !d.has) return;
     const st = (row.scriptEnvs[farm] || '').trim();
     if (d.script && !st) return;   // D17：腳本只輸出到有勾選的 Farm
-    out.push({tab:e.name, e, r, includeWeblogicSteps:row.wl, sit:d.ver, rb: r.noRb ? 'X' : (rollbackNoOf(row) || '?'), uat: uatNoOf(row) || '?', comment: d.script ? st : r.manual, db: /DB/.test(r.prod) && !r.wl && !r.vn});
+    out.push({tab:e.name, e, r, includeWeblogicSteps:row.wl, sit:d.ver, rb: rollbackBlocked(r,row) ? 'X' : (rollbackNoOf(row) || '?'), uat: uatNoOf(row) || '?', comment: d.script ? st : r.manual, db: /DB/.test(r.prod) && !r.wl && !r.vn});
   }));
   return out;
 }
@@ -3235,7 +3238,7 @@ const machineWizard = (() => {
     error.scrollIntoView({block:'nearest'});
   }
   const read = key => form.elements.namedItem(key);
-  const qaMatch = () => rt.find(r=>!isHeader(r) && !isSection(r) && draft.d.trim() && r.d.trim()===draft.d.trim());
+  const qaMatch = () => rtMap().get(draft.d.trim());
   const scriptValue = () => draft.script ? draft.c.trim() : 'N/A';
   function show(n){
     step=n; error.hidden=true; result.hidden=true; form.hidden=false;
@@ -3292,6 +3295,7 @@ const machineWizard = (() => {
     draft.a=draft.a.trim(); draft.d=draft.d.trim();
     if (!draft.d) return fail('d','請填寫 D 欄 SIT job。');
     const existing=qaMatch();
+    draft.existing=existing;
     if (existing) {
       draft.a=existing.a; draft.c=existing.c; draft.script=existing.c.trim().toUpperCase()!=='N/A';
     } else {
@@ -3401,7 +3405,7 @@ const machineWizard = (() => {
         </label>
         ${field('remark','Remark',row.remark,'TCG Upload LGS')}
         ${field('sort','排序',row.sort,'1，留空也會使用 1。','number')}
-        ${check('noRb','不支援退版',row.noRb,'例如　DB Patch 通常不支援退版。')}
+        ${check('noRb','不支援退版',row.noRb,'例如　Upload 為 X 時不能退版。')}
         ${hasScript(scriptValue()) ? '<small class="wide">Comment 會帶入腳本。請在 SIT_UAT 選擇要輸出腳本的環境。</small>' : field('manual','Comment（M）',row.manual,'上傳完成後通知維運人員')}
       </div>`;
     $('#changeGroup').onclick=()=>{
@@ -3411,6 +3415,13 @@ const machineWizard = (() => {
       if (!panel.hidden) read('group').focus();
     };
     read('group').oninput=e=>{ $('#groupName').textContent='輸出群組　'+(e.target.value.trim()||suggested||'未設定'); };
+    const syncRollback = () => {
+      const locked=rollbackLocked(row,{alias:draft.alias,sit:draft.d,uat:draft.uat});
+      read('noRb').checked=locked || !!row.noRb;
+      read('noRb').disabled=locked;
+    };
+    read('upload').onchange=syncRollback;
+    syncRollback();
     if ($('#machineRow')) $('#machineRow').onchange=e=>{envPage=Number(e.target.value); renderEnvFields();};
     $('#machineMore').onclick=()=>{
       if (!filled(row)) { read('prod').focus(); return; }
@@ -3441,6 +3452,9 @@ const machineWizard = (() => {
       start(); fail('section','工作區已變更，請依目前資料重新填寫。'); return;
     }
     const qa=qaMatch();
+    if (qa!==draft.existing || (qa && (qa.a!==draft.a || qa.c!==draft.c))) {
+      show(1); fail('d','QA ReleaseTRM 資料已變更，請重新核對 SIT job。'); return;
+    }
     if (su.some(r=>r.sit.trim()===draft.d && r.uat.trim()===draft.uat)) {
       show(2); fail('uat','這組 SIT 和 UAT job 已經存在，請改填其他 UAT job。'); return;
     }
@@ -3449,7 +3463,7 @@ const machineWizard = (() => {
       env, index:env.rows.length,
       rows:rows.filter(filled).map(r=>({
         ...R(bind,r.group?.trim()||groupChoices(env)[0]||'',r.prod?.trim()||'',r.wl?.trim()||'',r.vn?.trim()||'',r.remark?.trim()||'',Number(r.sort||1),r.upload?.trim()||''),
-        manual:hasScript(scriptValue())?'':r.manual?.trim()||'', noRb:!!r.noRb
+        manual:hasScript(scriptValue())?'':r.manual?.trim()||'', noRb:!!r.noRb || preUploadBlocked(r)
       }))
     }));
     let index=qa ? rt.indexOf(qa) : rt.length;
@@ -3568,8 +3582,8 @@ function renderMachines(){
         const d=derived.get(r.bind);
         const comment=d?.script ? s.scriptEnvs[farmOf(env.name)] ?? d.script : r.manual;
         rows.push([jump('env',i,env.name+' · 第 '+(i+1)+' 列',j),linkMachine(item),linkJob(s,r.bind),
-          ...[r.group,r.wl,r.vn,r.incl===false?'否':'是',r.noRb?'否':'是',d?.ver,r.noRb?'X':s&&rollbackNoOf(s),
-            s&&uatNoOf(s),comment,/^x$/i.test(r.upload?.trim())?'X（不可事先上傳）':r.upload || '可事先上傳',r.remark,r.sort].map(cell),
+          ...[r.group,r.wl,r.vn,r.incl===false?'否':'是',rollbackBlocked(r,s)?'否':'是',d?.ver,rollbackBlocked(r,s)?'X':s&&rollbackNoOf(s),
+            s&&uatNoOf(s),comment,preUploadBlocked(r)?'X（不可事先上傳）':r.upload || '可事先上傳',r.remark,r.sort].map(cell),
           linkQa(source),cell(s?.sit),cell(s?.uat),cell(source?.c),s ? (s.wl?'是':'否') : dash]);
       }
       count=rows.length;

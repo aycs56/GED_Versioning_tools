@@ -52,7 +52,7 @@ describe('importGedSheet', () => {
     expect(r.issues.some(i => i.kind === 'alias-dup' && /DOS/.test(i.detail))).toBe(true);
   });
 
-  it('keeps pre-upload eligibility independent of rollback support', () => {
+  it('disables rollback for Upload X and also honors the separate rollback marker', () => {
     const wb = sample();
     const env = wb['CN Farm1'];
     const deployment = env[3];
@@ -62,7 +62,7 @@ describe('importGedSheet', () => {
     cannotRollback[14] = C('');
     env.push(cannotRollback);
     const rows = importGedSheet(wb).envs[0].rows;
-    expect(rows[1]).toMatchObject({ upload: 'X', noRb: false });
+    expect(rows[1]).toMatchObject({ upload: 'X', noRb: true });
     expect(rows[2]).toMatchObject({ upload: '', noRb: true });
     expect(rows[0]).toMatchObject({ upload: 'X', noRb: true }); // DB job
   });
