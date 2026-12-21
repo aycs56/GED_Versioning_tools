@@ -427,7 +427,12 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
 #machine .machine-list button[aria-current=true]{background:#e1efff;color:#06499e;border-color:#0756b9;font-weight:700}
 #machine .machine-list strong{color:#146234;font-size:12px;flex-shrink:0}
 #machine .machine-split .machine-fields{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px;margin-top:10px}
-#machine .machine-split h3{font-size:17px;margin:0 auto 0 0;overflow-wrap:anywhere}
+#machine .machine-split h3{font-size:17px;margin:0;overflow-wrap:anywhere}
+.machine-env-title{margin-right:auto;min-width:0;flex:1}
+#changeGroup{display:flex;align-items:center;gap:6px;max-width:100%;min-height:44px;border:1px solid #6c91bf;background:#edf5ff;color:#134d8a;font-size:13px;cursor:pointer;padding:8px 12px;border-radius:10px;text-align:left;overflow-wrap:anywhere}
+#changeGroup:hover,#changeGroup[aria-expanded=true]{background:#dcecff}
+#changeGroup[aria-expanded=true] svg{transform:rotate(180deg)}
+#groupOptions{margin-top:12px;padding:12px 16px;background:#eff6ff;border-radius:10px}
 #machine .machine-split .btn{padding:6px 12px}
 #machine [role=alert]{color:#991b1b;background:#fff0ee;margin:0 28px 14px;padding:11px 14px;border-radius:10px}
 #machine [aria-invalid=true]{border-color:#a82323}
@@ -955,10 +960,10 @@ Please refresh the ticket and re-upload the files. Once completed, please rerun 
       <h1>使用者流程圖</h1>
       <p class="sub">從準備資料到儲存上版作業，點選步驟即可前往對應畫面。</p>
       <div class="card" data-design-only="true" data-component="machine-paths" style="margin-bottom:20px">
-        <h2>機器維護流程 · v3.2</h2>
+        <h2>機器維護流程 · v3.4</h2>
         <div class="machine-flex">
           <button class="btn primary big" data-journey="machine">S13 新增機器</button>
-          <b>選區段、填 QA　→　核對 SIT_UAT　→　填寫環境表　→　完成新增</b>
+          <b>選區段、填 QA　→　核對 SIT_UAT　→　選環境、核對群組與 Upload　→　完成新增</b>
         </div>
         <p>上一步可修改資料。相同的 SIT 和 UAT 組合需先更正。取消會放棄草稿並回到模板。</p>
         <div class="machine-flex">
@@ -1361,6 +1366,9 @@ const rowInsert = (() => {
   window.addEventListener('resize',()=>close());
   for (const [id,grid] of Object.entries(grids)){
     const table = $('#'+id);
+    grid.filter?.addEventListener('change',()=>{
+      if (selection?.grid === grid) { close(); selection.tr.classList.remove('insert-target'); selection=null; }
+    });
     grid.button.title = '選列後可往上或往下新增，未選列時加在最後';
     grid.button.setAttribute('aria-haspopup','menu');
     grid.button.setAttribute('aria-controls',menu.id);
@@ -3346,36 +3354,71 @@ const machineWizard = (() => {
     $('#machineBatch').textContent=chosen.length ? '將新增至 '+chosen.length+' 張環境表　'+chosen.map(([env,rows])=>env.name+'（'+rows.filter(filled).length+' 列）').join('、') :
       '尚未填寫環境。可先新增 QA ReleaseTRM 和 SIT_UAT，稍後再補環境資料。';
   }
+  function groupChoices(env){
+    const counts=new Map();
+    for (const item of env.rows){
+      const value=(item.group || '').trim();
+      if (value) counts.set(value,(counts.get(value)||0)+1);
+    }
+    return [...counts.keys()].sort((a,b)=>counts.get(b)-counts.get(a));
+  }
   function renderEnvFields(){
     const holder=$('#machineEnvFields');
     if (!active) { holder.textContent='目前沒有環境表，可先完成新增。'; return; }
     const rows=envRows(), row=rows[envPage];
+    const groups=groupChoices(active), suggested=groups[0]||'';
+    const group=row.group?.trim()||suggested;
     const example=active.rows.find(r=>r.prod&&r.group&&r.wl) || active.rows.find(r=>r.prod&&r.group);
     holder.innerHTML=`<div class="machine-flex">
-        <h3>${esc(active.name)}</h3>
+        <div class="machine-flex machine-env-title">
+          <h3>${esc(active.name)}</h3>
+          <button id="changeGroup" type="button" aria-expanded="false" aria-controls="groupOptions">
+            <span id="groupName">輸出群組　${esc(group||'未設定')}</span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
         ${rows.length>1?`<select id="machineRow" aria-label="切換機器列" style="width:auto">${rows.map((_,i)=>`<option value="${i}" ${i===envPage?'selected':''}>第 ${i+1} 台</option>`).join('')}</select>`:''}
         <button type="button" class="btn neutral" id="machineClear">清除此列</button>
         <button type="button" class="btn cta" id="machineMore">再加一台</button>
       </div>
+      <div id="groupOptions" hidden>
+        <label>變更輸出群組
+          <input name="group" list="machineGroups" value="${esc(row.group||'')}" placeholder="${esc(suggested||'輸入新群組')}" autocomplete="off" aria-describedby="example-group">
+          <datalist id="machineGroups">${groups.map(value=>`<option value="${esc(value)}"></option>`).join('')}</datalist>
+          <small id="example-group">例如　${esc(groups[1]||suggested||'LottoCN.Farm1')}。${suggested?'留空時使用這張表最常用的群組 '+esc(suggested)+'。':'這張表還沒有群組，可自行命名。'}</small>
+        </label>
+      </div>
       <div class="machine-fields">
-        ${field('group','群組',row.group,example?.group || 'LottoCN.Farm1')}
         ${field('prod','PROD 子系統名稱',row.prod,example?.prod || 'TCG LGS01-A Deploy')}
         ${field('wl','Weblogic 名稱',row.wl,example?.wl || 'TCG-LGS01-A')}
         ${field('vn','VN Weblogic',row.vn,example?.vn || 'TCG-LGS-VN01-A')}
-        ${field('upload','Upload',row.upload,'X')}
+        <label>Upload　可否事先上傳
+          <select name="upload" aria-describedby="example-upload">
+            <option value="">可事先上傳</option>
+            <option value="X" ${row.upload==='X'?'selected':''}>不可事先上傳（X）</option>
+          </select>
+          <small id="example-upload">例如　DB 腳本通常選「不可事先上傳」。</small>
+        </label>
         ${field('remark','Remark',row.remark,'TCG Upload LGS')}
         ${field('sort','排序',row.sort,'1，留空也會使用 1。','number')}
-        ${check('noRb','不支援退版',row.noRb,'例如　DB Patch 顯示 X。')}
+        ${check('noRb','不支援退版',row.noRb,'例如　DB Patch 通常不支援退版。')}
         ${hasScript(scriptValue()) ? '<small class="wide">Comment 會帶入腳本。請在 SIT_UAT 選擇要輸出腳本的環境。</small>' : field('manual','Comment（M）',row.manual,'上傳完成後通知維運人員')}
       </div>`;
+    $('#changeGroup').onclick=()=>{
+      const panel=$('#groupOptions');
+      panel.hidden=!panel.hidden;
+      $('#changeGroup').setAttribute('aria-expanded',String(!panel.hidden));
+      if (!panel.hidden) read('group').focus();
+    };
+    read('group').oninput=e=>{ $('#groupName').textContent='輸出群組　'+(e.target.value.trim()||suggested||'未設定'); };
     if ($('#machineRow')) $('#machineRow').onchange=e=>{envPage=Number(e.target.value); renderEnvFields();};
     $('#machineMore').onclick=()=>{
-      if (!filled(row)) { read('group').focus(); return; }
-      rows.push({}); envPage=rows.length-1; renderEnvFields(); read('group').focus();
+      if (!filled(row)) { read('prod').focus(); return; }
+      rows.push({}); envPage=rows.length-1; renderEnvFields(); read('prod').focus();
     };
     $('#machineClear').onclick=()=>{
       rows.splice(envPage,1); if (!rows.length) rows.push({});
-      envPage=Math.min(envPage,rows.length-1); renderList(); renderEnvFields(); read('group').focus();
+      envPage=Math.min(envPage,rows.length-1); renderList(); renderEnvFields(); read('prod').focus();
     };
   }
   form.addEventListener('input',e=>{
@@ -3405,7 +3448,7 @@ const machineWizard = (() => {
     const additions=populated().map(([env,rows])=>({
       env, index:env.rows.length,
       rows:rows.filter(filled).map(r=>({
-        ...R(bind,r.group?.trim()||'',r.prod?.trim()||'',r.wl?.trim()||'',r.vn?.trim()||'',r.remark?.trim()||'',Number(r.sort||1),r.upload?.trim()||''),
+        ...R(bind,r.group?.trim()||groupChoices(env)[0]||'',r.prod?.trim()||'',r.wl?.trim()||'',r.vn?.trim()||'',r.remark?.trim()||'',Number(r.sort||1),r.upload?.trim()||''),
         manual:hasScript(scriptValue())?'':r.manual?.trim()||'', noRb:!!r.noRb
       }))
     }));
@@ -3526,7 +3569,7 @@ function renderMachines(){
         const comment=d?.script ? s.scriptEnvs[farmOf(env.name)] ?? d.script : r.manual;
         rows.push([jump('env',i,env.name+' · 第 '+(i+1)+' 列',j),linkMachine(item),linkJob(s,r.bind),
           ...[r.group,r.wl,r.vn,r.incl===false?'否':'是',r.noRb?'否':'是',d?.ver,r.noRb?'X':s&&rollbackNoOf(s),
-            s&&uatNoOf(s),comment,r.upload,r.remark,r.sort].map(cell),
+            s&&uatNoOf(s),comment,/^x$/i.test(r.upload?.trim())?'X（不可事先上傳）':r.upload || '可事先上傳',r.remark,r.sort].map(cell),
           linkQa(source),cell(s?.sit),cell(s?.uat),cell(source?.c),s ? (s.wl?'是':'否') : dash]);
       }
       count=rows.length;
