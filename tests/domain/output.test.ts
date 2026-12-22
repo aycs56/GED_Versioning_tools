@@ -17,6 +17,19 @@ const panelsOf = (text: string) => [...text.matchAll(/\*\* \{panel:title=Deploym
   .map(m => ({ title: m[1], body: m[2] }));
 
 describe('generateFarmWiki', () => {
+  it('recovers a saved Farm script only when it matches C with the line breaks removed', () => {
+    const data = outputFixture();
+    data.rt[0].c = 'a.lst\r\nb.lst';
+    data.su[0].scriptEnvs.Farm1 = 'a.lstb.lst';
+    expect(generateFarmWiki('Farm1', 'V', data)).toContain('a.lst,b.lst');
+    data.su[0].scriptEnvs.Farm1 = 'mine.lst';
+    const wiki = generateFarmWiki('Farm1', 'W', data);
+    expect(wiki).toContain('mine.lst');
+    expect(wiki).not.toContain('a.lst,b.lst');
+    data.su[0].scriptEnvs = {};
+    expect(generateFarmWiki('Farm1', 'W', data)).not.toContain('Service A');
+  });
+
   it.each(['V', 'W'] as const)('places all DB sections before jobs across tables in %s, then uses numeric sort and first occurrence', mode => {
     const data = outputFixture();
     const cn = data.envs[0];

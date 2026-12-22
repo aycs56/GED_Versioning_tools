@@ -1,5 +1,5 @@
 import { looksLikeSecret } from './secrets.js';
-import { jobLabelKey, withBuildHeaders } from './releaseTrm.js';
+import { jobLabelKey, normalizeScriptList, withBuildHeaders } from './releaseTrm.js';
 import type { EnvMachineRow, EnvTable, ReleaseRow, SitUatRow } from './types.js';
 
 export type SheetCell = { v: string; f?: string; linkedJob?: string };
@@ -233,7 +233,7 @@ export const importGedSheet = (wb: WorkbookCells): SheetImportResult => {
       rt.push(withBuildHeaders({
         a: text(r, 0),
         b: text(r, 1),
-        c: text(r, 2),
+        c: normalizeScriptList(text(r, 2)),
         d: sitJob(r, 3),
         e: text(r, 4)
       }));

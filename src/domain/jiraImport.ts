@@ -1,5 +1,5 @@
 import { parseFragment, type DefaultTreeAdapterTypes } from 'parse5';
-import { isHeaderRow, isSectionRow, linkedJobName, normalizeBuildCell, releaseHeader } from './releaseTrm.js';
+import { isHeaderRow, isSectionRow, linkedJobName, normalizeBuildCell, normalizeScriptList, releaseHeader } from './releaseTrm.js';
 import type { ReleaseRow } from './types.js';
 
 type Node = DefaultTreeAdapterTypes.Node;
@@ -32,7 +32,7 @@ function tableRows(cells: string[][]): ReleaseRow[] {
     }
     if (!columns) continue;
     const [a, b, c, d, e] = columns.map(i => i < 0 ? '' : row[i] || '');
-    if (a || d) rows.push({ a, b: normalizeBuildCell(b), c, d, e: normalizeBuildCell(e) });
+    if (a || d) rows.push({ a, b: normalizeBuildCell(b), c: normalizeScriptList(c), d, e: normalizeBuildCell(e) });
   }
   return rows.some(row => !isHeaderRow(row) && !isSectionRow(row)) ? rows : [];
 }

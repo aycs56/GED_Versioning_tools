@@ -1,5 +1,9 @@
 # 設計交接（產品實作用）
 
+## S02 · 2026-12-22 QA ReleaseTRM 的 C 欄換行
+
+[互動設計](release-tool-design.html#releasetrm) 沿用 v3.8 畫面。C 欄按 Enter、Shift+Enter 或貼入多行腳本時，以半形逗號連接檔名。試算表內的多行儲存格不會拆成多筆 Job。已在 Chrome 核對設計稿及正式工具的編輯與 Jira 輸出，另驗證正式工具可修復舊檔中因換行消失而相連的 Farm 腳本。HTML SHA-256 為 `893A6F29EA4266961E492B4A2254C1EE7620412457995E34C73E0B89336FAE3A`。
+
 ## S05 · 2026-12-22 環境表輸出排序
 
 使用者提供 FarmH1 範例並指定 DB 優先。沿用 v3.8 的畫面、按鈕及輸出格式，更新 [S05](release-tool-design.html#output) 的輸出資料順序。一般與獨立 Weblogic 模式都先列出同一 Farm 的所有 DB 區塊。兩類各自依排序數字排列，同值按群組首次出現順序。DB 與一般作業仍分開，同名 Weblogic 仍跨表合併。已在設計稿與正式工具核對預覽及兩種複製操作。此版 HTML SHA-256 為 `46420E0CAFBED19FCF85F476D10918B71BD6A51B4383770C1AF13391110D04D2`。

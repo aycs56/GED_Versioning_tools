@@ -1,5 +1,5 @@
 import { farmOf } from './envName.js';
-import { hasScript, isDbSitRow, isHeaderRow, isSectionRow, lastBuildNumber } from './releaseTrm.js';
+import { hasScript, isDbSitRow, isHeaderRow, isSectionRow, lastBuildNumber, normalizeScriptList } from './releaseTrm.js';
 import type { EnvTable, ReleaseRow, SitUatRow, WikiTpl } from './types.js';
 
 export const DEFAULT_WIKI_TPL: WikiTpl = {
@@ -60,6 +60,15 @@ type FarmRow = {
   includeWeblogicSteps: boolean;
 };
 
+function restoreFarmScript(source: string, saved: string): string {
+  // Old single-line inputs stripped CR/LF when a Farm inherited the full script list.
+  const full = source.trim();
+  if (saved && /[\r\n]/.test(full) && (saved === full || saved === full.replace(/[\r\n]/g, ''))) {
+    return normalizeScriptList(full);
+  }
+  return saved;
+}
+
 const rowsOfFarm = (farm: string, rt: ReleaseRow[], su: SitUatRow[], envs: EnvTable[]): FarmRow[] => {
   const map = rtMap(rt);
   const out: FarmRow[] = [];
@@ -72,7 +81,7 @@ const rowsOfFarm = (farm: string, rt: ReleaseRow[], su: SitUatRow[], envs: EnvTa
       const ver = matched ? lastBuildNumber(matched.e) : '';
       if (!ver) continue;
       const script = matched && hasScript(matched.c) ? matched.c.trim() : '';
-      const st = (row.scriptEnvs[farm] || '').trim();
+      const st = restoreFarmScript(script, (row.scriptEnvs[farm] || '').trim());
       if (script && !st) continue;
       out.push({
         tab: e.name,

@@ -1,4 +1,4 @@
-import { isHeaderRow, withBuildHeaders } from './releaseTrm.js';
+import { isHeaderRow, normalizeScriptList, withBuildHeaders } from './releaseTrm.js';
 import type { ReleaseRow, ReleaseTrmJenkins } from './types.js';
 
 export const readReleaseTrmJenkins = (value: unknown): ReleaseTrmJenkins | undefined => {
@@ -30,7 +30,7 @@ export const releaseTrmToJira = (rows: ReleaseRow[], jobBase = ''): string => {
     const row = withBuildHeaders(source);
     // F is calculated from E, so empty B-E also guarantees empty F.
     const heading = isHeaderRow(row) || (!!row.a.trim() && [row.b, row.c, row.d, row.e].every(v => !v.trim()));
-    const cells = [row.a, row.b, row.c, row.d, row.e].map(cell);
+    const cells = [row.a, row.b, normalizeScriptList(row.c), row.d, row.e].map(cell);
     if (!heading) { cells[0] = job(row.a); cells[3] = job(row.d); }
     lines.push(heading ? '||' + cells.join('||') + '||' : '|' + cells.join('|') + '|');
   }

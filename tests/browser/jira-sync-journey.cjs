@@ -108,7 +108,7 @@ module.exports = async function jiraSyncJourney(browser, root) {
     assert.equal(await page.locator('#rtGrid tbody').innerText(), original);
     await page.locator('#btnSyncJira').click();
     await page.locator('#mFoot').getByRole('button', {name:'套用表格'}).click();
-    assert.deepEqual(await page.evaluate(() => snapshot().rt), [header, job]);
+    assert.deepEqual(await page.evaluate(() => snapshot().rt), [header, {...job,c:'one.sql,two.sql'}]);
     assert.equal(await page.locator('#rtGrid tr').last().locator('[data-f]').evaluate(cell => cell.firstChild.textContent), '22');
     await page.locator('[data-nav="settings"]').click();
     await page.locator('#btnClearJiraToken').click();

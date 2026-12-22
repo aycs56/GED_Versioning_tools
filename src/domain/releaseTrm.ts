@@ -17,6 +17,11 @@ export function linkedJobName(label: string, href?: string): string | undefined 
   } catch { /* Keep the cell text for invalid URLs or percent escapes. */ }
 }
 
+export const normalizeScriptList = (value: string): string => {
+  if (!/[\r\n]/.test(value)) return value;
+  return value.split(/[,\r\n]+/).map(part => part.trim()).filter(Boolean).join(',');
+};
+
 export const normalizeBuildCell = (value: string): string => {
   const parts = String(value || '')
     .replace(/\u3000/g, ' ')

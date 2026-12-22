@@ -11,7 +11,7 @@ import { clearJiraToken, hasJiraToken, readJiraToken, saveJiraToken } from '../.
 const rows = [
   { a: 'Farm', b: '', c: '', d: '', e: '' },
   { a: 'DEV job', b: 'DEV BUILD #', c: 'Script List', d: 'SIT job', e: 'SIT BUILD #' },
-  { a: 'DEV A|B', b: '9', c: 'one.sql\ntwo.sql', d: 'SIT DB', e: '10 12' }
+  { a: 'DEV A|B', b: '9', c: 'one.sql,two.sql', d: 'SIT DB', e: '10 12' }
 ];
 const html = '<table><tr><td>Unrelated</td></tr></table><table><thead><tr><th colspan="6">Farm</th></tr>'
   + '<tr><th>SIT Job</th><th>SIT 版號（可多組）</th><th>DEV Job</th><th>DEV BUILD #</th><th>Script List</th><th>SIT Latest #</th></tr></thead>'
@@ -34,6 +34,7 @@ describe('Jira import', () => {
     expect(renderedReleaseRows('<table><tr><td>DEV job</td><td>SIT job</td></tr><tr><td>a</td><td>b</td></tr></table>')).toEqual([]);
     expect(wikiReleaseRows(releaseTrmToJira(rows.slice(0, 2)))).toEqual([]);
     expect(wikiReleaseRows(wiki)).toEqual(rows);
+    expect(wikiReleaseRows(wiki.replace('one.sql,two.sql', 'one.sql\\\\ two.sql'))).toEqual(rows);
     const blankHeaders = wiki.replace('DEV BUILD #', ' ').replace('SIT BUILD #', ' ');
     expect(wikiReleaseRows(blankHeaders)).toEqual(rows);
     expect(releaseTrmToJira([{ ...rows[1], b:'', e:'  ' }])).toBe('||DEV job||DEV BUILD #||Script List||SIT job||SIT BUILD #||');
@@ -52,7 +53,7 @@ describe('Jira import', () => {
     const table = '<table><tr>' + Object.values(rows[1]).map(title => '<th>' + title + '</th>').join('') + '</tr>'
       + '<tr><td rowspan="2">Build</td><td>5</td><td>one</td><td>SIT A</td><td>1</td></tr>'
       + '<tr><td>6</td><td><pre>two\nthree</pre></td><td>SIT B</td><td>2</td></tr></table>';
-    expect(renderedReleaseRows(table)[2]).toEqual({ a:'Build', b:'6', c:'two\nthree', d:'SIT B', e:'2' });
+    expect(renderedReleaseRows(table)[2]).toEqual({ a:'Build', b:'6', c:'two,three', d:'SIT B', e:'2' });
   });
 
   it('remaps each repeated header when a section omits Script List', () => {

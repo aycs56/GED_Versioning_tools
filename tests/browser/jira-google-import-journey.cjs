@@ -19,6 +19,7 @@ module.exports = async function jiraGoogleImportJourney(browser, root) {
     { a: '工作 [A]|B/#?', b: '1|2', c: 'one\ntwo', d: '', e: '' },
     { a: 'Else', b: ' ', c: '\t', d: '　', e: '' }
   ];
+  const normalized = rows.map((r, i) => i === 3 ? {...r, c:'one,two'} : r);
   const sheetUrl = 'https://docs.google.com/spreadsheets/d/example-sheet/edit?usp=sharing#gid=27';
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
@@ -52,7 +53,7 @@ module.exports = async function jiraGoogleImportJourney(browser, root) {
         '||B/F_DCS|| || || || ||',
         '||DEV job||DEV BUILD #||Script List||SIT job||SIT BUILD #||',
         `|[DEV-025 Draw Center V2 Patch DB|${base}DEV-025%20Draw%20Center%20V2%20Patch%20DB]|112|a.lst|[SIT - Draw Center|${base}SIT%20-%20Draw%20Center]|61 64|`,
-        `|[工作 \\[A\\]\\|B/#?|${base}%E5%B7%A5%E4%BD%9C%20%5BA%5D%7CB%2F%23%3F]|1\\|2|one\\\\ two| | |`,
+        `|[工作 \\[A\\]\\|B/#?|${base}%E5%B7%A5%E4%BD%9C%20%5BA%5D%7CB%2F%23%3F]|1\\|2|one,two| | |`,
         '||Else|| || || || ||'
       ].join('\n');
       assert.equal(await page.evaluate(() => window.copied[0]), expected);
@@ -85,14 +86,14 @@ module.exports = async function jiraGoogleImportJourney(browser, root) {
         await page.waitForFunction(() => document.querySelector('#googleSheetError')?.textContent.includes('403'));
         assert.equal(await page.locator('#googleSheetUrl').inputValue(), sheetUrl);
         assert.deepEqual(requests.at(-1), { googleUrl: sheetUrl });
-        assert.deepEqual(await page.evaluate(() => rt), rows);
+        assert.deepEqual(await page.evaluate(() => rt), normalized);
         await page.screenshot({ path: path.join(root, 'docs/ai-team/qa/screenshots/google-import-error-product.png'), animations: 'disabled' });
         failImport = false; await button('匯入').click();
       }
       await page.waitForFunction(() => document.querySelector('#mTitle').textContent === '匯入報告');
-      assert.deepEqual(await page.evaluate(() => rt), rows);
+      assert.deepEqual(await page.evaluate(() => rt), normalized);
       await button('稍後處理').click();
-      assert.deepEqual(await page.evaluate(() => rt), rows);
+      assert.deepEqual(await page.evaluate(() => rt), normalized);
       await open(); await button('從 Google Sheet 網址匯入').click();
       await page.locator('#googleSheetUrl').fill(sheetUrl); await button('匯入').click();
       await page.waitForFunction(() => document.querySelector('#mTitle').textContent === '匯入報告');

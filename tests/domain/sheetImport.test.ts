@@ -32,6 +32,14 @@ const sample = (): WorkbookCells => ({
 });
 
 describe('importGedSheet', () => {
+  it('joins multiline release scripts without changing job names or adjacent rows', () => {
+    const wb = sample();
+    wb.ReleaseTRM[1][2] = C('a.lst\r\nb.lst\rc.lst\n\n d.lst');
+    const result = importGedSheet(wb);
+    expect(result.rt[0]).toMatchObject({c:'a.lst,b.lst,c.lst,d.lst',d:'TCG SIT - 01 LGS Patch DB'});
+    expect(result.rt[1].c).toBe('Script List');
+  });
+
   it('imports SIT_UAT and env rows, binds by formula, and never copies credentials', () => {
     const r = importGedSheet(sample());
     expect(r.ok).toBe(true);

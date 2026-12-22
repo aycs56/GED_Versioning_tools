@@ -39,7 +39,12 @@ describe('releaseTrmToJira', () => {
   it('encodes job paths and escapes wiki labels without escaping the link separator', () => {
     const text = releaseTrmToJira([{ a: '  工作 [A]|B/#?  ', b: '1|2', c: 'one\ntwo', d: '', e: '' }], 'https://jenkins-dev.example.test/job/');
     expect(text).toContain('[工作 \\[A\\]\\|B/#?|https://jenkins-dev.example.test/job/%E5%B7%A5%E4%BD%9C%20%5BA%5D%7CB%2F%23%3F]');
-    expect(text).toContain('|1\\|2|one\\\\ two| | |');
+    expect(text).toContain('|1\\|2|one,two| | |');
+  });
+
+  it('normalizes only script separators, keeping line breaks in other columns', () => {
+    const text = releaseTrmToJira([{a:'DEV',b:'1\n2',c:'a.lst,\r\n b.lst\r\r\n,c.lst\n',d:'SIT',e:'3\n4'}]);
+    expect(text).toBe('|DEV|1\\\\ 2|a.lst,b.lst,c.lst|SIT|3\\\\ 4|');
   });
 
   it.each(['B/F_DCS', 'B_CN/SEA', 'B_VN', 'F_CN/SEA/VN/PH', 'B/F_ICS/CBS/Mini', 'Jenkins02 IM', 'Else', 'Future section'])('uses Jira header markup for section %s', name => {

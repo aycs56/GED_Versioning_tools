@@ -1416,6 +1416,36 @@ const rowInsert = (() => {
 
 /* ============ 衍生資料 ============ */
 const lastNum = e => { const m = String(e||'').match(/\d+/g); return m ? m[m.length-1] : ''; };
+function normalizeScriptList(value){
+  if (!/[\r\n]/.test(value)) return value;
+  return value.split(/[,\r\n]+/).map(part => part.trim()).filter(Boolean).join(',');
+}
+// A spreadsheet cell can contain line breaks and doubled quotes inside a quoted TSV field.
+function releasePasteRows(text, singleScript){
+  const input = text.replace(/\r\n?/g, '\n');
+  const quoted = /"((?:[^"]|"")*)"(?=\t|\n|$)/y;
+  const rows = [];
+  let cells = [], value = '';
+  for (let i = 0; i < input.length; i++) {
+    if (!value && input[i] === '"') {
+      quoted.lastIndex = i;
+      const field = quoted.exec(input);
+      if (field) {
+        value = field[1].replace(/""/g, '"');
+        i = quoted.lastIndex - 1;
+        continue;
+      }
+    }
+    if (input[i] === '\t' || input[i] === '\n') {
+      cells.push(value);
+      value = '';
+      if (input[i] === '\n') { rows.push(cells); cells = []; }
+    } else value += input[i];
+  }
+  if (!input.endsWith('\n')) rows.push([...cells, value]);
+  if (singleScript && rows.every(row => row.length === 1)) return [[rows.map(row => row[0]).join('\n')]];
+  return rows;
+}
 const isHeader = r => (r.a || '').trim() === 'DEV job';
 const withBuildHeaders = r => isHeader(r)
   ? {...r, b:r.b?.trim() || 'DEV BUILD #', e:r.e?.trim() || 'SIT BUILD #'} : r;
@@ -1846,6 +1876,7 @@ function renderDemoSitReview(){
   $('#rtSitReview').innerHTML = warning + note;
 }
 function renderRt(){
+  for (const row of rt) row.c = normalizeScriptList(row.c);
   const tb = $('#rtGrid tbody'); tb.innerHTML = '';
   rt.forEach((r, i) => {
     const tr = document.createElement('tr'); tr.dataset.i = i; if (isHeader(r)) tr.className = 'hdr'; else if (isSection(r)) tr.className = 'sec';
@@ -1931,14 +1962,33 @@ $('#rtCallouts').addEventListener('click', e => {
   $('[data-s]', row).focus({preventScroll: true});
   row.cells[0].scrollIntoView({block: 'center', inline: 'nearest'});
 });
-$('#rtGrid').addEventListener('input', e => { const td = e.target.closest('td[data-k]'); if (!td) return; const i = +td.parentElement.dataset.i; rt[i][td.dataset.k] = td.textContent; refreshRtRow(i); rtSummary(); dirtyMark(); setTplState(false); });
+$('#rtGrid').addEventListener('beforeinput', e => {
+  if (e.isComposing || !e.target.closest('td[data-k="c"]')) return;
+  if (e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak') {
+    e.preventDefault();
+    document.execCommand('insertText', false, ',');
+  }
+});
+$('#rtGrid').addEventListener('input', e => {
+  const td = e.target.closest('td[data-k]'); if (!td) return;
+  const i = +td.parentElement.dataset.i, key = td.dataset.k;
+  const value = key === 'c' ? normalizeScriptList(td.textContent) : td.textContent;
+  if (value !== td.textContent) td.textContent = value;
+  rt[i][key] = value;
+  refreshRtRow(i); rtSummary(); dirtyMark(); setTplState(false);
+});
 $('#rtGrid').addEventListener('paste', e => {
   const t = (e.clipboardData || window.clipboardData).getData('text/plain'); if (!t) return; e.preventDefault();
   const td = e.target.closest('td[data-k]'); const i0 = td ? +td.parentElement.dataset.i : 0, c0 = td ? ['a','b','c','d','e'].indexOf(td.dataset.k) : 0;
-  const lines = t.replace(/\r/g,'').split('\n').filter((l, i, a) => l !== '' || i < a.length-1);
+  const multiRow = c0 === 2 && ((e.clipboardData || window.clipboardData).getData('text/html').match(/<tr\b/gi) || []).length > 1;
+  const lines = releasePasteRows(t, c0 === 2 && !multiRow);
   if (i0 === 0 && c0 === 0) rt = [];   // D18：貼在 A2 ＝ 取代整個區域（模板只是起始內容）
-  lines.forEach((ln, j) => { const cells = ln.split('\t'); while (rt.length <= i0 + j) rt.push({a:'',b:'',c:'',d:'',e:''});
-    cells.forEach((c, k) => { const key = ['a','b','c','d','e'][c0 + k]; if (key) rt[i0 + j][key] = c.replace(/\.0$/, '').trim(); });
+  lines.forEach((cells, j) => {
+    while (rt.length <= i0 + j) rt.push({a:'',b:'',c:'',d:'',e:''});
+    cells.forEach((c, k) => {
+      const key = ['a','b','c','d','e'][c0 + k];
+      if (key) rt[i0 + j][key] = key === 'c' ? normalizeScriptList(c).trim() : c.replace(/\.0$/, '').trim();
+    });
     rt[i0 + j] = withBuildHeaders(rt[i0 + j]);
   });
   renderRt(); dirtyMark(); setTplState(false); toast(`已貼上 ${lines.length} 列`);
@@ -2085,7 +2135,7 @@ function rtToJira(devBase, sitBase){
   rt.forEach(row => {
     const r = withBuildHeaders(row);
     const heading = isHeader(r) || (!!r.a.trim() && [r.b, r.c, r.d, r.e].every(v => !v.trim())); // F 由 E 計算。
-    const cells = [r.a, r.b, r.c, r.d, r.e].map(c);
+    const cells = [r.a, r.b, normalizeScriptList(r.c), r.d, r.e].map(c);
     if (!heading) { cells[0] = job(r.a, devBase); cells[3] = job(r.d, sitBase); }
     L.push(heading ? '||' + cells.join('||') + '||' : '|' + cells.join('|') + '|');
   });
