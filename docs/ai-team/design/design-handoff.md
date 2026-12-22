@@ -1,5 +1,13 @@
 # 設計交接（產品實作用）
 
+## QA ReleaseTRM 的 F 欄計數 v3.7 · 2026-12-22
+
+Codex 於 2026-12-22 依 US-03 與使用者指定的 F 欄計數，覆核 [S02 互動設計](release-tool-design.html?sit-review#releasetrm) 及[預覽](screenshots/rt-f-count-v37.png)，PM 覆核 passed。HTML SHA-256 為 `CFE404AB8AFE3193B2021C5065E372C9FD88E315F929648F224B25C07635B940`。使用者同日確認「採用 v3.7，完成實作與測試」。
+
+S02 的 `#rtGrid` 表頭在「F SIT Latest #（自動）」旁加上 `#rtFCount`。每個有版號的 F 儲存格計 1 筆，多組版號取最後一個，重複 job 逐列計入。標黃或連線失敗但仍有版號的列計入，表頭、區段標題、空白與只有錯誤文字的列略過。沿用輸入、貼上、載入及清空後的統計更新流程。預覽顯示 4 筆，補填後 5 筆，清除一格回到 4 筆。全空顯示「共 0 筆」。
+
+正式目標為 `app/index.html`。沿用 `.badge.b-info`、12 px 藍字與淺藍底。Chrome 159、1440 × 960、DPR 1，範例徽章約 54 × 20 px，表頭維持 36 px。相同資料和預設欄寬下允許 2 CSS px 誤差。繁中已校對，無新圖檔或導覽。其餘畫面延續 v3.6。
+
 ## SIT_UAT 的 E 欄版號差距 v3.6 · 2026-12-22
 
 Codex 於 2026-12-22 依 US-03 及使用者指定的 SIT 版號比較方式，覆核 [S03 互動設計](release-tool-design.html#sit-gap) 與 [Chrome 預覽](screenshots/sit-gap-v36.png)，PM 覆核 passed。HTML SHA-256 為 `105CE48669401DCD2C1AE44BCA0B1390C99F07007CDC12A8BFD0BDF028F89D7D`。使用者同日確認「採用 v3.6，完成實作與測試」。
