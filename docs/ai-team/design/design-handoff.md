@@ -1,5 +1,17 @@
 # 設計交接（產品實作用）
 
+## QA 缺少對應列時新增機器 v3.5 · 2026-12-22
+
+依使用者提供的 QA ReleaseTRM 黃色提示截圖，補上 US-03 與 FR-M2 之間的入口。Codex 於 2026-12-22 依功能主檔、US-03 情境 2 與本次需求覆核 [v3.5 HTML](release-tool-design.html#missing-machine)，PM 覆核 passed。使用者於同日確認「採用 v3.5，完成實作與測試」。HTML SHA-256 為 `EC37CBAC0A2C5CCBBA4D2D699D7979B50DD7BCB925BC1FA6BDF9316862F822DC`。v3.4 未變動的畫面沿用原紀錄。
+
+| 需求與結果 | 畫面及操作 | 設計覆核 |
+| --- | --- | --- |
+| US-03 每筆缺漏均能定位或新增 | [S02 黃色提示](screenshots/machine-v35-warning.png) 的 `#rtCallouts`，每組按鈕屬於同一筆 QA 資料 | 定位保留。按「新增機器」或用 Enter 可直接核對該列。仍可在 S03 批次新增。 |
+| FR-M2 沿用 QA，避免重複新增 | [S13 核對 SIT_UAT](screenshots/machine-v35-wizard.png) 的 `#machineForm` 第二步 | 帶入第 14 列的 DEV job、SIT job 和腳本，預填可修改的別稱。漏填 UAT job 會提示。取消回原按鈕，資料不變。 |
+| FR-M2 完成及回復 | [S10 局部流程](screenshots/machine-v35-flow.png) → S02 → S13 → S02 或 S03 | 已試填一台機器、返回核對再完成。QA 維持 77 列，SIT_UAT 從 96 列增為 97 列，原提示消失。流程圖和示範資料只用於設計。 |
+
+Chrome 159，1440 × 960、1280 × 800，DPR 1。正式目標為 `app/index.html`。沿用內嵌 `#i-plus` 16 px 和 `.btn.sm.cta`，綠色 #15803D 配白字，按鈕 92 × 32 px，字級 12 px，與定位相隔 8 px。長名稱可換行，鍵盤焦點沿用外框。繁中按鈕、提示、草稿確認及錯誤訊息已校對。相同視窗及資料下，按鈕位置與尺寸允許 2 CSS px 排版差，文字和焦點不得遮蔽。
+
 ## 機器維護 v3.4 · 2026-12-21
 
 使用者於 2026-12-21 確認「採用 v3.4，完成實作與驗收」，隨後補充「Upload 填了 X 確實不能退版」。沿用確認版配置與欄位，X 使既有退版選項自動鎖定。已確認版本為 3945534，補正後 [HTML](release-tool-design.html#machine) SHA-256 為 `5EE7B54760307DEBDC9DEBDBB74C4570C7632360F36C5A3C96458F382CFB2656`。M1～M5 在 Chrome 兩種視窗下均通過[正式頁面驗收](../qa/machine-maintenance.md)。

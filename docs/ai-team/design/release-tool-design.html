@@ -144,8 +144,10 @@ h2{font-size:16px;margin:0 0 var(--sp-2);font-weight:600}
 .callout.info{background:var(--info-bg);border-color:#9EC5E8;color:var(--accent-p)}
 .callout.ok{background:var(--ok-bg);border-color:#9BD39B;color:var(--ok)}
 .callout b{font-weight:600}
-.rt-missing-jobs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.rt-missing-jobs .btn{height:auto;white-space:normal;overflow-wrap:anywhere;text-align:left}
+.rt-missing-jobs{display:flex;flex-wrap:wrap;gap:8px 16px;margin:6px 0}
+.rt-missing-job{display:flex;align-items:center;gap:8px;max-width:100%}
+.rt-missing-job [data-rt-row]{height:auto;white-space:normal;overflow-wrap:anywhere;text-align:left}
+.rt-missing-job .cta{flex:none}
 /* grid (data-dense) */
 .gridwrap{background:var(--surface-solid);border:1px solid var(--stroke);border-radius:var(--r-lg);box-shadow:var(--shadow-2);overflow:auto;max-height:calc(100vh - 330px)}
 table.grid{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:13px;table-layout:fixed}
@@ -960,7 +962,12 @@ Please refresh the ticket and re-upload the files. Once completed, please rerun 
       <h1>使用者流程圖</h1>
       <p class="sub">從準備資料到儲存上版作業，點選步驟即可前往對應畫面。</p>
       <div class="card" data-design-only="true" data-component="machine-paths" style="margin-bottom:20px">
-        <h2>機器維護流程 · v3.4</h2>
+        <h2>機器維護流程 · v3.5</h2>
+        <div class="machine-flex" data-requirement="US-03,FR-M2">
+          <button class="btn cta big" type="button" onclick="showMissingMachine()">S02 缺少對應列</button>
+          <b>新增機器 → S13 核對 SIT_UAT → 選填環境 → 完成新增 → S02 查看原列或 S03 查看對應列</b>
+        </div>
+        <p>取消會回到 QA 原列。若原列或對應資料已變更，請回到 QA 重新核對。</p>
         <div class="machine-flex">
           <button class="btn primary big" data-journey="machine">S13 新增機器</button>
           <b>選區段、填 QA　→　核對 SIT_UAT　→　選環境、核對群組與 Upload　→　完成新增</b>
@@ -1873,16 +1880,21 @@ function rtSummary(){
   renderDemoSitReview();
   $('#rtStat').textContent = rt.filter(r => !isHeader(r) && !isSection(r)).length + ' 個 job（共 ' + rt.length + ' 列）'; $('#rtStat').className = 'badge ' + (rt.length ? 'b-info' : 'b-mute');
   const miss = rt.flatMap((r, index) =>
-    !isHeader(r) && r.d && lastNum(r.e) && !su.some(x => x.sit.trim() === r.d.trim())
+    !isHeader(r) && r.d?.trim() && lastNum(r.e) && !su.some(x => x.sit.trim() === r.d.trim())
       ? [{job: r.d, index}] : []);
   fillRtKpis(miss.length);
   const rowButtons = miss.map(({job, index}) =>
-    `<button class="btn sm" type="button" data-rt-row="${index}">定位第 ${index + 2} 列 · ${esc(job)}</button>`).join('');
+    `<div class="rt-missing-job" data-component="missing-job" data-requirement="US-03,FR-M2">
+      <button class="btn sm" type="button" data-rt-row="${index}">定位第 ${index + 2} 列 · ${esc(job)}</button>
+      <button class="btn sm cta" type="button" data-rt-machine="${index}" aria-label="新增機器（第 ${index + 2} 列 · ${esc(job)}）"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增機器</button>
+    </div>`).join('');
   $('#rtCallouts').innerHTML = rt.length === 0
     ? `<div class="callout info"><span>ⓘ</span><span>尚無內容。點選 A2 後貼上 Jira 表格，或到「模板」載入整包。</span></div>`
-    : (miss.length ? `<div class="callout warn" data-requirement="US-03"><span aria-hidden="true">⚠</span><div><b>有 ${miss.length} 列 SIT job 在 SIT_UAT 沒有對應列</b><div class="rt-missing-jobs">${rowButtons}</div>到 SIT_UAT 可一鍵新增對應列。</div></div>` : '');
+    : (miss.length ? `<div class="callout warn" data-requirement="US-03"><span aria-hidden="true">⚠</span><div><b>有 ${miss.length} 列 SIT job 在 SIT_UAT 沒有對應列</b><div class="rt-missing-jobs">${rowButtons}</div>「新增機器」會帶入該列資料。也可到 SIT_UAT 一次新增所有對應列。</div></div>` : '');
 }
 $('#rtCallouts').addEventListener('click', e => {
+  const add = e.target.closest('button[data-rt-machine]');
+  if (add) return machineWizard.fromQa(rt[Number(add.dataset.rtMachine)]);
   const button = e.target.closest('button[data-rt-row]');
   if (!button) return;
   const row = $(`#rtGrid tbody tr[data-i="${button.dataset.rtRow}"]`);
@@ -3211,15 +3223,42 @@ const machineWizard = (() => {
   const error = $('#machineError'), next = $('#machineNext'), back = $('#machineBack');
   let draft, step, active, envPage;
   const sections = () => rt.flatMap((row,i)=>isSection(row) ? [{row,i}] : []);
-  function start(){
+  const current = () => draft && draft.source===rt && draft.tables===envs && draft.jobs===su;
+  function init(){
     draft = {source:rt, tables:envs, jobs:su, section:sections()[0]?.row, a:'', d:'', script:false, c:'',
       alias:'', renamed:false, wl:false, uat:'', entries:new Map()};
     active = envs[0]; envPage = 0;
-    show(1);
+  }
+  function start(){ init(); show(1); }
+  function useQa(row){
+    draft.existing=row;
+    draft.a=row.a; draft.d=row.d.trim(); draft.c=row.c;
+    draft.script=row.c.trim().toUpperCase()!=='N/A';
+  }
+  const sameQa = row => row.d.trim()===draft.d && row.a===draft.a && row.c===draft.c;
+  function fromQa(row){
+    if (!row) return;
+    if (current()) {
+      if (draft.origin===row && sameQa(row)) return go('machine');
+      if ((draft.a || draft.d || draft.script || draft.c || draft.alias || draft.uat || draft.wl || populated().length) &&
+          !confirm('還有未完成的新增機器資料。要放棄草稿，改用這一列嗎？')) return;
+    }
+    init();
+    draft.origin=row;
+    useQa(row);
+    draft.alias=row.a;
+    step=2;
+    go('machine');
+  }
+  function returnToQa(){
+    const index=rt.indexOf(draft.origin);
+    draft=null;
+    go('releasetrm');
+    $(`#rtCallouts [data-rt-machine="${index}"]`)?.focus();
   }
   function enter(){
     $('#machineTemplate').textContent = '目前模板　'+(tplById(curTpl)?.name || '目前工作區');
-    if (!draft || draft.source!==rt || draft.tables!==envs || draft.jobs!==su) start();
+    if (!current()) start();
     else show(step);
   }
   function field(key,label,value,example,type='text',required=false){
@@ -3246,7 +3285,7 @@ const machineWizard = (() => {
     $$('.machine-steps li',form).forEach((li,i)=>{
       li.setAttribute('aria-current',n===i+1?'step':'false'); li.classList.toggle('done',i+1<n);
     });
-    back.hidden=n===1; next.textContent=n===3?'完成新增':'下一步';
+    back.hidden=n===1 || (n===2 && !!draft.origin); next.textContent=n===3?'完成新增':'下一步';
     next.className='btn big '+(n===3?'cta':'primary');
     if (n===1) {
       const choices = sections();
@@ -3271,7 +3310,7 @@ const machineWizard = (() => {
       showMatch();
     } else if (n===2) {
       pane.innerHTML=`<h2>核對 SIT_UAT</h2>
-        <p>確認從 QA ReleaseTRM 帶入的資料，再決定是否勾選 Weblogic 並填寫 UAT job。</p>
+        <p>${draft.origin ? '已帶入 QA ReleaseTRM 第 '+(rt.indexOf(draft.origin)+2)+' 列的資料。請核對別稱並填寫 UAT job。' : '確認從 QA ReleaseTRM 帶入的資料，再決定是否勾選 Weblogic 並填寫 UAT job。'}</p>
         <div class="machine-summary"><span><b>A　DEV job</b>${esc(draft.a)}</span><span><b>D　SIT job</b>${esc(draft.d)}</span><span><b>J　腳本</b>${esc(scriptValue()||'待補')}</span></div>
         <div class="machine-fields">
           ${field('alias','C　別稱',draft.alias,'DCS，可修改從 A 欄帶入的名稱。','text',true)}
@@ -3297,7 +3336,7 @@ const machineWizard = (() => {
     const existing=qaMatch();
     draft.existing=existing;
     if (existing) {
-      draft.a=existing.a; draft.c=existing.c; draft.script=existing.c.trim().toUpperCase()!=='N/A';
+      useQa(existing);
     } else {
       if (!draft.a || draft.a==='DEV job') return fail('a','請填寫 A 欄的 DEV job 名稱，請勿使用表頭。');
       if (draft.script && draft.c.trim().toUpperCase()==='N/A') return fail('c','若沒有腳本，請取消勾選「有 Script List」。');
@@ -3356,7 +3395,7 @@ const machineWizard = (() => {
       $('[aria-current=true]',list)?.focus({preventScroll:true});
     };
     $('#machineBatch').textContent=chosen.length ? '將新增至 '+chosen.length+' 張環境表　'+chosen.map(([env,rows])=>env.name+'（'+rows.filter(filled).length+' 列）').join('、') :
-      '尚未填寫環境。可先新增 QA ReleaseTRM 和 SIT_UAT，稍後再補環境資料。';
+      (draft.existing ? '尚未填寫環境。可先新增 SIT_UAT 對應列，稍後再補環境資料。' : '尚未填寫環境。可先新增 QA ReleaseTRM 和 SIT_UAT，稍後再補環境資料。');
   }
   function groupChoices(env){
     const counts=new Map();
@@ -3451,8 +3490,13 @@ const machineWizard = (() => {
         populated().some(([e])=>!envs.includes(e))) {
       start(); fail('section','工作區已變更，請依目前資料重新填寫。'); return;
     }
-    const qa=qaMatch();
-    if (qa!==draft.existing || (qa && (qa.a!==draft.a || qa.c!==draft.c))) {
+    const qa=draft.origin || qaMatch();
+    if (draft.origin && (!rt.includes(qa) || !sameQa(qa) || !lastNum(qa.e) || su.some(r=>r.sit.trim()===draft.d))) {
+      returnToQa();
+      toast('原列或對應資料已變更，請重新核對 QA ReleaseTRM。');
+      return;
+    }
+    if (!draft.origin && (qa!==draft.existing || (qa && !sameQa(qa)))) {
       show(1); fail('d','QA ReleaseTRM 資料已變更，請重新核對 SIT job。'); return;
     }
     if (su.some(r=>r.sit.trim()===draft.d && r.uat.trim()===draft.uat)) {
@@ -3514,8 +3558,11 @@ const machineWizard = (() => {
     else finish();
   };
   back.onclick=()=>show(step-1);
-  $('#machineCancel').onclick=()=>{ draft=null; go('templates'); };
-  return {enter};
+  $('#machineCancel').onclick=()=>{
+    if (draft.origin) return returnToQa();
+    draft=null; go('templates');
+  };
+  return {enter,fromQa};
 })();
 /* 用 SIT_UAT 的實際列序號分組。同名 job 與同環境多台機器都保留。 */
 function renderMachines(){
@@ -3620,8 +3667,16 @@ if (new URLSearchParams(location.search).has('sit-review')) {
   $('#jBase').value = 'https://uat.example.test/'; $('#jProbeJob').value = 'UAT Accounts';
 }
 renderRt(); renderSu(); renderEnv(); renderOut(); setTplState(false); status('就緒（上次開啟模板：' + ((tplById(lastTplId)||{}).name || '—') + '）');
+function showMissingMachine(){
+  rt=demoFilled(false);
+  rt[12]={a:'DEV-030 DCS ADMIN Deployment',b:'18',c:'N/A',d:'TCG SIT - 30 DCS ADMIN Deployment',e:'16'};
+  const added=su.findIndex(row=>row.sit.trim()===rt[12].d);
+  if (added>=0) su.splice(added,1);
+  go('releasetrm');
+}
 const h = location.hash.slice(1);
-if (h === 'jira-trm') { go('output'); $('[data-otab="trm"]').click(); }
+if (h === 'missing-machine') showMissingMachine();
+else if (h === 'jira-trm') { go('output'); $('[data-otab="trm"]').click(); }
 else if (h === 'tg-notices') { go('output'); $('[data-otab="tg"]').click(); }
 else if (h) go(h);
 $$('[data-history-state]').forEach(b=>b.addEventListener('click',()=>{historyDemo.state=b.dataset.historyState;historyDemo.failSave=false;historyDemo.failOpen=false;openOld();}));
