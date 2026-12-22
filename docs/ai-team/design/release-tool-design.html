@@ -166,6 +166,7 @@ body.col-resizing *{cursor:col-resize!important;user-select:none}
 .grid td.ro{background:#F7FAFF;color:var(--fg2)}
 .grid td.sit-gap{background:var(--warn-bg)!important;box-shadow:inset 0 0 0 1.5px #E8C873;color:var(--warn)}
 .sit-check-message{display:block;max-width:180px;white-space:normal;font-family:var(--font);font-size:12px;line-height:1.5}
+.sit-check-message [data-open-sit]{display:flex;width:max-content;margin:4px 0 6px;text-decoration:none;box-shadow:none}
 .grid td.miss{background:var(--err-bg)!important;box-shadow:inset 0 0 0 1.5px #EBA0A8;color:var(--err)}
 .grid td.miss:focus{outline-color:var(--err);background:#fff!important;color:var(--fg1)}
 .grid td.miss input{background:transparent;color:var(--err);font-weight:600}
@@ -589,7 +590,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <label><input type="checkbox" id="onlyThis"> 只看本次上版</label>
         <button class="btn cta" id="btnAddSu"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增一列</button>
         <button class="btn warn solid" id="btnGaps" data-requirement="D41" title="檢視阻擋與提醒缺漏">缺漏 <span id="gapCount">0</span> 項</button>
-        <button class="btn violet" id="btnCheckSitVersion" title="讀取目前顯示列的最新 UAT 主控台版本 X；上版版號 E − X ≥ 5 或小於 1 時標黃，不阻擋複製">檢查版本差距</button>
+        <button class="btn violet" id="btnCheckSitVersion" title="本次 SIT 版號減去 UAT 已部署的 SIT 版號，差距達 5 版或小於 1 版時標黃，仍可複製">檢查版本差距</button>
         <button class="btn primary" id="btnPushAll" data-requirement="D40,D41" title="缺漏通過後逐條推送；失敗略過，UAT No. 維持空白">全部推送到 UAT…</button>
         <span id="pushAllProg" class="badge b-mute" hidden></span>
         <span class="spacer"></span>
@@ -1470,6 +1471,19 @@ function paintSitVersion(row){
     if (gap?.warning) {
       td.classList.add('sit-gap');
       message.textContent = '⚠ 版本差距過大，請與開發確認';
+      const base = jobBasePrefix($('#rtSitBase').value.trim());
+      const job = row.sit.trim();
+      if (base && job && !/^(?:\(待填|https?:\/\/|\.{1,2}$)/i.test(job)) {
+        const link = document.createElement('a');
+        link.className = 'btn sm primary';
+        link.dataset.openSit = '';
+        link.href = base + encodeURIComponent(job);
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = '開啟 SIT';
+        link.setAttribute('aria-label', '開啟 SIT ' + job + '（新分頁）');
+        message.append(link);
+      }
     }
   }
 }
@@ -1482,7 +1496,7 @@ function queueSitVersion(row, force){
   }
   const prior = sitVersionStates.get(row);
   if (prior?.key === input.key && (prior.status === 'loading' || (!force && Date.now() - prior.at < 30000))) { paintSitVersion(row); return; }
-  const state = { key:input.key, status:'loading', message:'正在讀取最新 UAT 主控台的 description-setter 版本', at:Date.now() };
+  const state = { key:input.key, status:'loading', message:'正在查詢 UAT 已部署的 SIT 版號…', at:Date.now() };
   sitVersionStates.set(row, state); paintSitVersion(row);
   sitVersionQueue.push({ row, input, state });
   pumpSitVersionChecks();
@@ -1501,7 +1515,8 @@ function pumpSitVersionChecks(){
         const gap = sitVersionGap(result.sitVersion, input.ver);
         if (!gap) throw new Error('主控台版本號無效');
         state.status = 'done'; state.version = result.sitVersion;
-        state.message = 'UAT 最新建置 #' + result.buildNumber + '；主控台 X=' + result.sitVersion + '；E=' + input.ver + '；E − X=' + gap.delta + (gap.warning ? '。版本差距過大，請與開發確認' : '（1～4 版，不提示）');
+        state.message = '本次 SIT 版號 #' + input.ver + '\nUAT 已部署的 SIT 版號 #' + result.sitVersion
+          + '\n差距 ' + (gap.delta > 0 ? '+' : '') + gap.delta + ' 版';
       } catch (e) {
         if (current()) { state.status = 'error'; state.error = String(e.message || e); state.message = state.error + '；可按「檢查版本差距」重試，不阻擋輸出複製'; }
       } finally {
@@ -3674,8 +3689,21 @@ function showMissingMachine(){
   if (added>=0) su.splice(added,1);
   go('releasetrm');
 }
+function showSitGap(){
+  const sample = [['Lott-Statistic','35  Lott-Statistic',80,75],['Orders','Orders',80,79],['Reports','Reports',42,43]];
+  $('#rtSitBase').value = demoSitBase = $('#sitCredBase').value = 'https://sit.example.test/';
+  rt = sample.map(([alias, job, version]) => ({a:'DEV ' + alias,b:'',c:'N/A',d:'SIT ' + job,e:String(version)}));
+  su = sample.map(([alias,,,deployed], i) => {
+    const uat = 'UAT ' + alias;
+    last[uat] = {n:30, r:'SUCCESS', sitVersion:deployed};
+    return {alias, sit:rt[i].d, uat, incl:true, wl:false, uatNo:'30', rollbackNo:'29', p:null, scriptEnvs:{}};
+  });
+  go('situat');
+  $('[data-sit-version]').scrollIntoView({block:'nearest',inline:'center'});
+}
 const h = location.hash.slice(1);
 if (h === 'missing-machine') showMissingMachine();
+else if (h === 'sit-gap') showSitGap();
 else if (h === 'jira-trm') { go('output'); $('[data-otab="trm"]').click(); }
 else if (h === 'tg-notices') { go('output'); $('[data-otab="tg"]').click(); }
 else if (h) go(h);

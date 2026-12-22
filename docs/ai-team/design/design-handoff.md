@@ -1,5 +1,17 @@
 # 設計交接（產品實作用）
 
+## SIT_UAT 的 E 欄版號差距 v3.6 · 2026-12-22
+
+Codex 於 2026-12-22 依 US-03 及使用者指定的 SIT 版號比較方式，覆核 [S03 互動設計](release-tool-design.html#sit-gap) 與 [Chrome 預覽](screenshots/sit-gap-v36.png)，PM 覆核 passed。HTML SHA-256 為 `105CE48669401DCD2C1AE44BCA0B1390C99F07007CDC12A8BFD0BDF028F89D7D`。使用者同日確認「採用 v3.6，完成實作與測試」。
+
+| US-03 操作 | S03 SIT_UAT 狀態與結果 |
+| --- | --- |
+| 滑鼠停在 E 欄 `[data-sit-version]` | 比對成功時，原生提示依序列出本次 SIT 版號、UAT 已部署的 SIT 版號及帶方向的差距。範例為 #80、#75、+5 版。 |
+| 查看結果 | 1 到 4 版保留一般底色。差距達 5 版、相同或倒退時，沿用原黃底和確認提醒。未檢查、查詢中、失敗或沒有版號時不顯示連結。 |
+| 標黃列 → 開啟 SIT → 關閉新分頁回 S03 | `[data-sit-check] [data-open-sit]` 以設定中的 SIT Jenkins 網址及同列 D 欄組合連結，保留連續空格。網址無效時仍顯示警告，隱藏按鈕。只開啟 job 頁面。 |
+
+正式目標為 `app/index.html`。沿用 `.btn.sm.primary` 的藍色 #0058C7 與白字，字級 12 px，按鈕約 66 × 32 px，警告下方留 4 px，取消陰影以免蓋到下一列。Chrome 159、1440 × 960、DPR 1。正式畫面與設計使用相同資料時，位置和尺寸容許 2 CSS px 誤差。繁中提示與連結名稱已校對。範例資料和測試網址僅供預覽，其他畫面沿用原版。
+
 ## QA 缺少對應列時新增機器 v3.5 · 2026-12-22
 
 依使用者提供的 QA ReleaseTRM 黃色提示截圖，補上 US-03 與 FR-M2 之間的入口。Codex 於 2026-12-22 依功能主檔、US-03 情境 2 與本次需求覆核 [v3.5 HTML](release-tool-design.html#missing-machine)，PM 覆核 passed。使用者於同日確認「採用 v3.5，完成實作與測試」。HTML SHA-256 為 `EC37CBAC0A2C5CCBBA4D2D699D7979B50DD7BCB925BC1FA6BDF9316862F822DC`。v3.4 未變動的畫面沿用原紀錄。
