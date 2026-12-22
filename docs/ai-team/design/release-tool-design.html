@@ -2425,7 +2425,10 @@ $('#btnDelEnv').addEventListener('click', () => {
 
 /* ============ S05 輸出 ============ */
 const HEADER = '||SubSystem||DEPLOYED||SIT BUILD #||UAT Rollback #||UAT BUILD #||Comment||Upload BUILD #||PROD BUILD #||Remark #||';
-const gkey = g => /Front|TAC/.test(g) ? 10 : /IMS/.test(g) ? 20 : /CBS/.test(g) ? 30 : 1;
+const outputRank = value => {
+  const n = Number(String(value ?? '').trim() || 1);
+  return Number.isFinite(n) ? n : 1;
+};
 function rowsOfFarm(farm){
   const out = [];
   envs.filter(e => farmOf(e.name) === farm).forEach(e => e.rows.forEach(r => {
@@ -2442,8 +2445,14 @@ function genEnv(farm, m){
   const rows = rowsOfFarm(farm); if (!rows.length) return '';
   const urlRaw = (envs.find(e => farmOf(e.name) === farm && (e.url || '').trim()) || {}).url;
   const url = (urlRaw || '').trim() || '(未設定)';
-  const groups = {}; rows.forEach(x => (groups[x.r.group] = groups[x.r.group] || []).push(x));
-  const keys = Object.keys(groups).sort((a, b) => (gkey(a) - gkey(b)) || a.localeCompare(b));
+  // Stable sort preserves table and row order on ties. Map preserves the first occurrence of each group.
+  const dbGroups = new Map(), groups = new Map();
+  for (const x of rows.sort((a, b) => outputRank(a.r.sort) - outputRank(b.r.sort))) {
+    const target = x.db ? dbGroups : groups;
+    const group = target.get(x.r.group);
+    if (group) group.push(x);
+    else target.set(x.r.group, [x]);
+  }
   const e0 = envs.find(e => farmOf(e.name) === farm);
   const buckets = new Map();
   if (m === 'W') {
@@ -2455,18 +2464,18 @@ function genEnv(farm, m){
       if (!b.seen.has(row)) { b.seen.add(row); b.rows.push(row); }
       buckets.set(key, b);
     };
-    keys.forEach(g => groups[g].forEach(x => {
-      if (x.db) return;
+    groups.forEach(group => group.forEach(x => {
       addTo(x.e.wlS, x.r.wl, x);
       addTo(x.e.vnS, x.r.vn, x);
     }));
   }
   const emitted = new Set();
   const L = [`* Execute on ${farmLabel(farm)} Jenkins（${url}）`];
-  keys.forEach(g => {
-    const rs = groups[g], db = rs.filter(x => x.db), nd = rs.filter(x => !x.db);
-    if (db.length) { L.push(`* Deployment ${g} DB Start`, `** ||${g}||`, HEADER, ...db.map(rowLine)); if (m === 'V') L.push(''); }
-    if (!nd.length) return;
+  dbGroups.forEach((db, g) => {
+    L.push(`* Deployment ${g} DB Start`, `** ||${g}||`, HEADER, ...db.map(rowLine));
+    if (m === 'V') L.push('');
+  });
+  groups.forEach((nd, g) => {
     if (m === 'V') {
       const checked = nd.filter(x => x.includeWeblogicSteps);
       const w = [...new Set(checked.map(x => x.r.wl).filter(Boolean))].join(',');

@@ -28,7 +28,10 @@ export const mergeWikiTpl = (v?: Partial<WikiTpl> | null): WikiTpl => ({
   row: (v && v.row) || DEFAULT_WIKI_TPL.row,
   wl: (v && v.wl) || DEFAULT_WIKI_TPL.wl
 });
-const gkey = (g: string) => (/Front|TAC/.test(g) ? 10 : /IMS/.test(g) ? 20 : /CBS/.test(g) ? 30 : 1);
+const outputRank = (value: number | string | undefined) => {
+  const n = Number(String(value ?? '').trim() || 1);
+  return Number.isFinite(n) ? n : 1;
+};
 
 const rtMap = (rt: ReleaseRow[]) => {
   const m = new Map<string, ReleaseRow>();
@@ -98,9 +101,14 @@ export const generateFarmWiki = (
   if (!rows.length) return '';
   const urlRaw = (envs.find(e => farmOf(e.name) === farm && (e.url || '').trim()) || { url: '' }).url;
   const url = (urlRaw || '').trim() || '(未設定)';
-  const groups: Record<string, FarmRow[]> = {};
-  for (const x of rows) (groups[x.r.group] = groups[x.r.group] || []).push(x);
-  const keys = Object.keys(groups).sort((a, b) => gkey(a) - gkey(b) || a.localeCompare(b));
+  // Stable sort preserves table and row order on ties. Map preserves the first occurrence of each group.
+  const dbGroups = new Map<string, FarmRow[]>(), groups = new Map<string, FarmRow[]>();
+  for (const x of rows.sort((a, b) => outputRank(a.r.sort) - outputRank(b.r.sort))) {
+    const target = x.db ? dbGroups : groups;
+    const group = target.get(x.r.group);
+    if (group) group.push(x);
+    else target.set(x.r.group, [x]);
+  }
   const e0 = envs.find(e => farmOf(e.name) === farm);
   const rowLine = (x: FarmRow) => applyWikiTpl(wiki.row, {
     prod: x.r.prod, sit: x.sit, rb: x.rb, uat: x.uat, comment: x.comment, upload: x.r.upload, remark: x.r.remark
@@ -116,8 +124,7 @@ export const generateFarmWiki = (
       if (!b.seen.has(row)) { b.seen.add(row); b.rows.push(row); }
       buckets.set(key, b);
     };
-    for (const g of keys) for (const x of groups[g]) {
-      if (x.db) continue;
+    for (const group of groups.values()) for (const x of group) {
       addTo(x.e.wlS, x.r.wl, x);
       addTo(x.e.vnS, x.r.vn, x);
     }
@@ -125,16 +132,13 @@ export const generateFarmWiki = (
   const emitted = new Set<string>();
   const farmLabel = farm === 'B2B' ? 'Farm1(B2B)' : farm;
   const L = [applyWikiTpl(wiki.executeOn, { farm: farmLabel, url })];
-  for (const g of keys) {
-    const rs = groups[g];
-    const db = rs.filter(x => x.db);
-    const nd = rs.filter(x => !x.db);
+  for (const [g, db] of dbGroups) {
     const gvars = { group: g };
-    if (db.length) {
-      L.push(applyWikiTpl(wiki.deployDb, gvars), applyWikiTpl(wiki.group, gvars), wiki.header, ...db.map(rowLine));
-      if (mode === 'V') L.push('');
-    }
-    if (!nd.length) continue;
+    L.push(applyWikiTpl(wiki.deployDb, gvars), applyWikiTpl(wiki.group, gvars), wiki.header, ...db.map(rowLine));
+    if (mode === 'V') L.push('');
+  }
+  for (const [g, nd] of groups) {
+    const gvars = { group: g };
     if (mode === 'V') {
       const checked = nd.filter(x => x.includeWeblogicSteps);
       const w = [...new Set(checked.map(x => x.r.wl).filter(Boolean))].join(',');

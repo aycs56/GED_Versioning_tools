@@ -17,6 +17,48 @@ const panelsOf = (text: string) => [...text.matchAll(/\*\* \{panel:title=Deploym
   .map(m => ({ title: m[1], body: m[2] }));
 
 describe('generateFarmWiki', () => {
+  it.each(['V', 'W'] as const)('places all DB sections before jobs across tables in %s, then uses numeric sort and first occurrence', mode => {
+    const data = outputFixture();
+    const cn = data.envs[0];
+    cn.rows = [
+      { ...data.machine('Gateway', 'Shared'), group: '', sort: 10 },
+      { ...data.machine('LGS Patch DB', ''), group: 'LottoCN' },
+      { ...data.machine('First job', 'A'), group: 'Front' },
+      { ...data.machine('Middle job', 'B'), group: 'Alpha' },
+      { ...data.machine('Same group', 'A'), group: 'Front' }
+    ];
+    data.envs.push({ ...cn, name: 'VN Farm1', rows: [
+      { ...data.machine('Last DB', ''), group: 'Alpha', sort: 10 },
+      { ...data.machine('Second DB', ''), group: '', sort: 2 },
+      { ...data.machine('Other job', 'C'), group: 'Other', sort: 2 }
+    ] });
+    const wiki = generateFarmWiki('Farm1', mode, data);
+    const jobs = wiki.split('\n').filter(line => line.startsWith('| ')).map(line => line.split('|')[1].trim());
+    expect(jobs).toEqual(['LGS Patch DB', 'Second DB', 'Last DB', 'First job', 'Same group', 'Middle job', 'Other job', 'Gateway']);
+    expect(wiki.match(/ DB Start\n/g)).toHaveLength(3);
+    expect(wiki.match(/ (?:Stop|Start)\|/g)).toHaveLength(8);
+    expect(cn.rows[0].prod).toBe('Gateway');
+  });
+
+  it.each(['V', 'W'] as const)('keeps equal-priority groups in environment list order in %s', mode => {
+    const data = outputFixture();
+    const cn = data.envs[0];
+    cn.rows = [
+      { ...data.machine('Not selected', ''), group: '', incl: false },
+      { ...data.machine('LGS Patch DB', ''), group: 'LottoCN.Farm1' },
+      { ...data.machine('Web Deploy', ''), group: 'FrontCN.Farm1' },
+      { ...data.machine('Numeric group', ''), group: '2' }
+    ];
+    data.envs.push({ ...cn, name: 'VN Farm1', rows: [
+      { ...data.machine('Console Gateway BO Deploy', 'Gateway'), group: '' }
+    ] });
+    const wiki = generateFarmWiki('Farm1', mode, data);
+    expect(wiki.split('\n').filter(line => line.startsWith('| ')).map(line => line.split('|')[1].trim()))
+      .toEqual(['LGS Patch DB', 'Web Deploy', 'Numeric group', 'Console Gateway BO Deploy']);
+    expect(generateAllWiki(['Farm1'], mode, data)).toBe(wiki);
+    expect(cn.rows[0].prod).toBe('Not selected');
+  });
+
   it.each(['V', 'W'] as const)('uses SIT_UAT column B only for stop/start rows in %s output', mode => {
     const data = outputFixture();
     data.rt.push({ ...data.rt[0], d: 'SIT second' });

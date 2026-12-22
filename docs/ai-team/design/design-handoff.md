@@ -1,5 +1,9 @@
 # 設計交接（產品實作用）
 
+## S05 · 2026-12-22 環境表輸出排序
+
+使用者提供 FarmH1 範例並指定 DB 優先。沿用 v3.8 的畫面、按鈕及輸出格式，更新 [S05](release-tool-design.html#output) 的輸出資料順序。一般與獨立 Weblogic 模式都先列出同一 Farm 的所有 DB 區塊。兩類各自依排序數字排列，同值按群組首次出現順序。DB 與一般作業仍分開，同名 Weblogic 仍跨表合併。已在設計稿與正式工具核對預覽及兩種複製操作。此版 HTML SHA-256 為 `46420E0CAFBED19FCF85F476D10918B71BD6A51B4383770C1AF13391110D04D2`。
+
 ## 輸出 ① 全選有內容的環境 v3.8 · 2026-12-22
 
 Codex 於 2026-12-22 依 D38、US-07 和使用者指定的勾選方式，覆核 [S05 互動設計](release-tool-design.html#output) 與 [Chrome 預覽](screenshots/farm-select-v38.png)，PM 覆核 passed。HTML SHA-256 為 `F74EF7E6324EEB7CC901491ECF489F2727207D0033C39579BD84B3FF79CCD7B0`。使用者同日確認「採用 v3.8，完成實作與測試」。
