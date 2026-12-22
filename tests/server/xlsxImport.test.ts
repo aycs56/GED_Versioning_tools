@@ -21,6 +21,42 @@ describe('cellValueToText', () => {
 });
 
 describe('importXlsx', () => {
+  it('uses the exact Jenkins job from D links for both tables without changing UAT or the environment binding', async () => {
+    const wb = new ExcelJS.Workbook();
+    const qa = wb.addWorksheet('ReleaseTRM'), su = wb.addWorksheet('SIT_UAT');
+    const env = wb.addWorksheet('CN Farm1');
+    qa.addRow(['title']);
+    su.addRow(['', 'weblogic', 'Alias', 'SIT', '', 'UAT']);
+    const name = 'SIT - 35 Sample Deployment';
+    const exact = 'SIT - 35  Sample Deployment';
+    const href = 'https://ci.example.test/job/' + encodeURIComponent(exact) + '/';
+    qa.addRow(['DEV', '11', 'N/A', {text:name, hyperlink:href}, '10']);
+    su.addRow(['', '', 'Sample', name, '', 'UAT  Sample']);
+    su.addRow(['', '', 'Other', name, '', 'UAT Other']);
+    env.addRow([]); env.addRow([]);
+    env.addRow(['', '', '', '', '', 'Other', name, '', 'UAT Other']);
+    const result = await importXlsx(Buffer.from(await wb.xlsx.writeBuffer()));
+    expect(result.rt[0].d).toBe(exact);
+    expect(result.su.map(row => row.sit)).toEqual([exact, exact]);
+    expect(result.su[0].uat).toBe('UAT  Sample');
+    expect(result.envs[0].rows[0].bind).toBe(1);
+    expect(JSON.stringify(result)).not.toContain('ci.example.test');
+  });
+
+  it('keeps conflicting jobs separate and ignores unrelated or malformed links', async () => {
+    const wb = new ExcelJS.Workbook();
+    const qa = wb.addWorksheet('ReleaseTRM'), su = wb.addWorksheet('SIT_UAT');
+    qa.addRow(['title']);
+    su.addRow(['', 'weblogic', 'Alias', 'SIT', '', 'UAT']);
+    for (const [name, target] of [['SIT A','SIT%20A'], ['SIT A','SIT%20%20A'], ['SIT B','Other'], ['SIT C','SIT%ZZC']]) {
+      qa.addRow(['DEV', '1', '', {text:name, hyperlink:'https://ci.example.test/job/'+target}, '2']);
+    }
+    su.addRow(['', '', 'Sample', 'SIT A', '', 'UAT A']);
+    const result = await importXlsx(Buffer.from(await wb.xlsx.writeBuffer()));
+    expect(result.rt.map(r=>r.d)).toEqual(['SIT A','SIT  A','SIT B','SIT C']);
+    expect(result.su[0].sit).toBe('SIT A');
+  });
+
   it('reads an xlsx and skips credential cells', async () => {
     const file = path.join(os.tmpdir(), 'ged-import-' + Date.now() + '.xlsx');
     const wb = new ExcelJS.Workbook();

@@ -1053,11 +1053,12 @@ const snapshot = () => ({
 });
 const applyDoc = doc => {
   if (!doc) return;
-  rt = Array.isArray(doc.rt) ? doc.rt.map(withBuildHeaders) : [];
+  rt = Array.isArray(doc.rt) ? doc.rt.map(r => withBuildHeaders({...r})) : [];
   su = Array.isArray(doc.su) ? doc.su.map(r => ({
     alias: r.alias || '', sit: r.sit || '', uat: r.uat || '', wl: !!r.wl,
     incl: r.incl !== false, uatNo: r.uatNo || '', rollbackNo: r.rollbackNo == null ? undefined : String(r.rollbackNo), p: r.p || null, scriptEnvs: r.scriptEnvs || {}
   })) : [];
+  alignSitJobNames(rt, su);
   envs = Array.isArray(doc.envs) ? doc.envs.map(e => ({...e, rows:e.rows.map(r => ({...r, incl:r.incl !== false}))})) : [];
   if (doc.outSel) outSel = Object.fromEntries(OUT_ENVS.map((name,i) => [name, doc.outSel[name] || {on:false,sort:40+i}]));
   if (doc.colWidths) {
@@ -1102,7 +1103,7 @@ const applyDoc = doc => {
 /* ============ 假資料（已去識別化；僅用於設計稿） ============ */
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const TPL = [["B/F_DCS","","","",""],["DEV job","DEV BUILD #","Script List","SIT job","SIT BUILD #"],["DEV-025 Draw Center V2 Patch DB","","","SIT - 20 DCSV2-Draw Center Patch DB",""],["DEV-026 Draw Admin Patch DB","","","SIT - 20 DCSV2-Draw Admin Patch DB",""],["DEV-200 DCS Deployment","","N/A","TCG SIT - 10 DCS Deployment",""],["DEV-204 DSS Deployment","","N/A","TCG SIT - 20 DCSV2-DSS Deployment",""],["DEV-204 DOS Deployment","","N/A","TCG SIT - 20 DCSV2-DOS Deployment",""],["DEV-207 NMS Deployment","","N/A","TCG SIT - 20 DCSV2-NMS Deployment",""],["DEV-220 DVS Deployment","","N/A","TCG SIT - 20 DCSV2-DVS Deployment",""],["DEV-202 WNS Deployment","","N/A","TCG SIT - 20 WNS Deployment",""],["DEV-203 WNP Deployment","","N/A","TCG SIT - 20 WNP Deployment",""],["DEV-2000 DCS WEB v2 Deployment","","N/A","TCG SIT - 30 DCS WEB Deployment",""],["B_CN/SEA","","","",""],["DEV job","DEV BUILD #","Script List","SIT job","SIT BUILD #"],["DEV-023 LGS Patch DB","","","TCG SIT - 01 LGS Patch DB",""],["DEV-213 LGW Deployment","","N/A","TCG SIT - 10 LGW Deployment",""],["DEV-210 LGS Deployment","","N/A","TCG SIT - 10 LGS Deployment",""],["DEV-213 LMGS Deployment","","N/A","TCG SIT - 36 LMGS Deployment",""],["DEV-212 LDS Deployment","","N/A","TCG SIT - 10 LDS Deployment",""],["DEV-217 LTS Deployment","","N/A","TCG SIT - 20 LTS Deployment",""],["DEV-217 LTGS Deployment","","N/A","TCG SIT - 20 LTGS Deployment",""],["DEV-216 LQS Deployment","","N/A","TCG SIT - 10 LQS Deployment",""],["DEV-214 Lotto Console Deployment","","N/A","TCG SIT - 10 Lotto Console Deployment",""],["DEV-222 Lott-Statistic Deployment","","N/A","TCG SIT - 35 Lott-Statistic Deployment",""],["DEV-224 LOTT-BO-CN Deployment","","N/A","TCG SIT - 10 LOTT-BO-CN Deployment",""],["DEV-213 MMC Deployment","","N/A","TCG SIT - 10 MMC Deployment",""],["DEV-227 LOTT-BOT-CN Deployment","","N/A","TCG SIT - 10 LOTT-BOT-CN Deployment",""],["DEV-228 LOTT-WS Game Server 21 Deployment","","N/A","TCG SIT - 37 LOTT-WS Game Server JAVA21 Deployment",""],["DEV-205 LOTT-SCS Deployment","","N/A","TCG SIT - 20 LOTT-SCS Deployment",""],["DEV-229 LOTT-BETTING-BOT-21 Deployment","","N/A","TCG SIT - 38 LOTT-BETTING-BOT JAVA21 Deployment",""],["DEV-211 LOTT-LGS-21 Deployment","","N/A","TCG SIT - 10 LGS JAVA21 Deployment",""],["Lotto Frontend","","","",""],["B_VN","","","",""],["DEV job","DEV BUILD #","Script List","SIT job","SIT BUILD #"],["DEV-023 LGS VN Patch DB","","","TCG SIT VN - 01 LGS VN Patch DB",""],["DEV-211 LGW-VN Deployment","","N/A","TCG SIT VN - 10 LGW Deployment",""],["DEV-210 LGS-VN Deployment","","N/A","TCG SIT VN - 10 LGS Deployment",""],["DEV-213 LPGS-VN Deployment","","N/A","TCG SIT VN - 10 LPGS Deployment",""],["DEV-212 LDS-VN Deployment","","N/A","TCG SIT VN - 10 LDS Deployment",""],["DEV-217 LTS-VN Deployment","","N/A","TCG SIT VN - 10 LTS Deployment",""],["DEV-216 LQS-VN Deployment","","N/A","TCG SIT VN - 10 LQS Deployment",""],["DEV-214 Lotto Console-VN Deployment","","N/A","TCG SIT VN - 10 Lotto Console-VN Deployment",""],["DEV-223 LOTT-BO-VN Deployment","","N/A","TCG SIT VN - 10 LOTT-BO-VN Deployment",""],["DEV-222 Lotto Console Gateway Deployment","","N/A","TCG SIT VN - 10 Lotto Console Gateway Deployment BO",""],["DEV-227 LOTT-BOT Deployment","","N/A","TCG SIT VN - 10 LOTT-BOT Deployment",""],["F_CN/SEA/VN/PH","","","",""],["DEV job","DEV BUILD #","Script List","SIT job","SIT BUILD #"],["DEV-TCG DEV - 51 WEB Deployment Lotto Console v2","","N/A","TCG SIT - 51 WEB Deployment Lotto Console v2",""],["DEV-TCG DEV - 51 Deployment Lotto B2B UI","","N/A","TCG SIT - 51 Deployment Lotto B2B UI",""],["DEV-TCG DEV - 51 Deployment Lotto B2B H5","","N/A","TCG SIT - 51 Deployment Lotto B2B H5",""],["DEV-TCG DEV - 51 Deployment Lotto B2B H5 V2","","N/A","TCG SIT - 51 Deployment Lotto B2B H5 v2",""],["DEV-305 Lotto B2B Sea UI Deployment","","N/A","TCG SIT SEA - 51 Lotto B2B SEA UI V2 Deployment",""],["DEV-305 Lotto B2B Sea H5 Deployment","","N/A","TCG SIT SEA - 51 Lotto B2B SEA H5 V2 Deployment",""],["DEV-305 Lotto B2B Sea TL UI Deployment","","N/A","TCG SIT SEA - 52 Lotto B2B SEA TL UI Deployment",""],["DEV-305 Lotto B2B Sea TL H5 Deployment","","N/A","TCG SIT SEA - 52 Lotto B2B SEA TL H5 Deployment",""],["DEV-302 Lotto B2B Thai H5 Deployment","","N/A","TCG SIT - 51 Deployment Lotto B2B THAI H5",""],["DEV-304 Lotto B2B VN UI Deployment","","N/A","TCG SIT VN - 51 Lotto B2B VN UI Deployment",""],["DEV-303 Lotto B2B VN H5 Deployment","","N/A","TCG SIT VN - 51 Lotto B2B VN H5 Deployment",""],["DEV-306 Lotto B2B PL Deployment","","N/A","TCG SIT PL - 53 Lotto PL Deployment",""],["DEV-306 Lotto B2B PL H5 Deployment","","N/A","TCG SIT PL - 53 Lotto PL H5 Deployment",""],["B/F_ICS/CBS/Mini","","","",""],["DEV job","DEV BUILD #","Script List","SIT job","SIT BUILD #"],["DEV-CBS frontend Build","","N/A","SIT - CBS Frontend Deployment",""],["DEV-CBS backend Build","","N/A","SIT - CBS Server Deployment",""],["DEV - CBS Patch MySQL DB","","","SIT - CBS Patch MySQL DB",""],["DEV-ICS frontend Build","","N/A","SIT ICS Live Frontend Deployment",""],["DEV-ICS backend Build","","N/A","SIT ICS Server Deployment",""],["DEV-Mini-Game Frontend Build","","N/A","SIT Mini-Game Frontend Deployment",""],["DEV-Mini-Game Frontend SEA Build","","N/A","SIT Mini-Game Frontend SEA Deployment",""],["Jenkins02 IM","","","",""],["DEV job","DEV BUILD #","Script List","SIT job","SIT BUILD #"],["20 IM Service Build","","N/A","TCG SIT - 30 Deployment IM",""],["Else","","N/A","",""],["DEV job","DEV BUILD #","Script List","SIT job","SIT BUILD #"],["DEV-024 GRD Admin Patch DB","","","TCG SIT - 01 GRD Admin Patch DB",""],["DEV-TCG DEV - 90 Lotto B2B Maintain","","N/A","TCG SIT - 51 Deployment Lotto B2B Maintain",""],["DEV-220 TCG-AKS Deployment","","N/A","TCG SIT - 10 AKS Deployment",""]];
+const TPL = [["B/F_DCS","","","",""],["DEV job","DEV BUILD #","Script List","SIT job","SIT BUILD #"],["DEV-025 Draw Center V2 Patch DB","","","SIT - 20 DCSV2-Draw Center Patch DB",""],["DEV-026 Draw Admin Patch DB","","","SIT - 20 DCSV2-Draw Admin Patch DB",""],["DEV-200 DCS Deployment","","N/A","TCG SIT - 10 DCS Deployment",""],["DEV-204 DSS Deployment","","N/A","TCG SIT - 20 DCSV2-DSS Deployment",""],["DEV-204 DOS Deployment","","N/A","TCG SIT - 20 DCSV2-DOS Deployment",""],["DEV-207 NMS Deployment","","N/A","TCG SIT - 20 DCSV2-NMS Deployment",""],["DEV-220 DVS Deployment","","N/A","TCG SIT - 20 DCSV2-DVS Deployment",""],["DEV-202 WNS Deployment","","N/A","TCG SIT - 20 WNS Deployment",""],["DEV-203 WNP Deployment","","N/A","TCG SIT - 20 WNP Deployment",""],["DEV-2000 DCS WEB v2 Deployment","","N/A","TCG SIT - 30 DCS WEB Deployment",""],["B_CN/SEA","","","",""],["DEV job","DEV BUILD #","Script List","SIT job","SIT BUILD #"],["DEV-023 LGS Patch DB","","","TCG SIT - 01 LGS Patch DB",""],["DEV-213 LGW Deployment","","N/A","TCG SIT - 10 LGW Deployment",""],["DEV-210 LGS Deployment","","N/A","TCG SIT - 10 LGS Deployment",""],["DEV-213 LMGS Deployment","","N/A","TCG SIT - 36 LMGS Deployment",""],["DEV-212 LDS Deployment","","N/A","TCG SIT - 10 LDS Deployment",""],["DEV-217 LTS Deployment","","N/A","TCG SIT - 20 LTS Deployment",""],["DEV-217 LTGS Deployment","","N/A","TCG SIT - 20 LTGS Deployment",""],["DEV-216 LQS Deployment","","N/A","TCG SIT - 10 LQS Deployment",""],["DEV-214 Lotto Console Deployment","","N/A","TCG SIT - 10 Lotto Console Deployment",""],["DEV-222 Lott-Statistic Deployment","","N/A","TCG SIT - 35  Lott-Statistic Deployment",""],["DEV-224 LOTT-BO-CN Deployment","","N/A","TCG SIT - 10 LOTT-BO-CN Deployment",""],["DEV-213 MMC Deployment","","N/A","TCG SIT - 10 MMC Deployment",""],["DEV-227 LOTT-BOT-CN Deployment","","N/A","TCG SIT - 10 LOTT-BOT-CN Deployment",""],["DEV-228 LOTT-WS Game Server 21 Deployment","","N/A","TCG SIT - 37 LOTT-WS Game Server JAVA21 Deployment",""],["DEV-205 LOTT-SCS Deployment","","N/A","TCG SIT - 20 LOTT-SCS Deployment",""],["DEV-229 LOTT-BETTING-BOT-21 Deployment","","N/A","TCG SIT - 38 LOTT-BETTING-BOT JAVA21 Deployment",""],["DEV-211 LOTT-LGS-21 Deployment","","N/A","TCG SIT - 10 LGS JAVA21 Deployment",""],["Lotto Frontend","","","",""],["B_VN","","","",""],["DEV job","DEV BUILD #","Script List","SIT job","SIT BUILD #"],["DEV-023 LGS VN Patch DB","","","TCG SIT VN - 01 LGS VN Patch DB",""],["DEV-211 LGW-VN Deployment","","N/A","TCG SIT VN - 10 LGW Deployment",""],["DEV-210 LGS-VN Deployment","","N/A","TCG SIT VN - 10 LGS Deployment",""],["DEV-213 LPGS-VN Deployment","","N/A","TCG SIT VN - 10 LPGS Deployment",""],["DEV-212 LDS-VN Deployment","","N/A","TCG SIT VN - 10 LDS Deployment",""],["DEV-217 LTS-VN Deployment","","N/A","TCG SIT VN - 10 LTS Deployment",""],["DEV-216 LQS-VN Deployment","","N/A","TCG SIT VN - 10 LQS Deployment",""],["DEV-214 Lotto Console-VN Deployment","","N/A","TCG SIT VN - 10 Lotto Console-VN Deployment",""],["DEV-223 LOTT-BO-VN Deployment","","N/A","TCG SIT VN - 10 LOTT-BO-VN Deployment",""],["DEV-222 Lotto Console Gateway Deployment","","N/A","TCG SIT VN - 10 Lotto Console Gateway Deployment BO",""],["DEV-227 LOTT-BOT Deployment","","N/A","TCG SIT VN - 10 LOTT-BOT Deployment",""],["F_CN/SEA/VN/PH","","","",""],["DEV job","DEV BUILD #","Script List","SIT job","SIT BUILD #"],["DEV-TCG DEV - 51 WEB Deployment Lotto Console v2","","N/A","TCG SIT - 51 WEB Deployment Lotto Console v2",""],["DEV-TCG DEV - 51 Deployment Lotto B2B UI","","N/A","TCG SIT - 51 Deployment Lotto B2B UI",""],["DEV-TCG DEV - 51 Deployment Lotto B2B H5","","N/A","TCG SIT - 51 Deployment Lotto B2B H5",""],["DEV-TCG DEV - 51 Deployment Lotto B2B H5 V2","","N/A","TCG SIT - 51 Deployment Lotto B2B H5 v2",""],["DEV-305 Lotto B2B Sea UI Deployment","","N/A","TCG SIT SEA - 51 Lotto B2B SEA UI V2 Deployment",""],["DEV-305 Lotto B2B Sea H5 Deployment","","N/A","TCG SIT SEA - 51 Lotto B2B SEA H5 V2 Deployment",""],["DEV-305 Lotto B2B Sea TL UI Deployment","","N/A","TCG SIT SEA - 52 Lotto B2B SEA TL UI Deployment",""],["DEV-305 Lotto B2B Sea TL H5 Deployment","","N/A","TCG SIT SEA - 52 Lotto B2B SEA TL H5 Deployment",""],["DEV-302 Lotto B2B Thai H5 Deployment","","N/A","TCG SIT - 51 Deployment Lotto B2B THAI H5",""],["DEV-304 Lotto B2B VN UI Deployment","","N/A","TCG SIT VN - 51 Lotto B2B VN UI Deployment",""],["DEV-303 Lotto B2B VN H5 Deployment","","N/A","TCG SIT VN - 51 Lotto B2B VN H5 Deployment",""],["DEV-306 Lotto B2B PL Deployment","","N/A","TCG SIT PL - 53 Lotto PL Deployment",""],["DEV-306 Lotto B2B PL H5 Deployment","","N/A","TCG SIT PL - 53 Lotto PL H5 Deployment",""],["B/F_ICS/CBS/Mini","","","",""],["DEV job","DEV BUILD #","Script List","SIT job","SIT BUILD #"],["DEV-CBS frontend Build","","N/A","SIT - CBS Frontend Deployment",""],["DEV-CBS backend Build","","N/A","SIT - CBS Server Deployment",""],["DEV - CBS Patch MySQL DB","","","SIT - CBS Patch MySQL DB",""],["DEV-ICS frontend Build","","N/A","SIT ICS Live Frontend Deployment",""],["DEV-ICS backend Build","","N/A","SIT ICS Server Deployment",""],["DEV-Mini-Game Frontend Build","","N/A","SIT Mini-Game Frontend Deployment",""],["DEV-Mini-Game Frontend SEA Build","","N/A","SIT Mini-Game Frontend SEA Deployment",""],["Jenkins02 IM","","","",""],["DEV job","DEV BUILD #","Script List","SIT job","SIT BUILD #"],["20 IM Service Build","","N/A","TCG SIT - 30 Deployment IM",""],["Else","","N/A","",""],["DEV job","DEV BUILD #","Script List","SIT job","SIT BUILD #"],["DEV-024 GRD Admin Patch DB","","","TCG SIT - 01 GRD Admin Patch DB",""],["DEV-TCG DEV - 90 Lotto B2B Maintain","","N/A","TCG SIT - 51 Deployment Lotto B2B Maintain",""],["DEV-220 TCG-AKS Deployment","","N/A","TCG SIT - 10 AKS Deployment",""]];
 /* 預設模板：來自使用者指定的 Google Sheet「ReleaseTRM」分頁（分區標題＋重複表頭＋已填好的 DEV／SIT job 與 Script） */
 const TPL_ROWS = () => TPL.map(a => ({a:a[0],b:a[1],c:a[2],d:a[3],e:a[4]}));
 let rt = TPL_ROWS();
@@ -1174,7 +1175,7 @@ const SU_TPL = [["LGS-DB","TCG SIT - 01 LGS Patch DB","UAT - 01 TCG LGS Patch DB
 ["DB PATCH ACS","TCG SIT - 00 DB PATCH ACS","UAT - 01 TCG ACS Patch DB",0],
 ["uss_v2","TCG SIT - 30 Deployment USS_V2","UAT - 10 TCG USS Deployment",0],
 ["acs","TCG SIT - 30 Deployment ACS","UAT - 10 TCG ACS Deployment",0],
-["lott-statistic","TCG SIT - 35 Lott-Statistic Deployment","UAT - 10 Lott-Statistic Deployment",0],
+["lott-statistic","TCG SIT - 35  Lott-Statistic Deployment","UAT - 10 Lott-Statistic Deployment",0],
 ["SIT Mini-Game Frontend Deployment","SIT Mini-Game Frontend Deployment","UAT - 30 Mini-Game Frontend Deployment",0],
 ["TCG SIT PL - 53 Lotto PL Deployment","TCG SIT PL - 53 Lotto PL Deployment","UAT - 10 Lotto PL Deployment",0],
 ["TCG SIT PL - 53 Lotto PL H5 Deployment","TCG SIT PL - 53 Lotto PL H5 Deployment","UAT - 40 Lotto PL H5 Deployment",0],
@@ -2003,6 +2004,7 @@ $('#rtGrid').addEventListener('paste', e => {
     cells.forEach((c, k) => { const key = ['a','b','c','d','e'][c0 + k]; if (key) rt[i0 + j][key] = c.replace(/\.0$/, '').trim(); });
     rt[i0 + j] = withBuildHeaders(rt[i0 + j]);
   });
+  alignSitJobNames(rt, su);
   renderRt(); dirtyMark(); setTplState(false); toast(`已貼上 ${lines.length} 列`);
 });
 /* ---- 整包模板庫（D26／D39）：ReleaseTRM + SIT_UAT + 環境表；本機記住「上次開啟」 ---- */
@@ -2041,7 +2043,13 @@ async function installLocalSheetSnapshot() {
   if (snapshot.updated !== '2026-12-07' || !keys.every(k => Array.isArray(snapshot[k]) && snapshot[k].length)) throw new Error('本機整包預設不完整');
   const matches = other => keys.every(k => JSON.stringify(sheet[k]) === JSON.stringify(other[k]));
   const alreadyInstalled = matches(snapshot);
-  if (!alreadyInstalled && !matches(legacySheetBundle)) return false;
+  if (!alreadyInstalled && !matches(legacySheetBundle)) {
+    // The older bundled template used collapsed labels. Still require an exact match for all other data.
+    const previous = clone(legacySheetBundle);
+    previous.rt.forEach(row => { row[3] = row[3].replace(/ +/g, ' '); });
+    previous.su.forEach(row => { row.sit = row.sit.replace(/ +/g, ' '); });
+    if (!matches(previous)) return false;
+  }
   loadedSheetSnapshot = true;
   Object.assign(sheet, {rt:snapshot.rt, su:snapshot.su, envs:snapshot.envs, updated:snapshot.updated, snapshotDate:snapshot.updated});
   return !alreadyInstalled || libraryRevision !== undefined;
@@ -2049,6 +2057,33 @@ async function installLocalSheetSnapshot() {
 let lastTplId = 't1';   /* 本機偏好：下次未開上版檔時載入此模板 */
 let tplPristine = false;
 const tplById = id => tpls.find(x => x.id === id);
+// 舊檔、純文字貼上及 Jira 顯示文字可能把連續空格合成一個。
+// 只還原唯一可辨識的完整名稱，不把比對用的簡化名稱送往 Jenkins。
+function alignSitJobNames(rows, mappings) {
+  const names = new Map(), ambiguous = new Set();
+  const keyOf = name => name.trim().replace(/[ \u00a0]+/g, ' ');
+  const sources = [rows.map(r => r.d), mappings.map(r => r.sit),
+    (tplById('t1')?.rt || []).map(r => r[3]), TPL.map(r => r[3])];
+  for (const source of sources) {
+    const seen = new Map();
+    for (const value of source) {
+      const name = (value || '').trim();
+      if (!name) continue;
+      const key = keyOf(name);
+      if (seen.has(key) && seen.get(key) !== name) ambiguous.add(key);
+      seen.set(key, name);
+      if (!name.includes('  ')) continue;
+      if (names.has(key) && names.get(key) !== name) ambiguous.add(key);
+      names.set(key, name);
+    }
+  }
+  const restore = value => {
+    const key = keyOf(value || '');
+    return !ambiguous.has(key) && names.has(key) ? names.get(key) : value;
+  };
+  for (const row of rows) row.d = restore(row.d);
+  for (const row of mappings) row.sit = restore(row.sit);
+}
 const tplJobs = x => (x.rt || []).filter(a => a[3] && a[0] !== 'DEV job').length;
 const tplSummary = x => `${(x.rt||[]).length} 列 RT（${tplJobs(x)} job）｜${(x.su||[]).length} 列 SIT_UAT｜${(x.envs||[]).length} 個環境表`;
 function rememberLastTpl(id){ lastTplId = id; persistTplLib(); }
@@ -2076,6 +2111,7 @@ function setTplState(isTpl){
 function applyBundle(x, {remember} = {remember:true}){
   rt = (x.rt || []).map(a => withBuildHeaders({a:a[0]||'', b:a[1]||'', c:a[2]||'', d:a[3]||'', e:a[4]||''}));
   su = (x.su || []).map(r => ({alias:r.alias||'', sit:r.sit||'', uat:r.uat||'', wl:!!r.wl, incl:true, p:null, scriptEnvs:{}}));
+  alignSitJobNames(rt, su);
   su.forEach(r => { if (!last[r.uat]) last[r.uat] = {n:0, r:'SUCCESS'}; });
   envs = clone(x.envs || []).map(e => ({...e, rows:e.rows.map(r => ({...r, incl:true}))}));
   restoreReleaseTrmJenkins(x.releaseTrmJenkins);
@@ -2174,6 +2210,7 @@ async function refreshSheetTemplate(event){
     const sheet = tplById('t1');
     if (!sheet) throw new Error('找不到 Google Sheet 整包預設');
     const updated = new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Taipei'});
+    alignSitJobNames(imported.rt, imported.su);
     const refreshed = {...sheet, updated, snapshotDate:updated, note:'ReleaseTRM＋SIT_UAT＋環境表',
       rt:snapRt(imported.rt), su:snapSu(imported.su), envs:snapEnvs(imported.envs)};
     if (await persistTplLib(tpls.map(x => x === sheet ? refreshed : x))) {
@@ -2904,6 +2941,7 @@ $('#btnSyncJira').addEventListener('click', async event => {
     const apply = () => {
       if (!current()) { jiraSyncStatus(changed); return; }
       rt = result.rt;
+      alignSitJobNames(rt, su);
       renderRt(); setTplState(false); dirtyMark();
       jiraSyncStatus('已從 ' + result.key + ' 的' + result.location + '同步 ' + jobs + ' 個 Job。');
     };

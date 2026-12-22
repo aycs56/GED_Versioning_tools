@@ -1,8 +1,8 @@
 import { looksLikeSecret } from './secrets.js';
-import { withBuildHeaders } from './releaseTrm.js';
+import { jobLabelKey, withBuildHeaders } from './releaseTrm.js';
 import type { EnvMachineRow, EnvTable, ReleaseRow, SitUatRow } from './types.js';
 
-export type SheetCell = { v: string; f?: string };
+export type SheetCell = { v: string; f?: string; linkedJob?: string };
 export type WorkbookCells = Record<string, SheetCell[][]>;
 
 export type ImportIssue = { kind: string; detail: string };
@@ -61,6 +61,7 @@ export const importGedSheet = (wb: WorkbookCells): SheetImportResult => {
   let skippedSecrets = 0;
   const issues: ImportIssue[] = [];
   const sitSheet = wb[sitName] || [];
+  const rtName = names.find(n => n.toUpperCase() === 'RELEASETRM');
 
   let headerIdx = sitSheet.findIndex(r =>
     /^SIT$/i.test(text(r, 3)) && /^UAT$/i.test(text(r, 5))
@@ -79,13 +80,34 @@ export const importGedSheet = (wb: WorkbookCells): SheetImportResult => {
     });
   });
 
+  // A linked QA job can also appear as plain text in SIT_UAT and in the environment tables.
+  // Conflicting spellings in the same table must continue to match by exact name.
+  const linked = new Map<string, string | null>();
+  for (const rows of [rtName ? wb[rtName].slice(1) : [], sitSheet.slice(headerIdx + 1)]) {
+    const seen = new Map<string, string>();
+    for (const row of rows) {
+      const job = cell(row, 3).linkedJob;
+      const name = job || text(row, 3);
+      if (!name) continue;
+      const key = jobLabelKey(name);
+      if ((seen.has(key) && seen.get(key) !== name) || (job && linked.has(key) && linked.get(key) !== job)) {
+        linked.set(key, null);
+      } else if (job) linked.set(key, job);
+      seen.set(key, name);
+    }
+  }
+  const sitJob = (row: SheetCell[], col: number) => {
+    const label = text(row, col);
+    return cell(row, col).linkedJob || linked.get(jobLabelKey(label)) || label;
+  };
+
   const sitRows = new Map<number, number>();
   const su: SitUatRow[] = [];
   for (let i = headerIdx + 1; i < sitSheet.length; i++) {
     const r = sitSheet[i];
     if (emptyRow(r, [2, 3, 5])) continue;
     const alias = text(r, 2);
-    const sit = text(r, 3);
+    const sit = sitJob(r, 3);
     const uat = text(r, 5);
     if (!alias && !sit && !uat) continue;
     sitRows.set(i + 1, su.length);
@@ -170,7 +192,7 @@ export const importGedSheet = (wb: WorkbookCells): SheetImportResult => {
       const refs = [5, 6, 8, 2].map(c => sitRef(formula(r, c))).filter((n): n is number => n != null);
       let bind = sitRows.get(refs[0]) ?? -1;
       if (bind < 0 || bind >= su.length) {
-        bind = bindByJobs(text(r, 6), text(r, 8), text(r, 5) || text(r, 2));
+        bind = bindByJobs(sitJob(r, 6), text(r, 8), text(r, 5) || text(r, 2));
       }
       if (bind < 0) {
         issues.push({ kind: 'unbound', detail: `${name} 的「${prod || group || wl}」對不上 SIT_UAT` });
@@ -202,7 +224,6 @@ export const importGedSheet = (wb: WorkbookCells): SheetImportResult => {
     });
   }
 
-  const rtName = names.find(n => n.toUpperCase() === 'RELEASETRM');
   const rt: ReleaseRow[] = [];
   if (rtName) {
     const sh = wb[rtName] || [];
@@ -213,7 +234,7 @@ export const importGedSheet = (wb: WorkbookCells): SheetImportResult => {
         a: text(r, 0),
         b: text(r, 1),
         c: text(r, 2),
-        d: text(r, 3),
+        d: sitJob(r, 3),
         e: text(r, 4)
       }));
     }

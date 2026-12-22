@@ -1,4 +1,5 @@
 import ExcelJS from 'exceljs';
+import { linkedJobName } from '../domain/releaseTrm.js';
 import type { SheetCell, WorkbookCells } from '../domain/sheetImport.js';
 import { importGedSheet, type SheetImportResult } from '../domain/sheetImport.js';
 
@@ -32,15 +33,22 @@ export const cellValueToText = (val: unknown, depth = 0): string => {
   return '';
 };
 
-const cellText = (cell: ExcelJS.Cell): { v: string; f?: string } => {
+const cellText = (cell: ExcelJS.Cell, sitColumn: boolean): SheetCell => {
   const raw = cell.value;
   const fromObj = raw && typeof raw === 'object'
     ? String((raw as CellObj).formula || (raw as CellObj).sharedFormula || '')
     : '';
   const formulaRaw = cell.formula || fromObj;
   const f = formulaRaw ? '=' + String(formulaRaw).replace(/^=/, '') : undefined;
-  const v = cellValueToText(cell.value);
-  return f ? { v, f } : { v };
+  const v = cellValueToText(raw);
+  const value: SheetCell = f ? { v, f } : { v };
+  if (sitColumn) {
+    const result = (raw as CellObj | null)?.result as CellObj | undefined;
+    const href = cell.hyperlink || result?.hyperlink || f?.match(/^=HYPERLINK\(\s*"([^"]+)"\s*[,;]/i)?.[1];
+    const job = linkedJobName(v, href);
+    if (job) value.linkedJob = job;
+  }
+  return value;
 };
 
 export const workbookFileToCells = async (file: string | Buffer): Promise<WorkbookCells> => {
@@ -49,13 +57,14 @@ export const workbookFileToCells = async (file: string | Buffer): Promise<Workbo
   else await wb.xlsx.load(file as unknown as ArrayBuffer);
   const out: WorkbookCells = {};
   wb.eachSheet(sheet => {
+    const hasSitJobs = /^(ReleaseTRM|SIT_UAT)$/i.test(sheet.name.replace(/\s+/g, ''));
     const rows: SheetCell[][] = [];
     sheet.eachRow({ includeEmpty: true }, (row, n) => {
       while (rows.length < n) rows.push([]);
       const arr: SheetCell[] = [];
       row.eachCell({ includeEmpty: true }, (cell, col) => {
         while (arr.length < col) arr.push({ v: '' });
-        arr[col - 1] = cellText(cell);
+        arr[col - 1] = cellText(cell, hasSitJobs && col === 4);
       });
       rows[n - 1] = arr;
     });

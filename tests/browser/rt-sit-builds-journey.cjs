@@ -102,6 +102,35 @@ module.exports = async function rtSitBuildsJourney(browser, root, evidenceDirect
     const oldResponse = page.waitForResponse(res => res.url().endsWith('/sit-builds') && res.request().postDataJSON().jobs.includes('SIT Old'));
     delayed(); delayed = undefined; await oldResponse;
     assert.equal(await page.locator('#rtSitReview').innerText(),'');
+
+    // A template can have an exact QA name but a collapsed SIT_UAT label.
+    const exact = 'SIT - 35  Sample Deployment', label = 'SIT - 35 Sample Deployment';
+    numbers.set(exact, 10);
+    const existing = await page.evaluate(({exact,label}) => {
+      const template = tplById('t1');
+      template.rt = [['DEV Sample','','N/A',exact,'']];
+      template.su[0] = {alias:'Sample',sit:label,uat:'UAT  Sample'};
+      applyBundle(template,{remember:false});
+      return [rt[0].d,su[0].sit,template.su[0].sit,su[0].uat];
+    },{exact,label});
+    assert.deepEqual(existing,[exact,exact,label,'UAT  Sample']);
+    await paste([['DEV Sample','11','N/A',label,'10']]);
+    await page.waitForFunction(() => document.querySelector('#rtGrid [data-f]').textContent === '10');
+    assert.deepEqual(calls.at(-1),[exact]);
+    assert.equal(await page.locator('#rtCallouts').innerText(),'');
+    assert.equal(await page.evaluate(()=>derive(0).ver),'10');
+    await page.locator('#btnCopyJira').click();
+    assert.match(await page.evaluate(()=>window.copied),/35%20%20Sample%20Deployment/);
+    const reopened = await page.evaluate(label=>{
+      const doc=snapshot();
+      doc.rt[0].d=label; doc.su[0].sit=label;
+      applyDoc(doc);
+      return [rt[0].d,su[0].sit,rt[0].e];
+    },label);
+    assert.deepEqual(reopened,[exact,exact,'10']);
+    await paste([['DEV A','1','N/A',label,'1'],['DEV B','2','N/A',exact,'2']]);
+    assert.deepEqual(await page.evaluate(()=>rt.map(row=>row.d)),[label,exact]);
+    await paste([['DEV Orders','32','N/A','SIT Orders','32']]);
     await go('settings'); await page.locator('#clearSitCred').click();
     await page.locator('#mFoot').getByRole('button',{name:'清除 SIT 設定'}).click();
     await page.getByText('已清除 SIT 設定',{exact:true}).waitFor();

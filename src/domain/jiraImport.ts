@@ -1,5 +1,5 @@
 import { parseFragment, type DefaultTreeAdapterTypes } from 'parse5';
-import { isHeaderRow, isSectionRow, normalizeBuildCell, releaseHeader } from './releaseTrm.js';
+import { isHeaderRow, isSectionRow, linkedJobName, normalizeBuildCell, releaseHeader } from './releaseTrm.js';
 import type { ReleaseRow } from './types.js';
 
 type Node = DefaultTreeAdapterTypes.Node;
@@ -47,6 +47,7 @@ function cellText(node: Node, preformatted = false): string {
   if (!('tagName' in node) || ['script', 'style', 'table'].includes(node.tagName)) return '';
   if (node.tagName === 'br') return '\n';
   const content = node.childNodes.map(child => cellText(child, preformatted || node.tagName === 'pre')).join('');
+  if (node.tagName === 'a') return linkedJobName(content, node.attrs.find(a => a.name === 'href')?.value) ?? content;
   return ['p', 'div', 'li', 'pre'].includes(node.tagName) ? '\n' + content + '\n' : content;
 }
 
@@ -92,7 +93,8 @@ export function wikiReleaseRows(wiki: string): ReleaseRow[] {
     }
     const sep = text.startsWith('||') && text.endsWith('||') ? '||' : '|';
     const cells = text.slice(sep.length, -sep.length)
-      .replace(/\[((?:\\.|[^\]\\|])+)\|https?:\/\/[^\]\s]+\]/gi, '$1')
+      .replace(/\[((?:\\.|[^\]\\|])+)\|(https?:\/\/[^\]\s]+)\]/gi,
+        (_, label: string, href: string) => linkedJobName(label, href) ?? label)
       .split(sep === '||' ? /(?<!\\)\|\|/ : /(?<!\\)\|/)
       .map(value => value.replace(/\\\\ ?/g, '\n').replace(/\\([|[\]])/g, '$1').trim());
     rows.push(cells);

@@ -39,6 +39,15 @@ describe('Jira import', () => {
     expect(releaseTrmToJira([{ ...rows[1], b:'', e:'  ' }])).toBe('||DEV job||DEV BUILD #||Script List||SIT job||SIT BUILD #||');
   });
 
+  it('recovers spaces from Jenkins links in both rendered tables and wiki text', () => {
+    const target = 'https://ci.example.test/job/SIT%20%20DB/';
+    const rendered = html.replace('<td>SIT DB</td>', '<td><a href="' + target + '">SIT DB</a></td>');
+    const source = wiki.replace('https://jenkins.example.test/job/SIT%20DB', target);
+    expect(renderedReleaseRows(rendered)[2].d).toBe('SIT  DB');
+    expect(wikiReleaseRows(source)[2].d).toBe('SIT  DB');
+    expect(wikiReleaseRows(source.replace(target, 'https://ci.example.test/job/Other'))[2].d).toBe('SIT DB');
+  });
+
   it('maintains column positions beside a job spanning multiple script rows', () => {
     const table = '<table><tr>' + Object.values(rows[1]).map(title => '<th>' + title + '</th>').join('') + '</tr>'
       + '<tr><td rowspan="2">Build</td><td>5</td><td>one</td><td>SIT A</td><td>1</td></tr>'
