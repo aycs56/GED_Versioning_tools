@@ -1,5 +1,17 @@
 # 設計交接（產品實作用）
 
+## 輸出 ① 全選有內容的環境 v3.8 · 2026-12-22
+
+Codex 於 2026-12-22 依 D38、US-07 和使用者指定的勾選方式，覆核 [S05 互動設計](release-tool-design.html#output) 與 [Chrome 預覽](screenshots/farm-select-v38.png)，PM 覆核 passed。HTML SHA-256 為 `F74EF7E6324EEB7CC901491ECF489F2727207D0033C39579BD84B3FF79CCD7B0`。使用者同日確認「採用 v3.8，完成實作與測試」。
+
+| S05「預覽與複製」操作 | 畫面與結果 |
+| --- | --- |
+| 查看「輸出環境（Farm）」標題旁的 `#selectAllContentFarms` | `#contentFarmCount` 顯示已選的有內容環境數及有內容環境總數。全選、部分選取、未選取各用原生核取方塊呈現。無內容時停用並顯示 0 / 0。 |
+| 點標籤或按空白鍵 | 僅選取清單標記「有內容」的 Farm。已有的空白環境勾選會清除。保留排序並更新預覽，缺少 UAT 版號仍會阻擋複製。 |
+| 取消全選或逐列修改 | 取消全選即清空選取，仍能逐列勾選。切換頁籤或重新顯示時，依當下內容重算狀態，保留使用者的選擇。 |
+
+正式目標為 `app/index.html`。沿用原生 16 px 核取方塊與 `.badge.b-info`，標籤 13 px 藍字。Chrome 159、1440 × 960、DPR 1，標題列 380 × 32 px，操作區約 178 × 32 px，容許 2 CSS px 排版誤差。已檢查繁中、部分選取 3 / 13、全選 13 / 13、清空 0 / 13 及停用狀態。沒有新增圖檔或導覽，其他畫面沿用 v3.7。
+
 ## QA ReleaseTRM 的 F 欄計數 v3.7 · 2026-12-22
 
 Codex 於 2026-12-22 依 US-03 與使用者指定的 F 欄計數，覆核 [S02 互動設計](release-tool-design.html?sit-review#releasetrm) 及[預覽](screenshots/rt-f-count-v37.png)，PM 覆核 passed。HTML SHA-256 為 `CFE404AB8AFE3193B2021C5065E372C9FD88E315F929648F224B25C07635B940`。使用者同日確認「採用 v3.7，完成實作與測試」。
