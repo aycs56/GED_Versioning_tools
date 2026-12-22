@@ -214,10 +214,14 @@ module.exports = async function jiraTrmJourney(browser, root) {
     assert.equal(await firstTitle.inputValue(),updatedTitle);
     const updatedWiki=await page.evaluate(()=>['Farm1','Farm2','Farm4'].map(f=>genEnv(f,'W')).join('\n'));
     await firstTime.fill('2026-12-16T08:31');
+    // The issue was saved with its original creation links still pending.
+    await source(3).fill('TCG-19');
     await first.locator('[data-submit]').click();
     await page.waitForFunction(()=>document.querySelector('[data-ticket="0"] [role=status]').textContent.includes('已更新內容'));
     assert.deepEqual(calls.slice(2).map(c=>c.action),['update','links']);
     assert.deepEqual(calls[2].payload,{key:'TRM-90001',title:updatedTitle,time:'2026-12-16T08:31',description:updatedWiki});
+    assert.deepEqual(calls[3].payload,{key:'TRM-90001',sources:[...calls[0].payload.sources,'TCG-19']});
+    await source(3).fill('TRM-1234');
     await firstTitle.fill('');
     await first.locator('[data-submit]').click();
     assert.match(await first.locator('[role=status]').innerText(),/填寫工單標題/);
@@ -227,10 +231,35 @@ module.exports = async function jiraTrmJourney(browser, root) {
     assert.match(await first.locator('[role=status]').innerText(),/填寫 Deployment Time/);
     assert.equal(calls.length,4);
     await firstTime.fill('2026-12-16T09:15');
+    // Once creation is complete, adding a new shared link must still update the chosen issue.
+    await page.locator('#trmAddSource').click();
+    await source(4).fill('https://jira.tc-gaming.co/jira/browse/tcg-42?x=1');
+    await page.locator('#trmAddSource').click();
+    await source(5).fill('TCG-42');
     await first.locator('[data-submit]').click();
     await page.waitForFunction(()=>document.querySelector('[data-ticket="0"] [role=status]').textContent.includes('已更新內容'));
-    assert.deepEqual(calls.slice(4).map(c=>c.action),['update']);
+    assert.deepEqual(calls.slice(4).map(c=>c.action),['update','links']);
     assert.deepEqual(calls[4].payload,{key:'TRM-90001',title:'自訂標題 & 第二批',time:'2026-12-16T09:15',description:updatedWiki});
+    assert.deepEqual(calls[5].payload,{key:'TRM-90001',sources:[...calls[0].payload.sources,'TCG-42']});
+    await page.getByRole('button',{name:'移除問題連結 5'}).click();
+    await source(4).fill('bad-link');
+    await first.locator('[data-submit]').click();
+    assert.match(await first.locator('[role=status]').innerText(),/問題連結格式有誤/);
+    await source(4).fill('trm-90001');
+    await first.locator('[data-submit]').click();
+    assert.match(await first.locator('[role=status]').innerText(),/自己/);
+    assert.equal(calls.length,6);
+    await source(4).fill('TCG-43');
+    failLinks=true;
+    await first.locator('[data-submit]').click();
+    await page.waitForFunction(()=>document.querySelector('[data-ticket="0"] [role=status]').textContent.includes('關聯連線中斷'));
+    assert.match(await first.locator('[role=status]').innerText(),/已更新內容.*問題連結/);
+    assert.deepEqual(calls.slice(6).map(c=>c.action),['update','links']);
+    await first.locator('[data-submit]').click();
+    await page.waitForFunction(()=>document.querySelector('[data-ticket="0"] [role=status]').textContent.trim().endsWith('已更新內容'));
+    assert.deepEqual(calls.slice(8),calls.slice(6,8));
+    assert.deepEqual(calls[9].payload,{key:'TRM-90001',sources:[...calls[0].payload.sources,'TCG-43']});
+    await page.getByRole('button',{name:'移除問題連結 4'}).click();
     await page.locator('[data-nav="releasetrm"]').click();
     await page.locator('#jiraSrc').fill('');
     await page.locator('[data-nav="output"]').click();
@@ -352,8 +381,9 @@ module.exports = async function jiraTrmJourney(browser, root) {
     await page.waitForFunction(()=>document.querySelector('[data-ticket="1"] [role=status]').textContent.includes('更新連線中斷'));
     await second.locator('[data-submit]').click();
     await page.waitForFunction(()=>document.querySelector('[data-ticket="1"] [role=status]').textContent.includes('已更新內容'));
-    assert.deepEqual(calls.slice(beforeRetry).map(c=>c.action),['update','update']);
+    assert.deepEqual(calls.slice(beforeRetry).map(c=>c.action),['update','update','links']);
     assert.deepEqual(calls[beforeRetry],calls[beforeRetry+1]);
+    assert.equal(calls.at(-1).payload.key,'TRM-90002');
 
     // A reopened file can contain shared Farms and a Farm later unchecked in preview.
     saved.trmComposer.tickets[1].farms.push('Farm7');

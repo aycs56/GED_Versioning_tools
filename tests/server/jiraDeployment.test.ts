@@ -118,6 +118,24 @@ it('resumes incomplete relations on the same key and never adds a relation alrea
     .map(key=>({update:{issuelinks:[{add:{type:{name:'Relates'},outwardIssue:{key}}}]}})));
 });
 
+it('adds only missing Relates links to the updated issue, including after a repeated submission',async()=>{
+  const existing = [
+    {type:{name:'Relates'},inwardIssue:{key:'TRM-7'}},
+    {type:{name:'Relates'},outwardIssue:{key:'TCG-8'}},
+    {type:{name:'Relates'},outwardIssue:{key:'TCG-99'}}
+  ];
+  const req=vi.spyOn(jira,'requestJira')
+    .mockResolvedValueOnce({fields:{issuelinks:existing}}).mockResolvedValueOnce({})
+    .mockResolvedValueOnce({fields:{issuelinks:[...existing,{type:{name:'Relates'},outwardIssue:{key:'TCG-42'}}]}});
+  const links={key:'TRM-38',sources:[...draft().sources,'tcg-42','TCG-42']};
+  await completeDeploymentLinks(links,token);
+  await completeDeploymentLinks(links,token);
+  expect(req.mock.calls.map(([url,,method])=>[method || 'GET',url.pathname.split('/').pop(),url.search])).toEqual([
+    ['GET','TRM-38','?fields=issuelinks'],['PUT','TRM-38',''],['GET','TRM-38','?fields=issuelinks']
+  ]);
+  expect(req.mock.calls[1][3]).toEqual({update:{issuelinks:[{add:{type:{name:'Relates'},outwardIssue:{key:'TCG-42'}}}]}});
+});
+
 it('updates the summary, Taipei deployment time and description of the same TRM issue in one request',async()=>{
   const req=vi.spyOn(jira,'requestJira').mockResolvedValue({});
   await expect(updateDeployment({...draft(),key:'TCG-7'},token)).rejects.toThrow();

@@ -688,7 +688,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
           <label><input type="radio" name="trm-mode" value="W">獨立 Weblogic</label>
         </div>
         <section class="card trm-links" aria-labelledby="trmLinksTitle"><div class="trm-ticket-head"><h2 id="trmLinksTitle">步驟 2　設定問題連結</h2><button class="btn primary" id="trmAddSource">新增問題連結</button></div>
-          <p>每張新工單都會關聯這些單號。第一筆帶入 QA ReleaseTRM 的來源 Jira。</p><div id="trmSources"></div></section>
+          <p>第一筆帶入 QA ReleaseTRM 的來源 Jira。建立或更新時，只為該張工單補上缺少的連結。移除欄位不會刪除 Jira 既有連結。</p><div id="trmSources"></div></section>
         <div class="trm-toolbar"><h2>步驟 3　編排 Jira 工單</h2>
           <label class="field trm-suffix-field">共用標題後綴名稱<input id="trmTitleSuffix" placeholder="例如 12 月例行上版"></label>
           <button class="btn cta" id="trmAdd">新增 Jira 工單區塊</button></div>
@@ -3622,7 +3622,8 @@ function initTrmComposer(){
     }
     if (!t.key && qaSource && !keyOf(qaSource)) t.notice='請到 QA ReleaseTRM 確認來源 Jira 單號或網址。';
     else if (!t.key && !keys.length && t.type==='PRD') t.notice='請在步驟 2 填寫至少一個問題連結。';
-    else if (!t.key && keys.includes('')) t.notice='步驟 2 的問題連結格式有誤，請填 Jira 單號或工單網址。';
+    else if (keys.includes('')) t.notice='步驟 2 的問題連結格式有誤，請填 Jira 單號或工單網址。';
+    else if (t.key && keys.includes(t.key)) t.notice='步驟 2 的問題連結不能指向工單自己。';
     else if (titleOf(t).trim().length > 255) t.notice='工單標題最多 255 個字元。';
     else if (t.farms.some(f => !outSel[f]?.on || !genEnv(f,format))) t.notice='有 Farm 未勾選或沒有輸出內容，請調整標籤。';
     else if (t.farms.some(f => rowsOfFarm(f).some(x=>rowState(x.r.bind).k==='pending'))) t.notice='有 Job 缺少 UAT No.，請先到 SIT_UAT 補齊。';
@@ -3631,10 +3632,12 @@ function initTrmComposer(){
     else {
       const updating=!!t.key, title=titleOf(t), description=bodyOf(t);
       const autoTitleSuffix=t.title == null ? draftSuffix(t) : null;
+      let fieldsUpdated=false;
       t.busy=true; t.notice=''; render();
       try {
         if (updating) {
           await api('/api/jira/deployment/update', {key:t.key, title, time:t.time, description});
+          fieldsUpdated=true;
         } else {
           const result=await api('/api/jira/deployment/create',{
             id:t.id, type:t.type, title, time:t.time, sources:keys, description, qaSource, skipEmptyQaSource
@@ -3644,14 +3647,21 @@ function initTrmComposer(){
           t.pendingLinks=result.sources;
           if(tickets.includes(t)) { dirtyMark(); render(); renderTpl(); }
         }
-        if (t.pendingLinks.length) {
-          await api('/api/jira/deployment/links', {key:t.key,sources:t.pendingLinks});
-          t.pendingLinks=[];
-          if(tickets.includes(t)) dirtyMark();
+        // Keep unconfirmed creation links. On updates, also check the Step 2
+        // values captured at submit time. Those remain editable for retries.
+        const wanted=updating ? [...new Set([...t.pendingLinks, ...keys])] : t.pendingLinks;
+        if (wanted.length) {
+          await api('/api/jira/deployment/links', {key:t.key,sources:wanted});
+          if (t.pendingLinks.length) {
+            t.pendingLinks=[];
+            if(tickets.includes(t)) dirtyMark();
+          }
         }
         t.notice=updating?'已更新內容':'已建立';
       } catch (error) {
-        t.notice=(t.key && t.pendingLinks.length ? '工單 '+t.key+' 有待完成的問題連結。' : '') + error.message;
+        const partial = fieldsUpdated ? '已更新內容，但問題連結尚未全部同步。請核對步驟 2 後再按「更新Jira內容」。'
+          : t.key && t.pendingLinks.length ? '工單 '+t.key+' 有待完成的問題連結。' : '';
+        t.notice=partial + error.message;
       } finally { t.busy=false; }
     }
     if (tickets.includes(t)) render();
