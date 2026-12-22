@@ -590,7 +590,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <label><input type="checkbox" id="onlyThis"> 只看本次上版</label>
         <button class="btn cta" id="btnAddSu"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增一列</button>
         <button class="btn warn solid" id="btnGaps" data-requirement="D41" title="檢視阻擋與提醒缺漏">缺漏 <span id="gapCount">0</span> 項</button>
-        <button class="btn violet" id="btnCheckSitVersion" title="本次 SIT 版號減去 UAT 已部署的 SIT 版號，差距達 5 版或小於 1 版時標黃，仍可複製">檢查版本差距</button>
+        <button class="btn violet" id="btnCheckSitVersion" title="本次 SIT 版號比 UAT 已部署的 SIT 版號高 5 版以上或更低時標黃。版號相同時不提示。">檢查版本差距</button>
         <button class="btn primary" id="btnPushAll" data-requirement="D40,D41" title="缺漏通過後逐條推送；失敗略過，UAT No. 維持空白">全部推送到 UAT…</button>
         <span id="pushAllProg" class="badge b-mute" hidden></span>
         <span class="spacer"></span>
@@ -1445,7 +1445,7 @@ let sitVersionActive = 0;
 const sitVersionGap = (current, sit) => {
   if (!Number.isSafeInteger(current) || current < 0 || !/^\d+$/.test(sit.trim()) || !Number.isSafeInteger(Number(sit))) return undefined;
   const delta = Number(sit) - current;
-  return { delta, warning: delta >= 5 || delta < 1 };
+  return { delta, warning: delta >= 5 || delta < 0 };
 };
 function sitVersionInput(row){
   const i = su.indexOf(row);
@@ -1462,7 +1462,7 @@ function paintSitVersion(row){
   const message = $('[data-sit-check]', td); message.textContent = '';
   const state = sitVersionStates.get(row);
   if (!input.ver || !state || state.key !== input.key) return;
-  td.title = state.message || '';
+  if (state.message) td.title = state.message;
   if (state.status === 'loading') message.textContent = '檢查中…';
   else if (state.status === 'unavailable') message.textContent = '尚未檢查';
   else if (state.status === 'error') message.textContent = state.error || '未完成檢查';
@@ -1515,7 +1515,7 @@ function pumpSitVersionChecks(){
         const gap = sitVersionGap(result.sitVersion, input.ver);
         if (!gap) throw new Error('主控台版本號無效');
         state.status = 'done'; state.version = result.sitVersion;
-        state.message = '本次 SIT 版號 #' + input.ver + '\nUAT 已部署的 SIT 版號 #' + result.sitVersion
+        state.message = gap.delta === 0 ? '' : '本次 SIT 版號 #' + input.ver + '\nUAT 已部署的 SIT 版號 #' + result.sitVersion
           + '\n差距 ' + (gap.delta > 0 ? '+' : '') + gap.delta + ' 版';
       } catch (e) {
         if (current()) { state.status = 'error'; state.error = String(e.message || e); state.message = state.error + '；可按「檢查版本差距」重試，不阻擋輸出複製'; }

@@ -1,5 +1,17 @@
 # SIT_UAT 版本差距與腳本環境狀態驗收
 
+## 2026-12-22 · v3.6 與同版不提示
+
+依使用者後續指示，同版不提示。以下結果取代 12 月 2 日的同版警示與建置號提示。原程式在差距為 0 時回傳 `warning: true`，滑鼠停在 E 欄也會先看到 UAT 建置號。修改前已分別用領域測試和 Chrome 重現。
+
+- [正式畫面](screenshots/sit-gap-v36-product.png) 和 [設計稿](../design/screenshots/sit-gap-v36.png) 採相同測試資料與表格捲動位置。Chrome 159、1440 × 960、DPR 1，截圖逐像素一致。原生提示另由瀏覽器檢查完整文字。
+- [瀏覽器測試](../../../tests/browser/sit-version-gap-journey.cjs) 驗證差距 +5、+4、+1、0、−1。只有 +5 和 −1 顯示黃底、警告和「開啟 SIT」。同版只剩版號，沒有 title 或按鈕。重新查詢由 −1 變為 0 時，原警告和連結同步清除。
+- 版號不同時只顯示本次 SIT 版號、UAT 已部署的 SIT 版號與差距。以滑鼠或 Enter 開啟模擬 SIT job 新分頁，驗證資料夾路徑、連續空格及新分頁無法存取原視窗。SIT 基底網址無效時仍標黃，隱藏連結。
+- 重查、過期回應、失敗、空白、V／W 複製與腳本環境狀態通過。另回測 QA 的 F 欄、UAT 設定、缺漏列、新增機器及工作區設定。測試攔截 Jenkins 請求，沒有觸發建置。
+- 最終 `npm.cmd test` 30 檔共 207 項通過，`npm.cmd run typecheck` 通過。本機 4173 的首頁與修改後的 `app/index.html` 相同。
+
+## 歷史驗收
+
 2026-12-02（Asia/Taipei），主工作區 `D:\GED_Versioning_tools`／`main`，基線 `a3df0b6`，起始乾淨。
 
 ## 已確認規則

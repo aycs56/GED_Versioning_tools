@@ -166,6 +166,7 @@ body.col-resizing *{cursor:col-resize!important;user-select:none}
 .grid td.ro{background:#F7FAFF;color:var(--fg2)}
 .grid td.sit-gap{background:var(--warn-bg)!important;box-shadow:inset 0 0 0 1.5px #E8C873;color:var(--warn)}
 .sit-check-message{display:block;max-width:180px;white-space:normal;font-family:var(--font);font-size:12px;line-height:1.5}
+.sit-check-message [data-open-sit]{display:flex;width:max-content;margin:4px 0 6px;text-decoration:none;box-shadow:none}
 .grid td.miss,.grid td.rt-sit-error{background:var(--err-bg)!important;box-shadow:inset 0 0 0 1.5px #EBA0A8;color:var(--err)}
 .grid td.miss:focus{outline-color:var(--err);background:#fff!important;color:var(--fg1)}
 .grid td.miss input{background:transparent;color:var(--err);font-weight:600}
@@ -582,7 +583,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <label><input type="checkbox" id="onlyThis"> 只看本次上版</label>
         <button class="btn cta" id="btnAddSu"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增一列</button>
         <button class="btn warn solid" id="btnGaps" data-requirement="D41" title="檢視阻擋與提醒缺漏">缺漏 <span id="gapCount">0</span> 項</button>
-        <button class="btn violet" id="btnCheckSitVersion" title="讀取目前顯示列的最新 UAT 主控台版本 X；上版版號 E − X ≥ 5 或小於 1 時標黃，不阻擋複製">檢查版本差距</button>
+        <button class="btn violet" id="btnCheckSitVersion" title="本次 SIT 版號比 UAT 已部署的 SIT 版號高 5 版以上或更低時標黃。版號相同時不提示。">檢查版本差距</button>
         <button class="btn primary" id="btnPushAll" data-requirement="D40,D41" title="缺漏通過後逐條推送；失敗略過，UAT No. 維持空白">全部推送到 UAT…</button>
         <span id="pushAllProg" class="badge b-mute" hidden></span>
         <span class="spacer"></span>
@@ -1482,7 +1483,7 @@ let sitVersionActive = 0;
 const sitVersionGap = (current, sit) => {
   if (!Number.isSafeInteger(current) || current < 0 || !/^\d+$/.test(sit.trim()) || !Number.isSafeInteger(Number(sit))) return undefined;
   const delta = Number(sit) - current;
-  return { delta, warning: delta >= 5 || delta < 1 };
+  return { delta, warning: delta >= 5 || delta < 0 };
 };
 function sitVersionInput(row){
   const i = su.indexOf(row);
@@ -1499,7 +1500,7 @@ function paintSitVersion(row){
   const message = $('[data-sit-check]', td); message.textContent = '';
   const state = sitVersionStates.get(row);
   if (!input.ver || !state || state.key !== input.key) return;
-  td.title = state.message || '';
+  if (state.message) td.title = state.message;
   if (state.status === 'loading') message.textContent = '檢查中…';
   else if (state.status === 'unavailable') message.textContent = '尚未檢查';
   else if (state.status === 'error') message.textContent = state.error || '未完成檢查';
@@ -1508,6 +1509,19 @@ function paintSitVersion(row){
     if (gap?.warning) {
       td.classList.add('sit-gap');
       message.textContent = '⚠ 版本差距過大，請與開發確認';
+      const base = jobBasePrefix($('#rtSitBase').value.trim());
+      const job = row.sit.trim();
+      if (base && job && !/^(?:\(待填|https?:\/\/|\.{1,2}$)/i.test(job)) {
+        const link = document.createElement('a');
+        link.className = 'btn sm primary';
+        link.dataset.openSit = '';
+        link.href = base + encodeURIComponent(job);
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = '開啟 SIT';
+        link.setAttribute('aria-label', '開啟 SIT ' + job + '（新分頁）');
+        message.append(link);
+      }
     }
   }
 }
@@ -1521,7 +1535,7 @@ function queueSitVersion(row, force){
   }
   const prior = sitVersionStates.get(row);
   if (prior?.key === input.key && (prior.status === 'loading' || (!force && Date.now() - prior.at < 30000))) { paintSitVersion(row); return; }
-  const state = { key:input.key, status:'loading', message:'正在讀取最新 UAT 主控台的 description-setter 版本', at:Date.now() };
+  const state = { key:input.key, status:'loading', message:'正在查詢 UAT 已部署的 SIT 版號…', at:Date.now() };
   sitVersionStates.set(row, state); paintSitVersion(row);
   sitVersionQueue.push({ row, input, state });
   pumpSitVersionChecks();
@@ -1540,7 +1554,8 @@ function pumpSitVersionChecks(){
         const gap = sitVersionGap(result.sitVersion, input.ver);
         if (!gap) throw new Error('主控台版本號無效');
         state.status = 'done'; state.version = result.sitVersion;
-        state.message = 'UAT 最新建置 #' + result.buildNumber + '；主控台 X=' + result.sitVersion + '；E=' + input.ver + '；E − X=' + gap.delta + (gap.warning ? '。版本差距過大，請與開發確認' : '（1～4 版，不提示）');
+        state.message = gap.delta === 0 ? '' : '本次 SIT 版號 #' + input.ver + '\nUAT 已部署的 SIT 版號 #' + result.sitVersion
+          + '\n差距 ' + (gap.delta > 0 ? '+' : '') + gap.delta + ' 版';
       } catch (e) {
         if (current()) { state.status = 'error'; state.error = String(e.message || e); state.message = state.error + '；可按「檢查版本差距」重試，不阻擋輸出複製'; }
       } finally {

@@ -18,7 +18,7 @@ describe('description-setter SIT version', () => {
 });
 
 describe('SIT E-column gap warning', () => {
-  it.each([[79, '80', false], [79, '83', false], [79, '84', true], [79, '79', true], [79, '78', true]])('compares deployed X=%s with release E=%s', (x, e, warning) => {
+  it.each([[79, '80', false], [79, '83', false], [79, '84', true], [79, '79', false], [79, '78', true]])('compares deployed X=%s with release E=%s', (x, e, warning) => {
     expect(sitVersionGap(x, e)).toEqual({ delta: Number(e) - x, warning });
   });
   it.each(['', ' ', 'N/A', '1.5', '-1', '9007199254740992'])('ignores invalid E value %s', e => {

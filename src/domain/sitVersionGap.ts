@@ -11,5 +11,5 @@ export const parseDescriptionSitVersion = (consoleText: string): number | undefi
 export const sitVersionGap = (current: number, sit: string): { delta: number; warning: boolean } | undefined => {
   if (!Number.isSafeInteger(current) || current < 0 || !/^\d+$/.test(sit.trim()) || !Number.isSafeInteger(Number(sit))) return undefined;
   const delta = Number(sit) - current;
-  return { delta, warning: delta >= 5 || delta < 1 };
+  return { delta, warning: delta >= 5 || delta < 0 };
 };
