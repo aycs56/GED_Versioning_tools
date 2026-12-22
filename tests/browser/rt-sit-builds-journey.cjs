@@ -74,12 +74,16 @@ module.exports = async function rtSitBuildsJourney(browser, root, evidenceDirect
       ['DEV Accounts','105','N/A','SIT Accounts','105']
     ];
     await paste([['範例服務'],['DEV job','DEV BUILD #','Script List','SIT job','SIT BUILD #'],...jobs]);
+    const count = page.locator('#rtGrid thead th:last-child #rtFCount');
+    const expectCount = async n => assert.equal(await count.textContent(), '共 ' + n + ' 筆');
+    await expectCount(5); // Count each populated cell once, including duplicate jobs, before Jenkins replies.
     const warning = page.locator('#rtSitReview .warn'), error = page.locator('#rtSitReview .err');
     await page.waitForFunction(() => document.querySelector('#rtSitReview .warn')?.textContent.includes('F4、F6'));
     assert.match(await warning.innerText(),/2 列/); assert.match(await error.innerText(),/3 列.*F7、F8、E9/);
     assert.equal(await page.locator('#rtGrid td.sit-gap').count(),2);
     assert.equal(await page.locator('#rtGrid [data-k=e].rt-sit-error').count(),1);
     assert.deepEqual(calls.at(-1),['SIT Accounts','SIT Orders','SIT Reports','SIT Billing']);
+    await expectCount(5); // A failed lookup with a version still counts. Error text by itself does not.
     assert.match(await page.locator('#rtGrid tr[data-i="2"] [data-f]').innerText(),/104\s+SIT 最新 105/);
     if (evidenceDirectory) {
       await page.setViewportSize({width:1500,height:1350});
@@ -89,8 +93,15 @@ module.exports = async function rtSitBuildsJourney(browser, root, evidenceDirect
     }
     await page.locator('#btnCopyJira').click();
     assert.match(await page.evaluate(() => window.copied),/102 104/);
+    assert.doesNotMatch(await page.evaluate(() => window.copied),/共 5 筆/);
     assert.equal(await page.evaluate(() => snapshot().rt[2].e),'102 104');
-    await page.locator('#rtGrid tr[data-i="2"] [data-k=e]').fill('105');
+    const version = page.locator('#rtGrid tr[data-i="2"] [data-k=e]');
+    await version.fill('');
+    await expectCount(4);
+    await version.fill('0');
+    await expectCount(5);
+    await version.fill('105');
+    await expectCount(5);
     await page.waitForFunction(() => document.querySelector('#rtSitReview .warn')?.textContent.includes('1 列'));
     await page.locator('#rtGrid tr[data-i="7"] [data-k=b]').fill('');
     assert.doesNotMatch(await error.innerText(),/E9/);
@@ -102,6 +113,7 @@ module.exports = async function rtSitBuildsJourney(browser, root, evidenceDirect
     const oldResponse = page.waitForResponse(res => res.url().endsWith('/sit-builds') && res.request().postDataJSON().jobs.includes('SIT Old'));
     delayed(); delayed = undefined; await oldResponse;
     assert.equal(await page.locator('#rtSitReview').innerText(),'');
+    await expectCount(1);
 
     // A template can have an exact QA name but a collapsed SIT_UAT label.
     const exact = 'SIT - 35  Sample Deployment', label = 'SIT - 35 Sample Deployment';
@@ -114,6 +126,7 @@ module.exports = async function rtSitBuildsJourney(browser, root, evidenceDirect
       return [rt[0].d,su[0].sit,template.su[0].sit,su[0].uat];
     },{exact,label});
     assert.deepEqual(existing,[exact,exact,label,'UAT  Sample']);
+    await expectCount(0);
     await paste([['DEV Sample','11','N/A',label,'10']]);
     await page.waitForFunction(() => document.querySelector('#rtGrid [data-f]').textContent === '10');
     assert.deepEqual(calls.at(-1),[exact]);
@@ -128,8 +141,10 @@ module.exports = async function rtSitBuildsJourney(browser, root, evidenceDirect
       return [rt[0].d,su[0].sit,rt[0].e];
     },label);
     assert.deepEqual(reopened,[exact,exact,'10']);
+    await expectCount(1);
     await paste([['DEV A','1','N/A',label,'1'],['DEV B','2','N/A',exact,'2']]);
     assert.deepEqual(await page.evaluate(()=>rt.map(row=>row.d)),[label,exact]);
+    await expectCount(2);
     await paste([['DEV Orders','32','N/A','SIT Orders','32']]);
     await go('settings'); await page.locator('#clearSitCred').click();
     await page.locator('#mFoot').getByRole('button',{name:'清除 SIT 設定'}).click();
@@ -138,6 +153,7 @@ module.exports = async function rtSitBuildsJourney(browser, root, evidenceDirect
     await go('releasetrm'); assert.equal(await page.locator('#rtSitBase').inputValue(),defaultBase);
     assert.match(await error.innerText(),/F2/);
     assert.match(await page.locator('#rtGrid [data-f]').innerText(),/請先設定 SIT Jenkins 帳號/);
+    await expectCount(1);
     const mapped = await page.evaluate(() => su.find(row => row.alias && row.sit && row.uat && !isDbName(row)).sit);
     await paste([['DEV ready','12','N/A',mapped,'12']]);
     await go('situat'); await page.locator('[data-push]').first().click();
@@ -145,6 +161,10 @@ module.exports = async function rtSitBuildsJourney(browser, root, evidenceDirect
     assert.equal(await page.locator('#confirmPush').isEnabled(),true);
     assert.match(await page.locator('#mBody').innerText(),/BUILD_NUMBER=12/);
     await page.locator('#mFoot').getByRole('button',{name:'取消'}).click();
+    await go('releasetrm');
+    await page.locator('#btnClearRt').click();
+    await page.locator('#mFoot').getByRole('button',{name:'清空',exact:true}).click();
+    await expectCount(0);
     assert.deepEqual(errors,[]);
   } finally { delayed?.(); await context.close(); }
 };

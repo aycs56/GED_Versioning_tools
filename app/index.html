@@ -561,7 +561,8 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <table class="grid" id="rtGrid">
           <thead><tr><th style="width:40px">#</th><th style="min-width:190px">對應狀態</th>
             <th><span class="col">A</span>DEV job</th><th><span class="col">B</span>DEV 版號</th><th><span class="col">C</span>Script List</th>
-            <th><span class="col">D</span>SIT job</th><th><span class="col">E</span>SIT 版號（可多組）</th><th><span class="col">F</span>SIT Latest #（自動）</th></tr></thead>
+            <th><span class="col">D</span>SIT job</th><th><span class="col">E</span>SIT 版號（可多組）</th>
+            <th><span class="col">F</span>SIT Latest #（自動） <span id="rtFCount" class="badge b-info" title="F 欄有版號的儲存格數量">共 0 筆</span></th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -1958,7 +1959,7 @@ function refreshRtRow(i){
 function fillRtKpis(miss){
   const jobs = rt.filter(r => !isHeader(r) && !isSection(r));
   const mapped = jobs.filter(r => r.d && su.some(x => x.sit.trim() === r.d.trim())).length;
-  let red = 0;
+  let red = 0, filledF = 0;
   jobs.forEach(r => {
     const name = (r.a || '') + ' ' + (r.d || '');
     const db = /(^|[^A-Za-z])DB([^A-Za-z]|$)/i.test(name);
@@ -1966,9 +1967,11 @@ function fillRtKpis(miss){
     const scr = raw && raw.toUpperCase() !== 'N/A';
     const ver = hasVer(r.b) || hasVer(r.e);
     const f = lastNum(r.e);
+    if (f) filledF++;
     if (db && ((ver && !scr) || (scr && !ver))) red++;
     else if ((hasVer(r.b) || hasVer(r.e)) && !f) red++;
   });
+  $('#rtFCount').textContent = '共 ' + filledF + ' 筆';
   const set = (id, n) => { const el = $('#' + id); if (el) el.textContent = String(n); };
   set('kpiRtJobs', jobs.length); set('kpiRtMapped', mapped); set('kpiRtMiss', miss); set('kpiRtRed', red);
 }
