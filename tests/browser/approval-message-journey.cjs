@@ -53,7 +53,7 @@ module.exports = async function approvalMessageJourney(browser, root) {
     const expected = [
       'Hi @Waili  please approve this ticket thanks.', links, '',
       '更新內容：', 'TCG-101', 'TCG-102', '', '預計佈署時間：Now', '佈署順序：', schedule, '',
-      '風險:：', '原因：', '', '1. 不停機開發待命，有問題退版'
+      '風險：', '原因：', '', '1. 不停機開發待命，有問題退版'
     ].join('\n');
     const dev = [
       'Hi 開發 ，', '麻煩協助確認以下機器腳本與服務是否皆正確，謝謝', links, '',
@@ -91,6 +91,17 @@ module.exports = async function approvalMessageJourney(browser, root) {
     await page.locator('[data-otab="templates"]').click();
     assert.equal(await tcg.inputValue(), 'TCG-101\nTCG-102');
     assert.equal(await page.locator('#tplPre').textContent(), expected + '\n\n———\n\n' + dev);
+    const doubleColon = defaultTemplate.replace('風險：', '風險:：');
+    for (const saved of [doubleColon, doubleColon.replace(/\n/g, '\r\n')]) {
+      await page.evaluate(doc => applyDoc(doc), {...doc, tplApprove:saved});
+      assert.equal(await page.evaluate(() => snapshot().tplApprove), defaultTemplate);
+      assert.equal(await page.locator('#tplPre').textContent(), expected + '\n\n———\n\n' + dev);
+      await page.locator('[data-copytpl="tplApprove"]').click();
+      assert.equal(await page.evaluate(() => window.copiedMessage), expected);
+    }
+    const custom = doubleColon.replace('原因：', '原因：自訂內容');
+    await page.evaluate(doc => applyDoc(doc), {...doc, tplApprove:custom});
+    assert.equal(await page.locator('#tplApprove').inputValue(), custom);
     doc.tplApprove = [
       'Hi @Waili  please approve this ticket thanks.', '{TRM單號}', '',
       '更新內容：', '{TCG單號}', '', '預計佈署時間：Now', '佈署順序：', '{環境順序}', '',

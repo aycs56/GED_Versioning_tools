@@ -715,7 +715,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
 佈署順序：
 {環境順序}
 
-風險:：
+風險：
 原因：
 
 1. 不停機開發待命，有問題退版</textarea></label>
@@ -1098,13 +1098,15 @@ const applyDoc = doc => {
     const field = $('#tplApprove');
     const oldDefault = 'Hi @approver please approve this ticket thanks.\n\n更新內容：{TRM單號}\n佈署順序：{環境順序}';
     const previousDefault = 'Hi @Waili  approver please approve this ticket thanks.\n{TRM單號}\n\n更新內容：{TCG單號}\n佈署順序：{環境順序}';
-    const defaultWithEmptyRisk = [
+    const legacyBody = [
       'Hi @Waili  please approve this ticket thanks.', '{TRM單號}', '',
-      '更新內容：', '{TCG單號}', '', '預計佈署時間：Now', '佈署順序：', '{環境順序}', '',
-      '風險: ', '原因:'
+      '更新內容：', '{TCG單號}', '', '預計佈署時間：Now', '佈署順序：', '{環境順序}', ''
     ].join('\n');
+    const defaultWithEmptyRisk = legacyBody + '\n風險: \n原因:';
+    const defaultWithDoubleColon = legacyBody + '\n風險:：\n原因：\n\n1. 不停機開發待命，有問題退版';
     const saved = doc.tplApprove.replace(/\r\n/g, '\n');
-    const usedDefault = saved === defaultWithEmptyRisk || saved === previousDefault || (doc.trmTickets == null && saved === oldDefault);
+    const usedDefault = saved === defaultWithDoubleColon || saved === defaultWithEmptyRisk ||
+      saved === previousDefault || (doc.trmTickets == null && saved === oldDefault);
     field.value = usedDefault ? field.defaultValue : doc.tplApprove;
   }
   if (doc.tplDev != null) {
