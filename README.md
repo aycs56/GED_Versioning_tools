@@ -38,7 +38,7 @@ npm start
 - 正式工單用 PRD Release Ticket，測試工單用 SIT Release Ticket，模塊為 GED.LGS，Environment 為 PROD。建單後仍可編輯標題和時間。按「更新Jira內容」會將標題、Deployment Time 與描述一起寫回原單號。儲存上版檔後可再開啟同一組工單。
 - 在「設定 → Jira 連線」儲存 Jira 個人存取 Token，再到 QA ReleaseTRM 的「來源 Jira」輸入單號或工單網址。按「同步Jira內容至此」會先讀取描述，必要時從最新留言往前找表格。套用後可直接編輯或複製為 Jira 格式。
 - 載入模板會帶入各區段表頭的 DEV BUILD # 和 SIT BUILD #。舊模板若缺少這兩個欄名，工具會在載入時補齊。
-- QA ReleaseTRM 發現有 SIT 版號但缺少 SIT_UAT 對應時，黃色提示會列出 Job 名稱與列號。按「定位第 N 列」可直接捲到該列並標亮。
+- QA ReleaseTRM 發現有 SIT 版號但缺少 SIT_UAT 對應時，黃色提示會列出 Job 名稱與列號。按「定位第 N 列」可捲到該列並標亮。按旁邊的「新增機器」會帶入該列的 DEV job、SIT job 和腳本，直接進入「核對 SIT_UAT」。填好別稱和 UAT job 後可選填環境資料。按「完成新增」才會寫入工作區，原 QA 列會保留。按「取消」會回到原提示。
 - 存成 `.gedrel`。覆蓋時會把舊檔備份到 `%APPDATA%\GED_Versioning_tools\bak`（預設留 3 份）。
 - 原有的 UAT Jenkins 帳號與 Token 沿用 `%APPDATA%\GED_Versioning_tools\jenkins.cred.json`。SIT Jenkins Token 由目前 Windows 帳戶加密，兩組憑證分開儲存在本機。
 - 設定 UAT 網址：進入 SIT_UAT 時若尚未設定，按提示的「前往設定」。欄位預填 `https://uat-jenkins01.tc168.cloud`。按「讀取最新建置號」成功後，該網址會保存到這台電腦，同步用於 K 欄連結、退版號、版本差距和推送。

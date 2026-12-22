@@ -1,4 +1,16 @@
-# 機器維護 v3.4 與 Windows 啟動驗收
+# 機器維護與 Windows 啟動驗收
+
+## v3.5 從 QA 缺漏提示新增機器
+
+2026-12-22，依使用者確認的 [v3.5 設計](../design/design-handoff.md)（014cf1f）驗收。Chrome 159 直接載入正式頁面 `app/index.html`，攔截所有 API，未操作真實 Jenkins、Jira 或上版檔。
+
+- [黃色提示](screenshots/machine-v35-warning-product.png)中每筆缺漏各有定位及新增按鈕。[核對 SIT_UAT](screenshots/machine-v35-wizard-product.png)顯示來源列、DEV job、SIT job 及腳本。按「取消」回到原按鈕，原 QA、SIT_UAT 和環境表列數不變。
+- [缺漏列測試](../../../tests/browser/release-trm-missing-rows-journey.cjs)以同名的第 42、62 列驗證鍵盤、滑鼠、腳本、必填、切換草稿與完成。完成後 QA 內容相同，新增一筆 SIT_UAT 和一筆指定環境的機器，返回時標亮第 62 列。對應判斷仍依 SIT job 名稱，同名的兩個提示一起消失。
+- 修改來源 SIT job 或在 SIT_UAT 批次補上對應後，舊草稿無法寫入。清除 SIT 版號時，該列的兩個按鈕一起移除。
+- 1440 × 960 和 1280 × 800、DPR 1，兩版的提示、定位、綠色按鈕、圖示及第二步表單量測差異均為 0 CSS px。900 px 寬視窗下，長名稱換行，按鈕與鍵盤焦點仍在提示範圍內。測試未設定真實 SIT 查詢，提示下方的版號比對結果與示範資料不同。
+- 共 5 組 Chrome 操作測試通過，涵蓋缺漏列、機器維護、SIT 版號、使用者流程圖與 UAT 設定。`npm.cmd test` 共 204 項通過，`npm.cmd run typecheck` 通過。
+
+## v3.4 機器維護與 Windows 啟動
 
 2026-12-21 在本機 main 驗收。起點為 4090416，使用者確認的[設計稿](../design/design-handoff.md)為 3945534。72e1168 修正 Windows 啟動，16ce0c3 整合正式畫面並依使用者補充修正 Upload。先前 df189bc 對匯入規則的變更已撤回。總表直接彙整目前工作區的資料，未匯入 TabSetting。
 

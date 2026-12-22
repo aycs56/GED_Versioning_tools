@@ -25,14 +25,18 @@ module.exports = async function releaseTrmMissingRowsJourney(browser, root) {
         rows[0] = ['B/F_DCS'];
         rows[1] = ['DEV job', 'DEV BUILD #', 'Script List', 'SIT job', 'SIT BUILD #'];
         rows[11] = ['DEV later', '', 'N/A', 'SIT later', ''];
-        rows[40] = ['DEV A', '1', 'N/A', 'SIT <example>', '84 85 87'];
+        rows[40] = ['DEV A', '1', 'a.lst,b.lst', 'SIT <example>', '84 85 87'];
         rows[60] = ['DEV B', '1', 'N/A', 'SIT <example>', '60 62'];
         const clipboardData = new DataTransfer();
         clipboardData.setData('text/plain', rows.map(row => row.join('\t')).join('\n'));
         cell.dispatchEvent(new ClipboardEvent('paste', {clipboardData, bubbles: true, cancelable: true}));
       });
       const warning = page.locator('#rtCallouts');
-      assert.equal(await warning.getByRole('button').count(), 2, `${resource} has one action per missing QA ReleaseTRM row`);
+      const locate = warning.getByRole('button', {name: /^定位第/});
+      const add = warning.getByRole('button', {name: /^新增機器/});
+      const start = row => warning.getByRole('button', {name: new RegExp(`新增機器.*第 ${row} 列`)});
+      assert.equal(await locate.count(), 2);
+      assert.equal(await add.count(), 2);
       assert.match(await warning.textContent(), /SIT <example>/);
       assert.equal(await page.locator('#kpiRtMiss').textContent(), '2');
 
@@ -52,11 +56,81 @@ module.exports = async function releaseTrmMissingRowsJourney(browser, root) {
         }), true, `${resource} row ${rowNumber} is on screen below the sticky header`);
       }
 
-      await page.locator('#rtGrid tr[data-i="60"] [data-k="e"]').fill('');
-      assert.equal(await warning.getByRole('button').count(), 1);
+      // 同名 job 也要沿用按下的那一列，並保留原始腳本和版本。
+      const snapshot = () => page.evaluate(() => ({qa: rt, jobs: su.length, machines: envs[0].rows.length}));
+      const before = await snapshot();
+      const alias = page.locator('#machine [name=alias]');
+      const uat = page.locator('#machine [name=uat]');
+      const next = () => page.locator('#machineNext').click();
+      await start(42).press('Enter');
+      assert.equal(await page.locator('#machineForm').getAttribute('data-state'), 'step-2');
+      assert.equal(await alias.inputValue(), 'DEV A');
+      assert.match(await page.locator('#machinePane').innerText(), /第 42 列/);
+      assert.match(await page.locator('#machine .machine-summary').innerText(), /a\.lst,b\.lst/);
+      assert.ok(await page.locator('#machineBack').isHidden());
+      await next();
+      assert.match(await page.locator('#machineError').innerText(), /UAT job/);
+      await uat.fill('UAT A');
+      await next();
+      await page.locator('#machine [name=prod]').fill('Temporary');
+      await page.locator('#machineCancel').click();
+      assert.deepEqual(await snapshot(), before);
+      assert.ok(await start(42).evaluate(b => b === document.activeElement));
+
+      await start(62).locator('svg').click();
+      assert.equal(await alias.inputValue(), 'DEV B');
+      assert.equal(await uat.inputValue(), '');
+      await alias.fill('B');
+      await uat.fill('UAT B');
+      await page.locator('[data-nav=releasetrm]').click();
+      page.once('dialog', dialog => dialog.dismiss());
+      await start(42).click();
+      assert.ok(await warning.isVisible());
+      await start(62).click();
+      assert.equal(await uat.inputValue(), 'UAT B');
+      await next();
+      await page.locator('#machine [name=prod]').fill('Machine B');
+      assert.deepEqual(await snapshot(), before);
+      await next();
+      assert.match(await page.locator('#machineResult').innerText(), /沿用 QA ReleaseTRM 第 62 列/);
+      assert.deepEqual(await snapshot(), {qa: before.qa, jobs: before.jobs + 1, machines: before.machines + 1});
+      assert.deepEqual(await page.evaluate(() => {
+        const job = su.at(-1), machine = envs[0].rows.at(-1);
+        return [job.sit, job.alias, job.uat, machine.prod, machine.bind];
+      }), ['SIT <example>', 'B', 'UAT B', 'Machine B', before.jobs]);
+      await page.locator('#machineResult [data-show=qa]').click();
+      assert.equal(await warning.textContent(), '');
+      assert.equal(await page.locator('#rtGrid tr.insert-target').getAttribute('data-i'), '60');
+
+      // 原列在引導期間被修改，禁止寫入過時資料。保留原本 SIT_UAT 批次新增入口。
+      const version = page.locator('#rtGrid tr[data-i="11"] [data-k="e"]');
+      await version.fill('88');
+      assert.equal(await locate.count(), 1);
+      assert.equal(await add.count(), 1);
+      await start(13).click();
+      await uat.fill('UAT later');
+      await next();
+      await page.locator('[data-nav=releasetrm]').click();
+      await page.locator('#rtGrid tr[data-i="11"] [data-k="d"]').fill('SIT changed');
+      const changed = await snapshot();
+      await page.locator('[data-nav=machine]').click();
+      await next();
+      assert.ok(await warning.isVisible());
+      assert.deepEqual(await snapshot(), changed);
+      await version.fill('');
+      assert.equal(await warning.textContent(), '');
+      await version.fill('88');
+      await start(13).click();
+      await uat.fill('UAT changed');
+      await next();
       await page.locator('[data-nav="situat"]').click();
       await page.getByRole('button', {name: '新增對應列'}).click();
-      await page.locator('[data-nav="releasetrm"]').click();
+      const batched = await snapshot();
+      assert.equal(batched.jobs, changed.jobs + 1);
+      await page.locator('[data-nav=machine]').click();
+      await next();
+      assert.ok(await page.locator('#releasetrm').isVisible());
+      assert.deepEqual(await snapshot(), batched, '批次補上對應後，原草稿不能再次新增');
       assert.equal(await warning.textContent(), '');
       assert.equal(await page.locator('#kpiRtMiss').textContent(), '0');
     }
