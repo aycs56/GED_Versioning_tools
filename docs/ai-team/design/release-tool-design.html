@@ -597,12 +597,14 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <label><input type="checkbox" id="onlyThis"> 只看本次上版</label>
         <button class="btn cta" id="btnAddSu"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增一列</button>
         <button class="btn warn solid" id="btnGaps" data-requirement="D41" title="檢視阻擋與提醒缺漏">缺漏 <span id="gapCount">0</span> 項</button>
+        <button type="button" class="btn cta" id="btnFillCurrentUat" data-requirement="D32" title="讀取本次上版各列的最新 UAT 版號，覆蓋 G 欄原值。只讀取版號，不會推送。">依照當前UAT版本號填寫</button>
         <button class="btn violet" id="btnCheckSitVersion" title="本次 SIT 版號比 UAT 已部署的 SIT 版號高 5 版以上或更低時標黃。版號相同時不提示。">檢查版本差距</button>
         <button class="btn primary" id="btnPushAll" data-requirement="D40,D41" title="缺漏通過後逐條推送；失敗略過，UAT No. 維持空白">全部推送到 UAT…</button>
         <span id="pushAllProg" class="badge b-mute" hidden></span>
         <span class="spacer"></span>
         <span id="suStat" class="badge b-mute"></span>
       </div>
+      <div id="fillUatStatus" role="status"></div>
       <div class="gridwrap" data-component="grid-sit-uat">
         <table class="grid" id="suGrid">
           <thead><tr>
@@ -772,7 +774,16 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
             </div>
           </details>
           <details name="pso-template">
-            <summary>模板3：安排執行步驟，會先執行步驟1，其他步驟等待通知</summary>
+            <summary>模板3：請直接執行此單</summary>
+            <div class="pso-message">
+              <div class="field">
+                <textarea id="pso-direct" aria-label="請直接執行此單" rows="2">Hi @psoPH  help to execute the ticket, thanks.</textarea>
+              </div>
+              <button type="button" class="btn primary" data-copy-pso="pso-direct">複製直接執行訊息</button>
+            </div>
+          </details>
+          <details name="pso-template">
+            <summary>模板4：安排執行步驟，會先執行步驟1，其他步驟等待通知</summary>
             <div class="pso-message">
               <label class="field" for="pso-steps"><span>首次安排</span>
                 <textarea id="pso-steps" rows="19">HI @psoPH&#32;
@@ -796,7 +807,7 @@ Job Steps:</textarea>
             </div>
           </details>
           <details name="pso-template">
-            <summary>模板4：詢問目前狀態</summary>
+            <summary>模板5：詢問目前狀態</summary>
             <div class="pso-message">
               <div class="field">
                 <textarea id="pso-status" aria-label="詢問狀態" rows="2">HI @psoPH How about the status now?</textarea>
@@ -805,7 +816,7 @@ Job Steps:</textarea>
             </div>
           </details>
           <details name="pso-template">
-            <summary>模板5：重啟部分Job機器</summary>
+            <summary>模板6：重啟部分Job機器</summary>
             <div class="pso-message">
               <div class="field">
                 <textarea id="pso-restart" aria-label="重啟機器" rows="2">HI @psoPH Please restart  [ ]   Weblogic</textarea>
@@ -814,7 +825,7 @@ Job Steps:</textarea>
             </div>
           </details>
           <details name="pso-template">
-            <summary>模板6：退版某個Job</summary>
+            <summary>模板7：退版某個Job</summary>
             <div class="pso-message">
               <div class="field">
                 <textarea id="pso-rollback" aria-label="退版 Job" rows="2">HI @psoPH help to rollback the job [ ]</textarea>
@@ -823,7 +834,7 @@ Job Steps:</textarea>
             </div>
           </details>
           <details name="pso-template">
-            <summary>模板7：重新上傳後，再次執行某個Job</summary>
+            <summary>模板8：重新上傳後，再次執行某個Job</summary>
             <div class="pso-message">
               <label class="field" for="pso-reexecute"><span>指定 Job</span>
                 <textarea id="pso-reexecute" rows="4">Hi @psoPH,
@@ -2196,6 +2207,7 @@ function scriptEnvButtonClass(i){
   return selected === 0 ? 'danger solid' : selected === available.length ? 'cta' : 'warn solid';
 }
 function renderSu(){
+  if (!fillUatButton.disabled) showFillStatus('');
   const only = $('#onlyThis').checked, tb = $('#suGrid tbody'); tb.innerHTML = '';
   let pend = 0, done = 0, thisN = 0;
   su.forEach((row, i) => {
@@ -2241,6 +2253,87 @@ function renderSu(){
   $$('#suGrid [data-goto-rt]').forEach(b => b.addEventListener('click', () => go('releasetrm')));
   const b = $('#btnAddUnmatched'); if (b) b.addEventListener('click', () => { unmatched.forEach(u => su.push({alias:'(待填)',sit:u.d,uat:'(待填 UAT job)',wl:false,incl:true,p:null,scriptEnvs:{}})); last['(待填 UAT job)']={n:0,r:'SUCCESS'}; renderSu(); dirtyMark(); toast('已新增 ' + unmatched.length + ' 列，請補上別稱與 UAT job'); });
 }
+const queryCurrentUat = queryManualRollback;
+const fillUatButton = $('#btnFillCurrentUat');
+const fillUatStatus = $('#fillUatStatus');
+function showFillStatus(text, kind){
+  fillUatStatus.className = text ? 'callout ' + kind : '';
+  fillUatStatus.textContent = text;
+}
+async function fillCurrentUat(){
+  if (fillUatButton.disabled) return;
+  if (!U) { showUatSettingsPrompt(); return; }
+  const sheet = su;
+  const targets = sheet.flatMap((row,i) => derive(i).has ? [{
+    row, input:sitVersionInput(row), db:isDbName(row), value:uatNoOf(row), push:row.p,
+    lookup:manualRollbackState.get(row)
+  }] : []);
+  if (!targets.length) { showFillStatus('目前沒有已勾選且有 SIT 版號的列。', 'info'); return; }
+  fillUatButton.disabled = true;
+  const requests = new Map(), failed = [], skipped = [], noPrevious = [];
+  let next = 0, completed = 0, filled = 0;
+  const progress = () => showFillStatus('正在讀取 UAT 版號 ' + completed + ' / ' + targets.length + ' 列', 'info');
+  async function worker(){
+    while (su === sheet && next < targets.length) {
+      const {row, input, db, value, push, lookup} = targets[next++];
+      const {url, job, key, i} = input;
+      const current = () => su === sheet && su[i] === row && row.incl !== false && isDbName(row) === db &&
+        sitVersionInput(row)?.key === key && uatNoOf(row) === value && row.p === push && manualRollbackState.get(row) === lookup;
+      try {
+        if (!current()) { skipped.push(i+2); continue; }
+        if (!url || !job || /^\(待填/.test(job)) throw new Error('請填寫 UAT job');
+        const requestKey = (db ? 'latest:' : 'history:') + url;
+        if (!requests.has(requestKey)) requests.set(requestKey, queryCurrentUat(url, job, db));
+        const result = await requests.get(requestKey);
+        if (!current()) { skipped.push(i+2); continue; }
+        if (!result.ok || !Number.isSafeInteger(result.number) || result.number <= 0) {
+          throw new Error(result.msg || '查無有效的 UAT 版號');
+        }
+        const previous = result.previousNumber;
+        const hasPrevious = Number.isSafeInteger(previous) && previous > 0 && previous < result.number;
+        const latest = String(result.number);
+        if (latest !== value) editManualUat(row, latest);
+        manualRollbackState.delete(row);
+        if (!db) {
+          row.rollbackNo = hasPrevious ? String(previous) : '';
+          if (!hasPrevious) noPrevious.push(i+2);
+        }
+        const tr = $('#suGrid tr[data-i="' + i + '"]');
+        if (tr) {
+          $('[data-f="uatNo"]', tr).value = latest;
+          paintRollback(row);
+          paintSuStatus(tr, i);
+        }
+        filled++;
+        dirtyMark();
+      } catch (error) {
+        if (current()) failed.push({line:i+2, message:error.message});
+        else skipped.push(i+2);
+      } finally {
+        completed++;
+        if (su === sheet) progress();
+      }
+    }
+  }
+  try {
+    progress();
+    await Promise.all(Array.from({length:Math.min(3, targets.length)}, worker));
+    if (su !== sheet) return;
+    refreshSuSummary(); refreshPushAllBtn();
+    if ($('#env').classList.contains('on')) renderEnv();
+    if ($('#output').classList.contains('on')) renderOut();
+    if ($('#machines').classList.contains('on')) renderMachines();
+    const notes = [];
+    if (failed.length) notes.push('第 ' + failed.map(f => f.line).join('、') + ' 列讀取失敗，已保留原值。' + failed[0].message);
+    if (skipped.length) notes.push('第 ' + skipped.join('、') + ' 列已變更，略過填寫。');
+    if (noPrevious.length) notes.push('第 ' + noPrevious.join('、') + ' 列查無上一筆建置，H 欄留白。');
+    showFillStatus('已填寫 ' + filled + ' / ' + targets.length + ' 列的 UAT 版號。' + notes.join(' '), notes.length ? 'warn' : 'ok');
+  } finally {
+    fillUatButton.disabled = false;
+    if (su !== sheet) showFillStatus('');
+  }
+}
+fillUatButton.addEventListener('click', fillCurrentUat);
 $('#btnCheckSitVersion').addEventListener('click', () => U ? refreshSitVersionChecks(true) : showUatSettingsPrompt());
 $('#onlyThis').addEventListener('change', renderSu);
 $('#btnPushAll').addEventListener('click', pushAllDialog);

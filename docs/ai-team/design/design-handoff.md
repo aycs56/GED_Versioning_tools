@@ -1,5 +1,14 @@
 # 設計交接（產品實作用）
 
+## S03、S05 · UAT 版號填寫及 PSO 模板 3 v3.10 · 2026-12-23
+
+Codex 依使用者指定的按鈕、覆蓋範圍和 D24、D32、US-04、US-08，覆核 [S03 互動設計](release-tool-design.html#situat)、[Chrome 填寫結果](screenshots/fill-current-uat-v310.png) 和 [S05 模板 3](screenshots/pso-direct-v310.png)。PM 覆核 passed，狀態 awaiting-user-confirmation。設計稿 SHA-256 為 `9B6A5B0408C41BC382DF4B961D75AFBEEF9EC18B2D07BE80752C6BACEB2D803B`。
+
+- 在缺漏與檢查版本差距之間加入 `#btnFillCurrentUat`。沿用綠色實心 `.btn.cta`，約 171 × 36 px。Chrome 159、DPR 1 於 1280、1440、2080 px 寬均可操作。截圖以 2080 × 960 呈現整張表格。
+- 一次點擊讀取勾選且有 SIT 版號的列，填入 G 並更新 H。設計稿用模擬資料，三列由空白或舊值改為最新版本，未勾選的第四列保留 17。無推送動作。
+- `#fillUatStatus` 顯示讀取進度及結果，操作期間停用按鈕。已核對無符合列、全部成功、部分讀取失敗與重試，失敗列保留原值。
+- 輸出 ④ 依序列出 8 個模板。新增的「模板3：請直接執行此單」沿用摺疊區塊、`#pso-direct` 兩行文字框與藍色複製按鈕。模板 4 保留原有的 Job Steps 排序。Chrome 1440 × 1024 下輸入框為 692 × 55.5 px，原文與手動編輯後的複製結果皆已核對。
+
 ## S02 · 載入模板時清除 C 欄腳本 · 2026-12-23
 
 使用者確認保留 N/A，只清除腳本內容。載入模板後，原有 C 欄保留 Script List 表頭、N/A 和空白格。沿用表格與確認對話框。已在 Chrome 驗證取消不變、確認後單筆及多行腳本都清空、複製 Jira 時沒有舊腳本。開啟上版檔仍保留原有腳本。設計稿 SHA-256 為 `C3F44ED1A5EDA1F1BED30C31062B32A1A2186CF75C4BE97C15289C87B199FC1F`。
