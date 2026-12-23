@@ -1,5 +1,14 @@
 # 設計交接（產品實作用）
 
+## S05 · QA 測試通知 v3.13 與工單提醒 v3.14 · 2026-12-24
+
+Codex 依本次需求覆核 [S05 互動設計](release-tool-design.html#qa-notices) 與[使用者流程圖](release-tool-design.html#flow)。使用者確認第 ⑥ 頁籤，指定移除訊息中的大括號，並將第 ② 頁籤的紅字移到「Jira 工單 1」這行下方。調整後需求覆核通過，使用者確認「位置正確」。設計稿 SHA-256 為 `D53FA6ADC18782A70CCF5EB47FF9A1672A4ADDFA68752266893527373738DDB0`。
+
+- US-08、US-12　流程圖第 3 階段的「複製 QA 通知」和輸出第 ⑥ 頁籤都開啟 [#otab-qa](screenshots/qa-notices-v313.png)。兩則文字依序為 FarmH1、Farm1，免建單即可編輯。每個按鈕只複製對應文字，沿用現有的複製成功及失敗提示。切換頁籤保留修改，不寫入上版檔。
+- US-07　[第 ② 頁籤的工單提醒](screenshots/qa-reminder-v314.png)放在每張「Jira 工單 N」下方 4 px，位於議題類型上方。依每張工單的 Farm 原始值判斷，兩個目標同時存在只顯示一次。已在設計稿核對 B2B、逐一加入、跨單移動及全部移除。提醒不進入 Jira 欄位。
+- Chromium 151、DPR 1，1280 和 1440 px 寬度下六個頁籤均為一列。訊息區寬 880 px，文字框 740 × 60 px，複製按鈕 82 × 36 px，水平間距 16 px。提醒使用 14 px 粗體與現有紅色 `--err`。沿用流程圖 16 px SVG 箭頭，無新圖像。
+- 正式頁面比對 [QA 模板](../qa/screenshots/qa-notices-v313-product.png)與[工單提醒](../qa/screenshots/qa-reminder-v314-product.png)的尺寸、文字、焦點與位置，均符合確認稿。已核對提醒顏色為 `#B91C1C`，避免套用一般段落的灰色。[瀏覽器測試](../../../tests/browser/qa-notices-journey.cjs)使用模擬剪貼簿與本機 API。
+
 ## S05 · 步驟 3 批次更新 Jira 狀態 v3.12 · 2026-12-23
 
 Codex 依 US-07 與使用者補充的灰階條件覆核[互動設計](release-tool-design.html#trm-progress)。PM 覆核 passed。使用者於 2026-12-23 確認「此設計確認可行」。設計稿 SHA-256 為 `AD7B603B8183C7D2AC200F45766A7025AB6B8898BAB9509C1C2674ED8892E517`。

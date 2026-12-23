@@ -5,7 +5,8 @@
 | 產品面 | User Story／需求 | 實作位置 | 第一版狀態 |
 | --- | --- | --- | --- |
 | 三表插列、引導新增、機器總表 | US-M1～M3 | `app/index.html` 的 rowInsert、machineWizard、renderMachines，`src/domain/output.ts` | [機器維護 v3.4 驗收](qa/machine-maintenance.md)包含 Upload 為 X 時的退版限制及 [Chrome 操作測試](../../tests/browser/machine-journey.cjs)。 |
-| 使用者流程圖與輸出頁籤編號 | US-12 | `app/index.html#flow`、`#outTabs` | [操作驗收](../../tests/browser/user-flow-journey.cjs)涵蓋 13 個入口、五個輸出頁籤、鍵盤切換及對齊。 |
+| 使用者流程圖與輸出頁籤編號 | US-12 | `app/index.html#flow`、`#outTabs` | [操作驗收](../../tests/browser/user-flow-journey.cjs)涵蓋 14 個入口、六個輸出頁籤、鍵盤切換及對齊。 |
+| QA 測試通知與工單提醒 | US-07、US-08 | `#otab-qa`、`.trm-qa-reminder` | [瀏覽器驗收](../../tests/browser/qa-notices-journey.cjs)核對訊息原文、編輯及逐則複製，以及工單標題下的提醒條件、位置與顏色。 |
 | 生產上板通知訊息模板(TG) | US-08 | `#otab-tg`、`renderTgNotices` | [逐則複製](../../tests/browser/approval-message-journey.cjs)核對多單標籤順序與實際文字，[建單旅程](../../tests/browser/jira-trm-journey.cjs)涵蓋建單回傳及從模板載入草稿。 |
 | 建單前檢查來源及模板草稿 | US-07-TRM、US-09 | `src/server/jiraDeployment.ts`、`src/server/templates.ts`、`trmComposer` | [來源狀態](../../tests/server/jiraDeployment.test.ts)、[模板存取](../../tests/server/templates.test.ts)、[建單、更新與重複載入](../../tests/browser/jira-trm-journey.cjs)。 |
 | QA ReleaseTRM 貼上／F 欄 | US-01、US-02、D8、D9、D18、D25、D28、D29、D34 | `app/index.html`、`src/domain/releaseTrm.ts`、`jiraWiki.ts` | 已接。`302.0` 取 `302`。vanilla 表格，無 Handsontable。 |
