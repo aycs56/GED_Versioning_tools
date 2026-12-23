@@ -6,7 +6,7 @@ import { exec, execFile } from 'node:child_process';
 import { clearCred, credStatus, saveCred } from './credentials.js';
 import { clearJiraToken, hasJiraToken, readJiraToken, saveJiraToken } from './jiraCredentials.js';
 import { fetchReleaseTrm, jiraIssueKey, JiraError } from './jira.js';
-import { completeDeploymentLinks, createDeployment, updateDeployment } from './jiraDeployment.js';
+import { completeDeploymentLinks, createDeployment, progressDeployment, updateDeployment } from './jiraDeployment.js';
 import { HistoryError, listHistory, openHistory, saveHistory } from './versionHistory.js';
 import { fetchDeployedSitVersion, fetchLastBuild, resolveJobUrl, triggerUat, validJenkinsBase } from './jenkins.js';
 import { pickFile } from './pickFile.js';
@@ -62,7 +62,7 @@ const sitConnection = (settings: ReturnType<typeof loadSettings>) => ({
   user: settings.sitAccount?.user || '',
   set: !!settings.sitAccount?.encrypted
 });
-const deploymentRoutes = { create:createDeployment, update:updateDeployment, links:completeDeploymentLinks };
+const deploymentRoutes = { create:createDeployment, update:updateDeployment, links:completeDeploymentLinks, progress:progressDeployment };
 
 const server = http.createServer(async (req, res) => {
   const addr = req.socket.remoteAddress || '';
@@ -83,6 +83,7 @@ const server = http.createServer(async (req, res) => {
         jiraDeployment: true,
         jiraDeploymentUpdateFields: true,
         jiraDeploymentSourceCheck: true,
+        jiraDeploymentProgress: true,
         jiraDraftTemplates: true,
         googleSheetUrlImport: true,
         templateFiles: true,
@@ -123,7 +124,7 @@ const server = http.createServer(async (req, res) => {
       }
       return json(res, 200, { set: hasJiraToken() });
     }
-    const action = url.pathname.match(/^\/api\/jira\/deployment\/(create|update|links)$/)?.[1] as keyof typeof deploymentRoutes | undefined;
+    const action = url.pathname.match(/^\/api\/jira\/deployment\/(create|update|links|progress)$/)?.[1] as keyof typeof deploymentRoutes | undefined;
     if (action && req.method === 'POST') {
       if (!hasJiraToken()) return json(res, 400, { code:'JIRA_TOKEN_MISSING', error:'請先到設定儲存 Jira Token。' });
       let body;

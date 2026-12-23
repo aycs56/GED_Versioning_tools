@@ -42,7 +42,7 @@ const post = (path: string, body: object, csrfValue = csrf) => fetch(base + path
 
 it('protects every deployment write and uploads only the selected description via Jira REST', async () => {
   const root = '/api/jira/deployment/';
-  for (const action of ['create','update','links']) {
+  for (const action of ['create','update','links','progress']) {
     expect((await post(root + action, {}, 'wrong')).status).toBe(403);
     expect(await (await post(root + action, {})).json()).toMatchObject({code:'JIRA_TOKEN_MISSING'});
   }
@@ -61,6 +61,25 @@ it('protects every deployment write and uploads only the selected description vi
     expect(await res.json()).toEqual({key:'TRM-38',url:'https://jira.tc-gaming.co/jira/browse/TRM-38'});
     expect(sent).toEqual([{fields:{description:'Two farms'}}]);
   } finally { cred.value='';request.mockRestore(); }
+});
+
+it('exposes the progress action and reads the TRM status using the stored token', async () => {
+  const session = await (await fetch(base + '/api/session')).json();
+  expect(session.jiraDeploymentProgress).toBe(true);
+  const get = vi.spyOn(https,'get').mockImplementation(((url: URL, options: https.RequestOptions, callback: (res: Readable)=>void) => {
+    expect(url.pathname+url.search).toBe('/jira/rest/api/2/issue/TRM-38?fields=status');
+    expect(options.headers).toMatchObject({Authorization:'Bearer fixture'});
+    const issue = {fields:{status:{name:'In Progress'}}};
+    callback(Object.assign(Readable.from([Buffer.from(JSON.stringify(issue))]),{statusCode:200}));
+    return new EventEmitter();
+  }) as typeof https.get);
+  cred.value='fixture';
+  try {
+    const res = await post('/api/jira/deployment/progress',{key:'TRM-38'});
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({key:'TRM-38',changed:false});
+    expect(get).toHaveBeenCalledTimes(1);
+  } finally { cred.value=''; get.mockRestore(); }
 });
 
 it('saves only through the protected settings route and reads the selected issue using the stored token', async () => {

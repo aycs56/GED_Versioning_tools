@@ -43,14 +43,14 @@ const addLink = (key: string) => ({ issuelinks: [{ add: { type: { name: 'Relates
 const uncertain = () => new JiraError(409, '上次建立尚未取得確定結果。請先到 Jira 依標題核對，確認沒有建立後才另開草稿。');
 
 const actionNeeded = 'ACTION NEEDED';
-const readyToCreate = (status: string) => status === 'CLOSED' || status === actionNeeded;
+const inProgress = 'IN PROGRESS';
 const statusName = (name: unknown) => string(name).replace(/\s+/g,' ').toUpperCase();
 
-async function readSourceStatus(key: string, token: string) {
+async function readStatus(key: string, token: string) {
   const issue = await requestJira<{ fields?: { status?: { name?: string } } }>(
     endpoint('issue/' + key + '?fields=status'), token);
   const status = statusName(issue.fields?.status?.name);
-  if (!status) throw new JiraError(422, 'Jira 未回傳來源單的狀態。');
+  if (!status) throw new JiraError(422, 'Jira 未回傳工單狀態。');
   return status;
 }
 
@@ -61,30 +61,42 @@ async function runForIssue(queue: Map<string, Promise<void>>, key: string, actio
   finally { if (queue.get(key) === work) queue.delete(key); }
 }
 
-const sourceChecks = new Map<string, Promise<void>>();
-async function checkQaSource(key: string, token: string) {
-  await runForIssue(sourceChecks, key, async () => {
-    const current = await readSourceStatus(key,token);
-    if (readyToCreate(current)) return;
+const statusChanges = new Map<string, Promise<void>>();
+async function transitionIssue(key: string, token: string, target: typeof actionNeeded | typeof inProgress) {
+  // CLOSED satisfies the QA source check only. Deployment tickets must reach In Progress.
+  const ready = (status: string) => status === target || (target === actionNeeded && status === 'CLOSED');
+  let changed = false;
+  await runForIssue(statusChanges, key, async () => {
+    const current = await readStatus(key,token);
+    if (ready(current)) return;
     const url = endpoint('issue/' + key + '/transitions');
     const data = await requestJira<{transitions?: {id: string; to?: {name?: string}}[]}>(url,token);
-    const direct = data.transitions?.find(t => t.id && statusName(t.to?.name) === actionNeeded);
-    const latest = await readSourceStatus(key,token);
-    if (readyToCreate(latest)) return;
-    if (latest !== current) throw new JiraError(409, '來源單的狀態已變更為 ' + latest + '，請重試。');
+    const direct = data.transitions?.find(t => t.id && statusName(t.to?.name) === target);
+    const latest = await readStatus(key,token);
+    if (ready(latest)) return;
+    if (latest !== current) throw new JiraError(409, '工單狀態已變更為 ' + latest + '，請重試。');
     if (!direct) {
-      throw new JiraError(409, '目前狀態為 ' + current + '，沒有直接到 ACTION NEEDED 的可用轉換。');
+      throw new JiraError(409, '目前狀態為 ' + current + '，沒有直接到 ' + target + ' 的可用轉換。');
     }
     try {
       await requestJira(url,token,'POST',{transition:{id:direct.id}});
     } catch (error) {
       // Jira may have committed the transition even if its response was lost.
-      if (readyToCreate(await readSourceStatus(key,token))) return;
-      throw error;
+      if (!ready(await readStatus(key,token))) throw error;
+      changed = true;
+      return;
     }
-    const after = await readSourceStatus(key,token);
-    if (!readyToCreate(after)) throw new JiraError(409, '轉換後的狀態為 ' + after + '，請核對來源單再重試。');
+    const after = await readStatus(key,token);
+    if (!ready(after)) throw new JiraError(409, '轉換後的狀態為 ' + after + '，請核對工單再重試。');
+    changed = true;
   });
+  return changed;
+}
+
+export async function progressDeployment(body: Record<string, unknown>, token: string) {
+  const key = ticketKey(body.key);
+  const changed = await transitionIssue(key, token, inProgress);
+  return { key, changed };
 }
 
 export async function createDeployment(body: Record<string, unknown>, token: string): Promise<Receipt> {
@@ -123,7 +135,7 @@ export async function createDeployment(body: Record<string, unknown>, token: str
   try { fs.writeFileSync(marker, 'pending', { flag:'wx', mode:0o600 }); }
   catch (e) { if ((e as NodeJS.ErrnoException).code === 'EEXIST') return previous(); throw e; }
   if (qaSource) {
-    try { await checkQaSource(qaSource,token); }
+    try { await transitionIssue(qaSource, token, actionNeeded); }
     catch (error) {
       // No create request has been sent. The same draft can retry the source check.
       fs.unlinkSync(marker);

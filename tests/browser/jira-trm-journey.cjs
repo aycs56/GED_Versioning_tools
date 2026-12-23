@@ -154,7 +154,13 @@ module.exports = async function jiraTrmJourney(browser, root) {
     await page.getByRole('tab',{name:'模板與審批訊息'}).click();
     const schedule = '1. 2026/12/15 下午 10:00 ： Farm1 > Farm2\n2. 2026/12/15 下午 11:00 ： Farm3';
     const previewText = page.locator('#tplPre');
-    assert.equal((await previewText.textContent()).split(schedule).length-1,2);
+    // Approval, developer review and Mark Su's deployment plan each use the Step 3 order.
+    const assertInEachMessage = (text, value) => {
+      const messages = text.split('\n\n———\n\n');
+      assert.equal(messages.length,3);
+      for (const message of messages) assert.equal(message.split(value).length-1,1);
+    };
+    assertInEachMessage(await previewText.textContent(),schedule);
     await tab.click();
     assert.equal(await slot(second).innerText(),'12 月例行上版');
     await suffix.fill('12 月例行上版 B');
@@ -285,9 +291,9 @@ module.exports = async function jiraTrmJourney(browser, root) {
     assert.notEqual(creations[0].payload.id,creations[1].payload.id);
     const secondLink = await second.locator('[data-issue]').getAttribute('href');
     const approvalPreview = await previewText.textContent();
-    assert.equal(approvalPreview.split(firstLink+'\n'+secondLink).length-1,2);
+    assertInEachMessage(approvalPreview,firstLink+'\n'+secondLink);
     const revisedSchedule='1. 2026/12/16 上午 09:15 ： Farm1 > Farm2 > Farm4\n2. 2026/12/15 下午 11:00 ： Farm3';
-    assert.equal(approvalPreview.split(revisedSchedule).length-1,2);
+    assertInEachMessage(approvalPreview,revisedSchedule);
     assert.doesNotMatch(approvalPreview,/TRM-1234|TRM-5678/);
     await page.getByRole('button',{name:'移除問題連結 3'}).click();
     await page.evaluate(()=>document.querySelector('main').scrollTo(0,0));

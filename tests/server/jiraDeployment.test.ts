@@ -4,7 +4,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as jira from '../../src/server/jira.js';
-import { completeDeploymentLinks, createDeployment, updateDeployment } from '../../src/server/jiraDeployment.js';
+import { completeDeploymentLinks, createDeployment, progressDeployment, updateDeployment } from '../../src/server/jiraDeployment.js';
 
 const dir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'ged-trm-'));
 let temporary: string;
@@ -54,6 +54,69 @@ it('remembers uncertain writes and permits retry after a definitive Jira validat
   await expect(createDeployment(body,token)).rejects.toThrow('核對');
   await expect(createDeployment(body,token)).rejects.toThrow('核對');
   expect(req).toHaveBeenCalledTimes(4);
+});
+
+describe('Step 3 deployment status', () => {
+  const issue = (name: string) => ({fields:{status:{name}}});
+  const ticket = {key:'TRM-38'};
+  const open = issue('Open'), started = issue(' In   Progress ');
+  const choices = {transitions:[
+    {id:'11', name:'In Progress', to:{name:'Action Needed'}},
+    {id:'74', name:'Start work', to:{name:'IN PROGRESS'}}
+  ]};
+  const mockJira = () => vi.spyOn(jira,'requestJira').mockRejectedValue(new Error('Unexpected request'));
+
+  it('targets the direct destination, sends only its ID, then verifies the new status', async () => {
+    const req = mockJira().mockResolvedValueOnce(open).mockResolvedValueOnce(choices)
+      .mockResolvedValueOnce(open).mockResolvedValueOnce({}).mockResolvedValueOnce(started);
+    expect(await progressDeployment({...ticket, sources:['TRM-7'], transition:'11'},token)).toEqual({...ticket,changed:true});
+    const issuePath = '/jira/rest/api/2/issue/TRM-38';
+    expect(req.mock.calls.map(([url])=>url.pathname+url.search)).toEqual([
+      issuePath+'?fields=status', issuePath+'/transitions', issuePath+'?fields=status',
+      issuePath+'/transitions', issuePath+'?fields=status'
+    ]);
+    expect(req.mock.calls.filter(c=>c[2]).map(c=>c.slice(1))).toEqual([[token,'POST',{transition:{id:'74'}}]]);
+  });
+
+  it('rejects non-TRM keys and skips issues already in progress', async () => {
+    const req = mockJira().mockResolvedValueOnce(started);
+    for (const key of ['', 'TCG-42', 'TRM-0']) {
+      await expect(progressDeployment({key},token)).rejects.toMatchObject({status:400});
+    }
+    expect(req).not.toHaveBeenCalled();
+    expect(await progressDeployment(ticket,token)).toEqual({...ticket,changed:false});
+    expect(req).toHaveBeenCalledTimes(1);
+  });
+
+  it('never tries intermediate steps or treats closed deployment tickets as complete', async () => {
+    const closed = issue('Closed');
+    const req = mockJira().mockResolvedValueOnce(closed)
+      .mockResolvedValueOnce({transitions:[choices.transitions[0]]}).mockResolvedValueOnce(closed);
+    await expect(progressDeployment(ticket,token)).rejects.toThrow(/CLOSED.*IN PROGRESS/);
+    expect(req.mock.calls.every(c=>!c[2])).toBe(true);
+  });
+
+  it('rechecks status before posting and avoids stale transitions', async () => {
+    const req = mockJira().mockResolvedValueOnce(open).mockResolvedValueOnce(choices).mockResolvedValueOnce(started)
+      .mockResolvedValueOnce(open).mockResolvedValueOnce(choices).mockResolvedValueOnce(issue('Waiting'));
+    expect((await progressDeployment(ticket,token)).changed).toBe(false);
+    await expect(progressDeployment(ticket,token)).rejects.toThrow(/WAITING/);
+    expect(req.mock.calls.every(c=>!c[2])).toBe(true);
+  });
+
+  it('reports an unverified transition even if Jira accepted the request', async () => {
+    mockJira().mockResolvedValueOnce(open).mockResolvedValueOnce(choices).mockResolvedValueOnce(open)
+      .mockResolvedValueOnce({}).mockResolvedValueOnce(issue('Waiting'));
+    await expect(progressDeployment(ticket,token)).rejects.toThrow(/轉換後的狀態為 WAITING/);
+  });
+
+  it('recovers a lost response and serializes duplicate requests without another POST', async () => {
+    const req = mockJira().mockResolvedValueOnce(open).mockResolvedValueOnce(choices).mockResolvedValueOnce(open)
+      .mockRejectedValueOnce(new jira.JiraError(502,'dropped')).mockResolvedValueOnce(started).mockResolvedValueOnce(started);
+    const results = await Promise.all([progressDeployment(ticket,token),progressDeployment(ticket,token)]);
+    expect(results.map(r=>r.changed)).toEqual([true,false]);
+    expect(req.mock.calls.filter(c=>c[2]==='POST')).toHaveLength(1);
+  });
 });
 
 describe('QA ReleaseTRM source status before creation', () => {
