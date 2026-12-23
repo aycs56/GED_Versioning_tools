@@ -335,6 +335,11 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
 .trm-mode label{display:inline-flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
 .trm-toolbar,.trm-ticket-head,.trm-submit{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .trm-toolbar{margin:18px 0 12px}
+.trm-actions{display:flex;flex-wrap:wrap;gap:10px}
+#trmProgress:disabled{opacity:1;background:#e5e5e5;border-color:#868686;color:#525252;box-shadow:none;transform:none}
+#trmProgress:hover:enabled,#trmProgressConfirm:hover{background:#004aab;border-color:#004aab}
+#trmProgressStatus:not(:empty){display:block;margin:0 0 12px;white-space:pre-line;overflow-wrap:anywhere}
+#trmProgressKeys{overflow-wrap:anywhere;font-weight:600}
 .trm-suffix-field{
   flex:1 1 250px;min-width:0;max-width:460px;gap:6px;padding:10px 14px;
   border:1px solid #a6c7ed;border-inline-start:4px solid var(--accent-p);
@@ -706,7 +711,12 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
           <p>第一筆帶入 QA ReleaseTRM 的來源 Jira。建立或更新時，只為該張工單補上缺少的連結。移除欄位不會刪除 Jira 既有連結。</p><div id="trmSources"></div></section>
         <div class="trm-toolbar"><h2>步驟 3　編排 Jira 工單</h2>
           <label class="field trm-suffix-field">共用標題後綴名稱<input id="trmTitleSuffix" placeholder="例如 12 月例行上版"></label>
-          <button class="btn cta" id="trmAdd">新增 Jira 工單區塊</button></div>
+          <div class="trm-actions">
+            <button class="btn primary" type="button" id="trmProgress" disabled>全部推到In Progress</button>
+            <button class="btn cta" id="trmAdd">新增 Jira 工單區塊</button>
+          </div>
+        </div>
+        <div id="trmProgressStatus" role="status" aria-live="polite"></div>
         <div class="trm-layout">
           <aside class="card"><h2>已勾選的 Farm</h2><p>從「預覽與複製」勾選環境，再拖曳或點選標籤加入工單。</p><div id="trmPalette" class="trm-palette"></div></aside>
           <div id="trmCards"></div>
@@ -3196,6 +3206,70 @@ function initTrmDesign(){
   };
   const sourceAt = i => sources[i] ?? (keyOf($('#jiraSrc').value) || $('#jiraSrc').value.trim());
   const suffixField = $('#trmTitleSuffix');
+  const demoProgress = new Set();
+  async function moveToProgress(key){
+    await new Promise(resolve=>setTimeout(resolve,500));
+    if (location.search.includes('partial') && key === 'TRM-90002') throw new Error('目前無法直接轉為 In Progress。');
+    const changed = !demoProgress.has(key);
+    demoProgress.add(key);
+    return {changed};
+  }
+  if (location.hash === '#trm-progress') {
+    tickets = ['Farm1','Farm2'].map(farm=>({...fresh(),farms:[farm],key:'TRM-'+(++serial+90000),notice:'已建立'}));
+    tickets.push(fresh());
+  }
+  const progressButton = $('#trmProgress');
+  const progressStatus = $('#trmProgressStatus');
+  const createdKeys = () => [...new Set(tickets.map(t => t.key).filter(key => /^TRM-[1-9]\d*$/.test(key)))];
+  let progressBusy = false;
+  function syncProgressButton(){
+    const empty = !createdKeys().length;
+    progressButton.disabled = empty || progressBusy;
+    progressButton.title = empty ? '請先建立至少一張 Jira 工單。' : '';
+  }
+  function showProgress(message = '', tone = 'info'){
+    progressStatus.className = message ? 'callout ' + tone : '';
+    progressStatus.textContent = message;
+  }
+  async function startProgress(batch, keys){
+    if (progressBusy || tickets !== batch) return;
+    progressBusy = true;
+    syncProgressButton();
+    let changed = 0, skipped = 0;
+    const failures = [];
+    try {
+      for (const [index,key] of keys.entries()) {
+        if (tickets !== batch) return;
+        showProgress('正在更新 ' + key + '（' + (index+1) + '／' + keys.length + '）');
+        try {
+          const result = await moveToProgress(key);
+          if (result.changed) changed++;
+          else skipped++;
+        } catch (error) {
+          failures.push(key + '　' + error.message);
+        }
+      }
+      if (tickets !== batch) return;
+      const summary = '已更新 ' + changed + ' 張，原本就是 In Progress 的有 ' + skipped + ' 張。';
+      showProgress(failures.length
+        ? summary + '另有 ' + failures.length + ' 張未完成，請核對後重試。\n' + failures.join('\n')
+        : summary, failures.length ? 'warn' : 'ok');
+    } finally {
+      progressBusy = false;
+      syncProgressButton();
+    }
+  }
+  progressButton.onclick = () => {
+    const keys = createdKeys(), batch = tickets;
+    if (!keys.length || progressBusy) return;
+    modal('將 ' + keys.length + ' 張 Jira 工單改為 In Progress？',
+      '<p id="trmProgressKeys">' + keys.join('、') + '</p>' +
+      '<p>只更新上列工單的狀態。已是 In Progress 的工單會自動略過。</p>', [
+        {label:'取消',cls:'neutral'},
+        {label:'確認更新',cls:'primary',id:'trmProgressConfirm',fn:()=>startProgress(batch,keys)}
+      ], () => { modalReturnFocus = progressButton; $('.app').inert = true; });
+    $('#mFoot .neutral').focus();
+  };
   function deploymentOrder(){
     const lines = [];
     for (const {time, farms} of tickets) {
@@ -3227,6 +3301,7 @@ function initTrmDesign(){
   }
   function render(){
     if (!tickets.length) tickets.push(fresh());
+    syncProgressButton();
     panel.querySelector('[name="trm-mode"][value="'+format+'"]').checked = true;
     $('#trmSources').innerHTML = sources.map((_,i) => `<div class="trm-link-row"><input data-source="${i}" value="${esc(sourceAt(i))}" aria-label="問題連結 ${i+1}" placeholder="Jira 單號或工單網址"><button class="btn sm" type="button" data-remove-source="${i}" aria-label="移除問題連結 ${i+1}">移除</button></div>`).join('');
     const selected = picked();
@@ -3429,6 +3504,7 @@ function initTrmDesign(){
         tickets:drafts, outSel:clone(outSel)};
     },
     applyTemplate(state){
+      showProgress();
       format=state.mode;
       suffixField.value=state.titleSuffix ?? '';
       sources=[...state.sources];
@@ -3912,7 +3988,7 @@ function showSitGap(){
 const h = location.hash.slice(1);
 if (h === 'missing-machine') showMissingMachine();
 else if (h === 'sit-gap') showSitGap();
-else if (h === 'jira-trm') { go('output'); $('[data-otab="trm"]').click(); }
+else if (h === 'jira-trm' || h === 'trm-progress') { go('output'); $('[data-otab="trm"]').click(); }
 else if (h === 'tg-notices') { go('output'); $('[data-otab="tg"]').click(); }
 else if (h) go(h);
 $$('[data-history-state]').forEach(b=>b.addEventListener('click',()=>{historyDemo.state=b.dataset.historyState;historyDemo.failSave=false;historyDemo.failOpen=false;openOld();}));

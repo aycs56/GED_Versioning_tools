@@ -1,5 +1,12 @@
 # 設計交接（產品實作用）
 
+## S05 · 步驟 3 批次更新 Jira 狀態 v3.12 · 2026-12-23
+
+Codex 依 US-07 與使用者補充的灰階條件覆核[互動設計](release-tool-design.html#trm-progress)。PM 覆核 passed。使用者於 2026-12-23 確認「此設計確認可行」。設計稿 SHA-256 為 `AD7B603B8183C7D2AC200F45766A7025AB6B8898BAB9509C1C2674ED8892E517`。
+
+- 在 `#otab-trm` 步驟 3 的「新增 Jira 工單區塊」左側放置 `#trmProgress`。[只有草稿](screenshots/trm-progress-empty-v312.png)時按鈕為原生 disabled，灰底深灰字。[取得至少一張 TRM 單號](screenshots/trm-progress-v312.png)後顯示藍底白字。沿用現有按鈕與對話框，無新增圖像資產。Chrome 159、DPR 1、1440 × 970 及 1280 × 900 下按鈕約 148 × 36 px，間距 10 px。
+- [確認更新](screenshots/trm-progress-confirm-v312.png)列出不重複的單號，預設聚焦取消。取消或 Esc 返回按鈕。確認後逐張更新，期間停用，`#trmProgressStatus` 顯示進度、更新及略過數量和未完成單號。核對過兩張草稿、兩張建單加一張草稿、取消、送出、重試與部分失敗。設計稿使用模擬資料，正式頁面為 `app/index.html`。
+
 ## S05 · 建單提醒與 Mark Su 上板計畫 v3.11 · 2026-12-23
 
 Codex 依 US-07、US-08 覆核 [S05 互動設計](release-tool-design.html#output) 與 [Chrome 三欄預覽](screenshots/mark-su-lark-v311.png)。PM 覆核 passed。使用者於 2026-12-23 回覆「確認，套用上方三欄版」。設計稿 SHA-256 為 `1AA2D5080204ABC495118DA5CDB06EA49692FAE9B28667C1E92D0B8151D655E7`。
