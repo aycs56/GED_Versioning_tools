@@ -63,6 +63,24 @@ module.exports = async function releaseScriptListJourney(browser, root) {
       assert.deepEqual(await rows(),[['DEV DB','2\n3','one.lst,two "a".lst','SIT DB','10\n11'],['DEV App','4','N/A','SIT App','5']]);
       await paste('c','"a.lst\nb.lst"\nc.lst','<table><tr><td>a.lst<br>b.lst</td></tr><tr><td>c.lst</td></tr></table>');
       assert.deepEqual((await rows()).map(r=>r[2]),['a.lst,b.lst','c.lst']);
+      const templateRows = [
+        ['B/F_DCS','','','',''],
+        ['DEV job','DEV BUILD #','Script List','SIT job','SIT BUILD #'],
+        ['DEV DB','','a.lst\nb.lst','SIT DB',''],
+        ['DEV App','','N/A','SIT App',''],
+        ['DEV Patch','','old.sql','SIT Patch','']
+      ];
+      await page.evaluate(rows => { tplById('t1').rt = rows; }, templateRows);
+      await page.locator('[data-nav="templates"]').click();
+      await page.locator('[data-tl="t1"]').click();
+      await page.locator('#mFoot').getByRole('button', {name:'取消'}).click();
+      assert.deepEqual((await rows()).map(r=>r[2]), ['a.lst,b.lst','c.lst']);
+      await page.locator('[data-tl="t1"]').click();
+      await page.locator('#mFoot').getByRole('button', {name:'載入模板'}).click();
+      await page.locator('[data-nav="releasetrm"]').click();
+      assert.deepEqual(await page.locator('#rtGrid tbody [data-k=c]').allTextContents(), ['', 'Script List', '', 'N/A', '']);
+      assert.deepEqual(await page.evaluate(() => tplById('t1').rt), templateRows);
+      assert.doesNotMatch(await page.evaluate(() => rtToJira('','')), /a\.lst|b\.lst|old\.sql/);
       await page.close();
     }
     assert.deepEqual(errors,[]);

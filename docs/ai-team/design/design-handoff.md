@@ -1,5 +1,9 @@
 # 設計交接（產品實作用）
 
+## S02 · 載入模板時清除 C 欄腳本 · 2026-12-23
+
+使用者確認保留 N/A，只清除腳本內容。載入模板後，原有 C 欄保留 Script List 表頭、N/A 和空白格。沿用表格與確認對話框。已在 Chrome 驗證取消不變、確認後單筆及多行腳本都清空、複製 Jira 時沒有舊腳本。開啟上版檔仍保留原有腳本。設計稿 SHA-256 為 `C3F44ED1A5EDA1F1BED30C31062B32A1A2186CF75C4BE97C15289C87B199FC1F`。
+
 ## S05 · 輸出環境與審批訊息 v3.9 修訂版 · 2026-12-23
 
 Codex 依 US-07、US-08、D38 及使用者 2026-12-23 的修訂，覆核 [S05 互動設計](release-tool-design.html#output)、[Farm 選單](screenshots/farm-defaults-v39.png) 與[審批訊息](screenshots/approval-message-v39.png)。PM 覆核 passed，使用者同日確認「採用修訂版，完成實作與測試」。正式頁面為 `app/index.html`。設計稿 SHA-256 為 `5A9BA183D8BF0332EACA68FA56339A8A13EA2F94891A0A352AE8D3D3B11B1D55`。

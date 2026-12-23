@@ -2038,7 +2038,11 @@ function setTplState(isTpl){
   if (ls) ls.textContent = tpls.length + ' 份模板';
 }
 function applyBundle(x, {remember} = {remember:true}){
-  rt = (x.rt || []).map(a => withBuildHeaders({a:a[0]||'', b:a[1]||'', c:a[2]||'', d:a[3]||'', e:a[4]||''}));
+  rt = (x.rt || []).map(a => {
+    const row = withBuildHeaders({a:a[0]||'', b:a[1]||'', c:a[2]||'', d:a[3]||'', e:a[4]||''});
+    if (!isHeader(row) && hasScript(row.c)) row.c = '';
+    return row;
+  });
   su = (x.su || []).map(r => ({alias:r.alias||'', sit:r.sit||'', uat:r.uat||'', wl:!!r.wl, incl:true, p:null, scriptEnvs:{}}));
   su.forEach(r => { if (!last[r.uat]) last[r.uat] = {n:0, r:'SUCCESS'}; });
   envs = clone(x.envs || []).map(e => ({...e, rows:e.rows.map(r => ({...r, incl:true}))}));

@@ -26,7 +26,9 @@ module.exports = async function googleTemplateJourney(browser, root) {
     }});
     if (resource === '/assets/google-sheet-default.local.json') {
       reads++;
-      return route.fulfill({json:{updated:'2026-12-07',rt:[['DEV job','DEV BUILD #','','SIT job','SIT BUILD #']],
+      return route.fulfill({json:{updated:'2026-12-07',rt:[
+        ['DEV job','DEV BUILD #','Script List','SIT job','SIT BUILD #'],
+        ['DEV svc','','old.lst','SIT svc',''], ['DEV app','','N/A','SIT app','']],
         su:[{alias:'svc', sit:'SIT svc', uat:'UAT svc',wl:false}],envs:[env,{...env, name:'VN FarmS1', url:'s1 jenkins ap url'}]}});
     }
     if (resource === '/api/templates') {
@@ -63,6 +65,8 @@ module.exports = async function googleTemplateJourney(browser, root) {
     };
     const field = page.locator('[data-es="url"]');
     await open('本機服務就緒');
+    const scripts = () => page.locator('#rtGrid tbody [data-k=c]').allTextContents();
+    assert.deepEqual(await scripts(), ['Script List', '', 'N/A']);
     assert.equal(await field.inputValue(), url);
     assert.equal(library.tpls.find(x => x.id === 't1').envs[0].url, url);
     await page.locator('#envList button').filter({hasText:'VN FarmS1'}).click();
@@ -77,6 +81,8 @@ module.exports = async function googleTemplateJourney(browser, root) {
     await page.locator('#scrim').waitFor({state:'hidden'});
     await page.locator('[data-nav="env"]').click();
     assert.equal(await field.inputValue(), diskUrl);
+    assert.deepEqual(await scripts(), ['Script List', '', 'N/A']);
+    assert.equal(library.tpls.find(x => x.id === 't1').rt[1][2], 'old.lst');
     await open('本機服務就緒');
     assert.equal(await field.inputValue(), diskUrl);
     assert.equal(reads, 1);
