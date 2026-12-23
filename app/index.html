@@ -230,6 +230,7 @@ pre.out{margin:0;padding:var(--sp-3);background:#1F1F1F;color:#E8E8E8;border-rad
 .list button[aria-current=true]{background:var(--accent-tint);color:var(--accent-p);font-weight:600}
 .farm-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:var(--sp-2)}
 .farm-heading h2{margin:0}
+.farm-notes{margin:0 0 var(--sp-2);padding-left:1.5em;color:var(--err);font-weight:700}
 .farm-select-all{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-size:13px;font-weight:600;color:var(--accent-p);cursor:pointer}
 .farm-select-all input{margin:0}
 .farm-select-all:has(:disabled),.farm-select-all input:disabled{color:var(--fg3);cursor:default}
@@ -661,6 +662,11 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
                 全選有內容的環境 <span id="contentFarmCount" class="badge b-info"></span>
               </label>
             </div>
+            <ol class="farm-notes" data-requirement="US-07">
+              <li>S1沒有彩票</li>
+              <li>S1、Farm2沒有ICS</li>
+              <li>B2B沒有CBS</li>
+            </ol>
             <div class="list envlist" id="outEnvs" data-component="env-picker" data-requirement="D38"></div>
             <p class="legend">可拖曳列調整輸出順序（上→下＝先→後）；也可改排序數字。未勾選的環境不輸出。</p>
           </div>
@@ -711,8 +717,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
 更新內容：
 {TCG單號}
 
-預計佈署時間：Now
-佈署順序：
+預計佈署時間 &amp; 順序：Now
 {環境順序}
 
 風險：
@@ -1103,10 +1108,11 @@ const applyDoc = doc => {
       '更新內容：', '{TCG單號}', '', '預計佈署時間：Now', '佈署順序：', '{環境順序}', ''
     ].join('\n');
     const defaultWithEmptyRisk = legacyBody + '\n風險: \n原因:';
-    const defaultWithDoubleColon = legacyBody + '\n風險:：\n原因：\n\n1. 不停機開發待命，有問題退版';
+    const defaultWithSeparateOrder = legacyBody + '\n風險：\n原因：\n\n1. 不停機開發待命，有問題退版';
+    const defaultWithDoubleColon = defaultWithSeparateOrder.replace('風險：', '風險:：');
     const saved = doc.tplApprove.replace(/\r\n/g, '\n');
-    const usedDefault = saved === defaultWithDoubleColon || saved === defaultWithEmptyRisk ||
-      saved === previousDefault || (doc.trmTickets == null && saved === oldDefault);
+    const usedDefault = [defaultWithSeparateOrder, defaultWithDoubleColon, defaultWithEmptyRisk, previousDefault].includes(saved) ||
+      (doc.trmTickets == null && saved === oldDefault);
     field.value = usedDefault ? field.defaultValue : doc.tplApprove;
   }
   if (doc.tplDev != null) {
@@ -1315,8 +1321,11 @@ const suIdx = sit => su.findIndex(x => x.sit === sit);
 const last = {};   // 觸發前 UAT job 的最新建置（模擬 Jenkins lastBuild）
 su.forEach((r, i) => { last[r.uat] = {n: 8 + (i * 7) % 40, r: /Mini-Game Frontend SEA/.test(r.sit) ? 'FAILURE' : 'SUCCESS'}; });
 const OUT_ENVS = ['Farm1','B2B','Farm2','Farm3','Farm4','Farm5','Farm6','Farm7','FarmS1','FarmS2','FarmH1','DCS','DCS PCSO','Lotto PCSO'];
-let outSel = {Farm1:{on:true,sort:20},B2B:{on:true,sort:30},FarmH1:{on:true,sort:10}};
-OUT_ENVS.forEach((n,i)=>{ if(!outSel[n]) outSel[n]={on:false,sort:40+i}; });
+const defaultOffFarms = new Set(['FarmS1','DCS','DCS PCSO','Lotto PCSO']);
+const defaultFarmSort = {FarmH1:10, Farm1:20, B2B:30};
+let outSel = Object.fromEntries(OUT_ENVS.map((name,i) => [name, {
+  on: !defaultOffFarms.has(name), sort: defaultFarmSort[name] ?? 40+i
+}]));
 let envIdx = 0, mode = 'V', dirty = true;
 /* FR-M1 · 以資料列物件定位，畫面篩選與重新繪製都不影響插入位置。 */
 const rowInsert = (() => {

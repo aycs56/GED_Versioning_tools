@@ -19,8 +19,9 @@ module.exports = async function psoTemplatesJourney(browser, root) {
     });
     const steps = [
       'HI @psoPH ', '', 'please execute the deployment following  job steps below.', '', '', '',
-      'Job Steps:', '1. FarmH1', '2. Farm1', '3. Farm1(B2B)', '',
-      'After Step 1 is deployed, please wait for my confirmation before proceeding with Steps 2-3.', 'Thanks!'
+      'Job Steps:', '1. FarmH1', '2. Farm1', '3. Farm1(B2B)', '4. Farm2', '5. Farm3', '6. Farm4',
+      '7. Farm5', '8. Farm6', '9. Farm7', '10. FarmS2', '',
+      'After Step 1 is deployed, please wait for my confirmation before proceeding with Steps 2-10.', 'Thanks!'
     ].join('\n');
     const messages = [
       ["Hi @psoPH  help to upload the ticket, don't deploy, thanks"],
@@ -70,7 +71,9 @@ module.exports = async function psoTemplatesJourney(browser, root) {
       const b2bSort = farm('B2B').getByRole('spinbutton');
       await b2bSort.fill('5');
       await b2bSort.press('Tab');
-      await farm('Farm1').getByRole('checkbox').uncheck();
+      for (const name of ['Farm1','Farm2','Farm3','Farm4','Farm5','Farm6','Farm7','FarmS2']) {
+        await farm(name).getByRole('checkbox').uncheck();
+      }
       await pso.click();
       await groups.nth(2).locator('summary').click();
       assert.match(await firstMessage.inputValue(), /Job Steps:\n1\. Farm1\(B2B\)\n2\. FarmH1\n\n/);

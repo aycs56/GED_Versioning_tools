@@ -25,6 +25,35 @@ module.exports = async function outputFarmSelectionJourney(browser, root) {
       page.on('pageerror', err => errors.push(err.message));
       await page.goto('http://ged-qa.test/' + (kind === 'design' ? 'design' : ''));
       if (kind === 'product') await page.waitForFunction(() => document.querySelector('#stMsg').textContent.startsWith('本機服務就緒'));
+      const el = sel => page.locator(sel);
+      await el('[data-nav=output]').click();
+      const all = el('#selectAllContentFarms');
+      const farm = name => el('#outEnvs [data-farm="'+name+'"] input[type=checkbox]');
+      const notes = el('.farm-heading + .farm-notes');
+      assert.deepEqual(await notes.locator('li').allTextContents(), [
+        'S1沒有彩票', 'S1、Farm2沒有ICS', 'B2B沒有CBS'
+      ]);
+      assert.equal(await notes.evaluate(n => getComputedStyle(n).color), 'rgb(185, 28, 28)');
+      const unchecked = () => el('#outEnvs [data-farm]').evaluateAll(rows =>
+        rows.filter(row => !row.querySelector('input[type=checkbox]').checked).map(row => row.dataset.farm));
+      assert.equal(await el('#outEnvs [data-farm]').count(), 14);
+      assert.deepEqual(await unchecked(), ['FarmS1','DCS','DCS PCSO','Lotto PCSO']);
+      await farm('FarmS1').check();
+      await farm('Farm2').uncheck();
+      await el('[data-otab=templates]').click();
+      assert.equal(await notes.isVisible(), false);
+      await el('[data-otab=preview]').click();
+      assert.deepEqual(await unchecked(), ['Farm2','DCS','DCS PCSO','Lotto PCSO']);
+      const draft = await page.evaluate(() => trmComposer.templateSnapshot());
+      await farm('Farm2').check();
+      await page.evaluate(state => { trmComposer.applyTemplate(state); renderOut(); }, draft);
+      assert.deepEqual(await unchecked(), ['Farm2','DCS','DCS PCSO','Lotto PCSO']);
+      if (kind === 'product') {
+        const saved = await page.evaluate(() => snapshot());
+        await farm('DCS').check();
+        await page.evaluate(doc => applyDoc(doc), saved);
+        assert.deepEqual(await unchecked(), ['Farm2','DCS','DCS PCSO','Lotto PCSO']);
+      }
       await page.evaluate(() => {
         rt = ['Orders','Billing','Skipped','Empty'].map((job,i) => ({
           a:'DEV '+job, b:'', c:i===1?'apply.lst':'N/A', d:'SIT '+job, e:i===3?'':'9'
@@ -37,11 +66,8 @@ module.exports = async function outputFarmSelectionJourney(browser, root) {
           env('CN Farm3',0,false),env('CN Farm4',2),env('CN Farm5',3)];
         OUT_ENVS.forEach((n,i) => {outSel[n]={on:n==='Farm1'||n==='Farm5',sort:n==='DCS'?1:10+i};});
         dirty = false;
+        renderOut();
       });
-      const el = sel => page.locator(sel);
-      await el('[data-nav=output]').click();
-      const all = el('#selectAllContentFarms');
-      const farm = name => el('#outEnvs [data-farm="'+name+'"] input[type=checkbox]');
       const state = async (count, checked, mixed, disabled=false) => {
         assert.equal(await el('#contentFarmCount').innerText(), count);
         assert.equal(await all.isChecked(),checked);
@@ -71,7 +97,7 @@ module.exports = async function outputFarmSelectionJourney(browser, root) {
         const text = await el('#outPre').textContent();
         assert.equal(await page.evaluate(() => window.copied),text);
         assert.match(text,/DCS service[\s\S]+CN Farm1 service[\s\S]+VN Farm1 service/);
-        assert.doesNotMatch(text,/Farm[2345] service|全選有內容/);
+        assert.doesNotMatch(text,/Farm[2345] service|全選有內容|沒有彩票|沒有ICS|沒有CBS/);
         await el('#btnCopyEach').click();
         assert.deepEqual(await el('#mBody [data-ce]').evaluateAll(items => items.map(b => b.dataset.ce)),['DCS','Farm1']);
         await el('#mFoot button').click();

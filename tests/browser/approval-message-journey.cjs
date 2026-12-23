@@ -52,7 +52,7 @@ module.exports = async function approvalMessageJourney(browser, root) {
     ].join('\n');
     const expected = [
       'Hi @Waili  please approve this ticket thanks.', links, '',
-      '更新內容：', 'TCG-101', 'TCG-102', '', '預計佈署時間：Now', '佈署順序：', schedule, '',
+      '更新內容：', 'TCG-101', 'TCG-102', '', '預計佈署時間 & 順序：Now', schedule, '',
       '風險：', '原因：', '', '1. 不停機開發待命，有問題退版'
     ].join('\n');
     const dev = [
@@ -82,7 +82,7 @@ module.exports = async function approvalMessageJourney(browser, root) {
     await page.evaluate(doc=>applyDoc({...doc,trmComposer:undefined}), doc);
     assert.equal(await tg.getByRole('button').count(),0);
     assert.ok(await tg.getByText(/請先在.*將 Farm 加入工單/).isVisible());
-    assert.ok((await page.locator('#tplPre').textContent()).includes('佈署順序：\n（無）\n'));
+    assert.ok((await page.locator('#tplPre').textContent()).includes('預計佈署時間 & 順序：Now\n（無）\n'));
     assert.doesNotMatch(await page.locator('#tplPre').textContent(), /TRM-|unrelated Jira source|\{TRM單號\}/);
     await page.evaluate(() => applyDoc(snapshot()));
     assert.doesNotMatch(await page.locator('#tplPre').textContent(), /TRM-|unrelated Jira source/);
@@ -91,17 +91,20 @@ module.exports = async function approvalMessageJourney(browser, root) {
     await page.locator('[data-otab="templates"]').click();
     assert.equal(await tcg.inputValue(), 'TCG-101\nTCG-102');
     assert.equal(await page.locator('#tplPre').textContent(), expected + '\n\n———\n\n' + dev);
-    const doubleColon = defaultTemplate.replace('風險：', '風險:：');
-    for (const saved of [doubleColon, doubleColon.replace(/\n/g, '\r\n')]) {
+    const previous = defaultTemplate.replace('預計佈署時間 & 順序：Now', '預計佈署時間：Now\n佈署順序：');
+    const doubleColon = previous.replace('風險：', '風險:：');
+    for (const saved of [previous, doubleColon].flatMap(text => [text, text.replace(/\n/g, '\r\n')])) {
       await page.evaluate(doc => applyDoc(doc), {...doc, tplApprove:saved});
       assert.equal(await page.evaluate(() => snapshot().tplApprove), defaultTemplate);
       assert.equal(await page.locator('#tplPre').textContent(), expected + '\n\n———\n\n' + dev);
       await page.locator('[data-copytpl="tplApprove"]').click();
       assert.equal(await page.evaluate(() => window.copiedMessage), expected);
     }
-    const custom = doubleColon.replace('原因：', '原因：自訂內容');
-    await page.evaluate(doc => applyDoc(doc), {...doc, tplApprove:custom});
-    assert.equal(await page.locator('#tplApprove').inputValue(), custom);
+    for (const template of [previous, doubleColon]) {
+      const custom = template.replace('原因：', '原因：自訂內容');
+      await page.evaluate(doc => applyDoc(doc), {...doc, tplApprove:custom});
+      assert.equal(await page.locator('#tplApprove').inputValue(), custom);
+    }
     doc.tplApprove = [
       'Hi @Waili  please approve this ticket thanks.', '{TRM單號}', '',
       '更新內容：', '{TCG單號}', '', '預計佈署時間：Now', '佈署順序：', '{環境順序}', '',
