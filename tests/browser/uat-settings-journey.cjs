@@ -25,7 +25,7 @@ module.exports = async function uatSettingsJourney(browser, root) {
       if (url.pathname === '/design') return route.fulfill({ path: path.join(root, 'docs/ai-team/design/release-tool-design.html') });
       if (url.pathname.endsWith('/ged-mark.svg')) return route.fulfill({ path: path.join(root, 'app/assets/ged-mark.svg') });
       if (url.pathname === '/api/session') return json({ csrf: 'fixture', credSet: true, jenkinsBase: saved,
-        live: false, sitVersionCheck: true, sitVersionCheckVersion: 2,
+        live: false, sitVersionCheck: true, sitVersionCheckVersion: 3,
         officialHosts: { jenkinsBase: 'https://seed.example.test/job/', rewrite: [] } });
       if (url.pathname === '/api/templates') return json({});
       if (url.pathname === '/api/import') return json(fixture);

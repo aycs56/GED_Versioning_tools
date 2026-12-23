@@ -7,6 +7,20 @@ describe('description-setter SIT version', () => {
     expect(parseDescriptionSitVersion('12:30:41 [description-setter] Description set: SIT service : [ 13 ]\r\nFinished: SUCCESS')).toBe(13);
     expect(parseDescriptionSitVersion('[description-setter] Description set: SIT service : 【 5 】\n[description-setter] Description set: SIT service : 【 9 】')).toBe(9);
   });
+  it('reads the number following the SIT tag on the final description line', () => {
+    const log = [
+      '[description-setter] Description set: 【 17 】',
+      '12:30:41 [description-setter] Description set: [sit] 128',
+      'JOB_NAME=Service 37 JAVA21',
+      'Finished: SUCCESS'
+    ].join('\r\n');
+    expect(parseDescriptionSitVersion(log)).toBe(128);
+    expect(parseDescriptionSitVersion('[description-setter] Description set: [SIT]129, [list] v2.lst')).toBe(129);
+  });
+  it.each(['', 'N/A, [list] [42]', '0', '-1', '128.5', '128abc', '9007199254740992'])('rejects invalid SIT value "%s" without falling back to other numbers', value => {
+    const log = '[description-setter] Description set: [sit] 127\n[description-setter] Description set: [sit] ' + value + '\nBuild #18';
+    expect(parseDescriptionSitVersion(log)).toBeUndefined();
+  });
   it('reads DB build-no descriptions without confusing script filename versions', () => {
     expect(parseDescriptionSitVersion('[description-setter] Description set: [build no.] 197, [list] release-v2.56.3.lst')).toBe(197);
     expect(parseDescriptionSitVersion('[description-setter] Description set: [BUILD NO.]173,[list] one-v5.lst,two-v7.lst')).toBe(173);

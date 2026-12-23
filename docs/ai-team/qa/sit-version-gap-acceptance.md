@@ -1,5 +1,11 @@
 # SIT_UAT 版本差距與腳本環境狀態驗收
 
+## 2026-12-23 · US-03 主控台的 `[sit]` 版號
+
+- 在 Windows、Node 24.19.0、基線 `5ada75e` 重現。UAT 建置 #18 的主控台含 `[description-setter] Description set: [sit] 128`，舊解析器漏讀，`/api/sit-version` 回傳 422。舊規則也會將 `[sit] N/A, [list] [42]` 誤判為 42。
+- [解析測試](../../../tests/domain/sitVersionGap.test.ts)及[本機 API 測試](../../../tests/server/sitVersionGapRoute.test.ts)確認前者回傳 HTTP 200、`buildNumber=18`、`sitVersion=128`，後者沒有可用版號。原有括號及 DB 格式通過。全套 224 項測試及型別檢查通過。
+- Chrome 159 隔離測試以模擬 Jenkins 回應和正式解析器重現查詢失敗後重試。按「檢查版本差距」後，E 欄只顯示 128，沒有錯誤、黃底、提示或連結。舊服務版本 2 顯示重啟提示，未送出查詢。版本差距與 UAT 設定兩組瀏覽器測試通過。未連線至正式 Jenkins。
+
 ## 2026-12-22 · v3.6 與同版不提示
 
 依使用者後續指示，同版不提示。以下結果取代 12 月 2 日的同版警示與建置號提示。原程式在差距為 0 時回傳 `warning: true`，滑鼠停在 E 欄也會先看到 UAT 建置號。修改前已分別用領域測試和 Chrome 重現。

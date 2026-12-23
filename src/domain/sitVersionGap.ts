@@ -1,9 +1,14 @@
 export const parseDescriptionSitVersion = (consoleText: string): number | undefined => {
   const lines = consoleText.replace(/\u001b\[[0-9;]*m/g, '').split(/\r?\n/);
-  const line = lines.reverse().find(value => /\[description-setter\]\s*Description set:/i.test(value));
-  const match = /\[\s*build\s+no\.?\s*\]/i.test(line || '')
-    ? line?.match(/\[\s*build\s+no\.?\s*\]\s*(\d+)(?=\s*(?:[,;]|$))/i)
-    : line?.match(/(?:【\s*(\d+)\s*】|\[\s*(\d+)\s*\])\s*$/);
+  const marker = /\[description-setter\]\s*Description set:\s*/i;
+  const description = lines.reverse().find(line => marker.test(line))?.split(marker)[1];
+  if (!description) return undefined;
+
+  // A missing or invalid tagged version must not fall back to a trailing list number.
+  const tag = /^\[\s*sit\s*\]|\[\s*build\s+no\.?\s*\]/i.exec(description);
+  const match = tag
+    ? description.slice(tag.index + tag[0].length).match(/^\s*(\d+)\s*(?:[,;]|$)/)
+    : description.match(/(?:【\s*(\d+)\s*】|\[\s*(\d+)\s*\])\s*$/);
   const number = match ? Number(match[1] ?? match[2]) : NaN;
   return Number.isSafeInteger(number) && number > 0 ? number : undefined;
 };

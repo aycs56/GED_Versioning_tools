@@ -25,7 +25,7 @@ beforeAll(async () => {
   const session = await (await request(base + '/api/session')).json();
   csrf = session.csrf;
   expect(session.sitVersionCheck).toBe(true);
-  expect(session.sitVersionCheckVersion).toBe(2);
+  expect(session.sitVersionCheckVersion).toBe(3);
 });
 afterAll(async () => {
   if (server) { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); }
@@ -46,6 +46,13 @@ describe('SIT version check HTTP route', () => {
     const body = await res.json();
     expect(body).toMatchObject({ ok: true, buildNumber: 30, sitVersion: 15 });
     expect(JSON.stringify(body)).not.toMatch(/private-console-canary|test-token/);
+  });
+  it('keeps the UAT build number separate from the tagged SIT version', async () => {
+    jenkinsFetch.mockResolvedValueOnce(Response.json({ number: 18 }))
+      .mockResolvedValueOnce(new Response('[description-setter] Description set: [sit] 128\nFinished: SUCCESS'));
+    const res = await post();
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true, buildNumber: 18, sitVersion: 128 });
   });
   it('returns a readable absent-version error', async () => {
     jenkinsFetch.mockResolvedValueOnce(new Response('{"number":30}', { headers: { 'Content-Type': 'application/json' } }))
