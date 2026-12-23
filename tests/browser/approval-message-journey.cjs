@@ -59,12 +59,30 @@ module.exports = async function approvalMessageJourney(browser, root) {
       'Hi 開發 ，', '麻煩協助確認以下機器腳本與服務是否皆正確，謝謝', links, '',
       '佈署時間順序：', schedule
     ].join('\n');
-    assert.equal(await page.locator('#tplPre').textContent(), expected + '\n\n———\n\n' + dev);
-    for (const [id, message] of [['tplApprove',expected], ['tplDev',dev]]) {
+    const mark = [
+      'HI GED', '', links, '', '', '', '更新內容：', '', 'TCG-101', 'TCG-102', '', '', '', '佈署時間順序：', schedule
+    ].join('\n');
+    const preview = [expected, dev, mark].join('\n\n———\n\n');
+    const markField = page.getByRole('textbox',{name:'通知 Mark Su 上板計畫(在Lark)',exact:true});
+    assert.equal(await page.locator('#tplPre').textContent(), preview);
+    for (const [id, message] of [['tplApprove',expected], ['tplDev',dev], ['tplMarkSu',mark]]) {
       await page.locator('[data-copytpl="' + id + '"]').click();
       assert.equal(await page.evaluate(() => window.copiedMessage), message);
     }
     const doc = await page.evaluate(() => snapshot());
+    const customMark = '自訂計畫 {TRM單號}';
+    await markField.fill(customMark);
+    assert.ok((await page.locator('#tplPre').textContent()).endsWith('自訂計畫 '+links));
+    await page.locator('[data-copytpl="tplMarkSu"]').click();
+    assert.equal(await page.evaluate(()=>window.copiedMessage),'自訂計畫 '+links);
+    const savedMark = await page.evaluate(()=>snapshot());
+    assert.equal(savedMark.tplMarkSu,customMark);
+    await page.evaluate(doc=>applyDoc({...doc,tplMarkSu:''}),doc);
+    assert.equal(await markField.inputValue(),'');
+    await page.evaluate(doc=>applyDoc(doc),savedMark);
+    assert.equal(await markField.inputValue(),customMark);
+    await page.evaluate(doc=>applyDoc({...doc,tplMarkSu:undefined}),doc);
+    assert.equal(await markField.inputValue(),doc.tplMarkSu);
     const tg=page.getByRole('tabpanel',{name:'步驟 5，生產上板通知訊息模板(TG)'});
     await page.getByRole('tab',{name:'步驟 5，生產上板通知訊息模板(TG)'}).click();
     const notices=[
@@ -90,13 +108,13 @@ module.exports = async function approvalMessageJourney(browser, root) {
     assert.deepEqual(await tg.locator('pre').allTextContents(),notices);
     await page.locator('[data-otab="templates"]').click();
     assert.equal(await tcg.inputValue(), 'TCG-101\nTCG-102');
-    assert.equal(await page.locator('#tplPre').textContent(), expected + '\n\n———\n\n' + dev);
+    assert.equal(await page.locator('#tplPre').textContent(), preview);
     const previous = defaultTemplate.replace('預計佈署時間 & 順序：Now', '預計佈署時間：Now\n佈署順序：');
     const doubleColon = previous.replace('風險：', '風險:：');
     for (const saved of [previous, doubleColon].flatMap(text => [text, text.replace(/\n/g, '\r\n')])) {
       await page.evaluate(doc => applyDoc(doc), {...doc, tplApprove:saved});
       assert.equal(await page.evaluate(() => snapshot().tplApprove), defaultTemplate);
-      assert.equal(await page.locator('#tplPre').textContent(), expected + '\n\n———\n\n' + dev);
+      assert.equal(await page.locator('#tplPre').textContent(), preview);
       await page.locator('[data-copytpl="tplApprove"]').click();
       assert.equal(await page.evaluate(() => window.copiedMessage), expected);
     }
@@ -120,9 +138,10 @@ module.exports = async function approvalMessageJourney(browser, root) {
     delete doc.tcgTickets; delete doc.trmTickets;
     doc.tplApprove = '自訂：{TRM單號}';
     doc.tplDev = '請確認 {TRM單號}';
+    doc.tplMarkSu = '通知 {TRM單號}';
     await page.evaluate(doc => applyDoc(doc), doc);
     assert.equal(await tcg.inputValue(), '');
-    assert.equal(await page.locator('#tplPre').textContent(), '自訂：'+links+'\n\n———\n\n請確認 '+links);
+    assert.equal(await page.locator('#tplPre').textContent(), ['自訂：'+links, '請確認 '+links, '通知 '+links].join('\n\n———\n\n'));
     assert.equal(await page.locator('#tplApprove').inputValue(), doc.tplApprove);
     assert.equal(await page.locator('#tplDev').inputValue(), doc.tplDev);
     doc.tplApprove = 'Hi @approver please approve this ticket thanks.\n\n更新內容：{TRM單號}\n佈署順序：{環境順序}';

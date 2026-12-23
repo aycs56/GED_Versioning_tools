@@ -713,7 +713,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         </div>
       </div>
       <div id="otab-templates" hidden>
-        <div class="card" style="max-width:880px" data-component="templates">
+        <div class="card" style="max-width:1180px" data-component="templates">
           <h2>步驟 1：填寫單號</h2>
           <div class="row approval-fields">
             <label class="field"><span>更新內容 TCG 單</span><textarea id="tcgTickets" rows="2" placeholder="TCG-12345"></textarea></label>
@@ -733,16 +733,30 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
 原因：
 
 1. 不停機開發待命，有問題退版</textarea></label>
-            <label class="field"><span>「請開發檢查」模板</span><textarea id="tplDev" rows="6">Hi 開發 ，
+            <label class="field"><span>「請開發檢查」模板</span><textarea id="tplDev" rows="14">Hi 開發 ，
 麻煩協助確認以下機器腳本與服務是否皆正確，謝謝
 {TRM單號}
+
+佈署時間順序：
+{環境順序}</textarea></label>
+            <label class="field"><span>通知 Mark Su 上板計畫(在Lark)</span><textarea id="tplMarkSu" rows="14">HI GED
+
+{TRM單號}
+
+
+
+更新內容：
+
+{TCG單號}
+
+
 
 佈署時間順序：
 {環境順序}</textarea></label>
           </div>
           <h2 style="margin-top:16px">即時預覽</h2>
           <pre class="out" id="tplPre" style="max-height:200px"></pre>
-          <div class="toolbar"><button class="btn primary" data-copytpl="tplApprove">複製「請審批」</button><button class="btn violet" data-copytpl="tplDev">複製「請開發檢查」</button></div>
+          <div class="toolbar"><button class="btn primary" data-copytpl="tplApprove">複製「請審批」</button><button class="btn violet" data-copytpl="tplDev">複製「請開發檢查」</button><button class="btn cta" data-copytpl="tplMarkSu">複製「通知 Mark Su 上板計畫(在Lark)」</button></div>
           <h2 style="margin-top:16px">面板與列格式</h2>
           <p class="legend">可用占位符：<span class="mono">{farm} {url} {group} {title} {prod} {sit} {rb} {uat} {comment} {upload} {remark} {label} {kind} {names}</span>。每項可還原預設。</p>
           <div class="wiki-edit">
@@ -2751,9 +2765,9 @@ function approvalMessage(id){
   return $('#' + id).value.replace(/\{(TCG單號|TRM單號|環境順序)\}/g, (_, key) => values[key]);
 }
 function renderTpl(){
-  $('#tplPre').textContent = approvalMessage('tplApprove') + '\n\n———\n\n' + approvalMessage('tplDev');
+  $('#tplPre').textContent = ['tplApprove','tplDev','tplMarkSu'].map(approvalMessage).join('\n\n———\n\n');
 }
-['tcgTickets','tplApprove','tplDev'].forEach(id => $('#' + id).addEventListener('input', () => { renderTpl(); dirtyMark(); }));
+['tcgTickets','tplApprove','tplDev','tplMarkSu'].forEach(id => $('#' + id).addEventListener('input', () => { renderTpl(); dirtyMark(); }));
 $$('[data-copytpl]').forEach(b => b.addEventListener('click', () => copy(approvalMessage(b.dataset.copytpl))));
 function fallbackCopy(t){
   const ta = document.createElement('textarea');
@@ -3299,12 +3313,14 @@ function initTrmDesign(){
     else {
       const updating=!!t.key, submittedTitle=titleOf(t), submittedTime=t.time, submittedBody=bodyOf(t);
       const autoTitleSuffix=t.title == null ? draftSuffix(t) : null;
+      const remindDcs=!updating && t.farms.some(farm=>/DCS/i.test(farm));
       t.busy=true; t.notice=''; render();
       await new Promise(resolve=>setTimeout(resolve,300));
       if (!updating) { t.autoTitleSuffix=autoTitleSuffix; t.title=submittedTitle; t.key='TRM-'+(++serial+90000); }
       t.linkedKeys=[...new Set([...(t.linkedKeys || []), ...keys])];
       t.sentTitle=submittedTitle; t.sentTime=submittedTime; t.sentBody=submittedBody; renderTpl();
       t.notice=updating?'已更新內容':'已建立'; t.busy=false;
+      if (remindDcs && t.key) window.alert('要與 Sara 通知  DCS要上版本');
     }
     render();
   }

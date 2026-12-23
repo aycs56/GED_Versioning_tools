@@ -91,6 +91,7 @@ export type GedDocument = {
   colWidths: Record<string, Record<string, number>>;
   tplApprove: string;
   tplDev: string;
+  tplMarkSu?: string;
   wikiTpl: WikiTpl;
   charLimit: number;
   bakKeep: number;

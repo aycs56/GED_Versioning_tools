@@ -26,6 +26,7 @@ module.exports = async function psoTemplatesJourney(browser, root) {
     const messages = [
       ["Hi @psoPH  help to upload the ticket, don't deploy, thanks"],
       ['Hi @psoPH  help to execute the section: '],
+      ['Hi @psoPH  help to execute the ticket, thanks.'],
       [steps, 'Hi @psoPH   Please continue execute step [ ]'],
       ['HI @psoPH How about the status now?'],
       ['HI @psoPH Please restart  [ ]   Weblogic'],
@@ -43,6 +44,7 @@ module.exports = async function psoTemplatesJourney(browser, root) {
       assert.equal(await page.locator('#otab-preview').isVisible(), false);
       const groups = page.locator('#otab-pso details');
       assert.equal(await groups.count(), messages.length);
+      assert.equal(await groups.nth(2).locator('summary').textContent(), '模板3：請直接執行此單');
       for (const [i, texts] of messages.entries()) {
         const group = groups.nth(i);
         if (await group.getAttribute('open') === null) await group.locator('summary').click();
@@ -55,7 +57,7 @@ module.exports = async function psoTemplatesJourney(browser, root) {
         }
       }
       const last = groups.last();
-      const edited = messages[6][0].replace('[ ]', 'Sample Job');
+      const edited = messages.at(-1)[0].replace('[ ]', 'Sample Job');
       await last.getByRole('textbox', { name: '指定 Job' }).fill(edited);
       await page.getByRole('tab', { name: '模板與審批訊息' }).click();
       assert.equal(await page.locator('#otab-pso').isVisible(), false);
@@ -75,7 +77,7 @@ module.exports = async function psoTemplatesJourney(browser, root) {
         await farm(name).getByRole('checkbox').uncheck();
       }
       await pso.click();
-      await groups.nth(2).locator('summary').click();
+      await page.getByText(/^模板4：安排執行步驟/).click();
       assert.match(await firstMessage.inputValue(), /Job Steps:\n1\. Farm1\(B2B\)\n2\. FarmH1\n\n/);
       assert.match(await firstMessage.inputValue(), /proceeding with Step 2\./);
       await copySteps.click();

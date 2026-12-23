@@ -46,6 +46,7 @@ describe('gedrel schema', () => {
       colWidths: {},
       tplApprove: 'Hi {TRM單號}',
       tplDev: 'check {環境順序}',
+      tplMarkSu: 'HI GED\n\n{TRM單號}\n\n{TCG單號}\n\n{環境順序}',
       wikiTpl: {
         executeOn: '* Execute on {farm} Jenkins（{url}）',
         deploy: '* Deployment {group} Start',
@@ -65,6 +66,9 @@ describe('gedrel schema', () => {
     expect(back.jiraSrc).toBe('TRM-42634');
     expect(back.tcgTickets).toBe('TCG-123\nTCG-456');
     expect(back.trmTickets).toBe('TRM-789');
+    expect(back.tplMarkSu).toBe(doc.tplMarkSu);
+    expect(loadDocument(saveDocument({ ...doc, tplMarkSu: '' })).tplMarkSu).toBe('');
+    expect(loadDocument(saveDocument({ ...doc, tplMarkSu: undefined })).tplMarkSu).toBeUndefined();
     expect(loadDocument(saveDocument({ ...doc, trmTickets: '' })).trmTickets).toBe('');
     expect(back.releaseTrmJenkins).toEqual(doc.releaseTrmJenkins);
     expect(back.envs).toEqual(doc.envs);

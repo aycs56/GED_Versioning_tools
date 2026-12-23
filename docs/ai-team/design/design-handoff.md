@@ -1,8 +1,16 @@
 # 設計交接（產品實作用）
 
+## S05 · 建單提醒與 Mark Su 上板計畫 v3.11 · 2026-12-23
+
+Codex 依 US-07、US-08 覆核 [S05 互動設計](release-tool-design.html#output) 與 [Chrome 三欄預覽](screenshots/mark-su-lark-v311.png)。PM 覆核 passed。使用者於 2026-12-23 回覆「確認，套用上方三欄版」。設計稿 SHA-256 為 `1AA2D5080204ABC495118DA5CDB06EA49692FAE9B28667C1E92D0B8151D655E7`。
+
+- 輸出 ② 在建立含 DCS 環境的工單並取得有效新單號後，顯示瀏覽器原生提示「要與 Sara 通知  DCS要上版本」。同單只提醒一次，關閉後可以核對結果。失敗及更新舊單不提醒。此提示由瀏覽器決定尺寸與樣式。
+- 輸出 ③ 步驟 2 依序為「請審批」、「請開發檢查」、「通知 Mark Su 上板計畫(在Lark)」。沿用原有表單、即時預覽、複製及成功提示，無新增圖像資產。Chrome 1440 × 1024、DPR 1 下 `#tplMarkSu` 位於右欄，寬約 369 px、高約 281 px。綠色複製按鈕約 262 × 36 px。1280 px 下文字框寬約 315 px。
+- 預設訊息保留使用者提供的空行。以 TRM 連結、TCG 單號及工單的時間與環境順序帶入欄位。複製只取對應訊息。設計稿已核對編輯、即時預覽與複製，自訂內容由上版檔保存。
+
 ## S03、S05 · UAT 版號填寫及 PSO 模板 3 v3.10 · 2026-12-23
 
-Codex 依使用者指定的按鈕、覆蓋範圍和 D24、D32、US-04、US-08，覆核 [S03 互動設計](release-tool-design.html#situat)、[Chrome 填寫結果](screenshots/fill-current-uat-v310.png) 和 [S05 模板 3](screenshots/pso-direct-v310.png)。PM 覆核 passed，狀態 awaiting-user-confirmation。設計稿 SHA-256 為 `9B6A5B0408C41BC382DF4B961D75AFBEEF9EC18B2D07BE80752C6BACEB2D803B`。
+Codex 依使用者指定的按鈕、覆蓋範圍和 D24、D32、US-04、US-08，覆核 [S03 互動設計](release-tool-design.html#situat)、[Chrome 填寫結果](screenshots/fill-current-uat-v310.png) 和 [S05 模板 3](screenshots/pso-direct-v310.png)。PM 覆核 passed。使用者於 2026-12-23 回覆「確認」，採用 v3.10 並套用至 `app/index.html`。確認時的設計稿 SHA-256 為 `9B6A5B0408C41BC382DF4B961D75AFBEEF9EC18B2D07BE80752C6BACEB2D803B`。
 
 - 在缺漏與檢查版本差距之間加入 `#btnFillCurrentUat`。沿用綠色實心 `.btn.cta`，約 171 × 36 px。Chrome 159、DPR 1 於 1280、1440、2080 px 寬均可操作。截圖以 2080 × 960 呈現整張表格。
 - 一次點擊讀取勾選且有 SIT 版號的列，填入 G 並更新 H。設計稿用模擬資料，三列由空白或舊值改為最新版本，未勾選的第四列保留 17。無推送動作。
