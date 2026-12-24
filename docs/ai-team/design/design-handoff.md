@@ -1,5 +1,13 @@
 # 設計交接（產品實作用）
 
+## S05 · DCS 工單提醒 v3.15 · 2026-12-24
+
+US-07 沿用 v3.14 已確認的「Jira 工單 N」下方紅字位置與樣式。Codex 已核對[工單設計稿](screenshots/dcs-reminder-v315.png)與使用者指定的文字「需通知Sara要更新DCS」。本次設計稿 SHA-256 為 `C97BC61D4528588653D772BCCD3A5BDEC46D1967C5FBD4A343DBA5141F29C50B`。
+
+- 每張工單的「內容順序」只要有 DCS 或 DCS PCSO 就顯示一行。若也符合 QA 提醒條件，兩則分行顯示，QA 在上。移除最後一個 DCS 環境後只移除 DCS 提醒。
+- `.trm-dcs-reminder` 與 QA 提醒共用 14 px 紅色粗體，行高 21 px，與上一行相隔 4 px。提醒只顯示在畫面上，建單成功的原有提示視窗保留。
+- Chromium 151、DPR 1 下比對[正式畫面](../qa/screenshots/dcs-reminder-v315-product.png)與設計稿。1440 px 的單一提醒與 1280 px 的雙提醒均符合預期。[瀏覽器驗收](../../../tests/browser/jira-dcs-reminder-journey.cjs)使用模擬 Jira。
+
 ## S05 · QA 測試通知 v3.13 與工單提醒 v3.14 · 2026-12-24
 
 Codex 依本次需求覆核 [S05 互動設計](release-tool-design.html#qa-notices) 與[使用者流程圖](release-tool-design.html#flow)。使用者確認第 ⑥ 頁籤，指定移除訊息中的大括號，並將第 ② 頁籤的紅字移到「Jira 工單 1」這行下方。調整後需求覆核通過，使用者確認「位置正確」。設計稿 SHA-256 為 `D53FA6ADC18782A70CCF5EB47FF9A1672A4ADDFA68752266893527373738DDB0`。

@@ -358,7 +358,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
 .trm-ticket .field .trm-title-editor input{field-sizing:content;flex:0 1 auto;min-width:2ch;max-width:100%;height:38px;padding:0;border:0;outline:0;box-shadow:none;background:transparent}
 .trm-title-editor:has(input:read-only){background:#edf1f6}
 .trm-title-slot{max-width:48%;overflow-wrap:anywhere;color:var(--fg2)}
-.trm-ticket-head .trm-qa-reminder{margin:var(--sp-1) 0 0;color:var(--err);font-weight:700}
+.trm-ticket-head :is(.trm-qa-reminder,.trm-dcs-reminder){margin:var(--sp-1) 0 0;color:var(--err);font-weight:700}
 .trm-layout{display:grid;grid-template-columns:minmax(180px,240px) minmax(0,1fr);align-items:start;gap:16px}
 .trm-layout>aside{position:sticky;top:0}
 .trm-layout p,.trm-layout summary{color:var(--fg2)}
@@ -3305,6 +3305,7 @@ function initTrmDesign(){
     }
     return lines.join('\n') || '（無）';
   }
+  const hasDcs = t => t.farms.some(farm => /DCS/i.test(farm));
   const farmTitle = t => ['PROD', t.farms.map(farmLabel).join(' > '), 'Deployment - '].filter(Boolean).join(' ');
   const titleBase = t => t.title ?? farmTitle(t);
   const draftSuffix = t => t.autoTitleSuffix ?? suffixField.value.trim();
@@ -3336,6 +3337,7 @@ function initTrmDesign(){
         <div>
           <h3>Jira 工單 ${i+1}</h3>
           ${t.farms.includes('FarmH1') || t.farms.includes('Farm1') ? '<p class="trm-qa-reminder">F1、H1上完版本後，需要請QA協助Sanity test</p>' : ''}
+          ${hasDcs(t) ? '<p class="trm-dcs-reminder">需通知Sara要更新DCS</p>' : ''}
         </div>
         ${!t.key && tickets.length>1 ? '<button type="button" class="btn sm" data-remove>移除草稿</button>' : ''}
       </header>
@@ -3416,7 +3418,7 @@ function initTrmDesign(){
     else {
       const updating=!!t.key, submittedTitle=titleOf(t), submittedTime=t.time, submittedBody=bodyOf(t);
       const autoTitleSuffix=t.title == null ? draftSuffix(t) : null;
-      const remindDcs=!updating && t.farms.some(farm=>/DCS/i.test(farm));
+      const remindDcs = !updating && hasDcs(t);
       t.busy=true; t.notice=''; render();
       await new Promise(resolve=>setTimeout(resolve,300));
       if (!updating) { t.autoTitleSuffix=autoTitleSuffix; t.title=submittedTitle; t.key='TRM-'+(++serial+90000); }

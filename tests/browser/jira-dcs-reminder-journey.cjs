@@ -36,6 +36,8 @@ module.exports = async function jiraDcsReminderJourney(browser, root) {
       await dialog.accept();
     });
     const card = page.locator('[data-ticket="0"]');
+    const note = '需通知Sara要更新DCS';
+    const dcsNote = ticket => ticket.locator('header').getByText(note, {exact:true});
     async function prepare(farms) {
       await page.goto('https://ged-qa.test/');
       await page.waitForFunction(()=>document.querySelector('#stMsg').textContent.startsWith('本機服務就緒'));
@@ -60,9 +62,13 @@ module.exports = async function jiraDcsReminderJourney(browser, root) {
       return card.locator('[role="status"]').innerText();
     }
     await prepare(['Farm1']);
+    assert.equal(await dcsNote(card).count(),0);
     assert.match(await submit(),/已建立/);
     assert.deepEqual(alerts,[]);
     await prepare(['DCS']);
+    assert.equal(await card.locator('header h3 + .trm-dcs-reminder').innerText(),note);
+    assert.equal(await dcsNote(card).evaluate(el=>getComputedStyle(el).color),'rgb(185, 28, 28)');
+    assert.ok(!(await card.locator('pre').textContent()).includes(note));
     await page.locator('[data-nav="releasetrm"]').click();
     await page.locator('#jiraSrc').fill('');
     await page.locator('[data-nav="output"]').click();
@@ -78,15 +84,33 @@ module.exports = async function jiraDcsReminderJourney(browser, root) {
     assert.match(await submit(),/已建立/);
     assert.deepEqual(alerts,[['alert',reminder]]);
     assert.match(await submit(),/已更新內容/);
+    assert.ok(await dcsNote(card).isVisible());
     assert.equal(alerts.length,1);
     assert.deepEqual(calls,['create','create','create','links','update','links']);
     await prepare(['DCS PCSO']);
+    assert.ok(await dcsNote(card).isVisible());
     assert.match(await submit('links'),/待完成的問題連結/);
     assert.deepEqual(alerts,[['alert',reminder]]);
     assert.match(await submit(),/已更新內容/);
     assert.equal(alerts.length,1);
     await prepare(['Farm1','DCS','DCS PCSO']);
+    assert.equal(await dcsNote(card).count(),1);
+    assert.ok(await card.locator('.trm-qa-reminder').isVisible());
     assert.match(await submit(),/已建立/);
+    assert.deepEqual(alerts,[['alert',reminder]]);
+    await page.locator('#trmAdd').click();
+    const second = page.locator('[data-ticket="1"]');
+    assert.equal(await dcsNote(second).count(),0);
+    await card.locator('[data-drop]').evaluate(el=>el.scrollIntoView({block:'start'}));
+    await card.locator('[data-chip="DCS"]').dragTo(second.locator('[data-drop]'));
+    assert.ok(await dcsNote(card).isVisible());
+    assert.ok(await dcsNote(second).isVisible());
+    await card.locator('[data-chip="DCS PCSO"]').click();
+    await page.getByRole('button',{name:'移除標籤',exact:true}).click();
+    assert.equal(await dcsNote(card).count(),0);
+    assert.ok(await card.locator('.trm-qa-reminder').isVisible());
+    await second.locator('[data-clear-farms]').click();
+    assert.equal(await dcsNote(second).count(),0);
     assert.deepEqual(alerts,[['alert',reminder]]);
     assert.deepEqual(errors,[]);
   } finally { await context.close(); }
