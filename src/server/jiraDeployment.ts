@@ -44,6 +44,7 @@ const uncertain = () => new JiraError(409, '上次建立尚未取得確定結果
 
 const actionNeeded = 'ACTION NEEDED';
 const inProgress = 'IN PROGRESS';
+const inProgressNames = new Set([inProgress, '处理中', '處理中', '进行中', '進行中']);
 const statusName = (name: unknown) => string(name).replace(/\s+/g,' ').toUpperCase();
 
 async function readStatus(key: string, token: string) {
@@ -63,15 +64,17 @@ async function runForIssue(queue: Map<string, Promise<void>>, key: string, actio
 
 const statusChanges = new Map<string, Promise<void>>();
 async function transitionIssue(key: string, token: string, target: typeof actionNeeded | typeof inProgress) {
+  // Jira localizes both the issue status and the destination of each transition.
+  const matchesTarget = (status: string) => target === inProgress ? inProgressNames.has(status) : status === target;
   // CLOSED satisfies the QA source check only. Deployment tickets must reach In Progress.
-  const ready = (status: string) => status === target || (target === actionNeeded && status === 'CLOSED');
+  const ready = (status: string) => matchesTarget(status) || (target === actionNeeded && status === 'CLOSED');
   let changed = false;
   await runForIssue(statusChanges, key, async () => {
     const current = await readStatus(key,token);
     if (ready(current)) return;
     const url = endpoint('issue/' + key + '/transitions');
     const data = await requestJira<{transitions?: {id: string; to?: {name?: string}}[]}>(url,token);
-    const direct = data.transitions?.find(t => t.id && statusName(t.to?.name) === target);
+    const direct = data.transitions?.find(t => t.id && matchesTarget(statusName(t.to?.name)));
     const latest = await readStatus(key,token);
     if (ready(latest)) return;
     if (latest !== current) throw new JiraError(409, '工單狀態已變更為 ' + latest + '，請重試。');

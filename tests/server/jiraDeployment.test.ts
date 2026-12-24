@@ -78,6 +78,33 @@ describe('Step 3 deployment status', () => {
     expect(req.mock.calls.filter(c=>c[2]).map(c=>c.slice(1))).toEqual([[token,'POST',{transition:{id:'74'}}]]);
   });
 
+  it('selects Started by its Chinese destination, verifies the result and skips a retry', async () => {
+    const available = {transitions:[
+      {id:'21', name:'Cancelled', to:{id:'6', name:'已关闭'}},
+      {id:'11', name:'Started', to:{id:'3', name:'处理中'}}
+    ]};
+    const req = mockJira().mockResolvedValueOnce(issue('开放')).mockResolvedValueOnce(available)
+      .mockResolvedValueOnce(issue('开放')).mockResolvedValueOnce({}).mockResolvedValueOnce(issue('处理中'))
+      .mockResolvedValueOnce(issue('处理中'));
+    expect(await progressDeployment(ticket,token)).toEqual({...ticket,changed:true});
+    expect(await progressDeployment(ticket,token)).toEqual({...ticket,changed:false});
+    expect(req.mock.calls.filter(c=>c[2]==='POST').map(c=>c[3])).toEqual([{transition:{id:'11'}}]);
+  });
+
+  it.each(['處理中','进行中','進行中'])('skips a ticket already in %s', async name => {
+    const req = mockJira().mockResolvedValueOnce(issue(name));
+    expect(await progressDeployment(ticket,token)).toEqual({...ticket,changed:false});
+    expect(req).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects a Started action to a different status in the same category', async () => {
+    const req = mockJira().mockResolvedValueOnce(issue('开放')).mockResolvedValueOnce({transitions:[
+      {id:'11', name:'Started', to:{name:'等待审核', statusCategory:{key:'indeterminate'}}}
+    ]}).mockResolvedValueOnce(issue('开放'));
+    await expect(progressDeployment(ticket,token)).rejects.toThrow(/开放.*IN PROGRESS/);
+    expect(req.mock.calls.some(c=>c[2]==='POST')).toBe(false);
+  });
+
   it('rejects non-TRM keys and skips issues already in progress', async () => {
     const req = mockJira().mockResolvedValueOnce(started);
     for (const key of ['', 'TCG-42', 'TRM-0']) {
