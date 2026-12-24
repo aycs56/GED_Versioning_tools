@@ -25,7 +25,7 @@ beforeAll(async () => {
   const session = await (await request(base + '/api/session')).json();
   csrf = session.csrf;
   expect(session.sitVersionCheck).toBe(true);
-  expect(session.sitVersionCheckVersion).toBe(3);
+  expect(session.sitVersionCheckVersion).toBe(4);
 });
 afterAll(async () => {
   if (server) { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); }
@@ -53,6 +53,16 @@ describe('SIT version check HTTP route', () => {
     const res = await post();
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ ok: true, buildNumber: 18, sitVersion: 128 });
+  });
+  it.each([
+    ['SIT ICS Server Deployment : 17', 8, 17],
+    ['SIT - CBS Server Deployment : 105', 41, 105],
+  ] as const)('returns the deployed SIT version from %s separately from the UAT build', async (description, buildNumber, sitVersion) => {
+    jenkinsFetch.mockResolvedValueOnce(Response.json({ number: buildNumber }))
+      .mockResolvedValueOnce(new Response('[description-setter] Description set: ' + description + '\nFinished: SUCCESS'));
+    const res = await post();
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true, buildNumber, sitVersion });
   });
   it('returns a readable absent-version error', async () => {
     jenkinsFetch.mockResolvedValueOnce(new Response('{"number":30}', { headers: { 'Content-Type': 'application/json' } }))

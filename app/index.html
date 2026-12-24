@@ -4508,7 +4508,7 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
       $('#btnSaveJiraToken').disabled = true;
     }
     googleSheetUrlImport = s.googleSheetUrlImport === true;
-    sitVersionCheck = s.sitVersionCheck === true && s.sitVersionCheckVersion >= 3;
+    sitVersionCheck = s.sitVersionCheck === true && s.sitVersionCheckVersion >= 4;
     if(s.historyDir) historyPath=s.historyDir;
     if (s.tplDir) TPL_ROOT = s.tplDir;
     templateFiles = s.templateFiles === true;

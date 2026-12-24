@@ -7,6 +7,20 @@ describe('description-setter SIT version', () => {
     expect(parseDescriptionSitVersion('12:30:41 [description-setter] Description set: SIT service : [ 13 ]\r\nFinished: SUCCESS')).toBe(13);
     expect(parseDescriptionSitVersion('[description-setter] Description set: SIT service : 【 5 】\n[description-setter] Description set: SIT service : 【 9 】')).toBe(9);
   });
+  it.each([
+    ['SIT ICS Server Deployment : 17', 17],
+    ['SIT - CBS Server Deployment : 105', 105],
+    ['SIT ICS Server Deployment:17, [list] release-v42.lst', 17],
+    ['SIT - CBS Server Deployment : 【 105 】', 105],
+    ['SIT ICS Server Deployment : [build no.] 17, [list] release-v42.lst', 17],
+  ] as const)('reads the version immediately after the deployment label in %s', (description, expected) => {
+    const log = '[description-setter] Description set: [sit] 99\r\n12:30:41 [description-setter] Description set: ' + description + '\r\nBuild #41';
+    expect(parseDescriptionSitVersion(log)).toBe(expected);
+  });
+  it.each(['', 'N/A, [list] [42]', 'N/A, [build no.] 42', '0', '-1', '17.5', '17abc', '9007199254740992'])('rejects invalid deployment value "%s" without using another number', value => {
+    const log = '[description-setter] Description set: [sit] 99\n[description-setter] Description set: SIT ICS Server Deployment : ' + value + '\nBuild #8';
+    expect(parseDescriptionSitVersion(log)).toBeUndefined();
+  });
   it('reads the number following the SIT tag on the final description line', () => {
     const log = [
       '[description-setter] Description set: 【 17 】',

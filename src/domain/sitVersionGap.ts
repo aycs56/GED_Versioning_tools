@@ -4,11 +4,20 @@ export const parseDescriptionSitVersion = (consoleText: string): number | undefi
   const description = lines.reverse().find(line => marker.test(line))?.split(marker)[1];
   if (!description) return undefined;
 
-  // A missing or invalid tagged version must not fall back to a trailing list number.
-  const tag = /^\[\s*sit\s*\]|\[\s*build\s+no\.?\s*\]/i.exec(description);
-  const match = tag
-    ? description.slice(tag.index + tag[0].length).match(/^\s*(\d+)\s*(?:[,;]|$)/)
-    : description.match(/(?:【\s*(\d+)\s*】|\[\s*(\d+)\s*\])\s*$/);
+  // Only the field immediately after a deployment label can supply its version.
+  const deployment = /^SIT\s+(?:ICS|-\s*CBS)\s+Server\s+Deployment\s*:\s*(.*)$/i.exec(description);
+  const value = deployment?.[1] ?? description;
+  const tag = /^\[\s*sit\s*\]|\[\s*build\s+no\.?\s*\]/i.exec(value);
+  const integer = /^\s*(\d+)\s*(?:[,;]|$)/;
+  let match;
+  if (tag && (!deployment || tag.index === 0)) {
+    match = value.slice(tag.index + tag[0].length).match(integer);
+  } else if (deployment && /^\d/.test(value)) {
+    match = value.match(integer);
+  } else {
+    match = value.match(/(?:【\s*(\d+)\s*】|\[\s*(\d+)\s*\])\s*$/);
+    if (deployment && match?.index !== 0) return undefined;
+  }
   const number = match ? Number(match[1] ?? match[2]) : NaN;
   return Number.isSafeInteger(number) && number > 0 ? number : undefined;
 };

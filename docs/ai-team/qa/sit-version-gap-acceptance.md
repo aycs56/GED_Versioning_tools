@@ -1,5 +1,12 @@
 # SIT_UAT 版本差距與腳本環境狀態驗收
 
+## 2026-12-24 · US-03 ICS 與 CBS 的部署版號
+
+- 在基線 `32e05d2` 重現兩個 Job 的 HTTP 422。最新一筆描述直接在 `Server Deployment :` 後列出版號，舊解析器只認括號或標記。另以測試確認舊規則會把 `N/A, [list] [42]` 誤讀為 42。
+- [解析測試](../../../tests/domain/sitVersionGap.test.ts)和[本機 API 測試](../../../tests/server/sitVersionGapRoute.test.ts)涵蓋兩個名稱、空白差異、無效值、舊格式與 UAT 建置號的區分。全套 246 項測試、型別檢查、版本差距與 UAT 設定兩組瀏覽器測試通過。
+- 經使用者確認重啟本機 4173，服務回報 `sitVersionCheckVersion=4`。透過 `/api/sit-version` 唯讀查詢，CBS 的 UAT #41 回傳 SIT 105，ICS 的 UAT #8 回傳 SIT 17，均為 HTTP 200。未觸發建置。
+- Chrome 159 隔離視窗以兩列測試資料模擬 422，再按「檢查版本差距」讀取上述實際結果。兩格 E 欄只顯示 105、17，錯誤、提示和黃底均清除。模擬舊版服務 3 時顯示重啟提示，未送出版本查詢。
+
 ## 2026-12-23 · US-03 主控台的 `[sit]` 版號
 
 - 在 Windows、Node 24.19.0、基線 `5ada75e` 重現。UAT 建置 #18 的主控台含 `[description-setter] Description set: [sit] 128`，舊解析器漏讀，`/api/sit-version` 回傳 422。舊規則也會將 `[sit] N/A, [list] [42]` 誤判為 42。

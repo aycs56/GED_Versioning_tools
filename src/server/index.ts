@@ -88,7 +88,7 @@ const server = http.createServer(async (req, res) => {
         googleSheetUrlImport: true,
         templateFiles: true,
         sitVersionCheck: true,
-        sitVersionCheckVersion: 3,
+        sitVersionCheckVersion: 4,
         credSet: c.set,
         credUser: c.user,
         sitJenkins: sitConnection(settings),
