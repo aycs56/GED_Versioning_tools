@@ -235,7 +235,11 @@ pre.out{margin:0;padding:var(--sp-3);background:#1F1F1F;color:#E8E8E8;border-rad
 .list button[aria-current=true]{background:var(--accent-tint);color:var(--accent-p);font-weight:600}
 .farm-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:var(--sp-2)}
 .farm-heading h2{margin:0}
-.farm-notes{margin:0 0 var(--sp-2);padding-left:1.5em;color:var(--err);font-weight:700}
+.farm-notes{width:max-content;margin:0 0 var(--sp-2);padding-left:1.5em;color:var(--err);font-weight:700}
+.farm-notes label{display:grid;grid-template-columns:1fr 16px 5em;align-items:center;gap:6px;min-height:26px;cursor:pointer}
+.farm-notes label span:first-child{margin-right:6px}
+.farm-notes input{margin:0}
+.farm-notes input + span{color:var(--accent-p);font-weight:600}
 .farm-select-all{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-size:13px;font-weight:600;color:var(--accent-p);cursor:pointer}
 .farm-select-all input{margin:0}
 .farm-select-all:has(:disabled),.farm-select-all input:disabled{color:var(--fg3);cursor:default}
@@ -685,9 +689,21 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
               </label>
             </div>
             <ol class="farm-notes" data-requirement="US-07">
-              <li>S1沒有彩票</li>
-              <li>S1、Farm2沒有ICS</li>
-              <li>B2B沒有CBS</li>
+              <li><label>
+                <span id="lotteryNote">S1沒有彩票</span>
+                <input type="checkbox" name="farmGroup" value="lottery" aria-controls="outEnvs" aria-labelledby="lotteryLabel" aria-describedby="lotteryNote">
+                <span id="lotteryLabel">彩票上版</span>
+              </label></li>
+              <li><label>
+                <span id="icsNote">S1、Farm2沒有ICS</span>
+                <input type="checkbox" name="farmGroup" value="ics" aria-controls="outEnvs" aria-labelledby="icsLabel" aria-describedby="icsNote">
+                <span id="icsLabel">ICS上版</span>
+              </label></li>
+              <li><label>
+                <span id="cbsNote">B2B沒有CBS</span>
+                <input type="checkbox" name="farmGroup" value="cbs" aria-controls="outEnvs" aria-labelledby="cbsLabel" aria-describedby="cbsNote">
+                <span id="cbsLabel">CBS上版</span>
+              </label></li>
             </ol>
             <div class="list envlist" id="outEnvs" data-component="env-picker" data-requirement="D38"></div>
             <p class="legend">可拖曳列調整輸出順序（上→下＝先→後）；也可改排序數字。未勾選的環境不輸出。</p>
@@ -2705,6 +2721,27 @@ function genEnv(farm, m){
 }
 const orderedFarms = () => [...OUT_ENVS].sort((a, b) => outSel[a].sort - outSel[b].sort || a.localeCompare(b));
 const picked = () => orderedFarms().filter(n => outSel[n].on);
+const farmGroups = {
+  lottery: ['Farm1','Farm2','Farm3','Farm4','Farm5','Farm6','Farm7','FarmS2','FarmH1','B2B'],
+  ics: ['Farm1','Farm3','Farm4','Farm5','Farm6','Farm7','FarmS2','FarmH1','B2B'],
+  cbs: ['Farm1','Farm2','Farm3','Farm4','Farm5','Farm6','Farm7','FarmS1','FarmS2','FarmH1']
+};
+const farmGroupInputs = $$('input[name="farmGroup"]');
+function clearFarmGroups(){
+  for (const input of farmGroupInputs) input.checked = false;
+}
+function selectFarms(names){
+  for (const name of OUT_ENVS) outSel[name].on = names.has(name);
+  dirtyMark();
+  renderOut();
+}
+for (const input of farmGroupInputs) {
+  input.closest('label').title = '可複選，所選組合會取代目前勾選的環境。\n' + farmGroups[input.value].join('、');
+  input.addEventListener('change', () => {
+    const active = farmGroupInputs.filter(group => group.checked);
+    selectFarms(new Set(active.flatMap(group => farmGroups[group.value])));
+  });
+}
 const psoStepsField = $('#pso-steps');
 const psoStepsIntro = psoStepsField.defaultValue;
 function syncPsoSteps(){
@@ -2741,15 +2778,19 @@ function renderOut(){
   all.indeterminate = selected > 0 && selected < populated.size;
   $('#contentFarmCount').textContent = selected + ' / ' + populated.size;
   all.onchange = () => {
-    for (const name of ordered) outSel[name].on = all.checked && populated.has(name);
-    dirtyMark();
-    renderOut();
+    clearFarmGroups();
+    selectFarms(all.checked ? populated : new Set());
   };
   ordered.forEach(n => { const has = populated.has(n), s = outSel[n];
     const l = document.createElement('label');
     l.draggable = true; l.dataset.farm = n;
     l.innerHTML = `<span class="drag-h" title="拖曳調整順序" aria-hidden="true">⠿</span><input type="checkbox" ${s.on?'checked':''}><span>${esc(n)}</span><span class="badge ${has?'b-ok':'b-mute'}">${has?'✔ 有內容':'— 無內容'}</span><input type="number" value="${s.sort}" aria-label="${esc(n)} 排序">`;
-    $('input[type=checkbox]', l).addEventListener('change', e => { s.on = e.target.checked; dirtyMark(); renderOut(); });
+    $('input[type=checkbox]', l).addEventListener('change', e => {
+      clearFarmGroups();
+      s.on = e.target.checked;
+      dirtyMark();
+      renderOut();
+    });
     $('input[type=number]', l).addEventListener('change', e => { s.sort = +e.target.value; dirtyMark(); renderOut(); });
     /* 避免在 checkbox／數字框上開始拖曳 */
     $$('input', l).forEach(inp => { inp.addEventListener('mousedown', e => e.stopPropagation()); inp.draggable = false; });
@@ -3542,6 +3583,7 @@ function initTrmDesign(){
       suffixField.value=state.titleSuffix ?? '';
       sources=[...state.sources];
       tickets=state.tickets.map(t=>({...fresh(), type:t.type, title:t.title, autoTitleSuffix:t.autoTitleSuffix, time:t.time, farms:[...t.farms]}));
+      clearFarmGroups();
       outSel=Object.fromEntries(OUT_ENVS.map((name,i)=>[name,{...(state.outSel[name] || {on:false,sort:40+i})}]));
       drag=null;
       if (!panel.hidden) render();

@@ -1,5 +1,12 @@
 # 設計交接（產品實作用）
 
+## S05 · 輸出環境複選 v3.16 · 2026-12-30
+
+US-07 依使用者指定，在 [預覽與複製](release-tool-design.html#output) 的三條紅字提示右側新增核取方塊，再於方塊右側依序顯示「彩票上版」、「ICS上版」、「CBS上版」。[設計稿](screenshots/farm-groups-v316.png)與[正式畫面](../qa/screenshots/farm-groups-v316-product.png)均以測試資料示範同時勾選 ICS 和 CBS。設計稿 HTML 的 SHA-256 為 `CC2C78A53BECAD5AA0A22904852B80DACB01508CC21FD08CDB3D8A0258689A0E`。
+
+- `.farm-notes` 每列高 26 px，三個 16 × 16 px 核取方塊垂直對齊，與右側藍字相隔 6 px。整列可點擊，鍵盤以 Tab 移動、空白鍵切換。左側提醒提供核取方塊的輔助說明。
+- [瀏覽器測試](../../../tests/browser/output-farm-selection-journey.cjs)核對八種選法、手動調整、全選、頁籤切換、讀檔及模板還原。Chromium 151 在 1280 和 1440 px 寬度下確認文字與方塊位置。範例有 13 個環境有內容，合併 ICS 與 CBS 後選取 11 個。
+
 ## S05 · DCS 工單提醒 v3.15 · 2026-12-24
 
 US-07 沿用 v3.14 已確認的「Jira 工單 N」下方紅字位置與樣式。Codex 已核對[工單設計稿](screenshots/dcs-reminder-v315.png)與使用者指定的文字「需通知Sara要更新DCS」。本次設計稿 SHA-256 為 `C97BC61D4528588653D772BCCD3A5BDEC46D1967C5FBD4A343DBA5141F29C50B`。
