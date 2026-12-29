@@ -3025,7 +3025,7 @@ const picked = () => orderedFarms().filter(n => outSel[n].on);
 const psoStepsField = $('#pso-steps');
 const psoStepsIntro = psoStepsField.defaultValue;
 function syncPsoSteps(){
-  const farms = picked();
+  const farms = trmComposer.farmsInOrder();
   const lines = [psoStepsIntro, ...farms.map((farm, i) => `${i + 1}. ${farmLabel(farm)}`), ''];
   if (farms.length > 1) {
     const remaining = farms.length === 2 ? 'Step 2' : `Steps 2-${farms.length}`;
@@ -3152,6 +3152,7 @@ $$('#outTabs [data-otab]').forEach(tab => tab.addEventListener('click', () => {
     $('#otab-' + item.dataset.otab).hidden = !selected;
   });
   if (tab.dataset.otab === 'templates') renderTpl();
+  if (tab.dataset.otab === 'pso') syncPsoSteps();
   if (tab.dataset.otab === 'tg') trmComposer.renderTgNotices();
 }));
 $$('[data-copy-pso], [data-copy-qa]').forEach(button => button.addEventListener('click', () => {
@@ -3738,6 +3739,7 @@ function initTrmComposer(){
       ], () => { modalReturnFocus = progressButton; $('.app').inert = true; });
     $('#mFoot .neutral').focus();
   };
+  const farmsInOrder = () => tickets.flatMap(ticket => ticket.farms);
   function deploymentOrder(){
     const lines = [];
     for (const {time, farms} of tickets) {
@@ -3774,7 +3776,7 @@ function initTrmComposer(){
     panel.querySelector('[name="trm-mode"][value="'+format+'"]').checked = true;
     $('#trmSources').innerHTML = sources.map((_,i) => `<div class="trm-link-row"><input data-source="${i}" value="${esc(sourceAt(i))}" aria-label="問題連結 ${i+1}" placeholder="Jira 單號或工單網址"><button class="btn sm" type="button" data-remove-source="${i}" aria-label="移除問題連結 ${i+1}">移除</button></div>`).join('');
     const selected = picked();
-    const assigned = new Set(tickets.flatMap(ticket => ticket.farms));
+    const assigned = new Set(farmsInOrder());
     const available = selected.filter(farm => !assigned.has(farm));
     $('#trmPalette').innerHTML = available.map(farm => chip(farm, '加入工單')).join('')
       || (selected.length ? '勾選的 Farm 已全部加入工單。' : '尚未勾選環境');
@@ -3987,6 +3989,7 @@ function initTrmComposer(){
   $('[data-otab="trm"]').addEventListener('click',render);
   return {
     render,
+    farmsInOrder,
     deploymentOrder,
     renderTgNotices,
     templateSnapshot(){
