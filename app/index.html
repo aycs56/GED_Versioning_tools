@@ -403,10 +403,18 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
 .grid tbody tr.insert-target td.rn{background:#1256ad;color:white;font-weight:700}
 .insert-menu{position:fixed;z-index:50;background:#fff;border:1px solid #94a6be;border-radius:14px;box-shadow:var(--shadow-16);min-width:198px;padding:6px}
 .insert-menu>strong{display:block;padding:6px 12px;color:var(--fg2);font-size:13px}
-.insert-menu button{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;background:#fff;border:none;border-radius:9px;cursor:pointer;padding:0 12px}
+.insert-menu button{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;background:#e8eff8;color:#16375f;border:none;border-radius:9px;cursor:pointer;padding:0 12px;font:inherit}
+.insert-menu button+button{margin-top:4px}
 .insert-menu button:hover,.insert-menu button:focus{color:#004aab;background:#e6f1ff;outline-offset:-2px}
 .insert-menu svg{color:#0058b6;width:19px;height:19px}
-.insert-menu button:last-child svg{transform:rotate(180deg)}
+.insert-menu button:nth-of-type(2) svg{transform:rotate(180deg)}
+.insert-menu button.remove-rows{background:#bb2437;color:white;margin-top:4px;font-weight:600}
+.insert-menu button.remove-rows:hover,.insert-menu button.remove-rows:focus{background:#961c30;color:white}
+.insert-menu button.row-kind{color:#fff;background:#095bbd;justify-content:center;font-weight:600}
+.insert-menu button.row-kind:is(:hover,:focus){background:#003f93;color:#fff;outline:2px solid #fff;outline-offset:-4px}
+.grid tbody tr.insert-target td{box-shadow:inset 0 0 0 999px #1761c110}
+.insert-menu button[hidden]{display:none}
+#sectionName{display:block;width:100%;height:40px;margin-top:8px;border:1px solid #718096;border-radius:8px;padding:0 12px;background:#f8fbff}
 /* FR-M2 · 新增機器 */
 #machine{max-width:1060px;margin:0 auto}
 #machine [hidden],#machine .machine-summary[hidden]{display:none}
@@ -577,6 +585,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <span class="spacer"></span>
         <span id="rtStat" class="badge b-mute">0 列</span>
       </div>
+      <p class="legend">點列號選取，Ctrl／⌘ 加選，Shift 連選。按右鍵可新增或刪除所選列。</p>
       <div id="rtCallouts"></div>
       <div id="rtSitReview" role="status" aria-live="polite"></div>
       <div class="gridwrap" data-component="grid-releasetrm">
@@ -613,6 +622,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <span class="spacer"></span>
         <span id="suStat" class="badge b-mute"></span>
       </div>
+      <p class="legend">點列號選取，Ctrl／⌘ 加選，Shift 連選。按右鍵可新增或刪除所選列。</p>
       <div id="fillUatStatus" role="status"></div>
       <div class="gridwrap" data-component="grid-sit-uat">
         <table class="grid" id="suGrid">
@@ -1423,10 +1433,25 @@ const rowInsert = (() => {
     <button role="menuitem" tabindex="-1">${icon}往上新增一列</button>
     <button role="menuitem" tabindex="-1">${icon}往下新增一列</button>`;
   document.body.append(menu);
-  const actions = $$('button',menu);
-  let selection, returnTo;
+  const directions = $$('button',menu);
+  const remove = document.createElement('button');
+  remove.className = 'remove-rows';
+  remove.setAttribute('role','menuitem');
+  remove.tabIndex = -1;
+  menu.append(remove);
+  const kinds = ['區段標題','標頭列','Job'].map(label=>{
+    const button = document.createElement('button');
+    button.className = 'row-kind';
+    button.setAttribute('role','menuitem');
+    button.tabIndex = -1;
+    button.textContent = label;
+    menu.append(button);
+    return button;
+  });
+  let selection, returnTo, menuGrid;
+  const targets = new Set();
   const grids = {
-    rtGrid: {button:$('#btnAddRow'), rows:()=>rt, render:renderRt, focus:'[data-k=a]', blank:()=>({a:'',b:'',c:'',d:'',e:''})},
+    rtGrid: {button:$('#btnAddRow'), rows:()=>rt, render:renderRt, focus:'[data-k=a]'},
     suGrid: {button:$('#btnAddSu'), rows:()=>su, render:renderSu, focus:'[data-f=alias]', filter:$('#onlyThis'),
       blank:()=>({alias:'',sit:'',uat:'',wl:false,incl:true,uatNo:'',p:null,scriptEnvs:{}})},
     envGrid: {button:$('#btnAddEnvRow'), rows:()=>envs[envIdx].rows, render:renderEnv, focus:'[data-ef=bind]', filter:$('#envOnlyThis'),
@@ -1435,18 +1460,42 @@ const rowInsert = (() => {
   function close(restore=false){
     if (menu.hidden) return;
     menu.hidden = true;
-    selection?.grid.button.setAttribute('aria-expanded','false');
+    menuGrid.button.setAttribute('aria-expanded','false');
     if (restore) returnTo?.focus({preventScroll:true});
   }
-  function select(grid,tr){
+  function mark(tr,on){
+    tr.classList.toggle('insert-target',on);
+    tr.cells[0].setAttribute('aria-pressed',String(on));
+    if (on) targets.add(tr);
+    else targets.delete(tr);
+  }
+  function clear(){
+    close();
+    for (const tr of targets) mark(tr,false);
+    selection = null;
+  }
+  function select(grid,tr,event){
     const item = grid.rows()[Number(tr.dataset.i)];
     if (!item) return;
-    if (selection?.tr !== tr) {
-      close();
-      selection?.tr.classList.remove('insert-target');
-      selection = {grid, item, tr};
-      tr.classList.add('insert-target');
+    const multi = grid !== grids.envGrid && selection?.grid === grid;
+    const toggle = multi && (event?.ctrlKey || event?.metaKey);
+    if (multi && event?.shiftKey && selection.anchor.isConnected) {
+      const rows = Array.from(tr.parentElement.rows);
+      const a = rows.indexOf(selection.anchor), b = rows.indexOf(tr);
+      if (!toggle) for (const row of targets) mark(row,false);
+      for (const row of rows.slice(Math.min(a,b),Math.max(a,b)+1)) mark(row,true);
+      selection = {grid,item,tr,anchor:selection.anchor};
+      return;
     }
+    if (!toggle) clear();
+    else if (targets.has(tr)) {
+      mark(tr,false);
+      const remaining = [...targets].at(-1);
+      selection = remaining && {grid, item:grid.rows()[Number(remaining.dataset.i)], tr:remaining, anchor:remaining};
+      return;
+    }
+    selection = {grid,item,tr,anchor:tr};
+    mark(tr,true);
   }
   function prepare(id){
     const grid = grids[id], body = $('#'+id+' tbody');
@@ -1454,28 +1503,96 @@ const rowInsert = (() => {
     for (const cell of $$('td.rn',body)) {
       cell.tabIndex = 0;
       cell.setAttribute('role','button');
-      cell.title = '選取第 '+cell.textContent+' 列，按新增或按右鍵選擇位置';
+      cell.setAttribute('aria-pressed','false');
+      cell.title = '選取第 '+cell.textContent+' 列，按新增或按右鍵選擇動作';
       cell.setAttribute('aria-label',cell.title);
     }
     if (selection?.grid !== grid) return;
     const index = grid.rows().indexOf(selection.item);
     const row = $('tr[data-i="'+index+'"]',body);
     if (row) select(grid,row);
-    else selection = null;
+    else clear();
   }
   function insert(grid,index){
+    const anchor = returnTo;
+    const x = menu.offsetLeft, y = menu.offsetTop;
     close();
     if (grid === grids.envGrid && !su.length) { toast('請先在 SIT_UAT 新增一列。'); return; }
-    const item = grid.blank();
+    if (grid === grids.rtGrid) return chooseKind(index,anchor,x,y);
     if (grid === grids.suGrid) {
       for (const env of envs) for (const row of env.rows) {
         if (row.bind >= index) row.bind++;
       }
     }
-    grid.rows().splice(index,0,item);
+    grid.rows().splice(index,0,grid.blank());
     if (grid.filter) grid.filter.checked = false;
     dirtyMark(); setTplState(false); grid.render();
     reveal(grid,index);
+  }
+  function insertQa(index,row){
+    rt.splice(index,0,row);
+    dirtyMark(); setTplState(false); renderRt();
+    reveal(grids.rtGrid,index);
+  }
+  function chooseKind(index,anchor,x,y){
+    const grid = grids.rtGrid;
+    const position = index===rt.length ? '表格末端' : '第 '+(index+2)+' 列';
+    kinds[0].onclick = ()=>{
+      close();
+      modal('新增區段標題', `<label class="field"><span>區段名稱（${position}）</span>
+        <input id="sectionName" required placeholder="例如 B/F_DCS" autocomplete="off"></label>`,
+        [{label:'取消'},{label:'新增區段標題',cls:'cta',keep:true,fn:()=>{
+          const input = $('#sectionName'), a = input.value.trim();
+          if (!a || isHeader({a})) { input.setCustomValidity('請輸入區段名稱，不能使用 DEV job。'); input.reportValidity(); return; }
+          closeModal();
+          insertQa(index,{a,b:'',c:'',d:'',e:''});
+        }}]);
+      const input = $('#sectionName');
+      input.oninput=()=>input.setCustomValidity('');
+      input.onkeydown=e=>{ if (e.key==='Enter' && !e.isComposing) { e.preventDefault(); $('#mFoot .cta').click(); } };
+      input.focus();
+    };
+    kinds[1].onclick = ()=>{
+      close();
+      const [a,b,c,d,e] = TPL.find(row=>isHeader({a:row[0]}));
+      insertQa(index,{a,b,c,d,e});
+    };
+    kinds[2].onclick = ()=>{ close(); machineWizard.insertAt(index); };
+    showMenu(grid,anchor,'新增至'+position,kinds,x,y);
+  }
+  function confirmDelete(){
+    close();
+    const {grid} = selection, rows = grid.rows();
+    const indices = [...targets].map(tr=>Number(tr.dataset.i)).sort((a,b)=>a-b);
+    const deleted = new Set(indices);
+    const isSu = grid === grids.suGrid;
+    const table = isSu ? 'SIT_UAT' : 'QA ReleaseTRM';
+    const affected = isSu ? envs.reduce((n,env)=>n+env.rows.filter(r=>deleted.has(r.bind)).length,0) : 0;
+    const details = indices.map(i=>{
+      const r = rows[i];
+      const label = isSu ? [r.alias,r.sit,r.uat].filter(Boolean).join(' ／ ') : r.a || r.d;
+      return '<li>第 '+(i+2)+' 列　'+esc(label || '空白列')+'</li>';
+    }).join('');
+    const note = isSu
+      ? (affected ? '會一併刪除 '+affected+' 筆綁定的環境表資料。' : '選取的列沒有綁定環境表資料。')+'QA ReleaseTRM 會保留。'
+      : '只刪除選取的列。SIT_UAT 和環境表會保留。';
+    modal('刪除 '+table+' 的 '+indices.length+' 列？',
+      '<ul style="max-height:32vh;overflow:auto;overflow-wrap:anywhere">'+details+'</ul><p class="callout warn">'+note+'</p>',
+      [{label:'取消',cls:'neutral'},{label:'確認刪除',cls:'danger solid',fn:()=>{
+        if (isSu) {
+          const newIndex = new Map();
+          su.forEach((_,i)=>{ if (!deleted.has(i)) newIndex.set(i,newIndex.size); });
+          for (const env of envs) {
+            env.rows = env.rows.filter(row=>!deleted.has(row.bind));
+            for (const row of env.rows) if (newIndex.has(row.bind)) row.bind = newIndex.get(row.bind);
+          }
+        }
+        clear();
+        for (let i=indices.length-1;i>=0;i--) rows.splice(indices[i],1);
+        dirtyMark(); setTplState(false); grid.render();
+        grid.button.focus({preventScroll:true});
+        toast('已刪除 '+indices.length+' 列'+(affected?'及 '+affected+' 筆環境表資料':''));
+      }}]);
   }
   function reveal(grid,index){
     const tr = $('tbody tr[data-i="'+index+'"]',grid.button.closest('.screen'));
@@ -1485,17 +1602,30 @@ const rowInsert = (() => {
     field?.focus({preventScroll:true});
     (field || tr).scrollIntoView({block:'center',inline:'nearest'});
   }
-  function open(anchor,x,y){
+  function showMenu(grid,anchor,title,buttons,x,y){
     returnTo = anchor;
+    menuGrid = grid;
     const box = anchor.getBoundingClientRect();
-    $('#insertHeading').textContent = '第 '+selection.tr.cells[0].textContent+' 列';
+    $('#insertHeading').textContent = title;
+    for (const button of $$('button',menu)) button.hidden = !buttons.includes(button);
     menu.hidden = false;
     menu.style.left = Math.max(8, Math.min(x ?? box.left, innerWidth-menu.offsetWidth-8))+'px';
     menu.style.top = Math.max(8, Math.min(y ?? box.bottom+5, innerHeight-menu.offsetHeight-8))+'px';
-    selection.grid.button.setAttribute('aria-expanded','true');
-    actions[0].focus({preventScroll:true});
+    grid.button.setAttribute('aria-expanded','true');
+    buttons[0].focus({preventScroll:true});
   }
-  actions.forEach((action,offset)=> action.onclick=()=>{
+  function open(anchor,x,y){
+    const {grid,tr} = selection;
+    const multi = targets.size > 1;
+    const buttons = [...directions];
+    if (grid !== grids.envGrid) {
+      remove.textContent = multi ? '刪除選取的 '+targets.size+' 列' : '刪除此列';
+      buttons.push(remove);
+    }
+    showMenu(grid,anchor,multi ? '已選取 '+targets.size+' 列' : '第 '+tr.cells[0].textContent+' 列',buttons,x,y);
+  }
+  remove.onclick = confirmDelete;
+  directions.forEach((action,offset)=> action.onclick=()=>{
     const {grid,item} = selection, i = grid.rows().indexOf(item);
     if (i < 0) return close();
     insert(grid,i+offset);
@@ -1505,8 +1635,11 @@ const rowInsert = (() => {
     if (event.key === 'Tab') close(true);
     if (['ArrowDown','ArrowUp','Home','End'].includes(event.key)) {
       event.preventDefault();
-      const index = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : 1-actions.indexOf(document.activeElement);
-      actions[index].focus();
+      const buttons = $$('button:not([hidden])',menu);
+      const delta = event.key==='ArrowDown' ? 1 : -1;
+      const index = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length-1 :
+        (buttons.indexOf(document.activeElement)+delta+buttons.length)%buttons.length;
+      buttons[index].focus();
     }
   };
   document.addEventListener('pointerdown',e=>{ if (!menu.contains(e.target)) close(); });
@@ -1515,14 +1648,15 @@ const rowInsert = (() => {
   for (const [id,grid] of Object.entries(grids)){
     const table = $('#'+id);
     grid.filter?.addEventListener('change',()=>{
-      if (selection?.grid === grid) { close(); selection.tr.classList.remove('insert-target'); selection=null; }
+      if (selection?.grid === grid) { clear(); }
     });
-    grid.button.title = '選列後可往上或往下新增，未選列時加在最後';
+    grid.button.title = grid===grids.rtGrid ? '新增區段標題、標頭列或 Job。選取列後可指定往上或往下插入。' : '選列後可往上或往下新增，未選列時加在最後';
     grid.button.setAttribute('aria-haspopup','menu');
     grid.button.setAttribute('aria-controls',menu.id);
     grid.button.setAttribute('aria-expanded','false');
     grid.button.onclick = ()=>{
       if (selection?.grid === grid && selection.tr.isConnected) open(grid.button);
+      else if (grid===grids.rtGrid) chooseKind(grid.rows().length,grid.button);
       else insert(grid,grid.rows().length);
     };
     for (const type of ['click','focusin','contextmenu','keydown']) table.addEventListener(type,e=>{
@@ -1531,9 +1665,17 @@ const rowInsert = (() => {
       const key = type === 'keydown';
       if (key && !(e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10') ||
         (e.target === tr.cells[0] && ['Enter',' '].includes(e.key)))) return;
-      select(grid,tr);
-      if (key || type === 'contextmenu') {
-        e.preventDefault();
+      const context = type === 'contextmenu' || (key && (e.key === 'ContextMenu' || e.key === 'F10'));
+      if (type === 'focusin' && (e.target === tr.cells[0] || targets.has(tr))) return;
+      if (context && targets.has(tr)) {
+        selection.tr = tr;
+        selection.item = grid.rows()[Number(tr.dataset.i)];
+      } else {
+        select(grid,tr,e.target===tr.cells[0] && !context ? e : undefined);
+      }
+      if (!selection) return;
+      if (key || context) e.preventDefault();
+      if (context || (key && !e.shiftKey && !e.ctrlKey && !e.metaKey)) {
         const pointer = !key && (e.clientX || e.clientY);
         open(tr.cells[0],pointer ? e.clientX : undefined,pointer ? e.clientY : undefined);
       }
@@ -4172,6 +4314,16 @@ const machineWizard = (() => {
     active = envs[0]; envPage = 0;
   }
   function start(){ init(); show(1); }
+  function insertAt(index){
+    if (current() && draft.edited && !confirm('還有未完成的新增機器資料。要放棄草稿並新增 Job 嗎？')) return;
+    init();
+    draft.section=undefined;
+    draft.position={before:rt[index], index};
+    draft.syncSu=true;
+    step=1;
+    go('machine');
+    read('a').focus();
+  }
   function useQa(row){
     draft.a=row.a || ''; draft.d=row.d.trim(); draft.c=row.c || '';
     draft.script=draft.c.trim().toUpperCase()!=='N/A';
@@ -4192,9 +4344,10 @@ const machineWizard = (() => {
     go('machine');
   }
   function returnToQa(){
-    const index=rt.indexOf(draft.origin);
+    const position=draft.position, index=rt.indexOf(draft.origin);
     draft=null;
     go('releasetrm');
+    if (position) return $('#btnAddRow').focus();
     $(`#rtCallouts [data-rt-machine="${index}"]`)?.focus();
   }
   function enter(){
@@ -4220,25 +4373,37 @@ const machineWizard = (() => {
   const read = key => form.elements.namedItem(key);
   const qaMatch = () => rtMap().get(draft.d.trim());
   const scriptValue = () => draft.script ? draft.c.trim() : 'N/A';
+  function updateNext(){
+    const qaOnly = step===1 && draft.position && !draft.syncSu;
+    const complete = step===3 || qaOnly;
+    $$('.machine-steps li',form).forEach((li,i)=>{ li.hidden=!!qaOnly && i>0; });
+    next.textContent=complete?'完成新增':'下一步';
+    next.className='btn big '+(complete?'cta':'primary');
+  }
   function show(n){
     step=n; error.hidden=true; result.hidden=true; form.hidden=false;
+    $('#machine .machine-head h1').textContent=draft.position?'新增 Job':'新增機器';
+    $('#machine .machine-head p').textContent=draft.position
+      ? '可同步建立 SIT_UAT 對應，環境表可留空。按「完成新增」後才會寫入工作區。'
+      : '依序填寫三張表的資料。按下「完成新增」後才會更新工作區。';
     form.dataset.state='step-'+n;
     $$('.machine-steps li',form).forEach((li,i)=>{
       li.setAttribute('aria-current',n===i+1?'step':'false'); li.classList.toggle('done',i+1<n);
     });
-    back.hidden=n===1 || (n===2 && !!draft.origin); next.textContent=n===3?'完成新增':'下一步';
-    next.className='btn big '+(n===3?'cta':'primary');
+    back.hidden=n===1 || (n===2 && !!draft.origin);
+    updateNext();
     if (n===1) {
       const choices = sections();
-      if (!choices.some(x=>x.row===draft.section)) draft.section=choices[0]?.row;
+      if (!draft.position && !choices.some(x=>x.row===draft.section)) draft.section=choices[0]?.row;
       pane.innerHTML=`<h2>設定 QA ReleaseTRM</h2>
-        <p>${choices.length?'新機器會加在所選區段的最後一列。':'目前沒有區段標題，新機器會加在表格最後。'}</p>
+        <p>${draft.position ? 'Job 將插入第 '+(draft.position.index+2)+' 列。完成新增前可取消。' :
+          choices.length?'新機器會加在所選區段的最後一列。':'目前沒有區段標題，新機器會加在表格最後。'}</p>
         <div class="machine-fields">
-          <label class="wide">區段標題
+          ${draft.position ? check('syncSu','同步新增至 SIT_UAT',draft.syncSu,'下一步填寫別稱及 UAT job。取消勾選只新增 QA 列。') : `<label class="wide">區段標題
             <select name="section" aria-describedby="example-section">${choices.length ? choices.map(({row,i})=>
               `<option value="${i}" ${draft.section===row?'selected':''}>${esc(row.a)}　（第 ${i+2} 列）</option>`).join('') : '<option value="">表格末端</option>'}</select>
             <small id="example-section">例如　${esc(choices[0]?.row.a || 'B/F_DCS')}　依目前模板的標題分區。</small>
-          </label>
+          </label>`}
           ${field('a','A　DEV job',draft.a,'DEV-200 DCS Deployment','text',true)}
           ${field('d','D　SIT job',draft.d,'TCG SIT - 10 DCS Deployment','text',true)}
           ${check('script','C　有 Script List',draft.script,'例如　DCS Deployment 無腳本，未勾選時自動填入 N/A。')}
@@ -4269,12 +4434,17 @@ const machineWizard = (() => {
   function showMatch(){
     const match=qaMatch(), note=$('#machineMatch');
     note.hidden=!match;
+    if (match && draft.position) {
+      note.textContent='此 SIT job 已在 QA 第 '+(rt.indexOf(match)+2)+' 列。請輸入新的 SIT job。';
+      return;
+    }
     note.textContent=match ? '同一個 SIT job 已在 QA 第 '+(rt.indexOf(match)+2)+' 列。新增其他 UAT 對應時會沿用這列的 A 欄、區段和腳本。' : '';
   }
   function validateQa(){
     draft.a=draft.a.trim(); draft.d=draft.d.trim();
     if (!draft.d) return fail('d','請填寫 D 欄 SIT job。');
     const existing=qaMatch();
+    if (draft.position && existing) return fail('d','此 SIT job 已存在。請輸入新的 SIT job，或從「新增機器」新增其他 UAT 對應。');
     draft.existing=existing;
     if (existing) {
       useQa(existing);
@@ -4282,6 +4452,7 @@ const machineWizard = (() => {
       if (!draft.a || draft.a==='DEV job') return fail('a','請填寫 A 欄的 DEV job 名稱，請勿使用表頭。');
       if (draft.script && draft.c.trim().toUpperCase()==='N/A') return fail('c','若沒有腳本，請取消勾選「有 Script List」。');
     }
+    if (draft.position && !draft.syncSu) return finish();
     if (!draft.renamed) draft.alias=draft.a;
     show(2);
   }
@@ -4422,13 +4593,19 @@ const machineWizard = (() => {
       envRows()[envPage][key]=value; renderList();
     } else {
       draft[key]=key==='section' ? rt[Number(value)] : value;
+      if (key==='syncSu') updateNext();
       if (key==='alias') draft.renamed=true;
       if (key==='script') toggleScript();
       if (key==='d') showMatch();
     }
   });
   function finish(){
-    if (draft.source!==rt || draft.jobs!==su || draft.tables!==envs || (draft.section&&!rt.includes(draft.section)) ||
+    if (draft.position?.before && !rt.includes(draft.position.before)) {
+      returnToQa();
+      toast('原本選取的列已移除，請重新選擇新增位置。');
+      return;
+    }
+    if (!current() || (draft.section&&!rt.includes(draft.section)) ||
         populated().some(([e])=>!envs.includes(e))) {
       start(); fail('section','工作區已變更，請依目前資料重新填寫。'); return;
     }
@@ -4441,11 +4618,12 @@ const machineWizard = (() => {
     if (!draft.origin && (qa!==draft.existing || (qa && !sameQa(qa)))) {
       show(1); fail('d','QA ReleaseTRM 資料已變更，請重新核對 SIT job。'); return;
     }
-    if (su.some(r=>r.sit.trim()===draft.d && r.uat.trim()===draft.uat)) {
+    const qaOnly = draft.position && !draft.syncSu;
+    if (!qaOnly && su.some(r=>r.sit.trim()===draft.d && r.uat.trim()===draft.uat)) {
       show(2); fail('uat','這組 SIT 和 UAT job 已經存在，請改填其他 UAT job。'); return;
     }
     const bind=su.length;
-    const additions=populated().map(([env,rows])=>({
+    const additions=qaOnly ? [] : populated().map(([env,rows])=>({
       env, index:env.rows.length,
       rows:rows.filter(filled).map(r=>({
         ...R(bind,r.group?.trim()||groupChoices(env)[0]||'',r.prod?.trim()||'',r.wl?.trim()||'',r.vn?.trim()||'',r.remark?.trim()||'',Number(r.sort||1),r.upload?.trim()||''),
@@ -4454,9 +4632,20 @@ const machineWizard = (() => {
     }));
     let index=qa ? rt.indexOf(qa) : rt.length;
     if (!qa) {
-      const end=rt.findIndex((r,i)=>i>rt.indexOf(draft.section) && isSection(r));
-      if (end>=0) index=end;
+      if (draft.position) {
+        index=draft.position.before ? rt.indexOf(draft.position.before) : rt.length;
+      } else {
+        const end=rt.findIndex((r,i)=>i>rt.indexOf(draft.section) && isSection(r));
+        if (end>=0) index=end;
+      }
       rt.splice(index,0,{a:draft.a,b:'',c:scriptValue(),d:draft.d,e:''});
+    }
+    if (qaOnly) {
+      draft=null;
+      dirtyMark(); setTplState(false);
+      go('releasetrm'); rowInsert.reveal('rtGrid',index);
+      toast('已新增 QA ReleaseTRM 第 '+(index+2)+' 列');
+      return;
     }
     su.push({alias:draft.alias,sit:draft.d,uat:draft.uat,wl:draft.wl,incl:true,uatNo:'',p:null,scriptEnvs:{}});
     for (const item of additions) item.env.rows.push(...item.rows);
@@ -4501,10 +4690,10 @@ const machineWizard = (() => {
   };
   back.onclick=()=>show(step-1);
   $('#machineCancel').onclick=()=>{
-    if (draft.origin) return returnToQa();
+    if (draft.origin || draft.position) return returnToQa();
     draft=null; go('templates');
   };
-  return {enter,fromQa};
+  return {enter,fromQa,insertAt};
 })();
 /* 用 SIT_UAT 的實際列序號分組。同名 job 與同環境多台機器都保留。 */
 function renderMachines(){
