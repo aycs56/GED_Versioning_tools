@@ -18,7 +18,7 @@ module.exports = async function manualRollbackJourney(browser, root) {
     if (url.hostname !== 'ged-qa.test') { errors.push(url.href); return route.abort(); }
     if (url.pathname === '/' || url.pathname === '/design') return route.fulfill({ contentType: 'text/html; charset=utf-8', body: await fs.readFile(path.join(root, url.pathname === '/' ? 'app/index.html' : 'docs/ai-team/design/release-tool-design.html')) });
     if (url.pathname.endsWith('/ged-mark.svg')) return route.fulfill({ contentType: 'image/svg+xml', body: await fs.readFile(path.join(root, 'app/assets/ged-mark.svg')) });
-    if (url.pathname === '/api/session') return json({ csrf: 'qa-memory', credSet: true, credUser: 'fixture', jenkinsBase: 'https://jenkins.example.test/job/', live: false });
+    if (url.pathname === '/api/session') return json({ csrf: 'qa-memory', jenkinsBase: 'https://jenkins.example.test/job/', live: false });
     if (url.pathname === '/api/templates') return json({ ok: true });
     if (url.pathname === '/api/push') {
       pushes.push(route.request().postDataJSON());
@@ -43,8 +43,9 @@ module.exports = async function manualRollbackJourney(browser, root) {
   const waitH = async (i, value) => page.waitForFunction(({ i, value }) => document.querySelector(`#suGrid tr[data-i="${i}"]`).children[10].textContent.trim() === value, { i, value }, { timeout: 2500 });
   const reply = (number, previousNumber) => replies.push({ data: { ok: true, number, previousNumber } });
   try {
-    await page.goto('http://ged-qa.test/');
+    await page.goto('https://ged-qa.test/');
     await page.waitForFunction(() => document.querySelector('#statusBar').textContent.includes('本機服務就緒'));
+    await require('./jenkins-fixture.cjs')(page);
     await page.evaluate(doc => applyDoc({ ...doc, outSel: { ...outSel, ...doc.outSel } }), fixture);
     await page.locator('[data-nav="situat"]').click();
     reply(302, 298);
@@ -56,7 +57,7 @@ module.exports = async function manualRollbackJourney(browser, root) {
     assert.match(await page.locator('#suGrid tr[data-i="0"]').innerText(), /已填 UAT No/);
     assert.equal(await page.evaluate(() => su[0].p), null, 'reading is not a push');
     assert.equal(requests.length, 1);
-    assert.deepEqual(requests[0], { url: 'https://jenkins.example.test/job/UAT%20Alpha', previous: true });
+    assert.deepEqual(requests[0], { url: 'https://jenkins.example.test/job/UAT%20Alpha', previous:true, credential:{user:'qa-fixture',token:'fixture-only'} });
     await page.screenshot({ path: path.join(root, 'docs/ai-team/qa/screenshots/manual-rollback-product.png'), animations: 'disabled' });
     reply(87, 83);
     await g(1).fill('55'); await g(1).press('Enter'); await waitH(1, '83');
@@ -82,7 +83,9 @@ module.exports = async function manualRollbackJourney(browser, root) {
     await page.waitForLoadState('networkidle');
     assert.equal(await h(0).textContent(), '309', 'stale replies cannot overwrite a newer edit');
     replies.push({ hold: true, data: { ok: true, number: 311, previousNumber: 310 } });
+    const pending = page.waitForRequest(req=>new URL(req.url()).pathname==='/api/last-build');
     await g(0).fill('127'); await g(0).press('Enter'); await waitH(0, '讀取中…');
+    await pending;
     await g(0).fill(''); await g(0).press('Tab');
     await held.shift()(); await page.waitForLoadState('networkidle');
     assert.equal(await h(0).textContent(), '—');
@@ -101,7 +104,7 @@ module.exports = async function manualRollbackJourney(browser, root) {
 
     const design = await context.newPage();
     design.on('pageerror', error => errors.push(error.message));
-    await design.goto('http://ged-qa.test/design');
+    await design.goto('https://ged-qa.test/design');
     await design.evaluate(doc => {
       rt = doc.rt; su = doc.su; envs = doc.envs; envIdx = 0;
       Object.assign(outSel, doc.outSel);

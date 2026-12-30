@@ -4,7 +4,8 @@ const path = require('node:path');
 module.exports = async function rtSitBuildsJourney(browser, root, evidenceDirectory) {
   const context = await browser.newContext({ viewport: {width: 1500, height: 1020}, serviceWorkers: 'block' });
   const defaultBase = 'https://dev-jenkins01.tc168.cloud/', calls = [], errors = [];
-  let account = {base: defaultBase, user: '', set: false}, delayed, hold = false;
+  const sitBase = 'https://sit.example.test/job/team/job/';
+  let delayed, hold = false;
   const defaultJob = 'TCG SIT - 01 LGS Patch DB';
   const numbers = new Map([[defaultJob, 192], ['SIT Accounts', 105], ['SIT Orders', 32], ['SIT Reports', 78]]);
   try {
@@ -15,17 +16,12 @@ module.exports = async function rtSitBuildsJourney(browser, root, evidenceDirect
       const json = value => route.fulfill({json:value});
       if (url.pathname === '/') return route.fulfill({path:path.join(root,'app/index.html')});
       if (url.pathname.endsWith('.svg')) return route.fulfill({path:path.join(root,'app/assets/ged-mark.svg')});
-      if (url.pathname === '/api/session') return json({csrf:'test',sitJenkins:account,credSet:true,credUser:'uat.writer',jenkinsBase:'https://uat.example.test/'});
+      if (url.pathname === '/api/session') return json({csrf:'test',jenkinsBase:'https://uat.example.test/'});
       if (url.pathname === '/api/templates') return json(route.request().postDataJSON());
       if (url.pathname === '/api/last-build') return json({ok:true,number:26,result:'SUCCESS'});
-      if (url.pathname === '/api/settings/sit-jenkins') {
-        const body = route.request().postDataJSON();
-        account = body.clear ? {base:defaultBase,user:'',set:false} : {base:body.base,user:body.user,set:true};
-        return json(account);
-      }
       if (url.pathname === '/api/release-trm/sit-builds') {
-        const {base,jobs} = route.request().postDataJSON();
-        assert.equal(base,account.base); assert.deepEqual([...new Set(jobs)],jobs); calls.push(jobs);
+        const {base,jobs,credential} = route.request().postDataJSON();
+        assert.equal(base,sitBase); assert.deepEqual(credential,{user:'sit.reader',token:'fixture'}); assert.deepEqual([...new Set(jobs)],jobs); calls.push(jobs);
         const builds = jobs.map(job => numbers.has(job) ? {job,number:numbers.get(job)} : {job,error:'無法讀取 SIT 最新建置號'});
         if (hold) { hold = false; await new Promise(resolve => { delayed = resolve; }); }
         return json({builds});
@@ -40,17 +36,21 @@ module.exports = async function rtSitBuildsJourney(browser, root, evidenceDirect
       clipboardData.setData('text/plain', data.map(row => row.join('\t')).join('\n'));
       td.dispatchEvent(new ClipboardEvent('paste', {clipboardData, bubbles:true, cancelable:true}));
     }, rows);
-    await page.goto('http://ged-qa.test/');
+    await page.goto('https://ged-qa.test/');
     await page.waitForFunction(() => document.querySelector('#stMsg').textContent.startsWith('本機服務就緒'));
     await go('settings');
     assert.equal(await page.locator('#sitCredBase').inputValue(),defaultBase);
     const boxes = await Promise.all(['#sitCredBase','#sitProbeJob','#jBase','#jProbeJob'].map(id => page.locator(id).boundingBox()));
     assert.equal(boxes[0].y,boxes[1].y); assert.equal(boxes[0].width,boxes[2].width);
-    await page.locator('#sitCredBase').fill('https://sit.example.test/job/team/job/');
+    await page.fill('#jUser','uat.writer');
+    await page.fill('#jToken','uat-probe');
+    await page.click('#btnSaveCred');
+    await page.waitForSelector('#credState.b-ok');
+    await page.locator('#sitCredBase').fill(sitBase);
     await page.locator('#sitCredUser').fill('sit.reader');
     await page.locator('#sitCredToken').fill('fixture');
     await page.locator('#saveSitCred').click();
-    await page.getByText('已儲存 SIT 設定',{exact:true}).waitFor();
+    await page.waitForSelector('#sitCredState.b-ok');
     assert.equal(await page.locator('#jUser').inputValue(),'uat.writer');
     assert.equal(await page.locator('#sitCredToken').inputValue(),'');
     assert.equal(await page.locator('#sitProbeJob').inputValue(),defaultJob);
@@ -61,7 +61,7 @@ module.exports = async function rtSitBuildsJourney(browser, root, evidenceDirect
     await page.locator('#sitProbeJob').fill('Unknown'); await page.locator('#probeSitBuild').click();
     await page.locator('#sitProbeState.b-err').waitFor();
     await go('releasetrm');
-    assert.equal(await page.locator('#rtSitBase').inputValue(),account.base);
+    assert.equal(await page.locator('#rtSitBase').inputValue(),sitBase);
     assert.equal(await page.locator('#rtDevBase').inputValue(),defaultBase);
     const jobs = [
       ['DEV Accounts','104','N/A','SIT Accounts','102 104'],
@@ -120,6 +120,7 @@ module.exports = async function rtSitBuildsJourney(browser, root, evidenceDirect
     numbers.set(exact, 10);
     const existing = await page.evaluate(({exact,label}) => {
       const template = tplById('t1');
+      template.releaseTrmJenkins=readTemplateJenkins();
       template.rt = [['DEV Sample','','N/A',exact,'']];
       template.su[0] = {alias:'Sample',sit:label,uat:'UAT  Sample'};
       applyBundle(template,{remember:false});
@@ -147,10 +148,10 @@ module.exports = async function rtSitBuildsJourney(browser, root, evidenceDirect
     await expectCount(2);
     await paste([['DEV Orders','32','N/A','SIT Orders','32']]);
     await go('settings'); await page.locator('#clearSitCred').click();
-    await page.locator('#mFoot').getByRole('button',{name:'清除 SIT 設定'}).click();
-    await page.getByText('已清除 SIT 設定',{exact:true}).waitFor();
+    await page.click('#mFoot button:last-child');
+    await page.waitForFunction(()=>document.querySelector('#sitCredUser').value==='');
     assert.equal(await page.locator('#jUser').inputValue(),'uat.writer');
-    await go('releasetrm'); assert.equal(await page.locator('#rtSitBase').inputValue(),defaultBase);
+    await go('releasetrm'); assert.equal(await page.locator('#rtSitBase').inputValue(),sitBase);
     assert.match(await error.innerText(),/F2/);
     assert.match(await page.locator('#rtGrid [data-f]').innerText(),/請先設定 SIT Jenkins 帳號/);
     await expectCount(1);

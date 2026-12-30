@@ -574,7 +574,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
       <div class="row" data-component="jira-job-bases" data-requirement="D25" style="max-width:760px">
         <label class="field" style="flex:1 1 260px"><span>DEV Jenkins 基底網址</span><input id="rtDevBase" type="url" value="https://dev-jenkins01.tc168.cloud/" placeholder="https://Jenkins 主機/" autocomplete="off" spellcheck="false" required></label>
         <label class="field" style="flex:1 1 260px"><span>SIT Jenkins 基底網址（與設定同步）</span><input id="rtSitBase" type="url" value="https://dev-jenkins01.tc168.cloud/" readonly></label>
-        <button class="btn primary" type="button" id="rtSaveJobBases" title="在這台電腦保存 DEV 網址">儲存 DEV 網址</button>
+        <button class="btn primary" type="button" id="rtSaveJobBases" title="只更新目前模板的三個 Jenkins 網址與兩個測試 Job">儲存 Jenkins 設定至模板</button>
       </div>
       <div class="toolbar">
         <button class="btn primary" id="btnCopyJira" data-requirement="D25" title="使用上方網址產生 DEV 和 SIT Job 連結"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>複製為 Jira 格式</button>
@@ -989,23 +989,33 @@ Please refresh the ticket and re-upload the files. Once completed, please rerun 
     <!-- S06 設定 -->
     <section class="screen" id="settings" data-screen="S06-settings" data-requirement="FR-10,D10,D12">
       <h1>設定</h1>
-      <p class="sub">這些設定屬於這台電腦，不會存進上版檔案。</p>
+      <p class="sub">Jenkins 網址與測試 Job 名稱隨模板切換。帳號與 API Token 僅保存在此瀏覽器。</p>
+      <section class="card" style="max-width:760px;margin-bottom:var(--sp-3)" data-component="jenkins-template">
+        <h2>Jenkins 模板設定</h2>
+        <p class="legend" id="jenkinsTemplateName"></p>
+        <label class="field"><span>DEV Jenkins 基底網址</span><input id="devSettingsBase" type="url" autocomplete="off" spellcheck="false"></label>
+        <div class="row">
+          <label class="field" style="flex:1"><span>SIT Jenkins 基底網址</span><input id="sitCredBase" type="url" value="https://dev-jenkins01.tc168.cloud/" autocomplete="off" spellcheck="false"></label>
+          <label class="field" style="flex:1"><span>測試用 SIT job 名稱</span><input id="sitProbeJob" value="TCG SIT - 01 LGS Patch DB" placeholder="輸入 SIT job 名稱" autocomplete="off"></label>
+        </div>
+        <div class="row">
+          <label class="field" style="flex:1"><span>UAT Jenkins 基底網址</span><input id="jBase" type="url" value="https://uat-jenkins01.tc168.cloud" placeholder="SIT_UAT K 欄＝基底網址＋URL 編碼的 UAT job" autocomplete="off"></label>
+          <label class="field" style="flex:1"><span>測試用 UAT job 名稱</span><input id="jProbeJob" value="UAT - 01 TCG LGS Patch DB" placeholder="請輸入 UAT job 名稱" autocomplete="off"></label>
+        </div>
+        <div class="row" style="margin-top:12px"><button type="button" class="btn primary" id="saveJenkinsTemplate">儲存 Jenkins 設定至模板</button><span class="legend">只更新目前模板的這五個欄位。另存新模板請到「模板」。</span></div>
+      </section>
       <div class="card" style="max-width:760px" data-component="jenkins-credentials">
         <h2>UAT Jenkins 帳號</h2>
         <div class="row">
-          <label class="field"><span>帳號</span><input id="jUser" value="" autocomplete="off"></label>
-          <label class="field"><span>API Token</span><input id="jToken" type="password" placeholder="尚未輸入" autocomplete="new-password"></label>
+          <label class="field"><span>帳號</span><input id="jUser" autocomplete="off" spellcheck="false"></label>
+          <label class="field"><span>API Token</span><input id="jToken" type="password" placeholder="尚未輸入" autocomplete="new-password" spellcheck="false"></label>
           <span id="credState" class="badge b-err">✖ 未設定</span>
         </div>
         <p class="legend" style="margin:8px 0 0">Azure AD 登入的 Jenkins，帳號請填 Object ID，不要填電子郵件。</p>
-        <label style="display:block;margin:10px 0"><input type="checkbox" id="jSave" checked> 保存在這台電腦（使用者 AppData，不寫進上版檔案、日誌或專案資料夾）</label>
+        <label style="display:block;margin:10px 0"><input type="checkbox" id="jSave" checked> 保存在此瀏覽器，依 UAT Jenkins 網址分開使用</label>
         <div class="row"><button class="btn primary" id="btnSaveCred">儲存憑證</button><button class="btn danger solid" id="btnClearCred">清除已存憑證</button></div>
         <h2 style="margin-top:16px">讀取最新建置號</h2>
         <p class="legend" style="margin:0 0 8px">只向 Jenkins <span class="mono">GET lastBuild/api/json</span>，<b>不會</b>觸發推送或寫入新版本。</p>
-        <div class="row">
-          <label class="field" style="flex:1"><span>UAT Jenkins 基底網址</span><input id="jBase" value="https://uat-jenkins01.tc168.cloud" placeholder="SIT_UAT K 欄＝基底網址＋URL 編碼的 UAT job" autocomplete="off"></label>
-          <label class="field" style="flex:1"><span>測試用 UAT job 名稱</span><input id="jProbeJob" placeholder="UAT - 01 TCG LGS Patch DB" autocomplete="off"></label>
-        </div>
         <div class="row" style="margin-top:8px">
           <button class="btn primary" id="btnProbeLast">讀取最新建置號</button>
           <span id="probeState" class="badge b-mute">尚未測試</span>
@@ -1013,19 +1023,15 @@ Please refresh the ticket and re-upload the files. Once completed, please rerun 
       </div>
       <section class="card" style="max-width:760px;margin-top:var(--sp-3)" aria-labelledby="sitCredTitle">
         <h2 id="sitCredTitle">SIT Jenkins 帳號</h2>
-        <p class="legend">QA ReleaseTRM 使用這組連線，比對 F 欄與 SIT 最新建置號。</p>
+        <p class="legend">這個瀏覽器會依 SIT Jenkins 網址分開保存憑證，供 QA 比對建置號使用。</p>
         <div class="row">
-          <label class="field"><span>帳號</span><input id="sitCredUser" autocomplete="off"></label>
-          <label class="field"><span>API Token</span><input id="sitCredToken" type="password" placeholder="輸入 API Token" autocomplete="new-password"></label>
+          <label class="field"><span>帳號</span><input id="sitCredUser" autocomplete="off" spellcheck="false"></label>
+          <label class="field"><span>API Token</span><input id="sitCredToken" type="password" placeholder="輸入 API Token" autocomplete="new-password" spellcheck="false"></label>
           <span id="sitCredState" role="status" class="badge b-mute">尚未設定</span>
         </div>
-        <div class="row" style="margin-top:12px"><button type="button" class="btn primary" id="saveSitCred" disabled>儲存 SIT 設定</button><button type="button" class="btn danger solid" id="clearSitCred" disabled>清除 SIT 設定</button></div>
+        <div class="row" style="margin-top:12px"><button type="button" class="btn primary" id="saveSitCred" disabled>儲存 SIT 憑證</button><button type="button" class="btn danger solid" id="clearSitCred" disabled>清除 SIT 憑證</button></div>
         <h2 style="margin-top:16px">讀取最新建置號</h2>
-        <p class="legend">輸入 SIT job 名稱，用已儲存的連線讀取最新建置號。</p>
-        <div class="row">
-          <label class="field" style="flex:1"><span>SIT Jenkins 基底網址</span><input id="sitCredBase" type="url" value="https://dev-jenkins01.tc168.cloud/" autocomplete="off" spellcheck="false"></label>
-          <label class="field" style="flex:1"><span>測試用 SIT job 名稱</span><input id="sitProbeJob" value="TCG SIT - 01 LGS Patch DB" placeholder="輸入 SIT job 名稱" autocomplete="off"></label>
-        </div>
+        <p class="legend">SIT 網址會同步到 QA ReleaseTRM。更換主機後，請核對網址再儲存 SIT 帳號。</p>
         <div class="row" style="margin-top:8px"><button type="button" class="btn primary" id="probeSitBuild" disabled>讀取最新建置號</button><span id="sitProbeState" class="badge b-mute" role="status">尚未測試</span></div>
       </section>
       <div class="card" style="max-width:760px;margin-top:var(--sp-3)" data-component="jira-connection">
@@ -1128,6 +1134,19 @@ function disableHostActions(selector, root = document) {
 }
 let googleSheetUrlImport = false;
 const api = async (path, body, retried) => {
+  // Resolve by the actual request destination. A template can change while a query is pending.
+  if (['/api/last-build','/api/sit-version','/api/push','/api/release-trm/sit-builds'].includes(path)) {
+    const role = path==='/api/release-trm/sit-builds' ? 'sit' : 'uat';
+    if (shared) throw new Error(hostOnly);
+    const id = accountKey(role);
+    const prefix = jobBasePrefix(credentialFields[role].base.value.trim());
+    if (!prefix || (body.url ? !body.url.startsWith(prefix) : jobBasePrefix(body.base || '')!==prefix))
+      throw new Error('Jenkins 網址已變更，請重新確認連線設定。');
+    const credential = await readBrowserAccount(id);
+    if (id!==accountKey(role)) throw new Error('已切換 Jenkins 網址，請重試。');
+    if (!credential) throw new Error('請先在此瀏覽器儲存 '+role.toUpperCase()+' Jenkins 憑證。');
+    body = {...body,credential};
+  }
   const r = await fetch(path, {
     method: body === undefined ? 'GET' : 'POST',
     headers: { 'Content-Type': 'application/json', 'x-csrf': csrf },
@@ -2043,7 +2062,7 @@ function go(id){
 }
 function showUatSettingsPrompt(){
   if (shared || !uatSettingsReady) return;
-  settingsPrompt('尚未設定 UAT Jenkins 網址', '<p id="uatSettingsHelp" data-screen="S03-uat-settings">請在設定頁填入 UAT Jenkins 基底網址，再按「讀取最新建置號」。查詢成功後，工具會自動保存網址。</p>', 'uatSettingsHelp', '#jBase', document.activeElement);
+  settingsPrompt('尚未設定 UAT Jenkins 網址', '<p id="uatSettingsHelp" data-screen="S03-uat-settings">請到設定頁填入 UAT Jenkins 基底網址，按「儲存 Jenkins 設定至模板」。測試連線前，請先在此瀏覽器儲存憑證。</p>', 'uatSettingsHelp', '#jBase', document.activeElement);
 }
 function showJiraSettingsPrompt(expired = false){
   const title = !jiraServiceAvailable ? '請重新啟動本機服務以啟用 Jira' : expired ? 'Jira Token 無效或已過期' : '尚未設定 Jira Token';
@@ -2355,7 +2374,7 @@ const snapRt = (rows = rt) => rows.map(row => {
 const snapSu = (rows = su) => rows.map(r => ({alias:r.alias, sit:r.sit, uat:r.uat, wl:!!r.wl}));
 const snapEnvs = (tables = envs) => tables.map(e => ({name:e.name, url:e.url, wlL:e.wlL, vnL:e.vnL, wlS:e.wlS, vnS:e.vnS,
   rows:e.rows.map(r => ({bind:r.bind, group:r.group, prod:r.prod, wl:r.wl, vn:r.vn, remark:r.remark, sort:r.sort, upload:r.upload, manual:r.manual, noRb:!!r.noRb}))}));
-const snapBundle = () => ({rt:snapRt(), su:snapSu(), envs:snapEnvs(), releaseTrmJenkins:readReleaseTrmJenkins(), jiraDrafts:trmComposer.templateSnapshot()});
+const snapBundle = () => ({rt:snapRt(), su:snapSu(), envs:snapEnvs(), releaseTrmJenkins:readTemplateJenkins(), jiraDrafts:trmComposer.templateSnapshot()});
 const makeBundle = (rtRows, suRows, envRows) => ({rt:clone(rtRows), su:clone(suRows), envs:clone(envRows)});
 const seedSu = () => suFromTpl().map(r => ({alias:r.alias, sit:r.sit, uat:r.uat, wl:!!r.wl}));
 const seedEnvsClean = () => envsFromTpl().map(e => ({name:e.name, url:e.url, wlL:e.wlL, vnL:e.vnL, wlS:e.wlS, vnS:e.vnS,
@@ -2458,6 +2477,7 @@ function setTplState(isTpl, def = defaultTemplate()){
   tplPristine = !!isTpl;
   const b = $('#tplState'), n = (tplById(curTpl) || {}).name || '';
   if (b) { b.className = 'badge ' + (isTpl ? 'b-ok' : 'b-info'); b.textContent = isTpl ? '✔ 整包模板：' + n : '已修改（基於「' + n + '」）'; }
+  $('#jenkinsTemplateName').textContent = '目前模板：'+n;
   const last = tplById(lastTplId);
   const lb = $('#tplLastBadge'), db = $('#tplDefBadge'), ls = $('#tplLibStat');
   if (lb) lb.textContent = '上次開啟：' + (last ? last.name : '—');
@@ -2474,7 +2494,7 @@ function applyBundle(x, {remember} = {remember:true}){
   alignSitJobNames(rt, su);
   su.forEach(r => { if (!last[r.uat]) last[r.uat] = {n:0, r:'SUCCESS'}; });
   envs = clone(x.envs || []).map(e => ({...e, rows:e.rows.map(r => ({...r, incl:true}))}));
-  restoreReleaseTrmJenkins(x.releaseTrmJenkins);
+  restoreTemplateJenkins(x.releaseTrmJenkins);
   if (x.jiraDrafts) {
     trmComposer.applyTemplate(x.jiraDrafts);
     renderTpl();
@@ -2522,10 +2542,11 @@ function confirmLoadTpl(id){
     }}]);
 }
 function saveTplDialog(){
+  if (!validateTemplateJenkins()) return;
   if (!jiraDraftTemplatesAvailable) { toast('請重新啟動本機服務，再儲存含 Jira 工單編排的模板。'); return; }
   const snap = snapBundle();
   modal('儲存為整包模板', `<div data-screen="S02c-template-save" data-requirement="D26,D39">
-    <div class="callout info"><span>ⓘ</span><span>保存 ReleaseTRM、SIT_UAT、環境表及 Jira 工單編排。套用時清除版號、UAT No. 與推送狀態，每張 Jira 工單都會成為新草稿。<br>
+    <div class="callout info"><span>ⓘ</span><span>保存 ReleaseTRM、SIT_UAT、環境表、Jira 工單編排、三個 Jenkins 網址及兩個測試 job 名稱。套用時清除版號、UAT No. 與推送狀態，每張 Jira 工單都會成為新草稿。<br>
     ${snap.rt.length} 列 RT｜${snap.su.length} 列 SIT_UAT｜${snap.envs.length} 個環境表。</span></div>
     <label style="display:flex;gap:8px;align-items:center;margin:8px 0 4px"><input type="radio" name="sv" value="over" checked> <b>覆蓋既有模板</b>
       <select id="svSel" style="flex:1;height:28px">${tpls.map(x => `<option value="${x.id}" ${x.id === curTpl ? 'selected' : ''}>${esc(x.name)}（${esc(tplSummary(x))}）</option>`).join('')}</select></label>
@@ -2549,6 +2570,8 @@ function saveTplDialog(){
       button.disabled = false;
       if (!saved) return;
       const defaultSaved = makeDefault && saveDefaultTemplate(x.id);
+      setJenkinsBase(x.releaseTrmJenkins.uat);
+      renderSu();
       curTpl = x.id; setTplState(true); closeModal(); renderTplLib();
       if (!makeDefault || defaultSaved) toast((mode === 'new' ? '已另存整包模板：' : '已覆蓋整包模板：') + x.name);
    }}],
@@ -2642,18 +2665,73 @@ function rtToJira(devBase, sitBase){
   return L.join('\n');
 }
 const jiraJobBaseFields = [$('#rtDevBase'), $('#rtSitBase')];
-let localReleaseTrmJenkins;
+let accountLoad, localReleaseTrmJenkins, legacyUatBase = '';
 function readReleaseTrmJenkins(){
-  const [dev, sit] = jiraJobBaseFields.map(input => input.value);
-  return { dev, sit };
+  return {dev:$('#rtDevBase').value.trim(), sit:$('#rtSitBase').value.trim()};
 }
-function restoreReleaseTrmJenkins(settings = localReleaseTrmJenkins){
+function readTemplateJenkins(){
+  return {...readReleaseTrmJenkins(), uat:$('#jBase').value.trim(),
+    uatProbeJob:$('#jProbeJob').value.trim(), sitProbeJob:$('#sitProbeJob').value.trim()};
+}
+function restoreReleaseTrmJenkins(settings){
   const [dev, sit] = jiraJobBaseFields;
-  dev.value = settings?.dev?.trim() || dev.defaultValue;
-  sit.value = (shared && settings?.sit) || sitAccount?.base || localReleaseTrmJenkins?.sit || sit.defaultValue;
+  dev.value = settings?.dev?.trim() || localReleaseTrmJenkins?.dev || dev.defaultValue;
+  sit.value = settings?.sit?.trim() || localReleaseTrmJenkins?.sit || sit.defaultValue;
+  $('#devSettingsBase').value = dev.value;
+  $('#sitCredBase').value = sit.value;
   jiraJobBaseFields.forEach(input => input.setCustomValidity(''));
+  $('#sitCredBase').setCustomValidity('');
+  accountLoad = refreshJenkinsAccount('sit');
 }
-jiraJobBaseFields.forEach(input => input.addEventListener('input', () => { input.setCustomValidity(''); dirtyMark(); }));
+function restoreTemplateJenkins(settings){
+  restoreReleaseTrmJenkins(settings);
+  const uat = settings?.uat ?? legacyUatBase;
+  $('#jBase').value = settings?.uat ?? (legacyUatBase || $('#jBase').defaultValue);
+  $('#jProbeJob').value = settings?.uatProbeJob ?? $('#jProbeJob').defaultValue;
+  $('#sitProbeJob').value = settings?.sitProbeJob ?? $('#sitProbeJob').defaultValue;
+  setJenkinsBase(uat);
+  $('#probeState').className='badge b-mute';
+  $('#probeState').textContent='尚未測試';
+  for (const id of ['devSettingsBase','jBase','jProbeJob','sitProbeJob']) $('#'+id).setCustomValidity('');
+  accountLoad = Promise.all([accountLoad,refreshJenkinsAccount('uat')]);
+}
+function validateTemplateJenkins(){
+  for (const id of ['rtDevBase','sitCredBase','jBase']) {
+    const field = $('#'+id);
+    if (field.value.trim() && !jobBasePrefix(field.value.trim())) {
+      go(id==='rtDevBase'?'releasetrm':'settings');
+      field.setCustomValidity('請輸入有效的 HTTP 或 HTTPS Jenkins 網址，網址不可含帳號與密碼。');
+      field.reportValidity();
+      return false;
+    }
+  }
+  for (const field of [$('#jProbeJob'),$('#sitProbeJob')]) {
+    const name = field.value.trim();
+    if (name.length>1024 || /^https?:\/\//i.test(name) || /^\.{1,2}$/.test(name)) {
+      go('settings');
+      field.setCustomValidity('請填寫 Jenkins Job 名稱，不要貼上網址。');
+      field.reportValidity();
+      return false;
+    }
+  }
+  return true;
+}
+for (const [id,mirror] of [['rtDevBase','devSettingsBase'],['devSettingsBase','rtDevBase'],['sitCredBase','rtSitBase'],['jBase'],['jProbeJob'],['sitProbeJob']]) {
+  $('#'+id).addEventListener('input',event=>{
+    const field = event.target;
+    field.setCustomValidity('');
+    if (mirror) { $('#'+mirror).value=field.value; $('#'+mirror).setCustomValidity(''); }
+    if (id==='sitCredBase') refreshJenkinsAccount('sit');
+    if (id==='jBase') refreshJenkinsAccount('uat');
+    if (id==='jBase' || id==='jProbeJob') {
+      $('#probeState').className='badge b-mute';
+      $('#probeState').textContent='尚未測試';
+    }
+    if (id==='sitProbeJob') showSitProbe('尚未測試','b-mute');
+    setTplState(false);
+    if (mirror) dirtyMark();
+  });
+}
 function readJiraJobBases(){
   const bases = jiraJobBaseFields.map(input => jobBasePrefix(input.value.trim()));
   const invalid = bases.indexOf('');
@@ -2665,18 +2743,25 @@ function readJiraJobBases(){
   }
   return bases;
 }
-$('#rtSaveJobBases').addEventListener('click', async event => {
-  if (!readJiraJobBases()) return;
-  const button = event.currentTarget;
-  const [dev, sit] = jiraJobBaseFields.map(input => input.value.trim());
-  button.disabled = true;
+async function saveJenkinsTemplate(){
+  if (shared || !validateTemplateJenkins()) return;
+  const template = tplById(curTpl);
+  if (!template) return toast('請先在「模板」另存一份模板。');
+  const fields = readTemplateJenkins();
+  const next = tpls.map(item=>item===template ? {...item,releaseTrmJenkins:fields,updated:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'})} : item);
+  const buttons = [$('#rtSaveJobBases'),$('#saveJenkinsTemplate')];
+  buttons.forEach(button=>button.disabled=true);
   try {
-    localReleaseTrmJenkins = await api('/api/settings/release-trm', sitAccount ? { dev } : { dev, sit });
-    toast('已儲存 DEV 網址');
-  } catch (e) {
-    toast(e.status === 404 ? '請重新啟動本機服務，再儲存網址' : '無法儲存 Jenkins 網址：' + e.message);
-  } finally { button.disabled = false; }
-});
+    if (!await persistTplLib(next)) return;
+    if (curTpl===template.id && fields.uat===$('#jBase').value.trim()) {
+      setJenkinsBase(fields.uat);
+      renderSu();
+    }
+    toast('已儲存 Jenkins 設定至模板：'+template.name);
+  } finally { buttons.forEach(button=>button.disabled=false); }
+}
+$('#rtSaveJobBases').onclick=saveJenkinsTemplate;
+$('#saveJenkinsTemplate').onclick=saveJenkinsTemplate;
 $('#btnCopyJira').addEventListener('click', () => {
   const bases = readJiraJobBases();
   if (!bases) return;
@@ -3490,28 +3575,9 @@ $('#btnSyncJira').addEventListener('click', async event => {
     }
   } finally { button.disabled = false; }
 });
-$('#btnSaveCred').addEventListener('click', async () => {
-  if (!$('#jSave').checked) { toast('請勾選「保存在這台電腦」'); return; }
-  if (!$('#jUser').value.trim() || !$('#jToken').value) { toast('請輸入帳號與 API Token'); return; }
-  try {
-    const s = await api('/api/cred', { user: $('#jUser').value, token: $('#jToken').value });
-    $('#credState').className = s.set ? 'badge b-ok' : 'badge b-err';
-    $('#credState').textContent = s.set ? '✔ 已設定' : '✖ 未設定';
-    $('#jToken').value = '';
-    toast('憑證已保存在這台電腦（專案目錄之外）');
-    refreshPushAllBtn();
-  } catch (e) { toast('無法儲存憑證：' + e.message); }
-});
-$('#btnClearCred').addEventListener('click', () => modal('清除已存憑證？', '<p>會從這台電腦刪除 Jenkins 帳號與 Token，之後推送前需要重新輸入。</p>', [{label:'取消'},{label:'清除',cls:'danger solid',fn: async () => {
-  await api('/api/cred', { clear: true });
-  $('#credState').className = 'badge b-err'; $('#credState').textContent = '✖ 未設定'; $('#jUser').value=''; toast('已清除');
-  refreshPushAllBtn();
-}}]));
 function showSitAccount(account){
   sitAccount = account;
   const state = $('#sitCredState'), configured = account?.set === true;
-  $('#sitCredBase').value = account?.base || $('#rtSitBase').defaultValue;
-  $('#rtSitBase').value = $('#sitCredBase').value;
   $('#sitCredUser').value = account?.user || '';
   $('#sitCredToken').value = '';
   $('#sitCredToken').placeholder = configured ? '已設定（不顯示）' : '輸入 API Token';
@@ -3526,24 +3592,102 @@ function showSitAccount(account){
 function showSitProbe(text, style){
   const state = $('#sitProbeState'); state.textContent = text; state.className = 'badge ' + style;
 }
-async function updateSitAccount(body){
-  const save = $('#saveSitCred'), clear = $('#clearSitCred');
-  save.disabled = clear.disabled = true;
-  try {
-    const account = await api('/api/settings/sit-jenkins', body);
-    if (localReleaseTrmJenkins) localReleaseTrmJenkins.sit = account.base;
-    showSitAccount(account);
-    toast(body.clear ? '已清除 SIT 設定' : '已儲存 SIT 設定');
-  } catch (e) { toast('無法更新 SIT 設定：' + e.message); }
-  finally { save.disabled = !sitAccount; clear.disabled = !sitAccount?.set; }
+/* Browser-local Jenkins identities. The key is scoped to one environment and Job prefix. */
+const credentialFields = {
+  sit:{base:$('#sitCredBase'), user:$('#sitCredUser'), token:$('#sitCredToken')},
+  uat:{base:$('#jBase'), user:$('#jUser'), token:$('#jToken')}
+};
+function accountKey(role){
+  const prefix = jobBasePrefix(credentialFields[role].base.value.trim());
+  return prefix ? role+':'+prefix : '';
 }
-$('#saveSitCred').addEventListener('click', () => {
-  const base = $('#sitCredBase').value.trim(), user = $('#sitCredUser').value.trim(), token = $('#sitCredToken').value;
-  if (!jobBasePrefix(base) || !user || !token) { toast('請填寫 SIT 網址、帳號與 API Token。'); return; }
-  updateSitAccount({ base, user, token });
-});
-$('#clearSitCred').addEventListener('click', () => modal('清除 SIT 設定？', '<p>清除後，QA ReleaseTRM 將暫停比對 SIT 版號。</p>',
-  [{label:'取消'},{label:'清除 SIT 設定',cls:'danger solid',fn:() => updateSitAccount({clear:true})}]));
+let accountDb;
+function browserAccount(action,id,value){
+  if (!accountDb) accountDb = new Promise((resolve,reject)=>{
+    const request = indexedDB.open('ged-jenkins',1);
+    request.onupgradeneeded=()=>request.result.createObjectStore('accounts');
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error);
+  });
+  return accountDb.then(db=>new Promise((resolve,reject)=>{
+    const tx = db.transaction('accounts',action==='get'?'readonly':'readwrite');
+    const store = tx.objectStore('accounts');
+    const request = action==='put' ? store.put(value,id) : store[action](id);
+    tx.oncomplete=()=>resolve(request.result);
+    tx.onabort=()=>reject(tx.error);
+  }));
+}
+async function saveBrowserAccount(id,user,token){
+  if (!window.crypto?.subtle) throw new Error('請使用 127.0.0.1、localhost 或 HTTPS 開啟工具。');
+  const key = await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = new TextEncoder().encode(JSON.stringify({user,token}));
+  const ciphertext = await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(id)},key,data);
+  await browserAccount('put',id,{key,iv,ciphertext});
+}
+async function readBrowserAccount(id){
+  if (!id || shared) return null;
+  const entry = await browserAccount('get',id);
+  if (!entry) return null;
+  const bytes = await crypto.subtle.decrypt({name:'AES-GCM',iv:entry.iv,additionalData:new TextEncoder().encode(id)},entry.key,entry.ciphertext);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+const accountRevision = {sit:0,uat:0};
+async function refreshJenkinsAccount(role){
+  if (shared) return;
+  const fields = credentialFields[role], id = accountKey(role);
+  const revision = ++accountRevision[role];
+  function paint(account){
+    if (role==='sit') {
+      showSitAccount({base:fields.base.value.trim(),set:!!account,user:account?.user || ''});
+    } else {
+      const badge = $('#credState');
+      badge.className = account ? 'badge b-ok' : 'badge b-err';
+      badge.textContent = account ? '✔ 已設定' : '✖ 未設定';
+      fields.user.value = account?.user || '';
+      fields.token.value = '';
+      fields.token.placeholder = account ? '已設定（不顯示）' : '請輸入 API Token';
+      refreshPushAllBtn();
+    }
+  }
+  paint(null);
+  try {
+    const account = await readBrowserAccount(id);
+    if (revision===accountRevision[role] && account && !fields.token.value && !fields.user.value) paint(account);
+  } catch {
+    if (revision===accountRevision[role]) toast('無法讀取瀏覽器的 Jenkins 憑證，請重新儲存。');
+  }
+}
+async function changeBrowserAccount(role,clear=false){
+  const {user,token} = credentialFields[role], id = accountKey(role);
+  if (shared) return toast(hostOnly);
+  if (!clear && role==='uat' && !$('#jSave').checked) return toast('請先勾選「保存在此瀏覽器」');
+  if (!id) return toast('請先填寫有效的 Jenkins 基底網址。');
+  if (!clear && (!user.value.trim() || user.value.trim().length>1024 || /[:\r\n]/.test(user.value) || !/^[!-~]{1,8192}$/.test(token.value)))
+    return toast('請填寫帳號和有效的 API Token。');
+  const actions = role==='sit' ? [$('#saveSitCred'),$('#clearSitCred')] : [$('#btnSaveCred'),$('#btnClearCred')];
+  actions.forEach(b=>b.disabled=true);
+  try {
+    if (clear) await browserAccount('delete',id);
+    else await saveBrowserAccount(id,user.value.trim(),token.value);
+    if (id===accountKey(role)) await refreshJenkinsAccount(role);
+    toast((clear?'已從此瀏覽器清除':'已儲存到此瀏覽器：')+role.toUpperCase()+' Jenkins 憑證');
+  } catch (error) { toast('無法更新瀏覽器憑證：'+error.message); }
+  finally {
+    actions[0].disabled=false;
+    actions[1].disabled=role==='sit' && !sitAccount?.set;
+  }
+}
+$('#btnSaveCred').onclick=()=>changeBrowserAccount('uat');
+$('#saveSitCred').onclick=()=>changeBrowserAccount('sit');
+for (const [role,button] of [['uat','#btnClearCred'],['sit','#clearSitCred']]) {
+  $(button).onclick=()=>{
+    const id = accountKey(role);
+    if (!id) return toast('請先確認 Jenkins 網址。');
+    modal('清除 '+role.toUpperCase()+' 憑證？','<p>將從此瀏覽器移除此 Jenkins 網址的帳號與 Token。</p>',
+      [{label:'取消'},{label:'清除',cls:'danger solid',fn:()=>{ if (id===accountKey(role)) changeBrowserAccount(role,true); }}]);
+  };
+}
 $('#probeSitBuild').addEventListener('click', async event => {
   const account = sitAccount, job = $('#sitProbeJob').value.trim();
   if (!account?.set) return showSitProbe('請先儲存 SIT 設定', 'b-warn');
@@ -3553,7 +3697,7 @@ $('#probeSitBuild').addEventListener('click', async event => {
   button.disabled = field.disabled = true; showSitProbe('讀取中…', 'b-info');
   try {
     const { builds } = await readSitBuilds([job]);
-    if (sitAccount !== account) return;
+    if (sitAccount !== account || field.value.trim()!==job) return;
     const result = builds?.find(b => b.job === job);
     if (!Number.isSafeInteger(result?.number) || result.number <= 0) throw new Error(result?.error || '無法讀取 SIT 最新建置號');
     showSitProbe('最新建置 #' + result.number, 'b-ok');
@@ -3569,20 +3713,20 @@ $('#btnProbeLast').addEventListener('click', async event => {
   const button = event.currentTarget;
   const baseInput = $('#jBase'), jobInput = $('#jProbeJob');
   const base = baseInput.value.trim();
-  const job = jobInput.value.trim() || 'UAT - 01 TCG LGS Patch DB';
-  if (!base) { setProbe(false, '✖ 請填基底網址'); toast('請先填 UAT Jenkins 基底網址'); return; }
+  const job = jobInput.value.trim();
+  if (!job) { setProbe(false,'請輸入 UAT job 名稱'); jobInput.focus(); return; }
+  if (!jobBasePrefix(base)) { setProbe(false, '✖ 請填基底網址'); toast('請先填 UAT Jenkins 基底網址'); return; }
   button.disabled = baseInput.disabled = jobInput.disabled = true;
   setProbe(false, '讀取中…');
   $('#probeState').className = 'badge b-info';
   try {
-    const r = await api('/api/last-build', { base, job, saveBase: true });
+    const r = await api('/api/last-build', { base, job, probe: true });
+    if (baseInput.value.trim() !== base || jobInput.value.trim() !== job) return;
     if (r.ok) {
-      if (!r.jenkinsBase) throw new Error('請重新啟動本機服務後再試，才能保存 UAT 網址');
-      setJenkinsBase(r.jenkinsBase);
-      baseInput.value = r.jenkinsBase;
+      setJenkinsBase(base);
       renderSu();
       setProbe(true, '✔ #' + r.number + (r.result ? '　' + r.result : ''));
-      toast(r.msg + '。UAT 網址已保存在這台電腦');
+      toast(r.msg + '。請按「儲存 Jenkins 設定至模板」保存變更。');
     } else {
       setProbe(false, '✖ ' + (r.msg || '讀取失敗'));
       toast(r.msg || '讀取失敗');
@@ -4814,7 +4958,7 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
     const s = await api('/api/session');
     csrf = s.csrf || '';
     shared = s.shared === true;
-    showSitAccount(s.sitJenkins || null);
+    if (shared) showSitAccount(null);
     jiraServiceAvailable = typeof s.jiraTokenSet === 'boolean';
     jiraDeploymentAvailable = s.jiraDeployment === true;
     jiraDeploymentFieldsAvailable = s.jiraDeploymentUpdateFields === true;
@@ -4853,17 +4997,11 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
       const snapshotInstalled = await installLocalSheetSnapshot();
       if (!s.templates?.tpls?.length || folderFix || snapshotInstalled) await persistTplLib();
     }
-    localReleaseTrmJenkins = s.releaseTrmJenkins;
+    localReleaseTrmJenkins = {...s.releaseTrmJenkins,sit:s.releaseTrmJenkins?.sit || s.sitJenkins?.base};
+    legacyUatBase = s.jenkinsBase || '';
     const boot = defaultTemplate();
     if (boot) applyBundle(boot, { remember: false });
-    if (localReleaseTrmJenkins) restoreReleaseTrmJenkins();
-    const credEl = $('#credState');
-    if (credEl) {
-      credEl.className = s.credSet ? 'badge b-ok' : 'badge b-err';
-      credEl.textContent = shared ? '僅限主機' : s.credSet ? '✔ 已設定' : '✖ 未設定';
-    }
-    if (s.credUser && $('#jUser')) $('#jUser').value = s.credUser;
-    if (s.credSet && $('#jToken')) $('#jToken').placeholder = '已設定（不顯示）';
+    else restoreTemplateJenkins();
     officialHosts = s.officialHosts || null;
     const sheetBoot = loadedSheetSnapshot && boot?.id === 't1';
     if (!sheetBoot && !boot?.releaseTrmJenkins) applyOfficialHosts(officialHosts);
@@ -4873,9 +5011,7 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
       const saved = savedEnvironments[env.name];
       envSettingFields.forEach(key => { if (typeof saved?.[key] === 'string') env[key] = saved[key]; });
     });
-    setJenkinsBase(s.jenkinsBase);
-    $('#jBase').value = U ? s.jenkinsBase : $('#jBase').defaultValue;
-    if ($('#jProbeJob') && !$('#jProbeJob').value) $('#jProbeJob').value = 'UAT - 01 TCG LGS Patch DB';
+    await accountLoad;
     renderSu(); renderEnv(); renderOut();
     if ($('#templates').classList.contains('on')) renderTplLib();
     refreshPushAllBtn();

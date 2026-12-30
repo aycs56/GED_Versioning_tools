@@ -18,7 +18,7 @@ module.exports = async function uatVersionWarningJourney(browser, root) {
     if (url.hostname !== 'ged-qa.test') { errors.push(url.href); return route.abort(); }
     if (url.pathname === '/' || url.pathname === '/design') return route.fulfill({ contentType: 'text/html; charset=utf-8', body: await fs.readFile(path.join(root, url.pathname === '/' ? 'app/index.html' : 'docs/ai-team/design/release-tool-design.html')) });
     if (url.pathname.endsWith('/ged-mark.svg')) return route.fulfill({ contentType: 'image/svg+xml', body: await fs.readFile(path.join(root, 'app/assets/ged-mark.svg')) });
-    if (url.pathname === '/api/session') return json({ csrf: 'qa-memory', credSet: true, credUser: 'fixture', jenkinsBase: 'https://jenkins.example.test/job/', live: false });
+    if (url.pathname === '/api/session') return json({ csrf: 'qa-memory', jenkinsBase: 'https://jenkins.example.test/job/', live: false });
     if (url.pathname === '/api/templates') return json({ ok: true });
     if (url.pathname === '/api/last-build') return json({ ok: true, number: 11, previousNumber: 10 });
     errors.push(url.pathname); return route.abort();
@@ -27,8 +27,11 @@ module.exports = async function uatVersionWarningJourney(browser, root) {
     for (const kind of ['product', 'design']) {
       const page = await context.newPage();
       page.on('pageerror', error => errors.push(error.message));
-      await page.goto('http://ged-qa.test/' + (kind === 'design' ? 'design' : ''));
-      if (kind === 'product') await page.waitForFunction(() => document.querySelector('#statusBar').textContent.includes('本機服務就緒'));
+      await page.goto('https://ged-qa.test/' + (kind === 'design' ? 'design' : ''));
+      if (kind === 'product') {
+        await page.waitForFunction(() => document.querySelector('#statusBar').textContent.includes('本機服務就緒'));
+        await require('./jenkins-fixture.cjs')(page);
+      }
       await page.evaluate(({ cases, kind }) => {
         const doc = {
           rt: cases.map((_, i) => ({ a: 'DEV ' + i, b: '11', c: 'N/A', d: 'SIT ' + i, e: '12' })),

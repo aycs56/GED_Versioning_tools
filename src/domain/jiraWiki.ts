@@ -3,7 +3,7 @@ import type { ReleaseRow, ReleaseTrmJenkins } from './types.js';
 
 export const readReleaseTrmJenkins = (value: unknown): ReleaseTrmJenkins | undefined => {
   if (!value || typeof value !== 'object') return undefined;
-  const { dev, sit } = value as Partial<ReleaseTrmJenkins>;
+  const { dev, sit, uat, uatProbeJob, sitProbeJob } = value as Partial<ReleaseTrmJenkins>;
   if (typeof dev !== 'string' || typeof sit !== 'string') return undefined;
   const withoutCredentials = (text: string): string => {
     try {
@@ -12,7 +12,11 @@ export const readReleaseTrmJenkins = (value: unknown): ReleaseTrmJenkins | undef
     } catch { /* Keep unfinished input in the saved workspace. */ }
     return text;
   };
-  return { dev: withoutCredentials(dev), sit: withoutCredentials(sit) };
+  const settings: ReleaseTrmJenkins = { dev: withoutCredentials(dev), sit: withoutCredentials(sit) };
+  if (typeof uat === 'string') settings.uat = withoutCredentials(uat);
+  if (typeof uatProbeJob === 'string') settings.uatProbeJob = withoutCredentials(uatProbeJob);
+  if (typeof sitProbeJob === 'string') settings.sitProbeJob = withoutCredentials(sitProbeJob);
+  return settings;
 };
 
 const cell = (value: unknown): string => {

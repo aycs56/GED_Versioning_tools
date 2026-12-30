@@ -67,15 +67,16 @@ npm start
 - 載入模板會帶入各區段表頭的 DEV BUILD # 和 SIT BUILD #。舊模板若缺少這兩個欄名，工具會在載入時補齊。
 - QA ReleaseTRM 發現有 SIT 版號但缺少 SIT_UAT 對應時，黃色提示會列出 Job 名稱與列號。按「定位第 N 列」可捲到該列並標亮。按旁邊的「新增機器」會帶入該列的 DEV job、SIT job 和腳本，直接進入「核對 SIT_UAT」。填好別稱和 UAT job 後可選填環境資料。按「完成新增」才會寫入工作區，原 QA 列會保留。按「取消」會回到原提示。
 - 存成 `.gedrel`。覆蓋時會把舊檔備份到 `%APPDATA%\GED_Versioning_tools\bak`（預設留 3 份）。
-- 原有的 UAT Jenkins 帳號與 Token 沿用 `%APPDATA%\GED_Versioning_tools\jenkins.cred.json`。SIT Jenkins Token 由目前 Windows 帳戶加密，兩組憑證分開儲存在本機。
-- 設定 UAT 網址：進入 SIT_UAT 時若尚未設定，按提示的「前往設定」。欄位預填 `https://uat-jenkins01.tc168.cloud`。按「讀取最新建置號」成功後，該網址會保存到這台電腦，同步用於 K 欄連結、退版號、版本差距和推送。
-- 在「設定 → SIT Jenkins 帳號」填入網址、帳號與 API Token，按「儲存 SIT 設定」。輸入測試用 SIT job 名稱，按「讀取最新建置號」可測試連線。QA ReleaseTRM 的 SIT 網址、複製的 Jira 連結與 F 欄比對共用這組網址。DEV 網址可在 QA ReleaseTRM 另外儲存。DEV 和 SIT 初始網址都是 `https://dev-jenkins01.tc168.cloud/`。
+- 在「設定 → Jenkins 模板設定」編輯 DEV、SIT、UAT 三個基底網址及 SIT、UAT 兩個測試用 job 名稱。按「儲存 Jenkins 設定至模板」只會更新目前模板的五個欄位。也可在 QA ReleaseTRM 按相同按鈕，或從「模板」覆蓋、另存整包。切換模板或啟動時會還原這五項。舊模板缺少欄位時會沿用舊的主機網址或預填值。
+- 在同一頁分別填入 UAT 和 SIT 的 Jenkins 帳號與 API Token，按各自的儲存按鈕。請先確認畫面上的目標網址。此瀏覽器用 IndexedDB 保存加密的兩組憑證，依用途與 Jenkins Job 基底路徑分開。同一瀏覽器設定檔、同一工具網址（含連接埠）可重用。換瀏覽器、換工具網址、清除網站資料或首次從舊版升級時，需重新輸入。清除憑證會移除此瀏覽器中對應網址的憑證。
+- 使用「啟動.bat」開啟主機的本機網址。瀏覽器只在查詢或推送時將對應憑證交由本機服務轉送給 Jenkins。模板、上版檔、Git 快照與服務設定都排除 Jenkins 帳號和 API Token。舊版主機檔案不會自動匯入或移除。共用頁面沿用原有的主機權限限制。
+- 按「讀取最新建置號」可測試連線，測試與儲存模板是獨立操作。QA ReleaseTRM 的 SIT 連結與 F 欄比對共用設定頁的 SIT 網址，DEV 網址兩頁連動。SIT_UAT 的 K 欄、退版號、版號差距和推送使用套用的 UAT 網址。
 - QA ReleaseTRM 的 F 欄保留 E 欄最後一個版號。標題旁的「共 N 筆」即時統計有版號的 F 格，每格算一筆。查詢失敗但仍有版號的格子會計入，空白和只有錯誤文字的格子不計。
 - F 欄版號與 SIT 最新建置不同時標黃，上方列出數量及位置。B 有值但 E 空白、E 無法算出版號、缺少 SIT job 或讀取失敗時標紅，可在 F 格查看原因。修正資料、回到 QA ReleaseTRM 或重新聚焦視窗時會再次比對。
 - SIT_UAT 的 E 欄比較本次和 UAT 已部署的 SIT 版號。同版只顯示版號。版號不同時，滑鼠移到 E 欄可查看兩個版號及差距。本次高出至少 5 版或低於已部署版號時會標黃，可按「開啟 SIT」在新分頁查看同列 D 欄的 Jenkins job。
 - 環境表勾選「只看本次上板」後若少了一台機器，可先取消篩選，核對該機器對應的 SIT_UAT 列與本次 QA 的 SIT job 是否一致。即使兩列使用相同 UAT job，環境表仍依選定的那一列帶入版號。
 - Jenkins 會區分名稱裡的空格數量。從 Google Sheet、xlsx 或 Jira 匯入時，若 SIT job 的顯示文字與 Jenkins 連結只差空格，工具會沿用連結中的完整名稱。載入舊檔、模板或貼上文字時，會依可唯一辨識的名稱補回連續空格，讓 QA ReleaseTRM 和 SIT_UAT 能對應。同一張表內若有多個只差空格的名稱，請依 Jenkins 連結逐列核對。
-- 環境表的「儲存設定」會保存目前環境的 Jenkins 網址和四個 Weblogic 標籤。開啟上版檔或模板時會還原 DEV 網址及環境設定，SIT 連線沿用目前電腦的設定。
+- 環境表的「儲存設定」會保存目前環境的 Jenkins 網址和四個 Weblogic 標籤。開啟工作檔時會還原原有 DEV、SIT 網址與環境設定。
 - 在「模板」找到「Google Sheet 整包預設」，按「從 Google Sheet 更新」可重新下載整份試算表並保存到本機。更新後可按「載入模板」套用，平時也可離線載入。環境 Jenkins 網址取自原表 `Copy Page` 的 T、X 欄，保留完整網址與原表填寫的文字。
 - 模板的「開啟資料夾」可看到該份模板的 `template.json`。初次安裝用的快照在 `app/assets/google-sheet-default.local.json`，含內部網址，只存本機。搬到新電腦時可一併複製這個檔案。
 - 推送 UAT：SIT_UAT 按「確認推送」後會向真實 Jenkins 送出 `buildWithParameters`（`BUILD_NUMBER`、有腳本才傳 `LIST_FILE`）。失敗不寫 UAT No.。緊急關閉請設 `GED_JENKINS_LIVE=0`。

@@ -63,7 +63,13 @@ export type WikiTpl = {
   wl: string;
 };
 
-export type ReleaseTrmJenkins = { dev: string; sit: string };
+export type ReleaseTrmJenkins = {
+  dev: string;
+  sit: string;
+  uat?: string;
+  uatProbeJob?: string;
+  sitProbeJob?: string;
+};
 export type TrmTicket = {
   id: string; type: 'PRD'|'SIT'; title: string|null; time: string;
   /** Created tickets keep their own suffix. Null denotes a manually written full title. */

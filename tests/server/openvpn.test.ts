@@ -36,7 +36,6 @@ it('checks the real socket subnet and Host before offering authentication', () =
   expect(respond('127.0.0.1:4173','10.8.4.3')).toBe(403);
 });
 
-vi.mock('../../src/server/credentials.js', () => ({ credStatus: () => ({ set:true, user:'host-only' }) }));
 vi.mock('../../src/server/jiraCredentials.js', () => ({ hasJiraToken: () => true }));
 vi.mock('../../src/server/seed.js', () => ({ loadOfficialHosts: () => ({ jenkinsBase:'host-only' }) }));
 vi.mock('../../src/server/settings.js', () => ({ loadSettings: () => ({sitAccount:{user:'host-only', encrypted:'private'}}) }));
@@ -85,7 +84,9 @@ describe('separate local and authenticated sharing listeners', () => {
     home = url(local);
     remote = url(guest);
     const session = await (await fetch(home + '/api/session')).json();
-    expect(session.credUser).toBe('host-only');
+    expect(session).not.toHaveProperty('credUser');
+    expect(session).not.toHaveProperty('sitJenkins');
+    expect(session).not.toHaveProperty('credSet');
     localCsrf = session.csrf;
     csrf = (await (await get('/api/session')).json()).csrf;
   });

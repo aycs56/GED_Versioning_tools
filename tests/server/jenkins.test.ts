@@ -1,11 +1,6 @@
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { triggerUat } from '../../src/server/jenkins.js';
-import { saveCred, clearCred } from '../../src/server/credentials.js';
 
-const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ged-push-'));
 
 describe('triggerUat', () => {
   it('simulates success and increments from mockLast', async () => {
@@ -45,12 +40,8 @@ describe('triggerUat', () => {
 });
 
 describe('triggerUat live', () => {
-  beforeEach(() => {
-    process.env.APPDATA = path.join(tmpRoot, 'appdata');
-    saveCred('qa.user', 'test-token');
-  });
+  const credential = {user:'qa.user',token:'test-token'};
   afterEach(() => {
-    clearCred();
     vi.unstubAllGlobals();
   });
 
@@ -95,7 +86,7 @@ describe('triggerUat live', () => {
       buildNumber: '76',
       listFile: 'a.lst,b.lst',
       simulate: 'live'
-    });
+    }, credential);
     expect(r.ok).toBe(true);
     expect(r.rollback).toBe(82);
     expect(r.newBuild).toBe(83);
@@ -138,7 +129,7 @@ describe('triggerUat live', () => {
       buildNumber: '76',
       listFile: 'N/A',
       simulate: 'live'
-    });
+    }, credential);
     expect(r.ok).toBe(true);
     expect(r.newBuild).toBe(10);
   });
@@ -160,7 +151,7 @@ describe('triggerUat live', () => {
       url: 'https://jenkins.example.com/job/UAT',
       buildNumber: '76',
       simulate: 'live'
-    });
+    }, credential);
     expect(r.ok).toBe(false);
     expect(r.status).toBe(401);
     expect(r.newBuild).toBeUndefined();

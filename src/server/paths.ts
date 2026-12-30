@@ -14,7 +14,6 @@ export const bakDir = (): string => {
   return dir;
 };
 
-export const credPath = (): string => path.join(appDataDir(), 'jenkins.cred.json');
 
 export const tplDir = (): string => {
   const dir = path.join(appDataDir(), 'templates');

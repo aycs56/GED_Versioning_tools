@@ -25,7 +25,7 @@ module.exports = async function dbGapJourney(browser, root) {
     if (url.hostname !== 'ged-qa.test') { unexpected.push(url.href); return route.abort(); }
     if (html[url.pathname]) return route.fulfill({ contentType: 'text/html; charset=utf-8', body: html[url.pathname] });
     if (url.pathname.endsWith('/ged-mark.svg')) return route.fulfill({ contentType: 'image/svg+xml', body: await fs.readFile(path.join(root, 'app/assets/ged-mark.svg')) });
-    if (url.pathname === '/api/session') return json({ csrf: 'memory-qa', credSet: true, credUser: 'qa-fixture', live: false, jenkinsBase: 'https://jenkins.example.test/job/' });
+    if (url.pathname === '/api/session') return json({ csrf: 'memory-qa', live: false, jenkinsBase: 'https://jenkins.example.test/job/' });
     if (url.pathname === '/api/templates') return json({ ok: true });
     unexpected.push(url.pathname);
     return route.abort();
@@ -34,8 +34,11 @@ module.exports = async function dbGapJourney(browser, root) {
     for (const [kind, route] of [['product', '/'], ['design', '/design']]) {
       const page = await context.newPage();
       page.on('pageerror', error => errors.push(error.message));
-      await page.goto('http://ged-qa.test' + route);
-      if (kind === 'product') await page.waitForFunction(() => document.querySelector('#statusBar').textContent.includes('本機服務就緒'));
+      await page.goto('https://ged-qa.test' + route);
+      if (kind === 'product') {
+        await page.waitForFunction(() => document.querySelector('#statusBar').textContent.includes('本機服務就緒'));
+        await require('./jenkins-fixture.cjs')(page);
+      }
       // Supply a blank template; all version/script edits below use real cells.
       await page.evaluate(data => {
         rt = data.rt; su = data.su; envs = data.envs; envIdx = 0;

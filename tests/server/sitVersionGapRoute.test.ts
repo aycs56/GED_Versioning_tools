@@ -3,7 +3,6 @@ import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../src/server/credentials.js', () => ({ credStatus: () => ({ set: true }), readCred: () => ({ user: 'qa', token: 'test-token' }), clearCred: vi.fn(), saveCred: vi.fn() }));
 vi.mock('../../src/server/seed.js', () => ({ loadOfficialHosts: () => null }));
 vi.mock('../../src/server/settings.js', () => ({ loadSettings: () => ({}), saveSettings: vi.fn() }));
 vi.mock('../../src/server/templates.js', () => ({ loadLibrary: () => ({}), saveLibrary: vi.fn(), isUnderTplDir: vi.fn() }));
@@ -31,7 +30,7 @@ afterAll(async () => {
   if (server) { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); }
   vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks();
 });
-const post = (csrfValue = csrf) => request(base + '/api/sit-version', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF': csrfValue }, body: JSON.stringify({ url: 'https://jenkins.example.test/job/UAT' }) });
+const post = (csrfValue = csrf) => request(base + '/api/sit-version', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF': csrfValue }, body: JSON.stringify({ credential:{ user:'qa', token:'test-token' }, url: 'https://jenkins.example.test/job/UAT' }) });
 
 describe('SIT version check HTTP route', () => {
   it('requires CSRF before reading Jenkins', async () => {

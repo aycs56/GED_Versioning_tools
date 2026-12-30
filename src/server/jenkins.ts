@@ -1,6 +1,6 @@
 import http from 'node:http';
 import https from 'node:https';
-import { readCred, type JenkinsCred } from './credentials.js';
+import type { JenkinsCred } from './credentials.js';
 import { parseDescriptionSitVersion } from '../domain/sitVersionGap.js';
 
 export type TriggerInput = {
@@ -203,7 +203,7 @@ export const fetchLastBuild = async (jobUrl: string, options: { previous?: boole
   if (WRITE_API.test(jobUrl)) {
     return { ok: false, status: 400, msg: '只允許讀取 lastBuild，拒絕會觸發建置的網址' };
   }
-  const cred = options.credential ?? readCred();
+  const cred = options.credential;
   if (!cred) return { ok: false, status: 401, msg: '尚未設定 Jenkins 憑證' };
   const auth = Buffer.from(`${cred.user}:${cred.token}`).toString('base64');
   const url = options.previous
@@ -258,13 +258,13 @@ export type DeployedSitVersionResult = {
   sitVersion?: number;
 };
 
-export const fetchDeployedSitVersion = async (jobUrl: string): Promise<DeployedSitVersionResult> => {
+export const fetchDeployedSitVersion = async (jobUrl: string, credential?: JenkinsCred): Promise<DeployedSitVersionResult> => {
   try {
-    const latest = await fetchLastBuild(jobUrl);
+    const latest = await fetchLastBuild(jobUrl, { credential });
     if (!latest.ok) return { ok: false, status: latest.status, msg: latest.msg };
     const buildNumber = latest.number;
     if (!Number.isSafeInteger(buildNumber) || buildNumber! <= 0) return { ok: false, status: 502, msg: '最新 UAT 建置號無效' };
-    const cred = readCred();
+    const cred = credential;
     if (!cred) return { ok: false, status: 401, msg: '尚未設定 Jenkins 憑證' };
     const auth = Buffer.from(`${cred.user}:${cred.token}`).toString('base64');
     // Pin the resolved build: lastBuild may advance while its console is being read.
@@ -319,13 +319,13 @@ const authFail = (credUser: string, note: string): TriggerResult => ({
   msg: '驗證失敗（401）' + (/@/.test(credUser) ? '。Azure AD Jenkins 帳號請填 Object ID，不要填電子郵件' : '') + note
 });
 
-export const triggerUat = async (input: TriggerInput): Promise<TriggerResult> => {
+export const triggerUat = async (input: TriggerInput, credential?: JenkinsCred): Promise<TriggerResult> => {
   if (input.simulate === '401') return { ok: false, status: 401, msg: '模擬：驗證失敗（401）' };
   if (input.simulate === 'ok' || input.simulate !== 'live') {
     const rollback = Number.isFinite(Number(input.mockLast)) ? Number(input.mockLast) : 8;
     return { ok: true, status: 201, msg: '模擬觸發成功', lastBuild: { number: rollback, result: 'SUCCESS' }, newBuild: rollback + 1, rollback };
   }
-  const cred = readCred();
+  const cred = credential;
   if (!cred) return { ok: false, status: 401, msg: '尚未設定 Jenkins 憑證' };
   if (!/^https?:\/\//i.test(input.url) || /example\.local/i.test(input.url)) {
     return { ok: false, status: 400, msg: 'UAT 網址不是可連線的真實位址' };
@@ -334,7 +334,7 @@ export const triggerUat = async (input: TriggerInput): Promise<TriggerResult> =>
     return { ok: false, status: 403, msg: '真實觸發已關閉（GED_JENKINS_LIVE=0）' };
   }
   const jobUrl = input.url.replace(/\/+$/, '');
-  const last = await fetchLastBuild(jobUrl);
+  const last = await fetchLastBuild(jobUrl, { credential:cred });
   if (last.status === 401) return { ok: false, status: 401, msg: last.msg };
   const rollback = last.ok && last.number != null ? last.number : 0;
   const lastBuild = last.ok && last.number != null

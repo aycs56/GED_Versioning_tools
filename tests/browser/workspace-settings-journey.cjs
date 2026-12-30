@@ -7,7 +7,6 @@ module.exports = async function workspaceSettingsJourney(browser, root) {
   const fileName = 'TRM-settings-fixture.gedrel';
   const errors = [];
   let releaseTrmJenkins, templates, savedDoc;
-  let sitJenkins = { base: 'https://dev-jenkins01.tc168.cloud/', user: '', set: false };
   const environmentSettings = {};
   await context.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async value => { window.fixtureClipboard = value; } } });
@@ -18,16 +17,8 @@ module.exports = async function workspaceSettingsJourney(browser, root) {
     if (url.hostname !== 'ged-qa.test') { errors.push(url.href); return route.abort(); }
     if (url.pathname === '/') return route.fulfill({ path: path.join(root, 'app/index.html') });
     if (url.pathname.endsWith('/ged-mark.svg')) return route.fulfill({ path: path.join(root, 'app/assets/ged-mark.svg') });
-    if (url.pathname === '/api/session') return json({ csrf: 'fixture', historyDir: directory, jiraDraftTemplates:true, sitJenkins, releaseTrmJenkins, environmentSettings, templates });
-    if (url.pathname === '/api/settings/sit-jenkins') {
-      const { base, user } = route.request().postDataJSON(); sitJenkins = { base, user, set: true };
-      return json(sitJenkins);
-    }
+    if (url.pathname === '/api/session') return json({ csrf: 'fixture', historyDir: directory, jiraDraftTemplates:true, releaseTrmJenkins, environmentSettings, templates });
     if (url.pathname === '/api/release-trm/sit-builds') return json({ builds: route.request().postDataJSON().jobs.map(job => ({job, number: 22})) });
-    if (url.pathname === '/api/settings/release-trm') {
-      releaseTrmJenkins = { ...route.request().postDataJSON(), sit: sitJenkins.base };
-      return json(releaseTrmJenkins);
-    }
     if (url.pathname === '/api/settings/environment') {
       const { name, ...settings } = route.request().postDataJSON();
       environmentSettings[name] = settings;
@@ -51,7 +42,7 @@ module.exports = async function workspaceSettingsJourney(browser, root) {
     page.on('pageerror', error => errors.push(error.message));
     const go = screen => page.locator(`[data-nav="${screen}"]`).click();
     const open = async () => {
-      await page.goto('http://ged-qa.test/');
+      await page.goto('https://ged-qa.test/');
       await page.waitForFunction(() => document.querySelector('#stMsg').textContent.startsWith('本機服務就緒'));
     };
     const envName = 'CN Farm1';
@@ -70,10 +61,6 @@ module.exports = async function workspaceSettingsJourney(browser, root) {
     assert.equal(await sit.evaluate(input => input.readOnly), true);
     await go('settings');
     await page.locator('#sitCredBase').fill(localBases.sit);
-    await page.locator('#sitCredUser').fill('reader');
-    await page.locator('#sitCredToken').fill('fixture');
-    await page.locator('#saveSitCred').click();
-    await page.getByText('已儲存 SIT 設定', { exact: true }).waitFor();
     await go('releasetrm');
     await dev.fill(localBases.dev);
     await page.locator('#btnCopyJira').click();
@@ -87,8 +74,9 @@ module.exports = async function workspaceSettingsJourney(browser, root) {
     assert.equal(await dev.evaluate(input => !input.validity.valid && document.activeElement === input), true);
     await dev.fill(localBases.dev);
     await page.locator('#rtSaveJobBases.primary').click();
-    await page.getByText('已儲存 DEV 網址', { exact: true }).waitFor();
-    assert.deepEqual(releaseTrmJenkins, localBases);
+    await page.waitForFunction(()=>document.querySelector('#toast').textContent.includes('Jenkins'));
+    assert.equal(releaseTrmJenkins,undefined);
+    assert.deepEqual(templates.tpls[0].releaseTrmJenkins,await page.evaluate(()=>readTemplateJenkins()));
 
     await go('env');
     await chooseEnv(envName);
@@ -134,10 +122,11 @@ module.exports = async function workspaceSettingsJourney(browser, root) {
     await page.locator('#svSave').click();
     await page.locator('#scrim').waitFor({ state: 'hidden' });
     const savedTemplate = templates.tpls.find(item => item.name === 'Workspace Settings Fixture');
-    assert.deepEqual(savedTemplate.releaseTrmJenkins, snapshotBases);
+    assert.deepEqual(savedTemplate.releaseTrmJenkins, await page.evaluate(()=>readTemplateJenkins()));
     // Simulate a historical file and template from another SIT installation.
     savedDoc.releaseTrmJenkins.sit = 'https://old.example.test/';
     savedTemplate.releaseTrmJenkins.sit = 'https://old.example.test/';
+    await page.evaluate(t=>{tplById(t.id).releaseTrmJenkins=t.releaseTrmJenkins;}, savedTemplate);
     assert.deepEqual(capturedSettings(savedTemplate.envs.find(env => env.name === envName)), snapshotEnv);
     const loadTemplate = async id => {
       await go('templates');
@@ -150,7 +139,7 @@ module.exports = async function workspaceSettingsJourney(browser, root) {
     await loadTemplate(savedTemplate.id);
     await go('releasetrm');
     assert.equal(await dev.inputValue(), snapshotBases.dev);
-    assert.equal(await sit.inputValue(), snapshotBases.sit);
+    assert.equal(await sit.inputValue(),savedTemplate.releaseTrmJenkins.sit);
     await go('env');
     assert.deepEqual(await envValues(), snapshotEnv);
 
@@ -165,7 +154,7 @@ module.exports = async function workspaceSettingsJourney(browser, root) {
     assert.deepEqual(await envValues(), snapshotEnv);
     await go('releasetrm');
     assert.equal(await dev.inputValue(), snapshotBases.dev);
-    assert.equal(await sit.inputValue(), snapshotBases.sit);
+    assert.equal(await sit.inputValue(),savedDoc.releaseTrmJenkins.sit);
     assert.deepEqual(errors, []);
     return { result: 'passed', browser: browser.version(), jiraLinks: true, localSettings: true, independentEnvironments: true, originalTemplate: true, savedTemplate: true, historyFile: true };
   } finally { await context.close(); }

@@ -12,7 +12,7 @@ module.exports = async function fillCurrentUatJourney(browser, root) {
       if (url.hostname === 'ged-qa.test') {
         if (url.pathname === '/') return route.fulfill({path:path.join(root,'app/index.html')});
         if (url.pathname.endsWith('.svg')) return route.fulfill({path:path.join(root,'app/assets/ged-mark.svg')});
-        if (url.pathname === '/api/session') return json({csrf:'fixture', live:false, credSet:true, jenkinsBase:'https://uat.example.test/'});
+        if (url.pathname === '/api/session') return json({csrf:'fixture', live:false, jenkinsBase:'https://uat.example.test/'});
         if (url.pathname === '/api/templates') return json({ok:true});
         if (url.pathname === '/api/last-build') {
           const {url:jobUrl, previous} = route.request().postDataJSON();
@@ -39,8 +39,9 @@ module.exports = async function fillCurrentUatJourney(browser, root) {
     const page = await context.newPage();
     page.setDefaultTimeout(5000);
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto('http://ged-qa.test/');
+    await page.goto('https://ged-qa.test/');
     await page.waitForFunction(()=>document.querySelector('#stMsg').textContent.startsWith('本機服務就緒'));
+    await require('./jenkins-fixture.cjs')(page);
     const jobs = ['Orders  API','Patch DB','Orders  API','Skipped','No version','Denied','First',''];
     const doc = {
       rt:jobs.map((name,i)=>({a:'DEV '+i,b:'1',c:i===1?'db.lst':'N/A',d:'SIT '+i,e:i===4?'':'18'})),

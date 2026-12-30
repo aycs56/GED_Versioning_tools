@@ -1,12 +1,7 @@
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ged-lastbuild-'));
 
 const { fetchLastBuild, lastBuildApiUrl, resolveJobUrl } = await import('../../src/server/jenkins.js');
-const cred = await import('../../src/server/credentials.js');
 
 describe('lastBuildApiUrl / resolveJobUrl', () => {
   it('appends lastBuild/api/json and never points at buildWithParameters', () => {
@@ -25,12 +20,8 @@ describe('lastBuildApiUrl / resolveJobUrl', () => {
 });
 
 describe('fetchLastBuild', () => {
-  beforeEach(() => {
-    process.env.APPDATA = path.join(tmpRoot, 'appdata');
-    cred.saveCred('qa.user', 'test-token');
-  });
+  const credential = {user:'qa.user',token:'test-token'};
   afterEach(() => {
-    cred.clearCred();
     vi.unstubAllGlobals();
   });
 
@@ -43,7 +34,7 @@ describe('fetchLastBuild', () => {
       ] }), { headers: { 'Content-Type': 'application/json' } });
     });
     vi.stubGlobal('fetch', fetch);
-    const r = await fetchLastBuild('https://jenkins.example.com/job/UAT%20LGS', { previous: true });
+    const r = await fetchLastBuild('https://jenkins.example.com/job/UAT%20LGS', { credential, previous: true });
     expect(r).toMatchObject({ ok: true, number: 302, previousNumber: 298 });
     expect(fetch).toHaveBeenCalledOnce();
   });
@@ -52,7 +43,7 @@ describe('fetchLastBuild', () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ builds: [
       { number: 302, result: 'SUCCESS' }, ...(previous ? [previous] : [])
     ] }), { headers: { 'Content-Type': 'application/json' } })));
-    return fetchLastBuild('https://jenkins.example.com/job/UAT', { previous: true }).then(r => {
+    return fetchLastBuild('https://jenkins.example.com/job/UAT', { credential, previous: true }).then(r => {
       expect(r.ok).toBe(false);
       expect(r.previousNumber).toBeUndefined();
       expect(r.msg).toMatch(/上一筆/);
@@ -70,7 +61,7 @@ describe('fetchLastBuild', () => {
       });
     });
     vi.stubGlobal('fetch', fetch);
-    const r = await fetchLastBuild('https://jenkins.example.com/job/UAT%20LGS');
+    const r = await fetchLastBuild('https://jenkins.example.com/job/UAT%20LGS', { credential });
     expect(r.ok).toBe(true);
     expect(r.number).toBe(302);
     expect(r.result).toBe('SUCCESS');
@@ -80,23 +71,22 @@ describe('fetchLastBuild', () => {
   it('rejects the masked example.local host without calling the network', async () => {
     const fetch = vi.fn();
     vi.stubGlobal('fetch', fetch);
-    const r = await fetchLastBuild('https://jenkins-uat.example.local/job/x');
+    const r = await fetchLastBuild('https://jenkins-uat.example.local/job/x', { credential });
     expect(r.ok).toBe(false);
     expect(fetch).not.toHaveBeenCalled();
   });
 
   it('reports 401 without a build number', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('no', { status: 401, headers: { 'Content-Type': 'text/plain' } })));
-    const r = await fetchLastBuild('https://jenkins.example.com/job/UAT');
+    const r = await fetchLastBuild('https://jenkins.example.com/job/UAT', { credential });
     expect(r.ok).toBe(false);
     expect(r.status).toBe(401);
     expect(r.number).toBeUndefined();
   });
 
   it('tells Azure AD users to use Object ID when the saved user looks like email', async () => {
-    cred.saveCred('qa.user@example.test', 'test-token');
     vi.stubGlobal('fetch', vi.fn(async () => new Response('no', { status: 401, headers: { 'Content-Type': 'text/plain' } })));
-    const r = await fetchLastBuild('https://jenkins.example.com/job/UAT');
+    const r = await fetchLastBuild('https://jenkins.example.com/job/UAT', { credential:{...credential,user:'qa.user@example.test'} });
     expect(r.ok).toBe(false);
     expect(r.msg).toMatch(/Object ID/);
   });
@@ -111,7 +101,7 @@ describe('fetchLastBuild', () => {
       });
     });
     vi.stubGlobal('fetch', fetch);
-    const r = await fetchLastBuild('https://jenkins.example.com/job/UAT');
+    const r = await fetchLastBuild('https://jenkins.example.com/job/UAT', { credential });
     expect(r.ok).toBe(false);
     expect(r.status).toBe(401);
     expect(r.number).toBeUndefined();
@@ -122,7 +112,7 @@ describe('fetchLastBuild', () => {
   it('refuses URLs that would trigger a build', async () => {
     const fetch = vi.fn();
     vi.stubGlobal('fetch', fetch);
-    const r = await fetchLastBuild('https://jenkins.example.com/job/UAT/buildWithParameters');
+    const r = await fetchLastBuild('https://jenkins.example.com/job/UAT/buildWithParameters', { credential });
     expect(r.ok).toBe(false);
     expect(fetch).not.toHaveBeenCalled();
   });

@@ -12,7 +12,7 @@ module.exports = async function uatSettingsJourney(browser, root) {
     rt: [{ a: 'DEV release', b: '31', c: 'N/A', d: 'SIT release', e: '31' }],
     envs: [{ name: 'DCS', url: 'https://prod.example.test', rows: [] }]
   };
-  let saved = '';
+  let templates;
   await context.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async value => { window.clipboardFixture = value; } } });
   });
@@ -24,10 +24,10 @@ module.exports = async function uatSettingsJourney(browser, root) {
       if (url.pathname === '/') return route.fulfill({ path: path.join(root, 'app/index.html') });
       if (url.pathname === '/design') return route.fulfill({ path: path.join(root, 'docs/ai-team/design/release-tool-design.html') });
       if (url.pathname.endsWith('/ged-mark.svg')) return route.fulfill({ path: path.join(root, 'app/assets/ged-mark.svg') });
-      if (url.pathname === '/api/session') return json({ csrf: 'fixture', credSet: true, jenkinsBase: saved,
+      if (url.pathname === '/api/session') return json({ csrf: 'fixture', templates,
         live: false, sitVersionCheck: true, sitVersionCheckVersion: 4,
         officialHosts: { jenkinsBase: 'https://seed.example.test/job/', rewrite: [] } });
-      if (url.pathname === '/api/templates') return json({});
+      if (url.pathname === '/api/templates') return json(templates=route.request().postDataJSON());
       if (url.pathname === '/api/import') return json(fixture);
       if (url.pathname === '/api/sit-version') {
         versionRequests.push(route.request().postDataJSON().url);
@@ -35,6 +35,7 @@ module.exports = async function uatSettingsJourney(browser, root) {
       }
       if (url.pathname === '/api/last-build') {
         const body = route.request().postDataJSON();
+        assert.deepEqual(body.credential,{user:'uat-fixture',token:'fixture-only'});
         if (body.previous) {
           rollbackRequests.push(body.url);
           return json({ ok: true, number: 22, previousNumber: 19 });
@@ -43,13 +44,13 @@ module.exports = async function uatSettingsJourney(browser, root) {
           previewRequests.push(body.url);
           return json({ ok: true, number: 22, result: 'SUCCESS' });
         }
-        if (body.saveBase && body.job === 'UAT probe' && body.base === base) {
-          saved = base;
-          return json({ ok: true, number: 22, msg: '最新建置 #22', jenkinsBase: saved });
+        if (body.probe && body.job === 'UAT probe' && body.base === base) {
+          return json({ ok: true, number: 22, msg: '最新建置 #22' });
         }
         return json({ ok: false, msg: '驗證失敗（401）' }, 401);
       }
       if (url.pathname === '/api/push') {
+        assert.equal(route.request().postDataJSON().credential.user,'uat-fixture');
         pushRequests.push(route.request().postDataJSON().url);
         return json({ ok: true, newBuild: 23, rollback: 22, msg: '模擬推送成功' });
       }
@@ -63,7 +64,7 @@ module.exports = async function uatSettingsJourney(browser, root) {
     const watchErrors = p => p.on('pageerror', error => errors.push(error.message));
     watchErrors(page);
     const open = async p => {
-      await p.goto('http://ged-qa.test/');
+      await p.goto('https://ged-qa.test/');
       await p.waitForFunction(() => document.querySelector('#statusBar').textContent.includes('本機服務就緒'));
     };
     const go = (p, screen) => p.locator(`[data-nav="${screen}"]`).click();
@@ -95,8 +96,13 @@ module.exports = async function uatSettingsJourney(browser, root) {
 
     await page.locator('#jBase').fill(base);
     await page.locator('#jProbeJob').fill('UAT probe');
+    await page.fill('#jUser','uat-fixture'); await page.fill('#jToken','fixture-only');
+    await page.click('#btnSaveCred'); await page.waitForSelector('#credState.b-ok');
     await page.locator('#btnProbeLast').click();
-    await page.getByText('最新建置 #22。UAT 網址已保存在這台電腦', { exact: true }).waitFor();
+    await page.waitForFunction(()=>document.querySelector('#probeState').textContent.includes('#22'));
+    await page.click('#saveJenkinsTemplate');
+    await page.waitForFunction(()=>!document.querySelector('#saveJenkinsTemplate').disabled);
+    assert.equal(templates.tpls[0].releaseTrmJenkins.uat,base);
     await importFixture(page);
     assert.equal(await guide(page).count(), 0);
     assert.equal(await link(page).getAttribute('href'), jobUrl);
@@ -122,7 +128,8 @@ module.exports = async function uatSettingsJourney(browser, root) {
     await go(page, 'settings');
     await page.locator('#jBase').fill('https://unreachable.example.test/');
     await page.locator('#btnProbeLast').click();
-    await page.getByText('✖ 驗證失敗（401）', { exact: true }).waitFor();
+    await page.waitForFunction(()=>document.querySelector('#probeState').textContent.includes('憑證'));
+    assert.equal(await page.inputValue('#jUser'),'');
     await importFixture(page);
     assert.equal(await link(page).getAttribute('href'), jobUrl, 'failed probe and importing a workbook preserve the configured base');
     await open(page);
@@ -148,8 +155,9 @@ module.exports = async function uatSettingsJourney(browser, root) {
     assert.deepEqual(pushRequests, [jobUrl]);
 
     const design = await context.newPage();
+    templates=undefined;
     watchErrors(design);
-    await design.goto('http://ged-qa.test/design?uat=unset');
+    await design.goto('https://ged-qa.test/design?uat=unset');
     await go(design, 'situat');
     await guide(design).getByRole('button', { name: '前往設定' }).click();
     await design.locator('#jBase').fill(base);

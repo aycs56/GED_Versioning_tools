@@ -1,30 +1,9 @@
-import fs from 'node:fs';
-import { credPath } from './paths.js';
-
 export type JenkinsCred = { user: string; token: string };
 
-export const credStatus = (): { set: boolean; user: string } => {
-  try {
-    const raw = fs.readFileSync(credPath(), 'utf8');
-    const o = JSON.parse(raw) as JenkinsCred;
-    return { set: !!(o.user && o.token), user: o.user || '' };
-  } catch {
-    return { set: false, user: '' };
-  }
-};
-
-export const saveCred = (user: string, token: string): void => {
-  const p = credPath();
-  fs.writeFileSync(p, JSON.stringify({ user, token }), { encoding: 'utf8', mode: 0o600 });
-};
-
-export const clearCred = (): void => {
-  try { fs.unlinkSync(credPath()); } catch { /* already gone */ }
-};
-
-export const readCred = (): JenkinsCred | null => {
-  const s = credStatus();
-  if (!s.set) return null;
-  const o = JSON.parse(fs.readFileSync(credPath(), 'utf8')) as JenkinsCred;
-  return o;
-};
+// Credentials are scoped to the incoming browser request. Never read a host fallback.
+export function requestCredential(body: { credential?: unknown }): JenkinsCred | undefined {
+  const {user,token} = (body?.credential || {}) as {user?: unknown; token?: unknown};
+  if (typeof user !== 'string' || !user.trim() || /[:\r\n]/.test(user) || user.length > 1024 ||
+      typeof token !== 'string' || !/^[\x21-\x7e]{1,8192}$/.test(token)) return undefined;
+  return {user:user.trim(), token};
+}
