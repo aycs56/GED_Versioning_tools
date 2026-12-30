@@ -136,7 +136,7 @@ describe('separate local and authenticated sharing listeners', () => {
     expect((await result.json()).tpls[0].folder).toBe('example');
   });
   it('blocks host capabilities and unlisted files even with valid credentials and CSRF', async () => {
-    for (const route of ['cred','settings/jira-token','settings/release-trm','settings/environment','settings/sit-jenkins',
+    for (const route of ['github/push','cred','settings/jira-token','settings/release-trm','settings/environment','settings/sit-jenkins',
       'release-trm/sit-builds','last-build','sit-version','push','import','jira/release-trm','jira/deployment/create',
       'jira/deployment/update','jira/deployment/links','jira/deployment/progress','open-folder','new-route']) {
       expect((await post('/api/' + route)).status, route).toBe(403);

@@ -1,3 +1,4 @@
+import { GithubError, pushSaved } from './github.js';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -143,6 +144,10 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       if (!hasJiraToken()) return json(res, 400, { code: 'JIRA_TOKEN_MISSING', error: '請先到設定儲存 Jira Token。' });
       const key = jiraIssueKey(typeof body?.source === 'string' ? body.source : '');
       return json(res, 200, await fetchReleaseTrm(key, readJiraToken()));
+    }
+    if (!shared && url.pathname === '/api/github/push' && req.method === 'POST') {
+      const request = JSON.parse(await readBody(req));
+      return json(res, 200, await pushSaved(root, request));
     }
     if (url.pathname === '/api/history' && req.method === 'GET') {
       const history = listHistory(root);
@@ -321,6 +326,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
     fs.createReadStream(abs).pipe(res);
   } catch (e) {
     if (e instanceof JiraError) return json(res, e.status, { error: e.message });
+    if (e instanceof GithubError) return json(res, 400, { error: e.message });
     if (e instanceof HistoryError) return json(res, e.status, { error: e.message, code: e.code, fileName: e.fileName });
     if (shared) return json(res, 400, { error: '無法處理共用資料，請檢查內容或聯絡主機操作者。' });
     const msg = e instanceof Error ? e.message : String(e);
