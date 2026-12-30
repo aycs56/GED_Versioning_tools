@@ -2,14 +2,6 @@
 
 用 **Chrome 或 Edge** 整理上版資料。雙擊 `啟動.bat` 時，工具會開啟本機頁面，並自動偵測 OpenVPN。分享成功後，同一個視窗會印出分享網址和本次帳密。
 
-## 推送本機存檔到 GitHub
-
-1. 準備一個已初始化、允許直接寫入預設分支的私人儲存庫。建立只授權該庫的 [GitHub fine-grained personal access token](https://github.com/settings/personal-access-tokens/new)，將 Contents 設為 Read and write。
-2. 在 Windows 使用者環境變數設定 `GED_GITHUB_REPO`（例如 `my-team/ged-saves`）及 `GED_GITHUB_TOKEN`（上述權杖）。重新開啟終端機並啟動工具。請將權杖保存在主機，避免寫進啟動檔、模板或上版檔。
-3. 在主機的「模板」選一份已儲存的模板，或在「開啟舊檔」選一份工作檔，按「推送到 GitHub」。先核對檔案內容、存取成員、儲存庫、分支與路徑。按確定後，成功訊息會顯示提交編號。
-
-每次只推送所選的已存版本。模板存為 `templates/<模板資料夾名>/template.json`，省略本機資料夾路徑。工作檔保留原始內容，存為 `version history/<檔名>.gedrel`。同一路徑會更新並保留 GitHub 歷史。若版本在確認期間變動，請核對差異後重新操作。此功能僅開放主機使用。
-
 ## 怎麼啟動
 
 1. 安裝 [Node.js](https://nodejs.org/) 20 或以上。

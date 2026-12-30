@@ -53,15 +53,10 @@ export function listHistory(root: string): { directory: string; files: { name: s
   return { directory, files };
 }
 
-export function savedHistoryPath(root: string, name: string): string {
+export function openHistory(root: string, name: string): { path: string; doc: GedDocument } {
   const target = resolveHistoryFile(root, name);
   if (!target.exists) throw new HistoryError('檔案不存在，請重新整理清單後再選擇', 404, 'FILE_NOT_FOUND');
-  return target.filePath;
-}
-
-export function openHistory(root: string, name: string): { path: string; doc: GedDocument } {
-  const file = savedHistoryPath(root, name);
-  return { path: file, doc: readGedrel(file) };
+  return { path: target.filePath, doc: readGedrel(target.filePath) };
 }
 
 export function saveHistory(root: string, name: string, doc: GedDocument, overwrite = false): { path: string; bak?: string } {

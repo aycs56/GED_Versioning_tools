@@ -2422,7 +2422,6 @@ function renderTplLib(){
     <div class="tpl-actions">
       <button class="btn primary" data-tl="${x.id}" title="載入後取代 ReleaseTRM／SIT_UAT／環境表">載入模板</button>
       <button class="btn folder" data-tf="${x.id}" title="用檔案總管開啟此模板資料夾">開啟資料夾</button>
-      ${shared ? '' : '<button class="btn violet" type="button" style="grid-column:1/-1" data-github-template="'+esc(x.id)+'">推送到 GitHub</button>'}
       ${x.id === 't1' ? `<button class="btn cta" type="button" data-sheet-refresh title="下載整份試算表並儲存到本機模板" ${sheetRefreshPending ? 'disabled' : ''}>${sheetRefreshPending ? '正在更新…' : '從 Google Sheet模板 更新'}</button>
         <a class="btn violet" href="https://docs.google.com/spreadsheets/d/1ILvQp1aTp-xJlAZqD-RqLHQvsdjwhl6-GTfcgrnMBCg/edit?gid=1213934080#gid=1213934080" target="_blank" rel="noopener noreferrer" aria-description="在新分頁開啟">開啟 Google Sheet模板來源</a>` : ''}
       ${x.def
@@ -2430,7 +2429,6 @@ function renderTplLib(){
         : `<button class="btn rename" data-td="${x.id}">設為預設模板</button><button class="btn danger solid" data-tx="${x.id}">刪除</button>`}
     </div></div>`).join('');
   disableHostActions('[data-tf], [data-sheet-refresh], [data-tx]', box);
-  $$('#tplList [data-github-template]').forEach(button => button.onclick = () => pushGithub(button, 'template', button.dataset.githubTemplate));
   $$('#tplList [data-tl]').forEach(b => b.addEventListener('click', () => confirmLoadTpl(b.dataset.tl)));
   $('[data-sheet-refresh]', box)?.addEventListener('click', refreshSheetTemplate);
   $$('#tplList [data-tf]').forEach(b => b.addEventListener('click', async () => {
@@ -3539,8 +3537,7 @@ function createHistoryPicker(onSelect){
     matches=files.filter(f=>f.toLowerCase().includes(query.toLowerCase()));active=-1;input.removeAttribute('aria-activedescendant');
     list.innerHTML=matches.map((f,i)=>`<li id="historyOption${i}" role="option" aria-selected="false" data-name="${esc(f)}">${esc(f)}</li>`).join('');
     list.hidden=!matches.length;input.setAttribute('aria-expanded',String(!!matches.length));
-    const actions=shared?'開啟檔案':'開啟檔案或推送到 GitHub';
-    $('#historyStatus').textContent=matches.length?`共 ${matches.length} 個檔案。選好後可${actions}。`:files.length?'沒有符合的檔案，請調整關鍵字。':'尚無 .gedrel 檔案，請先儲存一份上版檔。';
+    $('#historyStatus').textContent=matches.length?`共 ${matches.length} 個檔案。選好後按「開啟檔案」。`:files.length?'沒有符合的檔案，請調整關鍵字。':'尚無 .gedrel 檔案，請先儲存一份上版檔。';
     list.querySelectorAll('[data-name]').forEach(item=>{item.addEventListener('mousedown',e=>e.preventDefault());item.addEventListener('click',()=>choose(item.dataset.name));});
   }
   input.addEventListener('input',()=>{selected='';onSelect('');show(input.value);});
@@ -3568,41 +3565,6 @@ function createHistoryPicker(onSelect){
   };
 }
 
-async function pushGithub(button, kind, key){
-  if(shared || !key || button.disabled) return;
-  const label = button.textContent;
-  const restore = kind === 'history' ? historyBusy(button.id,'檢查中…') : () => {
-    button.disabled = false;
-    button.textContent = label;
-  };
-  button.disabled = true;
-  button.textContent = '檢查中…';
-  let failure;
-  try {
-    const request = {kind, key};
-    const preview = await api('/api/github/push', request);
-    const action = preview.exists ? '更新同名檔案' : '新增檔案';
-    const message = [
-      '確認推送到 GitHub？', preview.name,
-      '私人儲存庫：' + preview.repo + '（' + preview.branch + '）',
-      action + '：' + preview.file,
-      '只推送本機已儲存的版本。請確認內容可供該庫成員查看，且未包含帳密或敏感資料。'
-    ].join('\n');
-    if(!window.confirm(message)) return;
-    button.textContent = '推送中…';
-    const saved = await api('/api/github/push', {...request, confirmation:preview.confirmation});
-    toast('已推送到 GitHub：' + preview.name + '（' + saved.commit.slice(0,8) + '）');
-  } catch(e) {
-    failure = 'GitHub 推送失敗：' + e.message;
-  } finally {
-    restore();
-  }
-  if(failure){
-    if(kind === 'history') showHistoryError(failure);
-    else window.alert(failure);
-  }
-}
-
 function openOld(){
   let picker;
   fileDialog('開啟舊檔',`<div data-screen="S08-open" data-requirement="D39" data-state="loading">${historyLocation()}
@@ -3612,7 +3574,6 @@ function openOld(){
     <ul class="history-suggestions" id="historyOptions" role="listbox" aria-label="可開啟的檔案" hidden></ul>
     <p id="historyStatus" class="history-help" role="status"></p><p id="fileError" class="history-error" role="alert" hidden></p></div>`,
     [{label:'取消',cls:'danger solid'}, {label:'重新整理',id:'historyRefresh',cls:'folder solid',keep:true,fn:()=>load()},
-     ...(shared ? [] : [{label:'推送到 GitHub',id:'historyGithub',cls:'violet',keep:true,fn:()=>pushGithub($('#historyGithub'),'history',picker.value())}]),
      {label:'開啟檔案',id:'historyOpen',cls:'primary',keep:true,fn:()=>{
        const file=picker.value();if(!file)return;
        if(dirty){fileDialog('取代未儲存的內容？',`<div data-screen="S08-discard" data-requirement="D39"><p>開啟 <b>${esc(file)}</b> 會取代目前未儲存的變更。</p><p>若要保留目前內容，請返回並先儲存。</p><p id="fileError" class="history-error" role="alert" hidden></p></div>`,
@@ -3620,10 +3581,7 @@ function openOld(){
        else performHistoryOpen(file);
      }}]);
   const screen=$('#mBody [data-screen]'),status=$('#historyStatus');
-  picker=createHistoryPicker(name=>{
-    $('#historyOpen').disabled=!name;
-    if(!shared) $('#historyGithub').disabled=!name;
-  });
+  picker=createHistoryPicker(name=>$('#historyOpen').disabled=!name);
   async function load(){
     screen.dataset.state='loading';picker.loading();$('#historyRefresh').disabled=true;
     $('#fileError').hidden=true;status.textContent='正在讀取檔案清單…';
