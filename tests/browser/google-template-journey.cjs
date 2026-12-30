@@ -11,7 +11,7 @@ module.exports = async function googleTemplateJourney(browser, root) {
   const refreshedUrl = 'https://new-sheet.example.test/jenkins/';
   const errors = [];
   const env = {name:'CN Farm1', url, wlL:'WL', vnL:'VN', wlS:'WL', vnS:'VN', rows:[]};
-  await context.route('**/*', route => {
+  const serve = route => {
     const request = new URL(route.request().url());
     if (request.href.split('#')[0] === sheetSource.split('#')[0]) {
       return route.fulfill({contentType:'text/html', body:'<title>Template source</title>'});
@@ -21,7 +21,7 @@ module.exports = async function googleTemplateJourney(browser, root) {
     if (resource === '/') return route.fulfill({path:path.join(root, 'app/index.html')});
     if (resource.endsWith('.svg')) return route.fulfill({path:path.join(root, 'app/assets/ged-mark.svg')});
     if (resource === '/api/session') return route.fulfill({json:{
-      csrf:'fixture', templateFiles:true, googleSheetUrlImport:true, tplDir:'C:\\fixture\\templates', templates:library,
+      csrf:'fixture', templateFiles:true, jiraDraftTemplates:true, googleSheetUrlImport:true, tplDir:'C:\\fixture\\templates', templates:library,
       environmentSettings:{'CN Farm1':{url:local}}, officialHosts:{envAp:{Farm1:local}}
     }});
     if (resource === '/assets/google-sheet-default.local.json') {
@@ -54,7 +54,8 @@ module.exports = async function googleTemplateJourney(browser, root) {
       return route.fulfill({json:library});
     }
     throw new Error(resource);
-  });
+  };
+  await context.route('**/*', serve);
   try {
     const page = await context.newPage();
     page.on('pageerror', e => errors.push(e.message));
@@ -142,6 +143,65 @@ module.exports = async function googleTemplateJourney(browser, root) {
     assert.equal(await field.inputValue(), refreshedUrl);
     assert.equal(reads, 1, 'restart uses the saved template instead of the old offline seed');
     assert.equal(importRequests, 4, 'loading the saved template does not download Google Sheet');
+
+    const personal = {...updated, id:'personal', name:'個人版', def:false, folder:'C:\\fixture\\templates\\personal'};
+    personal.rt = [updated.rt[0], ['DEV personal','','N/A','SIT personal','']];
+    library.tpls.push(personal);
+    library.lastTplId = personal.id;
+    await open('本機服務就緒');
+    const workspace = page.locator('#tplState');
+    assert.match(await workspace.textContent(), /Google Sheet 整包預設/);
+    const saves = saveRequests;
+    await page.locator('[data-nav="templates"]').click();
+    await page.locator('[data-td="personal"]').click();
+    assert.match(await page.locator('#tplDefBadge').textContent(), /個人版/);
+    assert.match(await workspace.textContent(), /Google Sheet 整包預設/);
+    assert.equal(await page.locator('[data-tx="t1"]').count(), 0);
+    library.lastTplId = 't1';
+    await open('本機服務就緒');
+    assert.match(await workspace.textContent(), /個人版/);
+    assert.equal(saveRequests, saves);
+    assert.equal(updated.def, true);
+    assert.equal(personal.def, false);
+
+    const other = await browser.newContext();
+    try {
+      await other.route('**/*', serve);
+      const guest = await other.newPage();
+      await guest.goto('http://ged-qa.test/');
+      await guest.waitForFunction(() => document.querySelector('#stMsg').textContent.includes('本機服務就緒'));
+      assert.match(await guest.locator('#tplState').textContent(), /Google Sheet 整包預設/);
+    } finally { await other.close(); }
+
+    await page.locator('[data-nav="templates"]').click();
+    await page.locator('#btnSaveTpl').click();
+    await page.locator('input[name=sv][value=new]').check();
+    await page.locator('#svName').fill('另存預設');
+    await page.locator('#svDef').check();
+    failSave = true;
+    await page.locator('#svSave').click();
+    await waitForMessage('模板庫已在其他視窗更新');
+    assert.equal(await page.evaluate(() => localStorage.getItem('ged.defaultTemplateId')), personal.id);
+    failSave = false;
+    await page.locator('#svSave').click();
+    await page.locator('#scrim').waitFor({state:'hidden'});
+    assert.equal(library.tpls.find(t => t.name === '另存預設').def, false);
+    library.lastTplId = 't1';
+    await open('本機服務就緒');
+    assert.match(await workspace.textContent(), /另存預設/);
+    library.tpls = library.tpls.filter(t => t.name !== '另存預設');
+    library.lastTplId = personal.id;
+    await open('本機服務就緒');
+    assert.match(await workspace.textContent(), /Google Sheet 整包預設/);
+    await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {
+      get(){ throw new DOMException('Blocked', 'SecurityError'); }
+    }));
+    await open('本機服務就緒');
+    assert.match(await workspace.textContent(), /Google Sheet 整包預設/);
+    await page.locator('[data-nav="templates"]').click();
+    await page.locator('[data-td="personal"]').click();
+    await waitForMessage('無法儲存預設模板');
+    assert.match(await page.locator('#tplDefBadge').textContent(), /Google Sheet 整包預設/);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 };

@@ -917,7 +917,7 @@ Please refresh the ticket and re-upload the files. Once completed, please rerun 
     <!-- S12 模板（整包：ReleaseTRM + SIT_UAT + 環境表；導覽與設定同區） -->
     <section class="screen" id="templates" data-screen="S12-templates" data-requirement="D18,D19,D26,D31,D39">
       <h1>模板</h1>
-      <p class="sub">一份模板＝<b>QA ReleaseTRM</b>＋<b>SIT_UAT</b>＋<b>環境表</b>整包。載入／儲存一律同步三塊；執行期資料不會寫進模板。啟動未開上版檔時，載入「上次開啟的模板」。</p>
+      <p class="sub">一份模板＝<b>QA ReleaseTRM</b>＋<b>SIT_UAT</b>＋<b>環境表</b>整包。載入／儲存一律同步三塊；執行期資料不會寫進模板。啟動時優先載入此瀏覽器的預設模板，找不到時使用程式預設。</p>
       <div class="toolbar">
         <button class="btn primary big" id="btnSaveTpl" data-requirement="D39">儲存目前工作區為模板…</button>
         <span id="tplLastBadge" class="badge b-ok"></span>
@@ -2239,9 +2239,26 @@ async function installLocalSheetSnapshot() {
   Object.assign(sheet, {rt:snapshot.rt, su:snapshot.su, envs:snapshot.envs, updated:snapshot.updated, snapshotDate:snapshot.updated});
   return !alreadyInstalled || libraryRevision !== undefined;
 }
-let lastTplId = 't1';   /* 本機偏好：下次未開上版檔時載入此模板 */
+let lastTplId = 't1';
 let tplPristine = false;
 const tplById = id => tpls.find(x => x.id === id);
+const defaultTplKey = 'ged.defaultTemplateId';
+function defaultTemplate(){
+  try {
+    const preferred = tplById(localStorage.getItem(defaultTplKey));
+    if (preferred) return preferred;
+  } catch { /* Browser storage can be disabled. */ }
+  return tplById('t1') || tpls.find(x => x.def) || tpls[0];
+}
+function saveDefaultTemplate(id){
+  try {
+    localStorage.setItem(defaultTplKey, id);
+    return true;
+  } catch {
+    toast('無法儲存預設模板，請允許此網站儲存瀏覽器資料。');
+    return false;
+  }
+}
 // 舊檔、純文字貼上及 Jira 顯示文字可能把連續空格合成一個。
 // 只還原唯一可辨識的完整名稱，不把比對用的簡化名稱送往 Jenkins。
 function alignSitJobNames(rows, mappings) {
@@ -2284,11 +2301,11 @@ async function persistTplLib(bundles = tpls, lastId = lastTplId){
     return true;
   } catch (e) { toast('無法儲存模板庫：' + ((e && e.message) || e)); return false; }
 }
-function setTplState(isTpl){
+function setTplState(isTpl, def = defaultTemplate()){
   tplPristine = !!isTpl;
   const b = $('#tplState'), n = (tplById(curTpl) || {}).name || '';
   if (b) { b.className = 'badge ' + (isTpl ? 'b-ok' : 'b-info'); b.textContent = isTpl ? '✔ 整包模板：' + n : '已修改（基於「' + n + '」）'; }
-  const last = tplById(lastTplId), def = tpls.find(x => x.def);
+  const last = tplById(lastTplId);
   const lb = $('#tplLastBadge'), db = $('#tplDefBadge'), ls = $('#tplLibStat');
   if (lb) lb.textContent = '上次開啟：' + (last ? last.name : '—');
   if (db) db.textContent = '預設模板：' + (def ? def.name : '—');
@@ -2362,7 +2379,7 @@ function saveTplDialog(){
     <div id="svWarn" class="legend" style="margin:0 0 10px 24px;color:var(--err)">⚠ 覆蓋後原本的模板內容無法復原。</div>
     <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="radio" name="sv" value="new"> <b>另存為新模板</b>
       <input id="svName" type="text" placeholder="新模板名稱" style="flex:1;height:28px;border:1px solid var(--stroke);border-radius:3px;padding:0 6px" disabled></label>
-    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="svDef"> 同時設為預設模板</label>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="svDef"> 同時設為此瀏覽器的預設模板</label>
     <div id="svMsg" class="callout err" style="display:none;margin-top:8px"></div></div>`,
    [{label:'取消'},{label:'儲存',cls:'primary',id:'svSave',keep:true,fn:async () => {
       const mode = $('input[name=sv]:checked').value, msg = $('#svMsg'), today = new Date().toISOString().slice(0, 10); let x;
@@ -2371,14 +2388,16 @@ function saveTplDialog(){
       if (mode === 'new') { const n = $('#svName').value.trim();
         if (!n) { msg.style.display = 'flex'; msg.innerHTML = '<span>✖</span><span>請輸入新模板名稱。</span>'; return; }
         if (tpls.some(y => y.name === n)) { msg.style.display = 'flex'; msg.innerHTML = '<span>✖</span><span>已有同名的模板，請換一個名稱，或改用「覆蓋既有模板」。</span>'; return; }
-        x = {id:'t' + (Date.now() % 100000), name:n, updated:today, def:false, note:'', folder: (TPL_ROOT || '') + '\\' + n.replace(/[^\w\u4e00-\u9fff-]+/g, '_').slice(0,40), ...current}; next.push(x); }
+        x = {id:'t' + Date.now(), name:n, updated:today, def:false, note:'', folder: (TPL_ROOT || '') + '\\' + n.replace(/[^\w\u4e00-\u9fff-]+/g, '_').slice(0,40), ...current}; next.push(x); }
       else { x = next.find(item => item.id === $('#svSel').value); Object.assign(x, current); delete x.snapshotDate; x.updated = today; }
-      if ($('#svDef').checked) next.forEach(y => y.def = y === x);
+      const makeDefault = $('#svDef').checked;
       const button = $('#svSave'); button.disabled = true;
       const saved = await persistTplLib(next, x.id);
       button.disabled = false;
       if (!saved) return;
-      curTpl = x.id; setTplState(true); closeModal(); renderTplLib(); toast((mode === 'new' ? '已另存整包模板：' : '已覆蓋整包模板：') + x.name);
+      const defaultSaved = makeDefault && saveDefaultTemplate(x.id);
+      curTpl = x.id; setTplState(true); closeModal(); renderTplLib();
+      if (!makeDefault || defaultSaved) toast((mode === 'new' ? '已另存整包模板：' : '已覆蓋整包模板：') + x.name);
    }}],
    () => { const upd = () => { const nw = $('input[name=sv]:checked').value === 'new'; $('#svSel').disabled = nw; $('#svName').disabled = !nw; $('#svWarn').style.display = nw ? 'none' : ''; $('#svMsg').style.display = 'none'; if (nw) $('#svName').focus(); };
      $$('input[name=sv]').forEach(r => r.addEventListener('change', upd)); });
@@ -2414,19 +2433,22 @@ async function refreshSheetTemplate(event){
   }
 }
 function renderTplLib(){
-  setTplState(tplPristine);
+  const def = defaultTemplate();
+  setTplState(tplPristine, def);
   const box = $('#tplList'); if (!box) return;
+  const builtIn = tplById('t1');
   box.innerHTML = tpls.map(x => `<div class="tpl-item">
-    <div class="tpl-meta"><b>${esc(x.name)}</b> ${x.def ? '<span class="badge b-ok">預設模板</span>' : ''} ${x.id === curTpl ? '<span class="badge b-info">目前工作區</span>' : ''} ${x.id === lastTplId ? '<span class="badge b-ok">上次開啟</span>' : ''}<br>
+    <div class="tpl-meta"><b>${esc(x.name)}</b> ${x === def ? '<span class="badge b-ok">預設模板</span>' : ''} ${x.id === curTpl ? '<span class="badge b-info">目前工作區</span>' : ''} ${x.id === lastTplId ? '<span class="badge b-ok">上次開啟</span>' : ''}<br>
       <span class="legend">${esc(tplSummary(x))}｜更新 ${esc(x.updated)}${x.note ? '｜' + esc(x.note) : ''}<br><span class="mono">${esc(x.folder || '（尚未指定路徑）')}</span></span></div>
     <div class="tpl-actions">
       <button class="btn primary" data-tl="${x.id}" title="載入後取代 ReleaseTRM／SIT_UAT／環境表">載入模板</button>
       <button class="btn folder" data-tf="${x.id}" title="用檔案總管開啟此模板資料夾">開啟資料夾</button>
       ${x.id === 't1' ? `<button class="btn cta" type="button" data-sheet-refresh title="下載整份試算表並儲存到本機模板" ${sheetRefreshPending ? 'disabled' : ''}>${sheetRefreshPending ? '正在更新…' : '從 Google Sheet模板 更新'}</button>
         <a class="btn violet" href="https://docs.google.com/spreadsheets/d/1ILvQp1aTp-xJlAZqD-RqLHQvsdjwhl6-GTfcgrnMBCg/edit?gid=1213934080#gid=1213934080" target="_blank" rel="noopener noreferrer" aria-description="在新分頁開啟">開啟 Google Sheet模板來源</a>` : ''}
-      ${x.def
-        ? '<span class="tpl-span">此為預設模板，不可刪除；可另存新模板後再切換預設</span>'
-        : `<button class="btn rename" data-td="${x.id}">設為預設模板</button><button class="btn danger solid" data-tx="${x.id}">刪除</button>`}
+      ${x === def
+        ? '<span class="tpl-span">此為本瀏覽器的預設模板</span>'
+        : `<button class="btn rename" data-td="${x.id}">設為預設模板</button>`}
+      ${x !== def && x !== builtIn ? `<button class="btn danger solid" data-tx="${x.id}">刪除</button>` : ''}
     </div></div>`).join('');
   disableHostActions('[data-tf], [data-sheet-refresh], [data-tx]', box);
   $$('#tplList [data-tl]').forEach(b => b.addEventListener('click', () => confirmLoadTpl(b.dataset.tl)));
@@ -2438,12 +2460,16 @@ function renderTplLib(){
       toast('已開啟資料夾：' + out.path);
     } catch (e) { toast('無法開啟資料夾：' + ((e && e.message) || e)); }
   }));
-  $$('#tplList [data-td]').forEach(b => b.addEventListener('click', () => { tpls.forEach(x => x.def = x.id === b.dataset.td); persistTplLib().then(() => { toast('已設為預設模板'); renderTplLib(); }); }));
+  $$('#tplList [data-td]').forEach(b => b.addEventListener('click', () => {
+    if (!saveDefaultTemplate(b.dataset.td)) return;
+    renderTplLib();
+    toast('已設為此瀏覽器的預設模板');
+  }));
   $$('#tplList [data-tx]').forEach(b => b.addEventListener('click', () => {
     if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '確定刪除？'; return; }
     tpls = tpls.filter(x => x.id !== b.dataset.tx);
-    if (curTpl === b.dataset.tx) curTpl = (tpls.find(x => x.def) || tpls[0] || {}).id;
-    if (lastTplId === b.dataset.tx) lastTplId = (tpls.find(x => x.def) || tpls[0] || {}).id;
+    if (curTpl === b.dataset.tx) curTpl = defaultTemplate()?.id;
+    if (lastTplId === b.dataset.tx) lastTplId = defaultTemplate()?.id;
     persistTplLib().then(() => { setTplState(false); toast('已刪除模板'); renderTplLib(); });
   }));
 }
@@ -4627,7 +4653,7 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
       if (!s.templates?.tpls?.length || folderFix || snapshotInstalled) await persistTplLib();
     }
     localReleaseTrmJenkins = s.releaseTrmJenkins;
-    const boot = tplById(lastTplId) || tpls.find(x => x.def) || tpls[0];
+    const boot = defaultTemplate();
     if (boot) applyBundle(boot, { remember: false });
     if (localReleaseTrmJenkins) restoreReleaseTrmJenkins();
     const credEl = $('#credState');
