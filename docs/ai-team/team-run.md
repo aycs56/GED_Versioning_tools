@@ -1,5 +1,20 @@
 # Team Run — GED 上版工具
 
+## 2026-12-30　US-13／FR-VPN　選用 OpenVPN 分享
+
+**決策**　web／api，高風險，deep。使用者確認共用上版檔與模板，允許編輯、儲存、輸出，排除主機帳號。單一有界的啟動需求，修改點為 Windows 啟動與現有 Node 入口。沿用現有頁面和瀏覽器原生驗證，不設計新畫面，不進行網路管理、部署、即時協作或正式外部操作。依 [CEO v1.1](ceo-strategy-risk-report.md) 保留 P3 本機權限、驗證 P7，並以授權、分開的工作階段與 API 白名單約束 L1、L5。
+
+**分工**　PM 採 project-work-governance、pm-expert、requirements-format，工程採 ponytail，QA／Security 用 Vitest、Chrome 實測，文件採 speak-human-tw。工程候選依序為 ponytail、verification-before-completion、test-driven-development、executing-plans、systematic-debugging，選最小變更並用既有測試流程驗收。無新視覺元件，沿用 S01、S02、S05、S08 及 v3.17。規劃和驗證均在目前對話內執行。
+
+| 一年內同一小組偶爾分享 | 風險與維護 | 決策 |
+| --- | --- | --- |
+| 現有 Node 增加指定 IP 的受限入口 | 重用同一檔案服務，另測來源、驗證、授權與瀏覽器相容性。需信任 VPN、管理端及受邀同事 | 採用。主機操作者決定何時開放與停止 |
+| 新增獨立網關及代理 | 仍需限制後端權限，另有服務、轉發規則、升級、監控和維護 | 在既有可信 VPN 內負擔較高。若需個別稽核或端對端 TLS 再評估 |
+
+**執行與驗收**　PM 核對 US-13、FR-VPN 及工作規範後本地提交。工程交付啟動、網路與帳號隔離、IP 網頁相容性，通過型別和測試後提交。QA 核對一般啟動、選錯介面、密碼、跨來源、檔案與模板往返、預覽和複製，另記跨機可達性。若誤開權限立刻停止分享，改用原本啟動方式。文件與驗收在 main 收尾，不推送。
+
+**環境**　Windows PowerShell 5.1，Node 24.19.0，起點 main d4dec74。宿主 danger-full-access／never，工作限 D:\GED_Versioning_tools。已實測讀寫與程序啟動，跨機能力另驗。未啟動子 CLI 或調整模型。QA 只在 D:\GED_Versioning_tools\.playwright-cli\vpn-qa 內隔離測試資料，驗證後移除。原有工作樹、參考文件、使用者上版檔及憑證保持原狀。
+
 ## 2026-12-21　機器維護 v3.4（本機 Web，standard，中風險）
 
 本次在同一編輯器做兩項位置明確的調整，沿用既有整包資料模型。使用者已確認沿用現有模板，C 別稱預填 QA 的 A 並可修改。沿用 CEO 報告 v1.0 的內部維護情境、瀏覽器與資料邊界，毋須新增外部服務。以一年維護期評估，沿用列序號並集中處理插列可避免更改檔案格式和搬移舊資料。另建 ID 對照層需同步修改匯入、模板及歷史檔，不採用。風險集中在插列時舊對應移位，以跨表及重開回歸控制。

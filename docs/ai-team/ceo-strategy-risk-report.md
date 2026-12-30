@@ -1,10 +1,16 @@
 # CEO 策略與風險報告 — GED 上版工具
 
-- 報告版本：v1.0（2026-11-18）
+- 報告版本：v1.1（2026-12-30，補充 OpenVPN 分享，原 v1.0 保留）
 - 擁有者：CEO 角色；審閱：PM（確認四項主題皆有涵蓋）
 - 範圍：以本機網頁取代 Google Sheet 的上版作業工具（TRM → SIT → UAT → 正式環境輸出）；內部、非商業用途
 - 對應需求提示：`request-prompt.md` v0.2
 - PM 判定：`usable`（有三個已登錄的待決項，見 §6；它們限制 Jenkins 與 Lark 細節，不阻擋 TRM 編輯、環境表、輸出與本機存檔的規劃）
+
+## v1.1　內部分享決策（CEO／PM，2026-12-30）
+
+- 內部需求與策略。使用者希望同事直接用 IP 操作現有工具，確認共用檔案與模板，排除主機帳號。沿用現有 Windows 主機和瀏覽器，免逐台安裝或傳送副本。沒有新增雲端、對外發行或購買服務需求。
+- 平台。實機同時有 OpenVPN、Radmin 和乙太網路，選錯網卡會擴大存取範圍。工程需依[介面描述及狀態](https://learn.microsoft.com/en-us/powershell/module/netadapter/get-netadapter?view=windowsserver2025-ps)辨識，另開受限服務，保留 P3 的本機帳號邊界。[VPN 可能隔離用戶端](https://openvpn.net/as-docs/tutorials/tutorial--block-traffic-between-clients/)，跨機可達性由網管確認。IP 網頁須實測 P7 剪貼簿和 [randomUUID 安全環境限制](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID)。
+- 機密與授權。L1、L5、L6 仍適用。共用內容可能含內部網址、姓名和單號，僅限可互相信任、獲准讀寫全部共用檔案的團隊。[HTTP Basic](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Authentication) 本身不加密，僅適用可信的 VPN 全程與管理端。主機操作者保管本次密碼，無法確認資料分享權限、網路可信度或需要個人稽核時維持本機使用。未審核組織政策或新增地區的法規適用性。以上平台資料於 2026-12-30 核對。
 
 ## 1. 市場調查（內部使用者與現有替代方案）
 
