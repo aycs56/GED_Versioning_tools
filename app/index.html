@@ -184,6 +184,8 @@ body.col-resizing *{cursor:col-resize!important;user-select:none}
 .grid tr.gap-block td.ro{background:#F8D4D8}
 .grid tr.skip td{background:repeating-linear-gradient(45deg,#fafafa,#fafafa 6px,#f1f1f1 6px,#f1f1f1 12px);color:var(--fg3)}
 .grid td.mono,.mono{font-family:var(--mono);font-size:12.5px}
+#suGrid th[data-paste-field]{cursor:cell}
+#suGrid th[data-paste-field]:focus{outline:2px solid var(--accent-p);outline-offset:-3px}
 .grid tr.hdr td{background:#EEF2FA;font-weight:600;color:var(--fg2)}
 .grid tr.sec td{background:var(--info-bg);font-weight:600;color:var(--accent-p)}
 .grid tr.hdr td.ro,.grid tr.sec td.ro{background:inherit}
@@ -624,12 +626,13 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
         <span id="suStat" class="badge b-mute"></span>
       </div>
       <p class="legend">點列號選取，Ctrl／⌘ 加選，Shift 連選。按右鍵可新增或刪除所選列。</p>
+      <p class="legend" id="suPasteHelp">Excel 一次複製一欄，點 C、D 或 F 欄名後按 Ctrl＋V，從第一列貼上。也可點儲存格從該列往下貼。列數不足會補列，篩選時只填可見列。</p>
       <div id="fillUatStatus" role="status"></div>
       <div class="gridwrap" data-component="grid-sit-uat">
         <table class="grid" id="suGrid">
           <thead><tr>
-            <th style="width:40px">#</th><th style="min-width:290px">狀態／操作</th><th style="width:84px" title="預設勾選；取消勾選＝這次輸出與推送都不包含這一列">此次需上版</th><th style="min-width:170px" title="這份腳本要上到哪些環境（Farm）">腳本要上的環境</th><th title="輸出時是否帶出 Weblogic 停啟列">B weblogic</th><th>C 別稱</th><th>D SIT job</th>
-            <th>E SIT No.</th><th>F UAT job</th><th>G UAT No.</th><th>H 退版號</th><th>J 腳本</th>
+            <th style="width:40px">#</th><th style="min-width:290px">狀態／操作</th><th style="width:84px" title="預設勾選；取消勾選＝這次輸出與推送都不包含這一列">此次需上版</th><th style="min-width:170px" title="這份腳本要上到哪些環境（Farm）">腳本要上的環境</th><th title="輸出時是否帶出 Weblogic 停啟列">B weblogic</th><th tabindex="0" data-paste-field="alias" aria-describedby="suPasteHelp" title="點此貼上 Excel 單欄資料">C 別稱</th><th tabindex="0" data-paste-field="sit" aria-describedby="suPasteHelp" title="點此貼上 Excel 單欄資料">D SIT job</th>
+            <th>E SIT No.</th><th tabindex="0" data-paste-field="uat" aria-describedby="suPasteHelp" title="點此貼上 Excel 單欄資料">F UAT job</th><th>G UAT No.</th><th>H 退版號</th><th>J 腳本</th>
             <th>K UAT 網址</th></tr></thead>
           <tbody></tbody>
         </table>
@@ -1439,6 +1442,7 @@ const OUT_ENVS = ['Farm1','B2B','Farm2','Farm3','Farm4','Farm5','Farm6','Farm7',
 const defaultFarmSort = {FarmH1:10, Farm1:20, B2B:30};
 let outSel, autoSelectContentFarms;
 let envIdx = 0, mode = 'V', dirty = true;
+const blankSuRow = () => ({alias:'',sit:'',uat:'',wl:false,incl:true,uatNo:'',p:null,scriptEnvs:{}});
 /* FR-M1 · 以資料列物件定位，畫面篩選與重新繪製都不影響插入位置。 */
 const rowInsert = (() => {
   const menu = document.createElement('div');
@@ -1473,7 +1477,7 @@ const rowInsert = (() => {
   const grids = {
     rtGrid: {button:$('#btnAddRow'), rows:()=>rt, render:renderRt, focus:'[data-k=a]'},
     suGrid: {button:$('#btnAddSu'), rows:()=>su, render:renderSu, focus:'[data-f=alias]', filter:$('#onlyThis'),
-      blank:()=>({alias:'',sit:'',uat:'',wl:false,incl:true,uatNo:'',p:null,scriptEnvs:{}})},
+      blank:blankSuRow},
     envGrid: {button:$('#btnAddEnvRow'), rows:()=>envs[envIdx].rows, render:renderEnv, focus:'[data-ef=bind]', filter:$('#envOnlyThis'),
       blank:()=>R(0,'','','','','',1)}
   };
@@ -1736,7 +1740,7 @@ function normalizeScriptList(value){
   return value.split(/[,\r\n]+/).map(part => part.trim()).filter(Boolean).join(',');
 }
 // A spreadsheet cell can contain line breaks and doubled quotes inside a quoted TSV field.
-function releasePasteRows(text, singleScript){
+function spreadsheetRows(text, singleScript=false){
   const input = text.replace(/\r\n?/g, '\n');
   const quoted = /"((?:[^"]|"")*)"(?=\t|\n|$)/y;
   const rows = [];
@@ -2351,7 +2355,7 @@ $('#rtGrid').addEventListener('paste', e => {
   const t = (e.clipboardData || window.clipboardData).getData('text/plain'); if (!t) return; e.preventDefault();
   const td = e.target.closest('td[data-k]'); const i0 = td ? +td.parentElement.dataset.i : 0, c0 = td ? ['a','b','c','d','e'].indexOf(td.dataset.k) : 0;
   const multiRow = c0 === 2 && ((e.clipboardData || window.clipboardData).getData('text/html').match(/<tr\b/gi) || []).length > 1;
-  const lines = releasePasteRows(t, c0 === 2 && !multiRow);
+  const lines = spreadsheetRows(t, c0 === 2 && !multiRow);
   if (i0 === 0 && c0 === 0) rt = [];   // D18：貼在 A2 ＝ 取代整個區域（模板只是起始內容）
   lines.forEach((cells, j) => {
     while (rt.length <= i0 + j) rt.push({a:'',b:'',c:'',d:'',e:''});
@@ -2918,10 +2922,54 @@ $('#btnCheckSitVersion').addEventListener('click', () => U ? refreshSitVersionCh
 $('#onlyThis').addEventListener('change', renderSu);
 $('#btnPushAll').addEventListener('click', pushAllDialog);
 $('#btnGaps').addEventListener('click', showGapsDialog);
+function updateSuField(row,field,value){
+  if (row[field] === value) return;
+  if (field === 'uat') {
+    row.p = null;
+    delete row.rollbackNo;
+    manualRollbackState.delete(row);
+  }
+  row[field] = value;
+}
+$('#suGrid').addEventListener('paste',event=>{
+  const cell = event.target.closest('input[data-f],th[data-paste-field]');
+  if (!cell) return;
+  const field = cell.dataset.f || cell.dataset.pasteField;
+  const header = $('#suGrid th[data-paste-field="'+field+'"]');
+  if (!header) return;
+  const text = event.clipboardData?.getData('text/plain');
+  if (!text || (cell!==header && !/[\r\n\t]/.test(text))) return;
+  event.preventDefault();
+
+  // Ignore the empty tail Excel copies for a whole column, but preserve gaps between jobs.
+  const cells = spreadsheetRows(text.replace(/(?<![\r\n])[\r\n]+$/,''));
+  if (!cells.length) return;
+  if (cells.some(row=>row.length!==1)) return toast('請從 Excel 一次複製一欄，再貼到 C、D 或 F 欄。');
+  const values = cells.map(([value])=>value.replace(/[\r\n\t]+/g,' ').trim());
+  const title = header.textContent.trim();
+  const first = cell.closest('tbody tr');
+  if ((!first || first.dataset.i==='0') && values.length>1 &&
+      [title,title.slice(2)].some(label=>label.toLowerCase()===values[0].toLowerCase())) values.shift();
+
+  const visible = $('#suGrid tbody').rows;
+  const start = first ? first.sectionRowIndex : 0;
+  const firstIndex = visible[start]?.dataset.i ?? su.length;
+  const extra = Math.max(0,start+values.length-visible.length);
+  if (extra && $('#onlyThis').checked) return toast('可見列不足，請取消「只看本次上版」再貼上。');
+  values.forEach((value,i)=>{
+    const tr = visible[start+i];
+    const row = tr ? su[Number(tr.dataset.i)] : blankSuRow();
+    updateSuField(row,field,value);
+    if (!tr) su.push(row);
+  });
+  dirtyMark(); setTplState(false); renderSu();
+  $('#suGrid tr[data-i="'+firstIndex+'"] [data-f="'+field+'"]')?.focus({preventScroll:true});
+  toast(title+' 已貼上 '+values.length+' 列'+(extra?'，新增 '+extra+' 列':''));
+});
 $('#suGrid').addEventListener('change', e => { const el = e.target.closest('[data-f]'); if (!el) return; const i = +el.closest('tr').dataset.i, f = el.dataset.f;
   if (f === 'uatNo') { editManualUat(su[i], el.value); dirtyMark(); refreshSuSummary(); loadManualRollback(i); return; }
-  if (f === 'uat') { su[i].p = null; delete su[i].rollbackNo; manualRollbackState.delete(su[i]); }
-  su[i][f] = el.type === 'checkbox' ? el.checked : el.value; dirtyMark(); renderSu(); });
+  updateSuField(su[i],f,el.type === 'checkbox' ? el.checked : el.value);
+  dirtyMark(); renderSu(); });
 $('#suGrid').addEventListener('input', e => { const el = e.target.closest('[data-f=uatNo]'); if (!el) return;
   const i = +el.closest('tr').dataset.i, tr = el.closest('tr'); editManualUat(su[i], el.value); dirtyMark(); paintRollback(su[i]);
   paintSuStatus(tr, i); refreshSuSummary(); refreshPushAllBtn(); });
