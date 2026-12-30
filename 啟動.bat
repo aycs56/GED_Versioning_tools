@@ -4,6 +4,7 @@ set "GED_CODEPAGE="
 for /f "tokens=2 delims=:" %%P in ('chcp') do set "GED_CODEPAGE=%%P"
 chcp 65001 >nul
 set "GED_START=start"
+if "%~1"=="" set "GED_START=start:vpn"
 if /i "%~1"=="--openvpn" set "GED_START=start:vpn"
 call :launch
 set "GED_EXIT=%errorlevel%"
