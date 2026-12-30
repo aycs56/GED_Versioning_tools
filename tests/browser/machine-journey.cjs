@@ -360,6 +360,12 @@ module.exports = async function machineJourney(browser, root, evidenceDirectory)
     });
     await page.check('#onlyThis');
     assert.equal(await page.locator('#suGrid tbody tr').count(),2);
+    await click('#btnClearSu');
+    assert.match(await page.innerText('#mBody'),/全部 3 列.*隱藏的 1 列/);
+    assert.match(await page.innerText('#mBody'),/4 筆/);
+    await click('#mFoot .neutral');
+    assert.deepEqual(await counts(),[4,3,4]);
+    assert.ok(await page.isChecked('#onlyThis'));
     await row('suGrid',0).click();
     await row('suGrid',2).click({modifiers:['Shift']});
     await remove('suGrid',0);
@@ -375,6 +381,21 @@ module.exports = async function machineJourney(browser, root, evidenceDirectory)
     await page.evaluate(doc=>applyDoc(doc),saved);
     assert.deepEqual(await links(),[['Uat 1','Uat 1']]);
     assert.equal(await page.evaluate(()=>isSection(rt.at(-1)) && rt.at(-1).a),'API');
+    // All remaining rows are hidden. Clear still operates on the complete worksheet.
+    await go('situat');
+    await page.check('#onlyThis');
+    assert.equal(await page.locator('#suGrid tbody tr').count(),0);
+    const qaBeforeClear = await page.evaluate(()=>rt);
+    await click('#btnClearSu');
+    assert.match(await page.innerText('#mBody'),/隱藏的 1 列/);
+    await click('#mFoot .danger');
+    assert.deepEqual(await counts(),[4,0,0]);
+    assert.deepEqual(await page.evaluate(()=>rt),qaBeforeClear);
+    assert.ok(await page.isDisabled('#btnClearSu'));
+    assert.ok(!await page.isChecked('#onlyThis'));
+    await click('#btnAddSu');
+    assert.deepEqual(await counts(),[4,1,0]);
+    assert.ok(await page.isEnabled('#btnClearSu'));
     assert.deepEqual(errors,[]);
     return {environmentTables:before.length-2, machineRows:total, externalRequests:0, browser:browser.version()};
   } finally { await context.close(); }

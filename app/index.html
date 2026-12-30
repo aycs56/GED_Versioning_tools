@@ -614,6 +614,7 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
       <div class="toolbar">
         <label><input type="checkbox" id="onlyThis"> 只看本次上版</label>
         <button class="btn cta" id="btnAddSu"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>新增一列</button>
+        <button type="button" class="btn danger solid" id="btnClearSu" disabled>全部清除</button>
         <button class="btn warn solid" id="btnGaps" data-requirement="D41" title="檢視阻擋與提醒缺漏">缺漏 <span id="gapCount">0</span> 項</button>
         <button type="button" class="btn cta" id="btnFillCurrentUat" data-requirement="D32" title="讀取本次上版各列的最新 UAT 版號，覆蓋 G 欄原值。只讀取版號，不會推送。">依照當前UAT版本號填寫</button>
         <button class="btn violet" id="btnCheckSitVersion" title="本次 SIT 版號比 UAT 已部署的 SIT 版號高 5 版以上或更低時標黃。版號相同時不提示。">檢查版本差距</button>
@@ -1560,14 +1561,14 @@ const rowInsert = (() => {
     kinds[2].onclick = ()=>{ close(); machineWizard.insertAt(index); };
     showMenu(grid,anchor,'新增至'+position,kinds,x,y);
   }
-  function confirmDelete(){
+  function confirmDelete(grid,indices,all=false){
     close();
-    const {grid} = selection, rows = grid.rows();
-    const indices = [...targets].map(tr=>Number(tr.dataset.i)).sort((a,b)=>a-b);
+    const rows = grid.rows();
     const deleted = new Set(indices);
     const isSu = grid === grids.suGrid;
     const table = isSu ? 'SIT_UAT' : 'QA ReleaseTRM';
     const affected = isSu ? envs.reduce((n,env)=>n+env.rows.filter(r=>deleted.has(r.bind)).length,0) : 0;
+    const hiddenCount = all ? rows.length - $('#suGrid tbody').rows.length : 0;
     const details = indices.map(i=>{
       const r = rows[i];
       const label = isSu ? [r.alias,r.sit,r.uat].filter(Boolean).join(' ／ ') : r.a || r.d;
@@ -1576,9 +1577,10 @@ const rowInsert = (() => {
     const note = isSu
       ? (affected ? '會一併刪除 '+affected+' 筆綁定的環境表資料。' : '選取的列沒有綁定環境表資料。')+'QA ReleaseTRM 會保留。'
       : '只刪除選取的列。SIT_UAT 和環境表會保留。';
-    modal('刪除 '+table+' 的 '+indices.length+' 列？',
-      '<ul style="max-height:32vh;overflow:auto;overflow-wrap:anywhere">'+details+'</ul><p class="callout warn">'+note+'</p>',
-      [{label:'取消',cls:'neutral'},{label:'確認刪除',cls:'danger solid',fn:()=>{
+    const summary = all ? '<p>將清除全部 '+indices.length+' 列'+(hiddenCount ? '，包含篩選隱藏的 '+hiddenCount+' 列' : '')+'。</p>' : '';
+    modal(all ? '全部清除 SIT_UAT？' : '刪除 '+table+' 的 '+indices.length+' 列？',
+      summary+'<ul style="max-height:32vh;overflow:auto;overflow-wrap:anywhere">'+details+'</ul><p class="callout warn">'+note+'</p>',
+      [{label:'取消',cls:'neutral'},{label:all?'確認全部清除':'確認刪除',cls:'danger solid',fn:()=>{
         if (isSu) {
           const newIndex = new Map();
           su.forEach((_,i)=>{ if (!deleted.has(i)) newIndex.set(i,newIndex.size); });
@@ -1588,7 +1590,12 @@ const rowInsert = (() => {
           }
         }
         clear();
-        for (let i=indices.length-1;i>=0;i--) rows.splice(indices[i],1);
+        if (all) {
+          rows.length=0;
+          grid.filter.checked=false;
+        } else {
+          for (let i=indices.length-1;i>=0;i--) rows.splice(indices[i],1);
+        }
         dirtyMark(); setTplState(false); grid.render();
         grid.button.focus({preventScroll:true});
         toast('已刪除 '+indices.length+' 列'+(affected?'及 '+affected+' 筆環境表資料':''));
@@ -1624,7 +1631,11 @@ const rowInsert = (() => {
     }
     showMenu(grid,anchor,multi ? '已選取 '+targets.size+' 列' : '第 '+tr.cells[0].textContent+' 列',buttons,x,y);
   }
-  remove.onclick = confirmDelete;
+  remove.onclick = ()=>{
+    const indices = [...targets].map(tr=>Number(tr.dataset.i)).sort((a,b)=>a-b);
+    confirmDelete(selection.grid,indices);
+  };
+  $('#btnClearSu').onclick = ()=>confirmDelete(grids.suGrid,su.map((_,i)=>i),true);
   directions.forEach((action,offset)=> action.onclick=()=>{
     const {grid,item} = selection, i = grid.rows().indexOf(item);
     if (i < 0) return close();
@@ -2683,6 +2694,7 @@ function scriptEnvButtonClass(i){
   return selected === 0 ? 'danger solid' : selected === available.length ? 'cta' : 'warn solid';
 }
 function renderSu(){
+  $('#btnClearSu').disabled = su.length===0;
   if (!fillUatButton.disabled) showFillStatus('');
   const only = $('#onlyThis').checked, tb = $('#suGrid tbody'); tb.innerHTML = '';
   let pend = 0, done = 0, thisN = 0;
