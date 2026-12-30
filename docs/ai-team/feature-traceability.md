@@ -1,9 +1,11 @@
-# 功能追溯矩陣（第一可用版）
+# 功能追溯矩陣
 
-對照日期：2026-12-01。範圍：本機服務；UAT 推送為真實 Jenkins `buildWithParameters`。不含 Lark。xlsx／Google Sheet 一次性匯入已接。
+2026-12-30 新增 OpenVPN 受限入口。原有 UAT、Jira 連線、試算表匯入及主機設定仍限本機使用。
 
-| 產品面 | User Story／需求 | 實作位置 | 第一版狀態 |
+| 產品面 | User Story／需求 | 實作位置 | 驗證狀態 |
 | --- | --- | --- | --- |
+| 可選 OpenVPN 入口、密碼、監聽範圍與帳號隔離 | US-13／FR-VPN | `啟動-OpenVPN.bat`、`package.json`、`src/server/openvpn.ts`、`src/server/index.ts` | [來源、登入及 API 測試](../../tests/server/openvpn.test.ts)通過。實機核對本機及 VPN 兩個監聽位址，第二台電腦待測。 |
+| 共用開檔、儲存、模板與輸出 | US-13、US-09、US-07／FR-VPN | `app/index.html`、受限 session、history、open、save、templates 及 templates/load | [Chrome 旅程](../../tests/browser/openvpn-journey.cjs)驗證兩端共用、覆蓋備份、草稿、模板及複製文字。剪貼簿寫入由測試攔截。 |
 | 三表插列、引導新增、機器總表 | US-M1～M3 | `app/index.html` 的 rowInsert、machineWizard、renderMachines，`src/domain/output.ts` | [機器維護 v3.4 驗收](qa/machine-maintenance.md)包含 Upload 為 X 時的退版限制及 [Chrome 操作測試](../../tests/browser/machine-journey.cjs)。 |
 | 使用者流程圖與輸出頁籤編號 | US-12 | `app/index.html#flow`、`#outTabs` | [操作驗收](../../tests/browser/user-flow-journey.cjs)涵蓋 14 個入口、六個輸出頁籤、鍵盤切換及對齊。 |
 | QA 測試通知與工單提醒 | US-07、US-08 | `#otab-qa`、`.trm-qa-reminder` | [瀏覽器驗收](../../tests/browser/qa-notices-journey.cjs)核對訊息原文、編輯及逐則複製，以及工單標題下的提醒條件、位置與顏色。 |
