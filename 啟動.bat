@@ -3,6 +3,8 @@ setlocal
 set "GED_CODEPAGE="
 for /f "tokens=2 delims=:" %%P in ('chcp') do set "GED_CODEPAGE=%%P"
 chcp 65001 >nul
+set "GED_START=start"
+if /i "%~1"=="--openvpn" set "GED_START=start:vpn"
 call :launch
 set "GED_EXIT=%errorlevel%"
 if defined GED_CODEPAGE chcp %GED_CODEPAGE% >nul
@@ -21,4 +23,4 @@ if not exist "node_modules\parse5\package.json" (
   call npm.cmd install
   if errorlevel 1 exit /b 1
 )
-call npm.cmd start
+call npm.cmd run %GED_START%

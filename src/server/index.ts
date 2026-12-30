@@ -11,8 +11,9 @@ import { HistoryError, listHistory, openHistory, saveHistory } from './versionHi
 import { fetchDeployedSitVersion, fetchLastBuild, resolveJobUrl, triggerUat, validJenkinsBase } from './jenkins.js';
 import { pickFile } from './pickFile.js';
 import { isLoopback, newCsrf } from './security.js';
+import { startOpenVpn } from './openvpn.js';
 import { tplDir } from './paths.js';
-import { isUnderTplDir, loadLibrary, saveLibrary } from './templates.js';
+import { isUnderTplDir, loadLibrary, saveLibrary, type TplLibrary } from './templates.js';
 import { loadOfficialHosts } from './seed.js';
 import { loadSettings, saveSettings } from './settings.js';
 import { windowsSecret } from './windowsSecret.js';
@@ -21,7 +22,8 @@ import { downloadGoogleSheet, TEMPLATE_GOOGLE_SHEET_URL } from './googleSheet.js
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const appDir = path.join(root, 'app');
-const csrf = newCsrf();
+const localCsrf = newCsrf();
+const vpnCsrf = newCsrf();
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -54,7 +56,9 @@ const readBody = (req: http.IncomingMessage): Promise<string> =>
     req.on('error', reject);
   });
 
-const requireCsrf = (req: http.IncomingMessage): boolean => req.headers['x-csrf'] === csrf;
+const sharedLibrary = (library: TplLibrary) => ({
+  ...library, tpls: library.tpls.map(t => ({ ...t, folder: path.basename(t.folder) }))
+});
 const jenkinsBase = (): string => validJenkinsBase(loadSettings().jenkinsBase);
 const defaultSitBase = 'https://dev-jenkins01.tc168.cloud/';
 const sitConnection = (settings: ReturnType<typeof loadSettings>) => ({
@@ -64,16 +68,18 @@ const sitConnection = (settings: ReturnType<typeof loadSettings>) => ({
 });
 const deploymentRoutes = { create:createDeployment, update:updateDeployment, links:completeDeploymentLinks, progress:progressDeployment };
 
-const server = http.createServer(async (req, res) => {
-  const addr = req.socket.remoteAddress || '';
-  if (!isLoopback(addr)) {
-    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('只接受本機連線');
-    return;
-  }
-  const url = new URL(req.url || '/', 'http://127.0.0.1');
+async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse, shared: boolean) {
+  const csrf = shared ? vpnCsrf : localCsrf;
   try {
+    const url = new URL(req.url || '/', 'http://127.0.0.1');
     if (url.pathname === '/api/session' && req.method === 'GET') {
+      if (shared) {
+        const templates = sharedLibrary(loadLibrary());
+        return json(res, 200, {
+          csrf, shared: true, live: false, templateFiles: templates.tpls.length > 0,
+          jiraDraftTemplates: true, historyDir: 'version history', templates
+        });
+      }
       const c = credStatus();
       const official = loadOfficialHosts();
       const settings = loadSettings();
@@ -102,7 +108,7 @@ const server = http.createServer(async (req, res) => {
         templates: loadLibrary()
       });
     }
-    if (url.pathname.startsWith('/api/') && req.method !== 'GET' && !requireCsrf(req)) {
+    if (url.pathname.startsWith('/api/') && req.method !== 'GET' && req.headers['x-csrf'] !== csrf) {
       return json(res, 403, { error: 'CSRF' });
     }
     if (url.pathname === '/api/cred' && req.method === 'POST') {
@@ -139,15 +145,18 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, await fetchReleaseTrm(key, readJiraToken()));
     }
     if (url.pathname === '/api/history' && req.method === 'GET') {
-      return json(res, 200, listHistory(root));
+      const history = listHistory(root);
+      return json(res, 200, shared ? { ...history, directory: 'version history' } : history);
     }
     if (url.pathname === '/api/save' && req.method === 'POST') {
       const body = JSON.parse(await readBody(req)) as { name: string; doc: import('../domain/types.js').GedDocument; overwrite?: boolean };
-      return json(res, 200, saveHistory(root, body.name, body.doc, body.overwrite === true));
+      const saved = saveHistory(root, body.name, body.doc, body.overwrite === true);
+      return json(res, 200, shared ? { path: path.basename(saved.path) } : saved);
     }
     if (url.pathname === '/api/open' && req.method === 'POST') {
       const body = JSON.parse(await readBody(req) || '{}') as { name: string };
-      return json(res, 200, openHistory(root, body.name));
+      const opened = openHistory(root, body.name);
+      return json(res, 200, shared ? { ...opened, path: path.basename(opened.path) } : opened);
     }
     if (url.pathname === '/api/import' && req.method === 'POST') {
       const body = JSON.parse(await readBody(req) || '{}') as { pick?: boolean; path?: string; google?: boolean; googleUrl?: string };
@@ -259,14 +268,30 @@ const server = http.createServer(async (req, res) => {
       return json(res, result.ok ? 200 : result.status, result);
     }
     if (url.pathname === '/api/templates' && req.method === 'POST') {
-      const body = JSON.parse(await readBody(req) || '{}') as { lastTplId?: string; tpls?: import('./templates.js').TplBundle[] };
+      const body = JSON.parse(await readBody(req) || '{}') as Parameters<typeof saveLibrary>[0];
+      if (shared) {
+        const current = loadLibrary();
+        if (body.expectedRevision !== current.revision) return json(res, 409, { error: '模板庫已更新，請重新整理後再試。' });
+        if (!Array.isArray(body.tpls) || !body.tpls.length || body.tpls.some(t =>
+          !t || typeof t.id !== 'string' || !/^[\w-]+$/.test(t.id) || ![t.rt, t.su, t.envs].every(Array.isArray))) {
+          return json(res, 400, { error: '模板資料不完整。' });
+        }
+        const ids = new Set(body.tpls.map(t => t.id));
+        if (ids.size !== body.tpls.length) return json(res, 400, { error: '模板編號重複。' });
+        if (current.tpls.some(t => !ids.has(t.id))) return json(res, 403, { error: '只有主機能刪除模板。' });
+        // Only the host chooses filesystem locations, even for new templates.
+        const folders = new Map(current.tpls.map(t => [t.id, t.folder]));
+        for (const t of body.tpls) t.folder = folders.get(t.id) || '';
+        return json(res, 200, sharedLibrary(saveLibrary(body)));
+      }
       return json(res, 200, saveLibrary(body));
     }
     if (url.pathname === '/api/templates/load' && req.method === 'POST') {
       const { id } = JSON.parse(await readBody(req)) as { id?: string };
       const library = loadLibrary();
       if (!library.tpls.some(t => t.id === id)) return json(res, 404, { error: '找不到所選模板' });
-      return json(res, 200, id === library.lastTplId ? library : saveLibrary({ ...library, lastTplId:id }));
+      const selected = id === library.lastTplId ? library : saveLibrary({ ...library, lastTplId:id });
+      return json(res, 200, shared ? sharedLibrary(selected) : selected);
     }
     if (url.pathname === '/api/open-folder' && req.method === 'POST') {
       const body = JSON.parse(await readBody(req)) as { id?: string; path?: string };
@@ -279,23 +304,40 @@ const server = http.createServer(async (req, res) => {
 
     let file = url.pathname === '/' ? '/index.html' : url.pathname;
     const abs = path.resolve(appDir, '.' + file);
-    if (!abs.startsWith(appDir)) { res.writeHead(403); res.end(); return; }
+    if (!abs.startsWith(appDir + path.sep)) { res.writeHead(403); res.end(); return; }
     if (!fs.existsSync(abs) || fs.statSync(abs).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
     const ext = path.extname(abs);
+    const nonce = newCsrf();
     res.writeHead(200, {
       'Content-Type': MIME[ext] || 'application/octet-stream',
       'X-Content-Type-Options': 'nosniff',
       'Cache-Control': 'no-store',
-      'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'"
+      'Content-Security-Policy': `default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'nonce-${nonce}'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'`
     });
+    if (ext === '.html') {
+      res.end(fs.readFileSync(abs, 'utf8').replace('<script>', `<script nonce="${nonce}">`));
+      return;
+    }
     fs.createReadStream(abs).pipe(res);
   } catch (e) {
     if (e instanceof JiraError) return json(res, e.status, { error: e.message });
     if (e instanceof HistoryError) return json(res, e.status, { error: e.message, code: e.code, fileName: e.fileName });
+    if (shared) return json(res, 400, { error: '無法處理共用資料，請檢查內容或聯絡主機操作者。' });
     const msg = e instanceof Error ? e.message : String(e);
     if (msg === 'cancelled') return json(res, 400, { error: '已取消' });
     json(res, 500, { error: msg });
   }
+}
+
+const server = http.createServer((req, res) => {
+  const host = req.headers.host;
+  const suffix = req.socket.localPort === 80 ? '' : ':' + req.socket.localPort;
+  if (!isLoopback(req.socket.remoteAddress) || (host !== '127.0.0.1' + suffix && host !== 'localhost' + suffix) ||
+      (req.headers.origin !== undefined && req.headers.origin !== 'http://' + host)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' }).end('只接受本機連線');
+    return;
+  }
+  return handleRequest(req, res, false);
 });
 
 let port = Number(process.env.PORT) || 4173;
@@ -305,6 +347,10 @@ server.once('listening', () => {
   const url = `http://127.0.0.1:${address.port}/`;
   console.log('GED 上版工具 ' + url);
   if (process.env.GED_NO_BROWSER !== '1') exec(`cmd /c start ${url}`);
+  if (process.argv.includes('--openvpn')) {
+    startOpenVpn(address.port, (req, res) => handleRequest(req, res, true))
+      .catch(error => console.error('OpenVPN 分享未啟動，僅供本機使用。', error.message));
+  }
 });
 server.on('error', (err: NodeJS.ErrnoException) => {
   if (err.code === 'EADDRINUSE' && port < 4190) {

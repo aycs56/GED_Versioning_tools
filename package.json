@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "tsx src/server/index.ts",
+    "start:vpn": "tsx src/server/index.ts --openvpn",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"

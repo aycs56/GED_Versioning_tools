@@ -1106,6 +1106,15 @@ Please refresh the ticket and re-upload the files. Once completed, please rerun 
 <script>
 'use strict';
 let csrf = '', currentPath = '';
+let shared = false;
+const hostOnly = '這項操作僅限主機使用。';
+function disableHostActions(selector, root = document) {
+  if (!shared) return;
+  for (const control of root.querySelectorAll(selector)) {
+    control.disabled = true;
+    control.title = hostOnly;
+  }
+}
 let googleSheetUrlImport = false;
 const api = async (path, body, retried) => {
   const r = await fetch(path, {
@@ -1667,6 +1676,7 @@ function paintSitVersion(row){
   }
 }
 function queueSitVersion(row, force){
+  if (shared) return;
   const input = sitVersionInput(row);
   if (!input || !/^\d+$/.test(input.ver)) { sitVersionStates.delete(row); paintSitVersion(row); return; }
   const unavailable = sitVersionUnavailable() || (!U ? '請先在設定填入 UAT Jenkins 基底網址' :
@@ -1879,7 +1889,7 @@ function go(id){
   status('目前畫面：' + ({releasetrm:'QA ReleaseTRM',situat:'SIT_UAT',env:'環境表',output:'輸出',templates:'模板',machine:'新增機器',machines:'機器總表',settings:'設定',flow:'使用者流程圖'}[id]));
 }
 function showUatSettingsPrompt(){
-  if (!uatSettingsReady) return;
+  if (shared || !uatSettingsReady) return;
   settingsPrompt('尚未設定 UAT Jenkins 網址', '<p id="uatSettingsHelp" data-screen="S03-uat-settings">請在設定頁填入 UAT Jenkins 基底網址，再按「讀取最新建置號」。查詢成功後，工具會自動保存網址。</p>', 'uatSettingsHelp', '#jBase', document.activeElement);
 }
 function showJiraSettingsPrompt(expired = false){
@@ -1997,11 +2007,13 @@ function paintRtSitReview(){
       const result = rtSitBuilds.get(job);
       if (!f) reason = 'E 欄沒有可辨識的版號';
       else if (!job) reason = '缺少 SIT job';
-      else if (sitAccount === null) reason = '請重新啟動本機服務後再比對';
-      else if (sitAccount && !sitAccount.set) reason = '請先設定 SIT Jenkins 帳號';
-      else if (result?.error) reason = result.error;
-      else if (!result) detail = '比對中…';
-      else if (Number(f) !== result.number) { different = true; detail = 'SIT 最新 ' + result.number; }
+      else if (!shared) {
+        if (sitAccount === null) reason = '請重新啟動本機服務後再比對';
+        else if (sitAccount && !sitAccount.set) reason = '請先設定 SIT Jenkins 帳號';
+        else if (result?.error) reason = result.error;
+        else if (!result) detail = '比對中…';
+        else if (Number(f) !== result.number) { different = true; detail = 'SIT 最新 ' + result.number; }
+      }
     }
     if (reason) errors.push((missingE ? 'E' : 'F') + (i + 2));
     if (different) mismatch.push('F' + (i + 2));
@@ -2266,6 +2278,7 @@ async function persistTplLib(bundles = tpls, lastId = lastTplId){
     if (out && Array.isArray(out.tpls) && out.tpls.length) {
       tpls = out.tpls;
       libraryRevision = out.revision;
+      if (shared) templateFiles = true;
       if (out.lastTplId) lastTplId = out.lastTplId;
     }
     return true;
@@ -2415,6 +2428,7 @@ function renderTplLib(){
         ? '<span class="tpl-span">此為預設模板，不可刪除；可另存新模板後再切換預設</span>'
         : `<button class="btn rename" data-td="${x.id}">設為預設模板</button><button class="btn danger solid" data-tx="${x.id}">刪除</button>`}
     </div></div>`).join('');
+  disableHostActions('[data-tf], [data-sheet-refresh], [data-tx]', box);
   $$('#tplList [data-tl]').forEach(b => b.addEventListener('click', () => confirmLoadTpl(b.dataset.tl)));
   $('[data-sheet-refresh]', box)?.addEventListener('click', refreshSheetTemplate);
   $$('#tplList [data-tf]').forEach(b => b.addEventListener('click', async () => {
@@ -2457,7 +2471,7 @@ function readReleaseTrmJenkins(){
 function restoreReleaseTrmJenkins(settings = localReleaseTrmJenkins){
   const [dev, sit] = jiraJobBaseFields;
   dev.value = settings?.dev?.trim() || dev.defaultValue;
-  sit.value = sitAccount?.base || localReleaseTrmJenkins?.sit || sit.defaultValue;
+  sit.value = (shared && settings?.sit) || sitAccount?.base || localReleaseTrmJenkins?.sit || sit.defaultValue;
   jiraJobBaseFields.forEach(input => input.setCustomValidity(''));
 }
 jiraJobBaseFields.forEach(input => input.addEventListener('input', () => { input.setCustomValidity(''); dirtyMark(); }));
@@ -2529,6 +2543,7 @@ function renderSu(){
   applyColWidths($('#suGrid'));
   rowInsert.prepare('suGrid');
   $('#suStat').textContent = `本次 ${thisN} 列｜已推送／已填 ${done}｜待處理 ${pend}`; $('#suStat').className = 'badge ' + (pend ? 'b-warn' : 'b-ok');
+  disableHostActions('[data-push]', tb);
   fillSuKpis(thisN, done, pend);
   refreshPushAllBtn();
   const unmatched = rt.filter(r => r.d && lastNum(r.e) && !su.some(x => x.sit.trim() === r.d.trim()));
@@ -2836,6 +2851,7 @@ function refreshPushAllBtn(){
   if (gc) gc.textContent = String(g.total);
   if (gb) { gb.className = 'btn ' + (g.block.length ? 'danger solid' : (g.total ? 'warn solid' : '')); gb.title = g.block.length ? `阻擋 ${g.block.length}、提醒 ${g.warn.length}` : (g.total ? `提醒 ${g.warn.length}` : '無缺漏'); }
   if (!b || b.dataset.busy === '1') return;
+  if (shared) return disableHostActions('#btnPushAll');
   b.disabled = n === 0 || g.block.length > 0;
   b.title = g.block.length ? `有 ${g.block.length} 項阻擋缺漏，無法全部推送` : (n ? `將逐條推送 ${n} 列` : '目前沒有待推送列');
 }
@@ -2860,6 +2876,7 @@ function renderEnv(){
     <label class="field"><span>VN Weblogic 標籤（一般）</span><input data-es="vnL" value="${esc(e.vnL)}"></label>
     <label class="field"><span>Weblogic 標籤（獨立輸出）</span><input data-es="wlS" value="${esc(e.wlS)}"></label>
     <label class="field"><span>VN Weblogic 標籤（獨立）</span><input data-es="vnS" value="${esc(e.vnS)}"></label></div>`;
+  disableHostActions('[data-save-env-settings]');
   const tb = $('#envGrid tbody'); tb.innerHTML = '';
   e.rows.forEach((r, i) => {
     const d = derive(r.bind), row = su[r.bind], scr = d.script;
@@ -3722,7 +3739,16 @@ function initTrmComposer(){
     const {year, month, day, hour, minute} = Object.fromEntries(parts.map(p => [p.type, p.value]));
     return `${year}-${month}-${day}T${hour}:${minute}`;
   }
-  const fresh = () => ({id:crypto.randomUUID(), farms:[], title:null, type:'PRD', time:taipeiNowMinute(), key:'', pendingLinks:[]});
+  // IP-based HTTP pages can use getRandomValues but may lack randomUUID.
+  function ticketId(){
+    if (crypto.randomUUID) return crypto.randomUUID();
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    bytes[6] = (bytes[6] & 15) | 64;
+    bytes[8] = (bytes[8] & 63) | 128;
+    const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+    return [hex.slice(0,8), hex.slice(8,12), hex.slice(12,16), hex.slice(16,20), hex.slice(20)].join('-');
+  }
+  const fresh = () => ({id:ticketId(), farms:[], title:null, type:'PRD', time:taipeiNowMinute(), key:'', pendingLinks:[]});
   const defaultFormat = panel.querySelector('[name="trm-mode"][checked]').value;
   let tickets = [], sources = [null], format = defaultFormat, drag = null;
   const issueUrl = key => 'https://jira.tc-gaming.co/jira/browse/' + encodeURIComponent(key);
@@ -3751,6 +3777,7 @@ function initTrmComposer(){
   const createdKeys = () => [...new Set(tickets.map(t => t.key).filter(key => /^TRM-[1-9]\d*$/.test(key)))];
   let progressBusy = false;
   function syncProgressButton(){
+    if (shared) return disableHostActions('#trmProgress');
     const empty = !createdKeys().length;
     progressButton.disabled = empty || progressBusy;
     progressButton.title = empty ? '請先建立至少一張 Jira 工單。' : '';
@@ -3868,6 +3895,7 @@ function initTrmComposer(){
       <footer class="trm-submit"><span role="status">${t.key?`<a href="${issueUrl(t.key)}" target="_blank" rel="noopener noreferrer" data-issue>${esc(t.key)}</a>　`:''}${esc(t.notice || (t.pendingLinks.length ? '有待完成的問題連結，可按更新重試。' : ''))}</span>
         <button class="btn primary" type="button" data-submit ${t.busy||!t.farms.length?'disabled':''}>${t.busy?'送出中…':t.key?'更新Jira內容':'建立Jira'}</button></footer>
     </section>`).join('');
+    disableHostActions('[data-submit]', cards);
     $$('.trm-ticket details', cards).forEach((d,i) => d.ontoggle = () => { if (d.isConnected) tickets[i].preview = d.open; });
     $$('.trm-ticket',cards).forEach((el,i) => { if (tickets[i].busy) el.inert = true; });
     if (!tgPanel.hidden) renderTgNotices();
@@ -4558,6 +4586,7 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
   try {
     const s = await api('/api/session');
     csrf = s.csrf || '';
+    shared = s.shared === true;
     showSitAccount(s.sitJenkins || null);
     jiraServiceAvailable = typeof s.jiraTokenSet === 'boolean';
     jiraDeploymentAvailable = s.jiraDeployment === true;
@@ -4566,7 +4595,10 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
     jiraProgressAvailable = s.jiraDeploymentProgress === true;
     jiraDraftTemplatesAvailable = s.jiraDraftTemplates === true;
     showJiraTokenState(s.jiraTokenSet === true);
-    if (!jiraServiceAvailable) {
+    if (shared) {
+      disableHostActions('#settings .card:not([data-component="settings-general"]) :is(input,button), #btnSyncJira, #rtSaveJobBases, #btnFillCurrentUat, #btnCheckSitVersion, [data-act="import"], [data-journey="import"]');
+      for (const el of $$('#sitCredState, #jiraTokenState')) el.textContent = '僅限主機';
+    } else if (!jiraServiceAvailable) {
       $('#jiraTokenState').textContent = '請重新執行「啟動.bat」以啟用 Jira';
       $('#jiraToken').readOnly = true;
       $('#btnSaveJiraToken').disabled = true;
@@ -4590,8 +4622,10 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
         : (TPL_ROOT ? TPL_ROOT + '\\' + slug : x.folder);
       if (next && next !== x.folder) { x.folder = next; folderFix = true; }
     });
-    const snapshotInstalled = await installLocalSheetSnapshot();
-    if (!s.templates?.tpls?.length || folderFix || snapshotInstalled) await persistTplLib();
+    if (!shared) {
+      const snapshotInstalled = await installLocalSheetSnapshot();
+      if (!s.templates?.tpls?.length || folderFix || snapshotInstalled) await persistTplLib();
+    }
     localReleaseTrmJenkins = s.releaseTrmJenkins;
     const boot = tplById(lastTplId) || tpls.find(x => x.def) || tpls[0];
     if (boot) applyBundle(boot, { remember: false });
@@ -4599,7 +4633,7 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
     const credEl = $('#credState');
     if (credEl) {
       credEl.className = s.credSet ? 'badge b-ok' : 'badge b-err';
-      credEl.textContent = s.credSet ? '✔ 已設定' : '✖ 未設定';
+      credEl.textContent = shared ? '僅限主機' : s.credSet ? '✔ 已設定' : '✖ 未設定';
     }
     if (s.credUser && $('#jUser')) $('#jUser').value = s.credUser;
     if (s.credSet && $('#jToken')) $('#jToken').placeholder = '已設定（不顯示）';
@@ -4618,10 +4652,10 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
     renderSu(); renderEnv(); renderOut();
     if ($('#templates').classList.contains('on')) renderTplLib();
     refreshPushAllBtn();
-    const port = location.port || '4173';
-    status('本機服務就緒　http://127.0.0.1:' + port + '/');
+    const service = shared ? 'OpenVPN 共用' : '本機服務';
+    status(service + '就緒　' + location.origin + '/');
     const hostHint = $$('#statusBar span')[3];
-    if (hostHint) hostHint.textContent = '本機服務 127.0.0.1:' + port;
+    if (hostHint) hostHint.textContent = service + ' ' + location.host;
   } catch (e) {
     if (sitAccount === undefined) showSitAccount(null);
     const credEl = $('#credState');
