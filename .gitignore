@@ -8,6 +8,8 @@ coverage/
 *.cred.json
 .playwright-cli/
 
-# Local release files may contain internal host names and release data.
-/version history/
+# Track only saved work files directly inside version history.
+/version history/*
+!/version history/*.gedrel
+/version history/*/
 

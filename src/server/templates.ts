@@ -30,6 +30,12 @@ const isRetiredDemo = (t: TplBundle) => t.id === 't2' && t.name === 'B/F_DCS 精
 const slug = (s: string) => String(s || 'tpl').replace(/[^\w\u4e00-\u9fff-]+/g, '_').slice(0, 40) || 'tpl';
 
 export const loadLibrary = (): TplLibrary => {
+  const lib = readLibrary();
+  return lib.revision === '' ? lib : saveLibrary(lib);
+};
+
+// Read individual template edits without rewriting the user's AppData during export.
+export const readLibrary = (): TplLibrary => {
   const file = libraryPath();
   if (!fs.existsSync(file)) return { lastTplId: '', tpls: [], revision:'' };
   const lib = JSON.parse(fs.readFileSync(file, 'utf8')) as TplLibrary;
@@ -54,7 +60,7 @@ export const loadLibrary = (): TplLibrary => {
       releaseTrmJenkins:saved.releaseTrmJenkins, snapshotDate:saved.snapshotDate, jiraDrafts:saved.jiraDrafts
     });
   }
-  return saveLibrary(lib);
+  return { lastTplId: lib.lastTplId, tpls: lib.tpls.filter(t => !isRetiredDemo(t)) };
 };
 
 const resolveTplFolder = (raw: string, id: string, name: string, root: string): string => {
