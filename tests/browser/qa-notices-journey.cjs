@@ -25,6 +25,7 @@ module.exports = async function qaNoticesJourney(browser, root) {
       await page.goto('https://ged-qa.test' + route);
       if (route === '/') await page.waitForFunction(() => document.querySelector('#stMsg').textContent.startsWith('本機服務就緒'));
       await page.locator('[data-nav="output"]').click();
+      await page.locator('[name="farmGroup"][value="lottery"]').check();
       const qaTab = page.getByRole('tab', { name: '步驟 6，通知QA協助測試', exact: true });
       assert.equal(await qaTab.count(), 1);
       await qaTab.click();

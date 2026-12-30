@@ -721,8 +721,8 @@ table.plain th,table.plain td{border-bottom:1px solid var(--stroke-soft);padding
       <div id="otab-trm" data-screen="S05-trm" data-requirement="US-07-TRM" hidden>
         <div class="card trm-mode" role="radiogroup" aria-labelledby="trmModeTitle">
           <h2 id="trmModeTitle">步驟 1　選擇輸出格式</h2>
-          <label><input type="radio" name="trm-mode" value="V" checked>一般（含 Weblogic 混排）</label>
-          <label><input type="radio" name="trm-mode" value="W">獨立 Weblogic</label>
+          <label><input type="radio" name="trm-mode" value="V">一般（含 Weblogic 混排）</label>
+          <label><input type="radio" name="trm-mode" value="W" checked>獨立 Weblogic</label>
         </div>
         <section class="card trm-links" aria-labelledby="trmLinksTitle"><div class="trm-ticket-head"><h2 id="trmLinksTitle">步驟 2　設定問題連結</h2><button class="btn primary" id="trmAddSource">新增問題連結</button></div>
           <p>第一筆帶入 QA ReleaseTRM 的來源 Jira。建立或更新時，只為該張工單補上缺少的連結。移除欄位不會刪除 Jira 既有連結。</p><div id="trmSources"></div></section>
@@ -1134,7 +1134,7 @@ const snapshot = () => ({
   trmTickets: legacyTrmTickets,
   trmComposer: trmComposer.snapshot(),
   releaseTrmJenkins: readReleaseTrmJenkins(),
-  rt, su, envs, outSel,
+  rt, su, envs, outSel:snapshotFarms(),
   colWidths: { rtGrid: Object.assign({}, colW.rtGrid), suGrid: Object.assign({}, colW.suGrid), envGrid: Object.assign({}, colW.envGrid) },
   tplApprove: $('#tplApprove').value,
   tplDev: $('#tplDev').value,
@@ -1159,10 +1159,7 @@ const applyDoc = doc => {
     }
   }
   envs = Array.isArray(doc.envs) ? doc.envs.map(e => ({...e, rows:e.rows.map(r => ({...r, incl:r.incl !== false}))})) : [];
-  if (doc.outSel) {
-    clearFarmGroups();
-    outSel = Object.fromEntries(OUT_ENVS.map((name,i) => [name, doc.outSel[name] || {on:false,sort:40+i}]));
-  }
+  if (doc.schemaVersion != null || doc.outSel) restoreFarmSelection(doc.outSel);
   if (doc.colWidths) {
     colW.rtGrid = doc.colWidths.rtGrid || {};
     colW.suGrid = doc.colWidths.suGrid || {};
@@ -1400,11 +1397,8 @@ const suIdx = sit => su.findIndex(x => x.sit === sit);
 const last = {};   // 觸發前 UAT job 的最新建置（模擬 Jenkins lastBuild）
 su.forEach((r, i) => { last[r.uat] = {n: 8 + (i * 7) % 40, r: /Mini-Game Frontend SEA/.test(r.sit) ? 'FAILURE' : 'SUCCESS'}; });
 const OUT_ENVS = ['Farm1','B2B','Farm2','Farm3','Farm4','Farm5','Farm6','Farm7','FarmS1','FarmS2','FarmH1','DCS','DCS PCSO','Lotto PCSO'];
-const defaultOffFarms = new Set(['FarmS1','DCS','DCS PCSO','Lotto PCSO']);
 const defaultFarmSort = {FarmH1:10, Farm1:20, B2B:30};
-let outSel = Object.fromEntries(OUT_ENVS.map((name,i) => [name, {
-  on: !defaultOffFarms.has(name), sort: defaultFarmSort[name] ?? 40+i
-}]));
+let outSel, autoSelectContentFarms;
 let envIdx = 0, mode = 'V', dirty = true;
 /* FR-M1 · 以資料列物件定位，畫面篩選與重新繪製都不影響插入位置。 */
 const rowInsert = (() => {
@@ -2992,10 +2986,10 @@ function genEnv(farm, m){
   const buckets = new Map();
   if (m === 'W') {
     const addTo = (lb, machine, row) => {
-      const key = machine.trim();
+      const key = machine?.trim();
       if (!key) return;
       const b = buckets.get(key) || {names: key, labels: new Set(), rows: [], seen: new Set()};
-      if (row.includeWeblogicSteps) b.labels.add(lb.trim() || '(未設定標籤)');
+      if (row.includeWeblogicSteps) b.labels.add(lb?.trim() || '(未設定標籤)');
       if (!b.seen.has(row)) { b.seen.add(row); b.rows.push(row); }
       buckets.set(key, b);
     };
@@ -3024,8 +3018,8 @@ function genEnv(farm, m){
       L.push('');
     } else {
       /* Matching targets share one panel across all groups in this output environment. */
-      const plain = nd.filter(x => !x.r.wl.trim() && !x.r.vn.trim());
-      [...new Set(nd.flatMap(x => [x.r.wl.trim(), x.r.vn.trim()]))].forEach(name => {
+      const plain = nd.filter(x => !x.r.wl?.trim() && !x.r.vn?.trim());
+      [...new Set(nd.flatMap(x => [x.r.wl?.trim(), x.r.vn?.trim()]))].forEach(name => {
         const b = buckets.get(name);
         if (!b || emitted.has(name)) return;
         emitted.add(name);
@@ -3047,10 +3041,31 @@ const farmGroups = {
   cbs: ['Farm1','Farm2','Farm3','Farm4','Farm5','Farm6','Farm7','FarmS1','FarmS2','FarmH1']
 };
 const farmGroupInputs = $$('input[name="farmGroup"]');
+restoreFarmSelection();
 function clearFarmGroups(){
   for (const input of farmGroupInputs) input.checked = false;
 }
+function restoreFarmSelection(saved){
+  clearFarmGroups();
+  autoSelectContentFarms = !OUT_ENVS.some(name => saved?.[name]);
+  outSel = Object.fromEntries(OUT_ENVS.map((name,i) => [name, {
+    on:saved?.[name]?.on ?? false, sort:saved?.[name]?.sort ?? defaultFarmSort[name] ?? 40+i
+  }]));
+}
+function syncContentFarms(){
+  const populated = new Set(OUT_ENVS.filter(name => rowsOfFarm(name).length > 0));
+  if (autoSelectContentFarms) {
+    for (const name of OUT_ENVS) outSel[name].on = populated.has(name);
+  }
+  return populated;
+}
+function snapshotFarms(){
+  // 可能在修改版號後，尚未開啟輸出頁就直接存檔。
+  if (autoSelectContentFarms) syncContentFarms();
+  return clone(outSel);
+}
 function selectFarms(names){
+  autoSelectContentFarms = false;
   for (const name of OUT_ENVS) outSel[name].on = names.has(name);
   dirtyMark();
   renderOut();
@@ -3090,7 +3105,7 @@ function renderOut(){
   syncPsoSteps();
   const box = $('#outEnvs'); box.innerHTML = '';
   const ordered = orderedFarms();
-  const populated = new Set(ordered.filter(name => rowsOfFarm(name).length > 0));
+  const populated = syncContentFarms();
   const selected = ordered.filter(name => populated.has(name) && outSel[name].on).length;
   const all = $('#selectAllContentFarms');
   all.disabled = populated.size === 0;
@@ -3107,6 +3122,7 @@ function renderOut(){
     l.innerHTML = `<span class="drag-h" title="拖曳調整順序" aria-hidden="true">⠿</span><input type="checkbox" ${s.on?'checked':''}><span>${esc(n)}</span><span class="badge ${has?'b-ok':'b-mute'}">${has?'✔ 有內容':'— 無內容'}</span><input type="number" value="${s.sort}" aria-label="${esc(n)} 排序">`;
     $('input[type=checkbox]', l).addEventListener('change', e => {
       clearFarmGroups();
+      autoSelectContentFarms = false;
       s.on = e.target.checked;
       dirtyMark();
       renderOut();
@@ -3707,7 +3723,8 @@ function initTrmComposer(){
     return `${year}-${month}-${day}T${hour}:${minute}`;
   }
   const fresh = () => ({id:crypto.randomUUID(), farms:[], title:null, type:'PRD', time:taipeiNowMinute(), key:'', pendingLinks:[]});
-  let tickets = [], sources = [null], format = 'V', drag = null;
+  const defaultFormat = panel.querySelector('[name="trm-mode"][checked]').value;
+  let tickets = [], sources = [null], format = defaultFormat, drag = null;
   const issueUrl = key => 'https://jira.tc-gaming.co/jira/browse/' + encodeURIComponent(key);
   const keyOf = value => {
     let text = value.trim().toUpperCase();
@@ -4050,7 +4067,7 @@ function initTrmComposer(){
         return {type:t.type, title, autoTitleSuffix:suffix === shared ? undefined : suffix, time:t.time, farms:[...t.farms]};
       });
       return {mode:format, titleSuffix:suffixField.value, sources:sources.map((_,i)=>sourceAt(i)),
-        tickets:drafts, outSel:clone(outSel)};
+        tickets:drafts, outSel:snapshotFarms()};
     },
     applyTemplate(state){
       showProgress();
@@ -4058,8 +4075,7 @@ function initTrmComposer(){
       suffixField.value=state.titleSuffix ?? '';
       sources=[...state.sources];
       tickets=state.tickets.map(t=>({...fresh(), type:t.type, title:t.title, autoTitleSuffix:t.autoTitleSuffix, time:t.time, farms:[...t.farms]}));
-      clearFarmGroups();
-      outSel=Object.fromEntries(OUT_ENVS.map((name,i)=>[name,{...(state.outSel[name] || {on:false,sort:40+i})}]));
+      restoreFarmSelection(state.outSel);
       drag=null;
     },
     createdIssueLinks: () => tickets.filter(t => t.key).map(t => issueUrl(t.key)),
@@ -4070,7 +4086,7 @@ function initTrmComposer(){
     },
     restore(state){
       showProgress();
-      format=state?.mode || 'V';
+      format=state?.mode ?? defaultFormat;
       suffixField.value=state?.titleSuffix ?? '';
       sources=state ? [...state.sources] : [null];
       tickets=state ? state.tickets.map(t=>({...t,farms:[...t.farms],pendingLinks:[...t.pendingLinks]})) : [];

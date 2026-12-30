@@ -126,10 +126,10 @@ export const generateFarmWiki = (
   const buckets = new Map<string, { names: string; labels: Set<string>; rows: FarmRow[]; seen: Set<FarmRow> }>();
   if (mode === 'W') {
     const addTo = (lb: string, machine: string, row: FarmRow) => {
-      const key = machine.trim();
+      const key = machine?.trim();
       if (!key) return;
       const b = buckets.get(key) || { names: key, labels: new Set<string>(), rows: [], seen: new Set<FarmRow>() };
-      if (row.includeWeblogicSteps) b.labels.add(lb.trim() || '(未設定標籤)');
+      if (row.includeWeblogicSteps) b.labels.add(lb?.trim() || '(未設定標籤)');
       if (!b.seen.has(row)) { b.seen.add(row); b.rows.push(row); }
       buckets.set(key, b);
     };
@@ -160,8 +160,8 @@ export const generateFarmWiki = (
       if (w) L.push(wlLine(e0?.wlL || '', 'Start', w));
       L.push('');
     } else {
-      const plain = nd.filter(x => !x.r.wl.trim() && !x.r.vn.trim());
-      for (const name of new Set(nd.flatMap(x => [x.r.wl.trim(), x.r.vn.trim()]))) {
+      const plain = nd.filter(x => !x.r.wl?.trim() && !x.r.vn?.trim());
+      for (const name of new Set(nd.flatMap(x => [x.r.wl?.trim(), x.r.vn?.trim()]))) {
         const b = buckets.get(name);
         if (!b || emitted.has(name)) continue;
         emitted.add(name);

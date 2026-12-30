@@ -58,9 +58,11 @@ module.exports = async function jiraTrmJourney(browser, root) {
       envs=['Farm1','Farm2','Farm3','Farm4'].map(f=>({name:'CN '+f,url:'https://example.test/',wlL:'Release WL',vnL:'',wlS:'Release WL',vnS:'',rows:[
         {incl:true,bind:0,group:f+'.LGS',prod:'PROD Job '+f,wl:'machine',vn:'',remark:'',upload:'',sort:1,manual:'',noRb:false}
       ]}));
-      OUT_ENVS.forEach((f,i)=>outSel[f]={on:f==='Farm1'||f==='Farm2',sort:i});
     });
     await page.locator('[data-nav="output"]').click();
+    for (const farm of ['Farm3','Farm4']) {
+      await page.locator('#outEnvs [data-farm="'+farm+'"]').getByRole('checkbox').uncheck();
+    }
     const tab=page.locator('[data-otab="trm"]');
     await tab.click();
     const first=page.locator('[data-ticket="0"]'), second=page.locator('[data-ticket="1"]');
@@ -172,7 +174,7 @@ module.exports = async function jiraTrmJourney(browser, root) {
     await source(3).fill('TRM-1234');
     await source(1).fill('TRM-888');
     await source(1).press('Tab');
-    await page.locator('[name="trm-mode"][value="W"]').check();
+    assert.equal(await page.locator('[name="trm-mode"][value="W"]').isChecked(),true);
     const wiki=await page.evaluate(()=>['Farm1','Farm2'].map(f=>genEnv(f,'W')).join('\n'));
     assert.equal(await first.locator('pre').textContent(),wiki);
     await first.locator('[data-submit]').click();

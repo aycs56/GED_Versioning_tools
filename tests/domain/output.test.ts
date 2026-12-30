@@ -17,6 +17,18 @@ const panelsOf = (text: string) => [...text.matchAll(/\*\* \{panel:title=Deploym
   .map(m => ({ title: m[1], body: m[2] }));
 
 describe('generateFarmWiki', () => {
+  it('treats missing Weblogic fields like blank fields in independent output', () => {
+    const data = outputFixture();
+    const env = data.envs[0];
+    env.rows = [data.machine('Plain job', ''), data.machine('Named job', 'Machine-A')];
+    env.wlS = '';
+    const expected = generateFarmWiki('Farm1', 'W', data);
+    Reflect.deleteProperty(env, 'wlS');
+    Reflect.deleteProperty(env.rows[0], 'wl');
+    for (const row of env.rows) Reflect.deleteProperty(row, 'vn');
+    expect(generateFarmWiki('Farm1', 'W', data)).toBe(expected);
+  });
+
   it('recovers a saved Farm script only when it matches C with the line breaks removed', () => {
     const data = outputFixture();
     data.rt[0].c = 'a.lst\r\nb.lst';

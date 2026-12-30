@@ -1,5 +1,11 @@
 # 設計交接（產品實作用）
 
+## S05 · 輸出預設值 v3.17 · 2026-12-30
+
+- [預覽與複製](release-tool-design.html#output)預設勾選「全選有內容的環境」。設計範例顯示 13 / 13，空白工作區顯示 0 / 0 並停用全選。手動調整後保留選擇。
+- [Jira TRM建立](release-tool-design.html#jira-trm)步驟 1 預設選取「獨立 Weblogic」。上版檔與模板有儲存格式或 Farm 選取時，依儲存值還原。
+- [Farm 選取測試](../../../tests/browser/output-farm-selection-journey.cjs)與[Jira 工單測試](../../../tests/browser/jira-trm-journey.cjs)涵蓋預設值、手動切換、開檔、模板與模擬建單。設計稿 SHA-256 為 `BE4951C1B69582B199A00C94DDE992E43DA2304651AE79932570E4D52124DDB7`。
+
 ## S05 · 輸出環境複選 v3.16 · 2026-12-30
 
 US-07 依使用者指定，在 [預覽與複製](release-tool-design.html#output) 的三條紅字提示右側新增核取方塊，再於方塊右側依序顯示「彩票上版」、「ICS上版」、「CBS上版」。[設計稿](screenshots/farm-groups-v316.png)與[正式畫面](../qa/screenshots/farm-groups-v316-product.png)均以測試資料示範同時勾選 ICS 和 CBS。設計稿 HTML 的 SHA-256 為 `CC2C78A53BECAD5AA0A22904852B80DACB01508CC21FD08CDB3D8A0258689A0E`。

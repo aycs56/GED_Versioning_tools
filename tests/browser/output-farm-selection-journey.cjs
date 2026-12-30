@@ -38,7 +38,10 @@ module.exports = async function outputFarmSelectionJourney(browser, root) {
       const unchecked = () => el('#outEnvs [data-farm]').evaluateAll(rows =>
         rows.filter(row => !row.querySelector('input[type=checkbox]').checked).map(row => row.dataset.farm));
       assert.equal(await el('#outEnvs [data-farm]').count(), 14);
-      assert.deepEqual(await unchecked(), ['FarmS1','DCS','DCS PCSO','Lotto PCSO']);
+      if (kind === 'product') {
+        assert.equal(await all.isDisabled(), true);
+        assert.equal((await unchecked()).length, 14);
+      }
       const groups = notes.getByRole('checkbox');
       assert.equal(await groups.count(), 3);
       const group = name => notes.getByRole('checkbox', {name, exact:true});
@@ -59,6 +62,37 @@ module.exports = async function outputFarmSelectionJourney(browser, root) {
         assert.equal(checked.length, names.length);
         assert.deepEqual(await page.evaluate(() => orderedFarms()), originalOrder);
       };
+      const populated = await el('#outEnvs [data-farm]:has(.b-ok)').evaluateAll(rows => rows.map(row => row.dataset.farm));
+      await expectFarms(populated);
+      assert.equal(await all.isChecked(), populated.length > 0);
+      await page.evaluate(() => {
+        rt = [{a:'DEV Test', b:'', c:'N/A', d:'SIT Test', e:'9'}];
+        su = [{alias:'Test', sit:'SIT Test', uat:'UAT Test', uatNo:'7', incl:true, scriptEnvs:{}}];
+        envs = ['CN Farm1','VN Farm1','DCS','DCS PCSO'].map(name => ({
+          name, url:'', rows:[{bind:0, incl:name !== 'DCS PCSO', group:'Test', prod:'Service', wl:'', vn:''}]
+        }));
+        dirty = false;
+      });
+      const savedFarms = await page.evaluate(() => {
+        const selection = trmComposer.templateSnapshot().outSel;
+        return OUT_ENVS.filter(name => selection[name].on);
+      });
+      assert.deepEqual(savedFarms, ['Farm1','DCS']);
+      await el('[data-nav=output]').click();
+      await expectFarms(['Farm1','DCS']);
+      assert.equal(await all.isChecked(), true);
+      assert.equal(await el('#contentFarmCount').innerText(), '2 / 2');
+      assert.equal(await page.evaluate(() => dirty), false);
+      assert.equal(await el('[data-mode=V]').getAttribute('aria-selected'), 'true');
+      await el('[data-otab=trm]').click();
+      const trmFormat = el('[name="trm-mode"]:checked');
+      assert.equal(await trmFormat.inputValue(), 'W');
+      assert.deepEqual(await el('#trmPalette [data-chip]').evaluateAll(chips => chips.map(c => c.dataset.chip)), ['Farm1','DCS']);
+      await el('[name="trm-mode"][value=V]').check();
+      await el('[data-otab=preview]').click();
+      await farm('DCS').uncheck();
+      await el('[data-nav=output]').click();
+      await expectFarms(['Farm1']);
       const lotteryFarms = ['Farm1','Farm2','Farm3','Farm4','Farm5','Farm6','Farm7','FarmS2','FarmH1','B2B'];
       const icsFarms = ['Farm1','Farm3','Farm4','Farm5','Farm6','Farm7','FarmS2','FarmH1','B2B'];
       const cbsFarms = ['Farm1','Farm2','Farm3','Farm4','Farm5','Farm6','Farm7','FarmS1','FarmS2','FarmH1'];
@@ -74,6 +108,7 @@ module.exports = async function outputFarmSelectionJourney(browser, root) {
       await ics.uncheck();
       await expectFarms(cbsFarms);
       await el('[data-otab=trm]').click();
+      assert.equal(await trmFormat.inputValue(), 'V');
       assert.deepEqual(await el('#trmPalette [data-chip]').evaluateAll(chips => chips.map(c => c.dataset.chip)),
         originalOrder.filter(name => cbsFarms.includes(name)));
       await el('[data-otab=preview]').click();
@@ -95,13 +130,23 @@ module.exports = async function outputFarmSelectionJourney(browser, root) {
       assert.deepEqual(await unchecked(), ['Farm2','DCS','DCS PCSO','Lotto PCSO']);
       const draft = await page.evaluate(() => trmComposer.templateSnapshot());
       await lottery.check();
+      await el('[data-otab=trm]').click();
+      await el('[name="trm-mode"][value=W]').check();
       await page.evaluate(state => { trmComposer.applyTemplate(state); renderOut(); }, draft);
+      assert.equal(await trmFormat.inputValue(), 'V');
+      await el('[data-otab=preview]').click();
       assert.deepEqual(await activeGroups(), [false, false, false]);
       assert.deepEqual(await unchecked(), ['Farm2','DCS','DCS PCSO','Lotto PCSO']);
       if (kind === 'product') {
         const saved = await page.evaluate(() => snapshot());
         await cbs.check();
+        await page.evaluate(doc => applyDoc({...doc, outSel:{}, trmComposer:undefined}), saved);
+        await expectFarms(['Farm1','DCS']);
+        await el('[data-otab=trm]').click();
+        assert.equal(await trmFormat.inputValue(), 'W');
         await page.evaluate(doc => applyDoc(doc), saved);
+        assert.equal(await trmFormat.inputValue(), 'V');
+        await el('[data-otab=preview]').click();
         assert.deepEqual(await activeGroups(), [false, false, false]);
         assert.deepEqual(await unchecked(), ['Farm2','DCS','DCS PCSO','Lotto PCSO']);
       }
