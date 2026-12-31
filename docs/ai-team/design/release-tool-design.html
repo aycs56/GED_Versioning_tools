@@ -4138,15 +4138,16 @@ function showProdSample(state) {
   if (state==='missing'||state==='error') {
     const names = ['TCG LGW VN02-A Deploy','TCG LGW VN02-B Deploy'];
     const sections = ['S2-LGS-VN02-A','S2-LGS-VN02-B'];
+    const jobs = names.map((name,i)=>sections[i] ? '['+sections[i]+'] '+name : name);
     results.innerHTML = '<section><h3><a href="#jira-trm">TRM-90001</a><span>2 個項目未填寫</span><button type="button" class="btn primary sm" data-prod-versions>複製「確認填寫版本號」</button></h3>'+
       '<table aria-label="漏填 PROD BUILD # 的項目"><thead><tr><th scope="col">SubSystem</th><th scope="col">PROD BUILD #</th><th scope="col">部署區段</th><th scope="col">複製訊息</th></tr></thead><tbody>'+
       names.map((name,i)=>'<tr><td>'+name+'</td><td>未填寫</td><td>'+sections[i]+'</td><td class="prod-copy"><button type="button" class="btn violet sm" data-prod-deploy>複製「請重新執行佈署」</button></td></tr>').join('')+'</tbody></table></section>';
     results.querySelector('[data-prod-versions]').onclick=()=>copy([
       'Hi @psoPH, could you please fill in the missing version numbers for the following items in this ticket? Thank you.',
-      'https://jira.example.test/browse/TRM-90001', ...names.map(name=>'- '+name)
+      'https://jira.example.test/browse/TRM-90001', ...jobs.map(job=>'- '+job)
     ].join('\n'),'已複製「確認填寫版本號」訊息');
     results.querySelectorAll('[data-prod-deploy]').forEach((btn,i)=>{
-      btn.onclick=()=>copy('Hi @psoPH, could you please rerun the deployment for section '+sections[i]+'? Thank you.','已複製「請重新執行佈署」訊息');
+      btn.onclick=()=>copy('Hi @psoPH, could you please rerun the deployment for '+jobs[i]+'? Thank you.','已複製「請重新執行佈署」訊息');
     });
   }
   if (state==='error') results.insertAdjacentHTML('beforeend','<section><h3><a href="#jira-trm">TRM-90002</a><span>無法檢查</span></h3><p>找不到 Jira 工單或權限不足，請確認單號與專案權限。</p></section>');

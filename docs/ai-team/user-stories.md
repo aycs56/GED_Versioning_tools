@@ -14,7 +14,7 @@ h1. Criteria
 * 逐張讀取 Jira 當下的工單描述。每張工單只顯示一次單號，底下列出所有 PROD BUILD # 空白的 SubSystem。同列 Remark # 為 skip 時略過。
 * 例如 VN02-A、VN02-B 的 LGW 部署各報一筆，兩列標 skip 的 H5 不報。重查能反映在 Jira 補填的結果。
 * 無單、讀取中、全部填妥、漏填或無法檢查都可區分。工單維持原狀。
-* 我可以複製一張工單的補填通知，附單號連結及缺漏項目，也能為其中一個部署區段複製重跑通知。例如 Deployment S2-LGS-VN02-A Start 的區段名稱為 S2-LGS-VN02-A。訊息由我自行送出。
+* 我可以複製一張工單的補填通知，附單號連結及缺漏項目，也能為其中一個 Job 複製重跑通知。例如 Deployment S2-LGS-VN02-A Start 下的項目顯示為「[S2-LGS-VN02-A] TCG LGW VN02-A Deploy」。沒有區段時只列 Job 名稱。訊息由我自行送出。
 ----
 
 h1. US-04-RGS｜SIT_UAT 目錄型 Job 與設定頁

@@ -2,7 +2,7 @@
 
 ## S05／US-07-PROD　輸出 ⑦
 
-[v3.20](design/screenshots/trm-prod-v320.png) 沿用下列 button、data-table、alert 決策。每單標題右側複製該單補填通知，每個可辨識的部署區段右側複製重跑訊息。載入中清除上次結果，無漏填或無法讀取的工單不提供複製。兩者都是純文字剪貼簿操作。
+[v3.20](design/screenshots/trm-prod-v320.png) 沿用下列 button、data-table、alert 決策。每單標題右側複製該單補填通知，每個 Job 右側複製重跑訊息。無區段時仍可複製 Job 名稱。載入中清除上次結果，無漏填或無法讀取的工單不提供複製。兩者都是純文字剪貼簿操作。
 
 2026-12-31 對照 [v3.19](design/design-handoff.md) 及 ui-component-demo 的目錄與 component-pattern-library.html，開啟以下 Atlas 來源並在 Chrome 操作共用範例。
 
