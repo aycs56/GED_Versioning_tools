@@ -13613,7 +13613,7 @@
     {
       "id": "t1798614844895",
       "name": "RGS 服務",
-      "updated": "2026-12-30",
+      "updated": "2026-12-31",
       "def": false,
       "note": "",
       "rt": [
@@ -13627,7 +13627,7 @@
         [
           "DEV-GME-Service CI-CD",
           "",
-          "",
+          "N/A",
           "SIT-GME-Service Deployment",
           ""
         ],
@@ -13655,7 +13655,7 @@
         [
           "DEV-RGS GAC UI Frontend Build",
           "",
-          "",
+          "N/A",
           "SIT-RGS GAC UI Frontend Deployment",
           ""
         ],
@@ -13676,42 +13676,42 @@
         [
           "DEV-RGS-Agent 21 CI-CD",
           "",
-          "",
+          "N/A",
           "SIT-RGS-Agent Deployment",
           ""
         ],
         [
           "DEV-RGS-BO CI-CD",
           "",
-          "",
+          "N/A",
           "SIT-RGS-BO Deployment",
           ""
         ],
         [
           "DEV-RGS-GAS-Server 21 CI-CD",
           "",
-          "",
+          "N/A",
           "SIT-RGS-GAS-Server 21 Deployment",
           ""
         ],
         [
           "DEV-RGS-Gateway CI-CD",
           "",
-          "",
+          "N/A",
           "SIT-RGS-Gateway 21 Deployment",
           ""
         ],
         [
           "DEV-RGS-Query CI-CD",
           "",
-          "",
+          "N/A",
           "SIT-RGS-Query-Service 21 Deployment",
           ""
         ],
         [
           "DEV-RGS-Slot CI-CD",
           "",
-          "",
+          "N/A",
           "SIT-RGS-Slot Deployment",
           ""
         ],
@@ -13725,7 +13725,7 @@
         [
           "DEV-GS GSC Frontend Build",
           "",
-          "",
+          "N/A",
           "SIT-GS GSC Frontend",
           ""
         ],
@@ -13739,42 +13739,42 @@
         [
           "DEV-GS-Auth CI-CD",
           "",
-          "",
+          "N/A",
           "SIT-GS-Auth Deployment",
           ""
         ],
         [
           "DEV-GS-Gateway CI-CD",
           "",
-          "",
+          "N/A",
           "SIT-GS-Gateway Deployment",
           ""
         ],
         [
           "DEV-GS-GSS CI-CD",
           "",
-          "",
+          "N/A",
           "SIT-GS-GSS Deployment",
           ""
         ],
         [
           "DEV-GS-RISK-ALERT CI-CD",
           "",
-          "",
+          "N/A",
           "SIT-GS-RISK-ALERT Deployment",
           ""
         ],
         [
           "DEV-GS-Transfer-Wallet CI-CD",
           "",
-          "",
+          "N/A",
           "SIT-GS-Transfer-Wallet Deployment",
           ""
         ],
         [
           "DEV-GS-Wallet-Gateway CI-CD",
           "",
-          "",
+          "N/A",
           "SIT-GS-Wallet-Gateway Deployment",
           ""
         ],
@@ -13789,98 +13789,92 @@
       "su": [
         {
           "alias": "",
-          "sit": "SIT-RGS-BO Deployment",
-          "uat": "RGS BO Upload",
+          "sit": "SIT-GME-Service Deployment",
+          "uat": "GME/GME Service Upload",
           "wl": false
         },
         {
           "alias": "",
           "sit": "SIT-RGS GAC UI Frontend Deployment",
-          "uat": "RGS GAC UI Upload",
-          "wl": false
-        },
-        {
-          "alias": "",
-          "sit": "SIT-RGS-GAS-Server 21 Deployment",
-          "uat": "RGS GAS Upload",
-          "wl": false
-        },
-        {
-          "alias": "",
-          "sit": "SIT-RGS-Gateway 21 Deployment",
-          "uat": "RGS Gateway Upload",
-          "wl": false
-        },
-        {
-          "alias": "",
-          "sit": "SIT-RGS-Query-Service 21 Deployment",
-          "uat": "RGS Query Upload",
-          "wl": false
-        },
-        {
-          "alias": "",
-          "sit": "SIT-RGS-Report Deployment",
-          "uat": "RGS Report Upload",
-          "wl": false
-        },
-        {
-          "alias": "",
-          "sit": "SIT-RGS-Slot Deployment",
-          "uat": "RGS Slot Upload",
-          "wl": false
-        },
-        {
-          "alias": "",
-          "sit": "SIT-GME-Service Deployment",
-          "uat": "GME Service Upload",
+          "uat": "Central-Upload/RGS GAC UI Upload;Central/RGS GAC UI Deployment",
           "wl": false
         },
         {
           "alias": "",
           "sit": "SIT-RGS-Agent Deployment",
-          "uat": "RGS Agent Upload",
+          "uat": "GME/RGS Agent Upload",
           "wl": false
         },
         {
           "alias": "",
-          "sit": "SIT-GS-Auth Deployment",
-          "uat": "GS Auth Upload",
+          "sit": "SIT-RGS-BO Deployment",
+          "uat": "Central-Upload/RGS BO Upload;Central/RGS BO Deployment",
           "wl": false
         },
         {
           "alias": "",
-          "sit": "SIT-GS-Gateway Deployment",
-          "uat": "GS Gateway Upload",
+          "sit": "SIT-RGS-GAS-Server 21 Deployment",
+          "uat": "Central-Upload/RGS GAS Upload;Central/RGS GAS Deployment",
+          "wl": false
+        },
+        {
+          "alias": "",
+          "sit": "SIT-RGS-Gateway 21 Deployment",
+          "uat": "EDGE/RGS Gateway Upload",
+          "wl": false
+        },
+        {
+          "alias": "",
+          "sit": "SIT-RGS-Query-Service 21 Deployment",
+          "uat": "EDGE/RGS Query Upload",
+          "wl": false
+        },
+        {
+          "alias": "",
+          "sit": "SIT-RGS-Slot Deployment",
+          "uat": "EDGE/RGS Slot Upload",
           "wl": false
         },
         {
           "alias": "",
           "sit": "SIT-GS GSC Frontend",
-          "uat": "GS GSC UI Upload",
+          "uat": "GS/GS GSC UI Upload",
+          "wl": false
+        },
+        {
+          "alias": "",
+          "sit": "SIT-GS-Auth Deployment",
+          "uat": "GS/GS Auth Upload",
+          "wl": false
+        },
+        {
+          "alias": "",
+          "sit": "SIT-GS-Gateway Deployment",
+          "uat": "GS/GS Gateway Upload",
           "wl": false
         },
         {
           "alias": "",
           "sit": "SIT-GS-GSS Deployment",
-          "uat": "GS GSS Upload",
+          "uat": "GS/GS GSS Upload",
           "wl": false
         },
         {
           "alias": "",
           "sit": "SIT-GS-RISK-ALERT Deployment",
-          "uat": "GS Risk Alert Upload",
+          "uat": "GS/GS Risk Alert Upload",
           "wl": false
         },
         {
           "alias": "",
           "sit": "SIT-GS-Transfer-Wallet Deployment",
-          "uat": "GS Transfer Wallet Upload",
+          "uat": "GS/GS Transfer Wallet Upload",
           "wl": false
         },
         {
           "alias": "",
           "sit": "SIT-GS-Wallet-Gateway Deployment",
-          "uat": "GS Wallet Gateway Upload",
+          "uat": "GS/GS Wallet Gateway Upload",
           "wl": false
         }
       ],
@@ -14213,8 +14207,8 @@
       "releaseTrmJenkins": {
         "dev": "https://dev-jenkins01.tc168.cloud/",
         "sit": "https://dev-jenkins01.tc168.cloud/",
-        "uat": "http://10.81.11.6/job/Central-Upload/job/",
-        "uatProbeJob": "RGS GAC UI Upload",
+        "uat": "http://10.81.11.6/",
+        "uatProbeJob": "Central-Upload/RGS GAC UI Upload;Central/RGS GAC UI Deployment",
         "sitProbeJob": "TCG SIT - 01 LGS Patch DB"
       },
       "jiraDrafts": {
@@ -14281,7 +14275,14 @@
             "sort": 53
           }
         },
-        "tickets": []
+        "tickets": [
+          {
+            "type": "PRD",
+            "title": null,
+            "time": "2026-12-31T11:19",
+            "farms": []
+          }
+        ]
       },
       "folder": "RGS_服務"
     }
