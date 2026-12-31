@@ -229,14 +229,20 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);cursor:po
 #prodStatus{margin:18px 0 0;font-size:14px;font-weight:600;display:block;overflow-wrap:anywhere}
 #prodResults{max-height:52vh;overflow:auto}
 #prodResults section{margin-top:16px;border:1px solid #ccd9eb;border-radius:12px;background:#fff}
-#prodResults h3{position:sticky;top:0;margin:0;padding:12px 16px;background:#edf3fc;border-radius:11px 11px 0 0;font-size:15px}
+#prodResults h3{position:sticky;top:0;z-index:1;margin:0;padding:10px 16px;background:#edf3fc;border-radius:11px 11px 0 0;font-size:15px;display:flex;align-items:center;flex-wrap:wrap;row-gap:8px}
+#prodResults h3 button{margin-left:auto}
+#prodResults .btn{box-shadow:none}
+#prodResults .btn.primary:hover{background:#004aab;border-color:#004aab}
 #prodResults h3 span{color:var(--fg2);font-size:13px;font-weight:500;margin-left:14px}
 #prodResults table{width:100%;border-collapse:collapse;text-align:left}
 #prodResults th,#prodResults td{padding:10px 16px;border-top:1px solid #dde5f0;overflow-wrap:anywhere}
 #prodResults th{color:#34455c;font-weight:600}
-#prodResults th:last-child{width:25%}
+#prodResults th:nth-child(2){width:17%}
+#prodResults th:nth-child(3){width:26%}
+#prodResults th:last-child,#prodResults td.prod-copy{width:1%;text-align:right;white-space:nowrap}
 #prodResults a{color:var(--accent-p);font-weight:600;text-underline-offset:3px}
-#prodResults td:last-child{font-weight:600;color:var(--err)}
+#prodResults td:nth-child(2){font-weight:600;color:var(--err)}
+#prodResults .prod-unavailable{color:var(--fg2);font-size:13px}
 #prodResults p{overflow-wrap:anywhere;color:var(--warn);margin:12px 16px}
 .tabs{display:flex;gap:2px;border-bottom:1px solid rgba(15,23,42,.1);margin:var(--sp-2) 0}
 .tabs button{border:0;background:transparent;padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;min-height:40px;color:var(--fg2)}
@@ -4129,11 +4135,21 @@ function showProdSample(state) {
   status.className = 'callout '+tone;
   status.textContent = message;
   results.innerHTML = '';
-  if (state==='missing'||state==='error') results.innerHTML =
-    '<section><h3><a href="#jira-trm">TRM-90001</a><span>2 個項目未填寫</span></h3>'+
-    '<table aria-label="漏填 PROD BUILD # 的項目"><thead><tr><th scope="col">SubSystem</th><th scope="col">PROD BUILD #</th></tr></thead><tbody>'+
-    ['A','B'].map(zone=>'<tr><td>TCG LGW VN02-'+zone+' Deploy</td><td>未填寫</td></tr>').join('')+'</tbody></table></section>';
-  if (state==='error') results.innerHTML += '<section><h3><a href="#jira-trm">TRM-90002</a><span>無法檢查</span></h3><p>找不到 Jira 工單或權限不足，請確認單號與專案權限。</p></section>';
+  if (state==='missing'||state==='error') {
+    const names = ['TCG LGW VN02-A Deploy','TCG LGW VN02-B Deploy'];
+    const sections = ['S2-LGS-VN02-A','S2-LGS-VN02-B'];
+    results.innerHTML = '<section><h3><a href="#jira-trm">TRM-90001</a><span>2 個項目未填寫</span><button type="button" class="btn primary sm" data-prod-versions>複製「確認填寫版本號」</button></h3>'+
+      '<table aria-label="漏填 PROD BUILD # 的項目"><thead><tr><th scope="col">SubSystem</th><th scope="col">PROD BUILD #</th><th scope="col">部署區段</th><th scope="col">複製訊息</th></tr></thead><tbody>'+
+      names.map((name,i)=>'<tr><td>'+name+'</td><td>未填寫</td><td>'+sections[i]+'</td><td class="prod-copy"><button type="button" class="btn violet sm" data-prod-deploy>複製「請重新執行佈署」</button></td></tr>').join('')+'</tbody></table></section>';
+    results.querySelector('[data-prod-versions]').onclick=()=>copy([
+      'Hi @psoPH, could you please fill in the missing version numbers for the following items in this ticket? Thank you.',
+      'https://jira.example.test/browse/TRM-90001', ...names.map(name=>'- '+name)
+    ].join('\n'),'已複製「確認填寫版本號」訊息');
+    results.querySelectorAll('[data-prod-deploy]').forEach((btn,i)=>{
+      btn.onclick=()=>copy('Hi @psoPH, could you please rerun the deployment for section '+sections[i]+'? Thank you.','已複製「請重新執行佈署」訊息');
+    });
+  }
+  if (state==='error') results.insertAdjacentHTML('beforeend','<section><h3><a href="#jira-trm">TRM-90002</a><span>無法檢查</span></h3><p>找不到 Jira 工單或權限不足，請確認單號與專案權限。</p></section>');
 }
 showProdSample('ready');
 $('#prodCheck').onclick=()=>{

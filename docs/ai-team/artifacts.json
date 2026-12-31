@@ -31,6 +31,16 @@
   ],
   "artifacts": [
     {
+      "id": "trm-prod-design-3",
+      "category": "design",
+      "purpose": "trm-prod",
+      "sequence": 3,
+      "files": [
+        {"path": "docs/ai-team/design/screenshots/trm-prod-v320.png", "sha256": "66edd143ebbe915a850f548ef9a7a3db161158775642b69ac13d8ad0b5dbf031"}
+      ],
+      "depends_on": []
+    },
+    {
       "id": "trm-prod-test-1",
       "category": "test",
       "purpose": "trm-prod",
