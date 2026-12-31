@@ -11,7 +11,7 @@ h1. User Story
 * *So that* 我可以直接到 Jira 補齊漏填的 PROD BUILD #，再確認最新內容
 ----
 h1. Criteria
-* 逐張讀取 Jira 當下的工單描述，按單號及 SubSystem 列出所有空白 PROD BUILD #。同列 Remark # 為 skip 時略過。
+* 逐張讀取 Jira 當下的工單描述。每張工單只顯示一次單號，底下列出所有 PROD BUILD # 空白的 SubSystem。同列 Remark # 為 skip 時略過。
 * 例如 VN02-A、VN02-B 的 LGW 部署各報一筆，兩列標 skip 的 H5 不報。重查能反映在 Jira 補填的結果。
 * 無單、讀取中、全部填妥、漏填或無法檢查都可區分。工單維持原狀。
 ----

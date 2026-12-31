@@ -1,10 +1,14 @@
 # 設計交接（產品實作用）
 
-## S05 · ⑦ 檢查 TRM 版本號 v3.18 · 2026-12-31
+## S05 · ⑦ 檢查 TRM 版本號 v3.19 · 2026-12-31
+
+依使用者要求，改為[每張工單一個區塊](screenshots/trm-prod-v319.png)。PM 重驗 [HTML](release-tool-design.html#prod-missing)，同一張 TRM 只有一個標題連結、下方有兩筆缺漏，另一張單讀取失敗時另列原因。Chrome 重跑下列九種狀態及流程，已覆核文案和需求。目標 #prodResults 內每單一個 section，標題捲動時保留，右欄寬 25%。範圍內外觀調整 1／3。HTML SHA-256 `92415D33CFCCCD1D765D54C0126537DB9164B8FA370820BE40DAEC125EEB95C4`。
+
+### v3.18 初稿與沿用流程
 
 [漏填預覽](screenshots/trm-prod-v318.png)及[互動稿](release-tool-design.html#prod-missing)對應 US-07-PROD／FR-PROD。[流程圖](release-tool-design.html#flow)第 3 段最後一個入口開啟 ⑦。② 已建立的單號 → ⑦ 檢查 Jira → 開啟漏填工單 → 回 ⑦ 重新檢查。設計稿只用示範單號，產品的單號開啟 Jira 新分頁。
 
-PM 對照 1440 × 900、DPR 1 的 Chrome 畫面，確認兩筆 LGW 都列出單號、SubSystem 與「未填寫」，略過兩筆 H5。檢查按鈕及 Enter 進入流程均可操作。已核對 ready、busy、empty、shared、error、token、restart、ok、missing 狀態（網址 #prod- 加狀態名）。文案覆核通過。沿用既有 GED 標誌、流程箭頭和 Glassmorphism，未新增圖檔素材。外觀調整 0／3。使用者視覺確認待回覆。
+PM 對照 1440 × 900、DPR 1 的 Chrome 畫面，確認兩筆 LGW 都列出單號、SubSystem 與「未填寫」，略過兩筆 H5。檢查按鈕及 Enter 進入流程均可操作。已核對 ready、busy、empty、shared、error、token、restart、ok、missing 狀態（網址 #prod- 加狀態名）。文案覆核通過。沿用既有 GED 標誌、流程箭頭和 Glassmorphism，未新增圖檔素材。初稿的單號欄依使用者意見改為 v3.19 的分組標題。
 
 HTML SHA-256 `1E223CADBBF367E420E40C5F77C1555A50C1B361BD927EB6A245D2E28C9AB0FB`。目標 `app/index.html` 的 #outTabs、#otab-prod、#flow。選取線 2 px，#prodCheck 至少 124 × 40 px，結果表固定表頭、容器高至多 52vh，兩側欄各 22%，其餘留給可換行的 SubSystem。1280 px 下頁籤可換列。沿用本機桌面版面。
 

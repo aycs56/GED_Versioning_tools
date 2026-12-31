@@ -228,13 +228,16 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);cursor:po
 #prodCheck:enabled:hover{background:#004aab;border-color:#004aab}
 #prodStatus{margin:18px 0 0;font-size:14px;font-weight:600;display:block;overflow-wrap:anywhere}
 #prodResults{max-height:52vh;overflow:auto}
-#prodResults table{width:100%;border-collapse:collapse;margin-top:14px;text-align:left}
-#prodResults th,#prodResults td{padding:11px 14px;border-bottom:1px solid #d9e2f0;overflow-wrap:anywhere}
-#prodResults th{position:sticky;top:0;background:#edf3fc;color:#34455c;font-weight:600}
-#prodResults th:first-child,#prodResults th:last-child{width:22%}
+#prodResults section{margin-top:16px;border:1px solid #ccd9eb;border-radius:12px;background:#fff}
+#prodResults h3{position:sticky;top:0;margin:0;padding:12px 16px;background:#edf3fc;border-radius:11px 11px 0 0;font-size:15px}
+#prodResults h3 span{color:var(--fg2);font-size:13px;font-weight:500;margin-left:14px}
+#prodResults table{width:100%;border-collapse:collapse;text-align:left}
+#prodResults th,#prodResults td{padding:10px 16px;border-top:1px solid #dde5f0;overflow-wrap:anywhere}
+#prodResults th{color:#34455c;font-weight:600}
+#prodResults th:last-child{width:25%}
 #prodResults a{color:var(--accent-p);font-weight:600;text-underline-offset:3px}
 #prodResults td:last-child{font-weight:600;color:var(--err)}
-#prodResults p{overflow-wrap:anywhere;color:var(--warn);margin:12px 0 0}
+#prodResults p{overflow-wrap:anywhere;color:var(--warn);margin:12px 16px}
 .tabs{display:flex;gap:2px;border-bottom:1px solid rgba(15,23,42,.1);margin:var(--sp-2) 0}
 .tabs button{border:0;background:transparent;padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;min-height:40px;color:var(--fg2)}
 .tabs button[aria-selected=true]{color:var(--accent-p);font-weight:700;border-bottom-color:var(--accent)}
@@ -4125,10 +4128,12 @@ function showProdSample(state) {
   button.textContent = state==='busy'?'檢查中…':['ok','error','missing'].includes(state)?'重新檢查':'檢查 Jira';
   status.className = 'callout '+tone;
   status.textContent = message;
-  results.innerHTML = state==='error'?'<p><a href="#jira-trm">TRM-90002</a>　找不到 Jira 工單或權限不足，請確認單號與專案權限。</p>':'';
-  if (state==='missing'||state==='error') results.innerHTML +=
-    '<table aria-label="漏填 PROD BUILD # 的項目"><thead><tr><th scope="col">Jira 工單</th><th scope="col">SubSystem</th><th scope="col">PROD BUILD #</th></tr></thead><tbody>'+
-    ['A','B'].map(zone=>'<tr><td><a href="#jira-trm">TRM-90001</a></td><td>TCG LGW VN02-'+zone+' Deploy</td><td>未填寫</td></tr>').join('')+'</tbody></table>';
+  results.innerHTML = '';
+  if (state==='missing'||state==='error') results.innerHTML =
+    '<section><h3><a href="#jira-trm">TRM-90001</a><span>2 個項目未填寫</span></h3>'+
+    '<table aria-label="漏填 PROD BUILD # 的項目"><thead><tr><th scope="col">SubSystem</th><th scope="col">PROD BUILD #</th></tr></thead><tbody>'+
+    ['A','B'].map(zone=>'<tr><td>TCG LGW VN02-'+zone+' Deploy</td><td>未填寫</td></tr>').join('')+'</tbody></table></section>';
+  if (state==='error') results.innerHTML += '<section><h3><a href="#jira-trm">TRM-90002</a><span>無法檢查</span></h3><p>找不到 Jira 工單或權限不足，請確認單號與專案權限。</p></section>';
 }
 showProdSample('ready');
 $('#prodCheck').onclick=()=>{
