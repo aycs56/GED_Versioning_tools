@@ -4,7 +4,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as jira from '../../src/server/jira.js';
-import { completeDeploymentLinks, createDeployment, progressDeployment, updateDeployment } from '../../src/server/jiraDeployment.js';
+import { checkDeploymentBuilds, completeDeploymentLinks, createDeployment, progressDeployment, updateDeployment } from '../../src/server/jiraDeployment.js';
 
 const dir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'ged-trm-'));
 let temporary: string;
@@ -15,6 +15,26 @@ const draft = () => ({ id:randomUUID(), type:'PRD', title:'PROD Farm1 Deployment
   sources:['https://jira.tc-gaming.co/jira/browse/TRM-7?x=1','trm-7','TCG-8'] });
 const project = {issueTypes:[{id:'11',name:'PRD Release Ticket'},{id:'12',name:'SIT Release Ticket'}],components:[{id:'24',name:'GED.LGS'}]};
 const token = 'fixture';
+
+it('rereads only the TRM description on each check, ignoring client content and comments', async () => {
+  const issue = (build: string) => ({fields:{description:'||SubSystem||PROD BUILD #||Remark #||\n|Deploy|'+build+'| |'}});
+  const req = vi.spyOn(jira,'requestJira').mockResolvedValueOnce(issue(' ')).mockResolvedValueOnce(issue('57'))
+    .mockResolvedValueOnce({comments:[{body:issue('12').fields.description}]})
+    .mockResolvedValueOnce({key:'TRM-99', ...issue('12')})
+    .mockRejectedValueOnce(new jira.JiraError(403,'權限不足'));
+  const input = {key:'TRM-38', description:issue('22').fields.description};
+  await expect(checkDeploymentBuilds(input,token)).resolves.toEqual({key:'TRM-38',checked:1,skipped:0,missing:['Deploy']});
+  await expect(checkDeploymentBuilds(input,token)).resolves.toEqual({key:'TRM-38',checked:1,skipped:0,missing:[]});
+  await expect(checkDeploymentBuilds(input,token)).rejects.toMatchObject({status:422});
+  await expect(checkDeploymentBuilds(input,token)).rejects.toMatchObject({status:409});
+  await expect(checkDeploymentBuilds(input,token)).rejects.toMatchObject({status:403});
+  await expect(checkDeploymentBuilds({key:'TCG-12'},token)).rejects.toMatchObject({status:400});
+  expect(req).toHaveBeenCalledTimes(5);
+  for (const [url,credential,method,body] of req.mock.calls) {
+    expect(url.href).toBe(jira.jiraBase.href+'rest/api/2/issue/TRM-38?fields=description&expand=renderedFields');
+    expect([credential,method ?? 'GET',body]).toEqual([token,'GET',undefined]);
+  }
+});
 
 it.each([['PRD','11'],['SIT','12']])('creates %s with the fixed fields, validates distinct sources and reuses the returned key', async(type,id) => {
   const req = vi.spyOn(jira,'requestJira').mockResolvedValueOnce(project).mockResolvedValueOnce({}).mockResolvedValueOnce({})

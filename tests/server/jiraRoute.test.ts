@@ -63,6 +63,33 @@ it('protects every deployment write and uploads only the selected description vi
   } finally { cred.value='';request.mockRestore(); }
 });
 
+it('checks current PROD builds on the host without caching or disclosing the Jira description', async () => {
+  const endpoint = '/api/jira/deployment/prod-builds';
+  const session = await (await fetch(base + '/api/session')).json();
+  expect(session.jiraDeploymentProdBuilds).toBe(true);
+  const ticket = {key:'TRM-8'};
+  expect((await post(endpoint,ticket,'wrong')).status).toBe(403);
+  expect(await (await post(endpoint,ticket)).json()).toMatchObject({code:'JIRA_TOKEN_MISSING'});
+  let build = '';
+  const get = vi.spyOn(https,'get').mockImplementation(((url: URL, options: https.RequestOptions, cb: (res: Readable)=>void) => {
+    expect(url.pathname+url.search).toBe('/jira/rest/api/2/issue/TRM-8?fields=description&expand=renderedFields');
+    expect(options.headers).toMatchObject({Authorization:'Bearer fixture'});
+    const issue = {key:'TRM-8', renderedFields:{description:'notes<table><tr><th>SubSystem</th><th>PROD BUILD #</th></tr>'+
+      '<tr><td>Deploy</td><td>'+build+'</td></tr></table>'}};
+    cb(Object.assign(Readable.from([Buffer.from(JSON.stringify(issue))]),{statusCode:200}));
+    return new EventEmitter();
+  }) as typeof https.get);
+  cred.value='fixture';
+  try {
+    const response = await post(endpoint,ticket);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.json()).toEqual({...ticket,checked:1,skipped:0,missing:['Deploy']});
+    build='57';
+    expect(await (await post(endpoint,ticket)).json()).toEqual({...ticket,checked:1,skipped:0,missing:[]});
+    expect(get).toHaveBeenCalledTimes(2);
+  } finally { cred.value=''; get.mockRestore(); }
+});
+
 it('exposes the progress action and reads the TRM status using the stored token', async () => {
   const session = await (await fetch(base + '/api/session')).json();
   expect(session.jiraDeploymentProgress).toBe(true);

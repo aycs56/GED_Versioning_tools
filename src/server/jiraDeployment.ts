@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { appDataDir } from './paths.js';
 import { jiraBase, JiraError, jiraIssueKey, requestJira } from './jira.js';
+import { prodBuildReport } from '../domain/jiraImport.js';
 
 const endpoint = (part: string) => new URL('rest/api/2/' + part, jiraBase);
 type ProjectItem = { id: string; name: string };
@@ -24,6 +25,15 @@ function ticketKey(value: unknown) {
   const key = jiraIssueKey(string(value));
   if (!/^TRM-[1-9]\d*$/.test(key)) throw new JiraError(400, '請指定 TRM 專案的工單。');
   return key;
+}
+
+export async function checkDeploymentBuilds(body: Record<string, unknown>, token: string) {
+  const key = ticketKey(body.key);
+  const issue = await requestJira(endpoint('issue/' + key + '?fields=description&expand=renderedFields'), token);
+  if (issue.key && issue.key !== key) throw new JiraError(409, 'Jira 回傳的單號不同，請先核對工單。');
+  const report = prodBuildReport(string(issue.renderedFields?.description), string(issue.fields?.description));
+  if (!report) throw new JiraError(422, '工單描述中找不到含 SubSystem 和 PROD BUILD # 的資料列，請到 Jira 核對表格。');
+  return { key, ...report };
 }
 
 function issueKeys(value: unknown): string[] {

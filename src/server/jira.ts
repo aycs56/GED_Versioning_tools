@@ -22,6 +22,7 @@ export function jiraIssueKey(source: string): string {
 
 type JiraComment = { body?: string; renderedBody?: string };
 type JiraResponse = {
+  key?: string;
   fields?: { description?: string };
   renderedFields?: { description?: string };
   comments?: JiraComment[];

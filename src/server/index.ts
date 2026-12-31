@@ -6,7 +6,7 @@ import { exec, execFile } from 'node:child_process';
 import { requestCredential } from './credentials.js';
 import { clearJiraToken, hasJiraToken, readJiraToken, saveJiraToken } from './jiraCredentials.js';
 import { fetchReleaseTrm, jiraIssueKey, JiraError } from './jira.js';
-import { completeDeploymentLinks, createDeployment, progressDeployment, updateDeployment } from './jiraDeployment.js';
+import { checkDeploymentBuilds, completeDeploymentLinks, createDeployment, progressDeployment, updateDeployment } from './jiraDeployment.js';
 import { HistoryError, listHistory, openHistory, saveHistory } from './versionHistory.js';
 import { fetchDeployedSitVersion, fetchLastBuild, fetchUatBuilds, resolveJobUrl, triggerFolderUat, triggerUat, validJenkinsBase } from './jenkins.js';
 import { pickFile } from './pickFile.js';
@@ -58,7 +58,10 @@ const readBody = (req: http.IncomingMessage): Promise<string> =>
 const sharedLibrary = (library: TplLibrary) => ({
   ...library, tpls: library.tpls.map(t => ({ ...t, folder: path.basename(t.folder) }))
 });
-const deploymentRoutes = { create:createDeployment, update:updateDeployment, links:completeDeploymentLinks, progress:progressDeployment };
+const deploymentRoutes = {
+  create:createDeployment, update:updateDeployment, links:completeDeploymentLinks, progress:progressDeployment,
+  'prod-builds':checkDeploymentBuilds
+};
 
 async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse, shared: boolean) {
   const csrf = shared ? vpnCsrf : localCsrf;
@@ -82,6 +85,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
         jiraDeploymentUpdateFields: true,
         jiraDeploymentSourceCheck: true,
         jiraDeploymentProgress: true,
+        jiraDeploymentProdBuilds: true,
         jiraDraftTemplates: true,
         googleSheetUrlImport: true,
         templateFiles: true,
@@ -114,7 +118,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       }
       return json(res, 200, { set: hasJiraToken() });
     }
-    const action = url.pathname.match(/^\/api\/jira\/deployment\/(create|update|links|progress)$/)?.[1] as keyof typeof deploymentRoutes | undefined;
+    const action = url.pathname.match(/^\/api\/jira\/deployment\/(create|update|links|progress|prod-builds)$/)?.[1] as keyof typeof deploymentRoutes | undefined;
     if (action && req.method === 'POST') {
       if (!hasJiraToken()) return json(res, 400, { code:'JIRA_TOKEN_MISSING', error:'請先到設定儲存 Jira Token。' });
       let body;

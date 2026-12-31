@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { generateAllWiki, generateFarmWiki } from '../../src/domain/output.js';
+import { prodBuildReport } from '../../src/domain/jiraImport.js';
 import { loadDocument, saveDocument } from '../../src/domain/schema.js';
 import type { EnvTable, ReleaseRow, SitUatRow } from '../../src/domain/types.js';
 
@@ -18,6 +19,17 @@ const panelsOf = (text: string) => [...text.matchAll(/\*\* \{panel:title=Deploym
   .map(m => ({ title: m[1], body: m[2] }));
 
 describe('generateFarmWiki', () => {
+  it.each(['V','W'] as const)('checks PROD cells in %s Jira output including Weblogic rows', mode => {
+    const data = outputFixture();
+    data.envs[0].rows[1].remark = 'skip';
+    const wiki = generateFarmWiki('Farm1', mode, data);
+    const report = prodBuildReport('', wiki);
+    expect(report?.skipped).toBe(1);
+    expect(report?.missing).toEqual(mode === 'V'
+      ? ['General WL Stop','Service A','Service C','General WL Start']
+      : ['Shared WL Stop','Service A','Shared WL Start','Shared WL Stop','Service C','Shared WL Start']);
+  });
+
   it('keeps both UAT numbers and only the Upload predecessor in reopened files and wiki output', () => {
     const data = outputFixture();
     Object.assign(data.su[0], {alias:'',uat:'A/Upload;B/Deployment',uatNo:'12;3',rollbackNo:undefined,

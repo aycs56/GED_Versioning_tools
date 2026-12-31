@@ -51,8 +51,8 @@ function cellText(node: Node, preformatted = false): string {
   return ['p', 'div', 'li', 'pre'].includes(node.tagName) ? '\n' + content + '\n' : content;
 }
 
-export function renderedReleaseRows(html: string): ReleaseRow[] {
-  return elements(parseFragment(html), 'table').flatMap(table => {
+function renderedTables(html: string): string[][][] {
+  return elements(parseFragment(html), 'table').map(table => {
     const rows: string[][] = [];
     const spans = new Map<number, { value: string; through: number }>();
     for (const tr of elements(table, 'tr')) {
@@ -76,12 +76,12 @@ export function renderedReleaseRows(html: string): ReleaseRow[] {
       }
       rows.push(values);
     }
-    return tableRows(rows);
+    return rows;
   });
 }
 
 // Jira Server also returns the editable wiki text when a field has no rendered HTML.
-export function wikiReleaseRows(wiki: string): ReleaseRow[] {
+function wikiTables(wiki: string): string[][][] {
   const tables: string[][][] = [];
   let rows: string[][] = [];
   for (const line of wiki.split(/\r?\n/)) {
@@ -100,5 +100,48 @@ export function wikiReleaseRows(wiki: string): ReleaseRow[] {
     rows.push(cells);
   }
   if (rows.length) tables.push(rows);
-  return tables.flatMap(tableRows);
+  return tables;
+}
+
+export function renderedReleaseRows(html: string): ReleaseRow[] {
+  return renderedTables(html).flatMap(tableRows);
+}
+
+export function wikiReleaseRows(wiki: string): ReleaseRow[] {
+  return wikiTables(wiki).flatMap(tableRows);
+}
+
+function checkProdTables(tables: string[][][], wiki = false) {
+  const missing: string[] = [];
+  let checked = 0, skipped = 0;
+  for (const rows of tables) {
+    let columns: { name: number; build: number; remark: number } | undefined;
+    for (const row of rows) {
+      const cells = row.map(value => {
+        const text = value.replace(/[\u200b\ufeff]/g, '').trim();
+        return wiki ? text.replace(/\{color(?::[^}]*)?\}/gi, '').replace(/&nbsp;/gi, ' ')
+          .trim().replace(/^([*_+-])(.+)\1$/, '$2').trim() : text;
+      });
+      const labels = cells.map(normalizeLabel);
+      const name = labels.indexOf('subsystem'), build = labels.indexOf('prodbuild');
+      if (name >= 0 && build >= 0) {
+        columns = { name, build, remark: labels.indexOf('remark') };
+        continue;
+      }
+      // A group title can precede a repeated header in the same Jira table.
+      if (!columns || cells.length < 2 || !cells.some(Boolean)) continue;
+      if (cells[columns.remark]?.toLowerCase() === 'skip') {
+        skipped++;
+        continue;
+      }
+      checked++;
+      if (!cells[columns.build]) missing.push(cells[columns.name] || '（未填 SubSystem）');
+    }
+  }
+  return checked || skipped ? { checked, skipped, missing } : null;
+}
+
+export function prodBuildReport(html: string, wiki: string) {
+  // Both fields describe the same issue. Never count the two representations twice.
+  return (html && checkProdTables(renderedTables(html))) || checkProdTables(wikiTables(wiki), true);
 }

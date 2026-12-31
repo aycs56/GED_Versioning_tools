@@ -114,7 +114,7 @@ describe('separate local and authenticated sharing listeners', () => {
   it('does not share account data, machine paths, CSRF tokens or cross-origin access', async () => {
     const session = await (await get('/api/session')).json();
     expect(session).toMatchObject({shared:true, live:false, templateFiles:true, jiraDraftTemplates:true});
-    expect(JSON.stringify(session)).not.toMatch(/host-only|private|credUser|jiraTokenSet|sitJenkins|officialHosts/);
+    expect(JSON.stringify(session)).not.toMatch(/host-only|private|credUser|jiraTokenSet|jiraDeploymentProdBuilds|sitJenkins|officialHosts/);
     expect(csrf).toBeTruthy();
     expect(csrf).not.toBe(localCsrf);
     for (const wrong of ['',localCsrf]) expect((await post('/api/open',{},wrong)).status).toBe(403);
@@ -139,7 +139,7 @@ describe('separate local and authenticated sharing listeners', () => {
   it('blocks host capabilities and unlisted files even with valid credentials and CSRF', async () => {
     for (const route of ['cred','settings/jira-token','settings/release-trm','settings/environment','settings/sit-jenkins',
       'release-trm/sit-builds','last-build','sit-version','push','import','jira/release-trm','jira/deployment/create',
-      'jira/deployment/update','jira/deployment/links','jira/deployment/progress','open-folder','new-route']) {
+      'jira/deployment/update','jira/deployment/links','jira/deployment/progress','jira/deployment/prod-builds','open-folder','new-route']) {
       expect((await post('/api/' + route)).status, route).toBe(403);
     }
     expect((await get('/assets/google-sheet-default.local.json')).status).toBe(403);
