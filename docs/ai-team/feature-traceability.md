@@ -4,13 +4,14 @@
 
 | 產品面 | User Story／需求 | 實作位置 | 驗證狀態 |
 | --- | --- | --- | --- |
+| 輸出 ⑦ 檢查、單號分組、回 Jira 補填與重查 | US-07-PROD／FR-PROD | `app/index.html#trm-prod`、`#prodResults` | [瀏覽器測試](../../tests/browser/jira-prod-builds-journey.cjs)涵蓋模擬建單、同單多列、去重、部分失敗、重查、換檔及權限。[正式頁面](qa/screenshots/trm-prod-v319-product.png)使用測試資料。 |
 | 讀取已建立 TRM 的最新描述，檢查 PROD BUILD # 及 skip | US-07-PROD／FR-PROD | `/api/jira/deployment/prod-builds`、`src/domain/jiraImport.ts`、`src/server/jiraDeployment.ts` | [解析](../../tests/domain/prodBuilds.test.ts)、[兩種輸出](../../tests/domain/output.test.ts)、[單號與狀態錯誤](../../tests/server/jiraDeployment.test.ts)、[補填後重新查詢](../../tests/server/jiraRoute.test.ts)和[限制分享](../../tests/server/openvpn.test.ts)通過。 |
 | 目錄型 Job、別稱、設定測試、G／H、K、手填與當前版號 | US-04-RGS／FR-RGS | `app/index.html`、`src/domain/uatJobs.ts`、`src/domain/gaps.ts`、`/api/last-build` | [Chrome](../../tests/browser/folder-uat-journey.cjs) 與 [API 測試](../../tests/server/uatSettingsRoute.test.ts)通過。含一般 Job 回歸、空白別稱、無前一筆和失敗保留舊值。 |
 | 單列和批次推送、存檔及輸出 | US-04-RGS／FR-RGS | `/api/push`、`src/server/jenkins.ts`、`src/domain/output.ts` | [模擬 Jenkins](../../tests/server/folderUat.test.ts) 驗證排隊、成功後才送第二段、錯誤與逾時。[工作檔重讀及輸出](../../tests/domain/output.test.ts)保留 12;3 和退版號 9。未推送真實版本。 |
 | 啟動時印出 OpenVPN 分享網址、密碼、監聽範圍與帳號隔離 | US-13／FR-VPN | `啟動.bat`、`啟動-OpenVPN.bat`、`package.json`、`src/server/openvpn.ts`、`src/server/index.ts` | [來源、登入及 API 測試](../../tests/server/openvpn.test.ts)通過。無參數實測印出可登入的 VPN 網址，`--local` 只開本機。第二台電腦待測。 |
 | 共用開檔、儲存、模板與輸出 | US-13、US-09、US-07／FR-VPN | `app/index.html`、受限 session、history、open、save、templates 及 templates/load | [Chrome 旅程](../../tests/browser/openvpn-journey.cjs)驗證兩端共用、覆蓋備份、草稿、模板及複製文字。剪貼簿寫入由測試攔截。 |
 | 三表插列、引導新增、機器總表 | US-M1～M3 | `app/index.html` 的 rowInsert、machineWizard、renderMachines，`src/domain/output.ts` | [機器維護 v3.4 驗收](qa/machine-maintenance.md)包含 Upload 為 X 時的退版限制及 [Chrome 操作測試](../../tests/browser/machine-journey.cjs)。 |
-| 使用者流程圖與輸出頁籤編號 | US-12 | `app/index.html#flow`、`#outTabs` | [操作驗收](../../tests/browser/user-flow-journey.cjs)涵蓋 14 個入口、六個輸出頁籤、鍵盤切換及對齊。 |
+| 使用者流程圖與輸出頁籤編號 | US-12 | `app/index.html#flow`、`#outTabs` | [操作驗收](../../tests/browser/user-flow-journey.cjs)涵蓋 15 個入口、七個輸出頁籤、鍵盤切換及對齊。 |
 | QA 測試通知與工單提醒 | US-07、US-08 | `#otab-qa`、`.trm-qa-reminder` | [瀏覽器驗收](../../tests/browser/qa-notices-journey.cjs)核對訊息原文、編輯及逐則複製，以及工單標題下的提醒條件、位置與顏色。 |
 | 生產上板通知訊息模板(TG) | US-08 | `#otab-tg`、`renderTgNotices` | [逐則複製](../../tests/browser/approval-message-journey.cjs)核對多單標籤順序與實際文字，[建單旅程](../../tests/browser/jira-trm-journey.cjs)涵蓋建單回傳及從模板載入草稿。 |
 | 建單前檢查來源及模板草稿 | US-07-TRM、US-09 | `src/server/jiraDeployment.ts`、`src/server/templates.ts`、`trmComposer` | [來源狀態](../../tests/server/jiraDeployment.test.ts)、[模板存取](../../tests/server/templates.test.ts)、[建單、更新與重複載入](../../tests/browser/jira-trm-journey.cjs)。 |
