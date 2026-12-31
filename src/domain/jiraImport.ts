@@ -51,7 +51,33 @@ function cellText(node: Node, preformatted = false): string {
   return ['p', 'div', 'li', 'pre'].includes(node.tagName) ? '\n' + content + '\n' : content;
 }
 
-function renderedTables(html: string): string[][][] {
+type JiraTable = { rows: string[][]; deployment: string };
+
+function deploymentName(title: string): string {
+  const text = title.replace(/[\u200b\ufeff]/g, '').replace(/\s+/g, ' ').trim();
+  return text.match(/^Deployment (.+) Start$/i)?.[1].trim() || '';
+}
+
+// Jira renders the title next to the table, around its wrapper, or above a nested list.
+function precedingDeployment(table: Element): string {
+  let node: Node = table;
+  while ('parentNode' in node && node.parentNode) {
+    const parent: DefaultTreeAdapterTypes.ParentNode = node.parentNode;
+    const siblings = parent.childNodes;
+    let text = '';
+    for (let i = siblings.indexOf(node) - 1; i >= 0; i--) {
+      const previous = siblings[i];
+      if (elements(previous, 'table').length) return deploymentName(text);
+      text = cellText(previous) + text;
+      if (text.includes('\n') && text.trim()) break;
+    }
+    if (text.trim()) return deploymentName(text.trim().split('\n').at(-1) || '');
+    node = parent;
+  }
+  return '';
+}
+
+function renderedTables(html: string, withDeployment = false): JiraTable[] {
   return elements(parseFragment(html), 'table').map(table => {
     const rows: string[][] = [];
     const spans = new Map<number, { value: string; through: number }>();
@@ -76,19 +102,28 @@ function renderedTables(html: string): string[][][] {
       }
       rows.push(values);
     }
-    return rows;
+    return { rows, deployment: withDeployment ? precedingDeployment(table) : '' };
   });
 }
 
 // Jira Server also returns the editable wiki text when a field has no rendered HTML.
-function wikiTables(wiki: string): string[][][] {
-  const tables: string[][][] = [];
+function wikiTables(wiki: string): JiraTable[] {
+  const tables: JiraTable[] = [];
   let rows: string[][] = [];
+  let deployment = '';
   for (const line of wiki.split(/\r?\n/)) {
     const text = line.trim();
     if (!text.startsWith('|') || !text.endsWith('|')) {
-      if (rows.length) tables.push(rows);
-      rows = [];
+      if (rows.length) {
+        tables.push({rows, deployment});
+        rows = [];
+        deployment = '';
+      }
+      if (!text) continue;
+      const heading = text.replace(/^[*#]+\s*/, '');
+      const group = heading.match(/^\|\|([^|]+)\|\|$/);
+      const panel = heading.match(/^\{panel:(?:[^}]*\|)?title=([^|}]+)/i);
+      deployment = group ? deployment || group[1].trim() : deploymentName(panel?.[1] || heading);
       continue;
     }
     const sep = text.startsWith('||') && text.endsWith('||') ? '||' : '|';
@@ -99,22 +134,23 @@ function wikiTables(wiki: string): string[][][] {
       .map(value => value.replace(/\\\\ ?/g, '\n').replace(/\\([|[\]])/g, '$1').trim());
     rows.push(cells);
   }
-  if (rows.length) tables.push(rows);
+  if (rows.length) tables.push({rows, deployment});
   return tables;
 }
 
 export function renderedReleaseRows(html: string): ReleaseRow[] {
-  return renderedTables(html).flatMap(tableRows);
+  return renderedTables(html).flatMap(table => tableRows(table.rows));
 }
 
 export function wikiReleaseRows(wiki: string): ReleaseRow[] {
-  return wikiTables(wiki).flatMap(tableRows);
+  return wikiTables(wiki).flatMap(table => tableRows(table.rows));
 }
 
-function checkProdTables(tables: string[][][], wiki = false) {
-  const missing: string[] = [];
+function checkProdTables(tables: JiraTable[], wiki = false) {
+  const missing: string[] = [], missingSections: string[] = [];
   let checked = 0, skipped = 0;
-  for (const rows of tables) {
+  for (const {rows, deployment} of tables) {
+    let sectionName = deployment;
     let columns: { name: number; build: number; remark: number } | undefined;
     for (const row of rows) {
       const cells = row.map(value => {
@@ -129,19 +165,36 @@ function checkProdTables(tables: string[][][], wiki = false) {
         continue;
       }
       // A group title can precede a repeated header in the same Jira table.
-      if (!columns || cells.length < 2 || !cells.some(Boolean)) continue;
+      if (cells.length === 1 && cells[0]) {
+        sectionName = deployment || deploymentName(cells[0]) || cells[0];
+        continue;
+      }
+      if (!columns || !cells.some(Boolean)) continue;
       if (cells[columns.remark]?.toLowerCase() === 'skip') {
         skipped++;
         continue;
       }
       checked++;
-      if (!cells[columns.build]) missing.push(cells[columns.name] || '（未填 SubSystem）');
+      if (!cells[columns.build]) {
+        missing.push(cells[columns.name] || '（未填 SubSystem）');
+        missingSections.push(sectionName);
+      }
     }
   }
-  return checked || skipped ? { checked, skipped, missing } : null;
+  return checked || skipped ? { checked, skipped, missing, missingSections } : null;
 }
 
 export function prodBuildReport(html: string, wiki: string) {
   // Both fields describe the same issue. Never count the two representations twice.
-  return (html && checkProdTables(renderedTables(html))) || checkProdTables(wikiTables(wiki), true);
+  const report = html ? checkProdTables(renderedTables(html, true)) : null;
+  if (!report) return checkProdTables(wikiTables(wiki), true);
+  // Some renderers omit the panel title. Only use wiki titles for the same ordered omissions.
+  if (wiki && report.missingSections.includes('')) {
+    const raw = checkProdTables(wikiTables(wiki), true);
+    if (raw && raw.checked === report.checked && raw.skipped === report.skipped &&
+        raw.missing.length === report.missing.length && raw.missing.every((name, i) => name === report.missing[i])) {
+      report.missingSections = report.missingSections.map((name, i) => name || raw.missingSections[i]);
+    }
+  }
+  return report;
 }

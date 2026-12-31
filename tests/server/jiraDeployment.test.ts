@@ -23,8 +23,8 @@ it('rereads only the TRM description on each check, ignoring client content and 
     .mockResolvedValueOnce({key:'TRM-99', ...issue('12')})
     .mockRejectedValueOnce(new jira.JiraError(403,'權限不足'));
   const input = {key:'TRM-38', description:issue('22').fields.description};
-  await expect(checkDeploymentBuilds(input,token)).resolves.toEqual({key:'TRM-38',checked:1,skipped:0,missing:['Deploy']});
-  await expect(checkDeploymentBuilds(input,token)).resolves.toEqual({key:'TRM-38',checked:1,skipped:0,missing:[]});
+  await expect(checkDeploymentBuilds(input,token)).resolves.toEqual({key:'TRM-38',checked:1,skipped:0,missing:['Deploy'],missingSections:['']});
+  await expect(checkDeploymentBuilds(input,token)).resolves.toEqual({key:'TRM-38',checked:1,skipped:0,missing:[],missingSections:[]});
   await expect(checkDeploymentBuilds(input,token)).rejects.toMatchObject({status:422});
   await expect(checkDeploymentBuilds(input,token)).rejects.toMatchObject({status:409});
   await expect(checkDeploymentBuilds(input,token)).rejects.toMatchObject({status:403});

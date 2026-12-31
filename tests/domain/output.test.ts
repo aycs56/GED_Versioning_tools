@@ -25,6 +25,9 @@ describe('generateFarmWiki', () => {
     const wiki = generateFarmWiki('Farm1', mode, data);
     const report = prodBuildReport('', wiki);
     expect(report?.skipped).toBe(1);
+    expect(report?.missingSections).toEqual(mode === 'V'
+      ? Array(4).fill('Service.Farm1')
+      : ['Machine-A','Machine-A','Machine-A','Machine-B','Machine-B','Machine-B']);
     expect(report?.missing).toEqual(mode === 'V'
       ? ['General WL Stop','Service A','Service C','General WL Start']
       : ['Shared WL Stop','Service A','Shared WL Start','Shared WL Stop','Service C','Shared WL Start']);

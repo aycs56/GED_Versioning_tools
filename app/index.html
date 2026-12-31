@@ -224,6 +224,9 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);cursor:po
 #otab-qa textarea{font:14px/1.5 var(--font);border-color:#78899f}
 #otab-qa .btn.primary:hover{background:#004aab;border-color:#004aab}
 #outTabs{flex-wrap:wrap}
+#tab-prod[data-pending]{background:#ffdf96;color:#713b09;border-radius:9px 9px 0 0;animation:prod-pending 1.8s ease-in-out infinite}
+#tab-prod[data-pending]::after{content:attr(data-pending);display:inline-block;margin-left:6px;min-width:20px;padding:0 5px;border-radius:12px;background:#92400e;color:white;font-size:12px;font-weight:700;line-height:20px}
+@keyframes prod-pending{0%,100%{background-color:#ffdf96}50%{background-color:#fff9eb}}
 .prod-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .prod-head h2{margin:0 0 4px}
 .prod-head p{margin:0;color:var(--fg2)}
@@ -232,14 +235,20 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);cursor:po
 #prodStatus{margin:18px 0 0;font-size:14px;font-weight:600;display:block;overflow-wrap:anywhere}
 #prodResults{max-height:52vh;overflow:auto}
 #prodResults section{margin-top:16px;border:1px solid #ccd9eb;border-radius:12px;background:#fff}
-#prodResults h3{position:sticky;top:0;margin:0;padding:12px 16px;background:#edf3fc;border-radius:11px 11px 0 0;font-size:15px}
+#prodResults h3{position:sticky;top:0;z-index:1;margin:0;padding:10px 16px;background:#edf3fc;border-radius:11px 11px 0 0;font-size:15px;display:flex;align-items:center;flex-wrap:wrap;row-gap:8px}
+#prodResults h3 button{margin-left:auto}
+#prodResults .btn{box-shadow:none}
+#prodResults .btn.primary:hover{background:#004aab;border-color:#004aab}
 #prodResults h3 span{color:var(--fg2);font-size:13px;font-weight:500;margin-left:14px}
 #prodResults table{width:100%;border-collapse:collapse;text-align:left}
 #prodResults th,#prodResults td{padding:10px 16px;border-top:1px solid #dde5f0;overflow-wrap:anywhere}
 #prodResults th{color:#34455c;font-weight:600}
-#prodResults th:last-child{width:25%}
+#prodResults th:nth-child(2){width:17%}
+#prodResults th:nth-child(3){width:26%}
+#prodResults th:last-child,#prodResults td.prod-copy{width:1%;text-align:right;white-space:nowrap}
 #prodResults a{color:var(--accent-p);font-weight:600;text-underline-offset:3px}
-#prodResults td:last-child{font-weight:600;color:var(--err)}
+#prodResults td:nth-child(2){font-weight:600;color:var(--err)}
+#prodResults .prod-unavailable{color:var(--fg2);font-size:13px}
 #prodResults p{overflow-wrap:anywhere;color:var(--warn);margin:12px 16px}
 .tabs{display:flex;gap:2px;border-bottom:1px solid rgba(15,23,42,.1);margin:var(--sp-2) 0}
 .tabs button{border:0;background:transparent;padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;min-height:40px;color:var(--fg2)}
@@ -4185,6 +4194,19 @@ $('#flow').addEventListener('click',event=>{
   }
 });
 
+function markProdPending(count){
+  const tab = $('#tab-prod');
+  if (count) {
+    tab.dataset.pending = String(count);
+    tab.title = '待檢查 ' + count + ' 張 TRM 工單';
+    tab.setAttribute('aria-description', tab.title);
+  } else {
+    delete tab.dataset.pending;
+    tab.removeAttribute('title');
+    tab.removeAttribute('aria-description');
+  }
+}
+
 function initTrmComposer(){
   const panel = $('#otab-trm');
   const cards = $('#trmCards');
@@ -4266,17 +4288,44 @@ function initTrmComposer(){
     prodResults.replaceChildren();
     prodButton.textContent = '檢查 Jira';
     prodButton.disabled = shared || !count;
+    markProdPending(shared ? 0 : count);
     if (shared) return showProdStatus('請在主機上檢查 Jira 工單。');
     if (!count) return showProdStatus('請先在「② Jira TRM建立」建立工單。');
     showProdStatus('待檢查 ' + count + ' 張 TRM 工單。');
   }
-  function appendProdIssue(key, missing, error){
-    const title = error ? '無法檢查' : missing.length + ' 個項目未填寫';
-    const content = error ? '<p>' + esc(error) + '</p>' :
-      '<table aria-label="漏填 PROD BUILD # 的項目"><thead><tr><th scope="col">SubSystem</th><th scope="col">PROD BUILD #</th></tr></thead><tbody>' +
-      missing.map(name => '<tr><td>' + esc(name) + '</td><td>未填寫</td></tr>').join('') + '</tbody></table>';
-    prodResults.insertAdjacentHTML('beforeend', '<section><h3><a target="_blank" rel="noopener noreferrer" href="' +
-      issueUrl(key) + '">' + esc(key) + '</a><span>' + title + '</span></h3>' + content + '</section>');
+  function appendProdIssue(key, {missing, missingSections, error}){
+    const section = document.createElement('section');
+    const url = issueUrl(key);
+    const link = '<a target="_blank" rel="noopener noreferrer" href="' + url + '">' + esc(key) + '</a>';
+    if (error) {
+      section.innerHTML = '<h3>' + link + '<span>無法檢查</span></h3><p>' + esc(error) + '</p>';
+      prodResults.append(section);
+      return;
+    }
+    const jobs = missing.map((name,i) => {
+      const deployment = missingSections?.[i] || '';
+      const label = (deployment ? '[' + deployment + '] ' : '') + name.replace(/\s*\n\s*/g,' ');
+      return {name, deployment, label};
+    });
+    section.innerHTML = '<h3>' + link + '<span>' + jobs.length + ' 個項目未填寫</span><button type="button" class="btn primary sm" data-prod-versions>複製「確認填寫版本號」</button></h3>' +
+      '<table aria-label="漏填 PROD BUILD # 的項目"><thead><tr><th scope="col">SubSystem</th><th scope="col">PROD BUILD #</th><th scope="col">部署區段</th><th scope="col">複製訊息</th></tr></thead><tbody>' +
+      jobs.map(({name,deployment}) => '<tr><td>' + esc(name) + '</td><td>未填寫</td><td>' +
+        (esc(deployment) || (missingSections ? '—' : '<span class="prod-unavailable">請重啟服務以取得區段</span>')) +
+        '</td><td class="prod-copy"><button type="button" class="btn violet sm" data-prod-deploy>複製「請重新執行佈署」</button></td></tr>').join('') +
+      '</tbody></table>';
+    const versions = section.querySelector('[data-prod-versions]');
+    versions.setAttribute('aria-label','複製「確認填寫版本號」 ' + key);
+    versions.onclick = () => copy([
+      'Hi @psoPH, could you please fill in the missing version numbers for the following items in this ticket? Thank you.',
+      url, ...jobs.map(job => '- ' + job.label)
+    ].join('\n'), '已複製「確認填寫版本號」訊息', '無法複製，請確認瀏覽器的剪貼簿權限。');
+    section.querySelectorAll('[data-prod-deploy]').forEach((button,i) => {
+      const job = jobs[i];
+      button.setAttribute('aria-label','複製「請重新執行佈署」 ' + job.label);
+      button.onclick = () => copy('Hi @psoPH, could you please rerun the deployment for ' + job.label + '? Thank you.',
+        '已複製「請重新執行佈署」訊息', '無法複製，請確認瀏覽器的剪貼簿權限。');
+    });
+    prodResults.append(section);
   }
   prodButton.onclick = async () => {
     const keys = createdKeys();
@@ -4284,6 +4333,7 @@ function initTrmComposer(){
     if (!jiraProdBuildsAvailable) return showProdStatus('請重新啟動本機服務並重新整理頁面，再檢查 Jira 工單。','warn');
     if (!jiraTokenSet) return showProdStatus('請先到設定儲存 Jira Token。','warn');
     const run = ++prodRun;
+    markProdPending(0);
     prodButton.disabled = true;
     prodButton.textContent = '檢查中…';
     prodResults.replaceChildren();
@@ -4294,17 +4344,19 @@ function initTrmComposer(){
         const result = await api('/api/jira/deployment/prod-builds', {key});
         if (prodRun !== run) return;
         if (result.key !== key || !Array.isArray(result.missing) || !result.missing.every(name => typeof name === 'string') ||
+            (result.missingSections !== undefined && (!Array.isArray(result.missingSections) ||
+              result.missingSections.length !== result.missing.length || !result.missingSections.every(s => typeof s === 'string'))) ||
             !Number.isSafeInteger(result.skipped) || result.skipped < 0 || !Number.isSafeInteger(result.checked) ||
             result.checked < result.missing.length || !(result.checked + result.skipped)) {
           throw new Error('無法確認檢查結果，請到 Jira 核對工單。');
         }
         skipped += result.skipped;
         missing += result.missing.length;
-        if (result.missing.length) appendProdIssue(key, result.missing);
+        if (result.missing.length) appendProdIssue(key, result);
       } catch (error) {
         if (prodRun !== run) return;
         failed++;
-        appendProdIssue(key, [], error.message || '無法讀取 Jira 工單。');
+        appendProdIssue(key, {error:error.message || '無法讀取 Jira 工單。'});
       }
     }
     const checked = keys.length - failed;
@@ -4313,6 +4365,7 @@ function initTrmComposer(){
       (missing ? missing + ' 個項目未填 PROD BUILD #。' : '沒有漏填 PROD BUILD #。');
     if (skipped) summary += '已略過 ' + skipped + ' 個 skip 項目。';
     showProdStatus(summary, failed ? 'warn' : missing ? 'err' : 'ok');
+    markProdPending(failed);
     prodButton.disabled = false;
     prodButton.textContent = '重新檢查';
   };

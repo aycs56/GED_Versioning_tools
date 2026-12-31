@@ -17,7 +17,7 @@ describe('current Jira deployment tables', () => {
       htmlTable([['FrontCN.FarmS2'], headings, row('<s>Lotto B2B H5 Deploy</s>','','skip'),
         row('<del>Lotto B2C H5 v2 Deployment</del>','', ' <em>SkIp</em>&nbsp;')]);
     expect(prodBuildReport(html, header+'\n|Wrong snapshot|Y|1|2|3| |4| | |')).toEqual({
-      checked:4, skipped:2, missing:['TCG LGW VN02-A Deploy','TCG LGW VN02-B Deploy']
+      checked:4, skipped:2, missing:['TCG LGW VN02-A Deploy','TCG LGW VN02-B Deploy'], missingSections:['','']
     });
   });
 
@@ -29,7 +29,7 @@ describe('current Jira deployment tables', () => {
       ['SubSystem','PROD BUILD #','Remark #'],
       ['<s>Same</s>','','skipped'],['Weblogic','X',''],['','','']
     ]);
-    expect(prodBuildReport(html,'')).toEqual({checked:4, skipped:0, missing:['Same','Same']});
+    expect(prodBuildReport(html,'')).toEqual({checked:4, skipped:0, missing:['Same','Same'], missingSections:['','']});
   });
 
   it('falls back to the current wiki description including panels, links and escaped pipes', () => {
@@ -37,14 +37,37 @@ describe('current Jira deployment tables', () => {
     const wiki = ['** ||Group||', header, row, '| -H5-|Y|1|2|3| | | | *SKIP* |',
       '** {panel:title=Deployment B Start}', header, '|Start|Y|X|X|X| |X|128 134| |',
       '|Stop|Y|X|X|X| |X|| |','{panel}'].join('\r\n');
-    expect(prodBuildReport('<p>Title</p>', wiki)).toEqual({checked:3, skipped:1, missing:['Deploy','Stop']});
+    expect(prodBuildReport('<p>Title</p>', wiki)).toEqual({checked:3, skipped:1, missing:['Deploy','Stop'], missingSections:['Group','B']});
+  });
+
+  it('uses the Jira panel or list title for each omitted job without borrowing the previous title', () => {
+    const labels = ['SubSystem','PROD BUILD #','Remark #'];
+    const table = htmlTable([labels,['A','',''],['B','','skip'],['C','','']]);
+    const html = '<div class="panel"><div class="panelHeader"><b>Deployment <span>S2-LGS-VN02-A</span> Start</b></div>'+
+      '<div class="panelContent"><div class="table-wrap">'+table+'</div></div></div>'+
+      '<ul><li>Deployment FrontCN.FarmS2 Start<ul><li>'+table+'</li></ul></li></ul>'+table;
+    expect(prodBuildReport(html,'')).toEqual({
+      checked:6, skipped:3, missing:['A','C','A','C','A','C'],
+      missingSections:['S2-LGS-VN02-A','S2-LGS-VN02-A','FrontCN.FarmS2','FrontCN.FarmS2','','']
+    });
+  });
+
+  it('only fills absent HTML titles from a matching wiki report, preserving the rendered title', () => {
+    const table = htmlTable([['SubSystem','PROD BUILD #'],['Job','','']]);
+    const html = '<p>Deployment First Start</p>'+table+table;
+    const wiki = ['** {panel:title=Deployment Other Start}', '||SubSystem||PROD BUILD #||','|Job| |','{panel}',
+      '* Deployment Second Start','** ||Group||','||SubSystem||PROD BUILD #||','|Job| |'].join('\n');
+    expect(prodBuildReport(html,wiki)?.missingSections).toEqual(['First','Second']);
+    expect(prodBuildReport(html,wiki.replace('|Job|','|Different|'))?.missingSections).toEqual(['First','']);
+    expect(prodBuildReport('', wiki+'\n\n||SubSystem||PROD BUILD #||\n|Orphan| |')?.missingSections)
+      .toEqual(['Other','Second','']);
   });
 
   it('distinguishes a skipped-only table, a complete table and no readable data', () => {
     expect(prodBuildReport('', '||SubSystem||PROD BUILD #||Remark #||\n|A| | skip |'))
-      .toEqual({checked:0,skipped:1,missing:[]});
+      .toEqual({checked:0,skipped:1,missing:[],missingSections:[]});
     expect(prodBuildReport('', '||SubSystem||PROD BUILD #||\n|A|43|'))
-      .toEqual({checked:1,skipped:0,missing:[]});
+      .toEqual({checked:1,skipped:0,missing:[],missingSections:[]});
     for (const text of ['', header, '||SubSystem||Upload BUILD #||\n|A|123|']) {
       expect(prodBuildReport('',text)).toBeNull();
     }
