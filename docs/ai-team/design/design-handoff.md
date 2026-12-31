@@ -2,6 +2,8 @@
 
 ## S05 · ⑦ 複製 PSO 訊息 v3.20 · 2026-12-31
 
+**正式頁面比對**　[實作截圖](../qa/screenshots/trm-prod-v320-product.png)與確認稿在 1440 × 620 px 範圍的 SHA-256 相同。Chrome 以鍵盤操作兩種複製按鈕，1280 px 寬度下表格未水平溢出。本機 4173 開啟已有工單的工作檔後，頁籤顯示 1 張，底色漸變，減少動態效果時維持靜態。
+
 使用者追加[待查閃爍](screenshots/trm-prod-pending.png)，沿用 ⑦ 的 #tab-prod。僅有待查工單時在頁籤上顯示張數，底色每 1.8 秒漸變一次，文字不閃動。PM 及設計核對 ready、busy、error、empty、shared、missing、ok，Chrome 驗證 0、900、1800 ms 的色彩變化和減少動態效果設定，原按鈕位置不變。同步後 HTML SHA-256 `A013B22C707D219094094E3011B61EDFB7F07F2F8986E31E20D48BDF6A4A5B26`。
 
 使用者確認[按鈕位置與分組](screenshots/trm-prod-v320.png)，要求直接完成正式頁面。PM 核對 US-07-PROD／FR-PROD 的[互動稿](release-tool-design.html#prod-missing)，標題右側藍色按鈕複製補填訊息，部署區段右側紫色按鈕複製該列 Job 的重跑訊息。目標為 app/index.html 的 #prodResults。沿用輸出 ③ 的按鈕、現有 32 px 小按鈕和複製成功提示，保留 ⑦ 捲動和單號連結。沒有新增圖像。外觀調整沿用前版累計 1／3。

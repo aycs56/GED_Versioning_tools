@@ -2,6 +2,8 @@
   "schema_version": 1,
   "master": "專案功能主檔.md",
   "master_dependencies": [
+    "trm-prod-pending-design-1",
+    "trm-prod-test-2",
     "tg-farm-notices-design-1",
     "tg-farm-notices-test-1",
     "jira-farm-direction-design-2",
@@ -30,6 +32,16 @@
     "output-spacing-acceptance-1"
   ],
   "artifacts": [
+    {
+      "id": "trm-prod-test-2",
+      "category": "test",
+      "purpose": "trm-prod",
+      "sequence": 2,
+      "files": [
+        {"path": "docs/ai-team/qa/screenshots/trm-prod-v320-product.png", "sha256": "66edd143ebbe915a850f548ef9a7a3db161158775642b69ac13d8ad0b5dbf031"}
+      ],
+      "depends_on": ["trm-prod-design-3", "trm-prod-pending-design-1"]
+    },
     {
       "id": "trm-prod-pending-design-1",
       "category": "design",

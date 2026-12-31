@@ -4,6 +4,7 @@
 
 | 產品面 | User Story／需求 | 實作位置 | 驗證狀態 |
 | --- | --- | --- | --- |
+| ⑦ 待查閃爍、逐單複製補填訊息與逐列複製重跑請求 | US-07-PROD／FR-PROD | `app/index.html#tab-prod`、`#prodResults`、`src/domain/jiraImport.ts` | [正式頁面](qa/screenshots/trm-prod-v320-product.png)、[瀏覽器測試](../../tests/browser/jira-prod-builds-journey.cjs)核對張數、減少動態效果、連結與逐列文字。[解析測試](../../tests/domain/prodBuilds.test.ts)核對區段和無標題表格。 |
 | 輸出 ⑦ 檢查、單號分組、回 Jira 補填與重查 | US-07-PROD／FR-PROD | `app/index.html#trm-prod`、`#prodResults` | [瀏覽器測試](../../tests/browser/jira-prod-builds-journey.cjs)涵蓋模擬建單、同單多列、去重、部分失敗、重查、換檔及權限。[正式頁面](qa/screenshots/trm-prod-v319-product.png)使用測試資料。 |
 | 讀取已建立 TRM 的最新描述，檢查 PROD BUILD # 及 skip | US-07-PROD／FR-PROD | `/api/jira/deployment/prod-builds`、`src/domain/jiraImport.ts`、`src/server/jiraDeployment.ts` | [解析](../../tests/domain/prodBuilds.test.ts)、[兩種輸出](../../tests/domain/output.test.ts)、[單號與狀態錯誤](../../tests/server/jiraDeployment.test.ts)、[補填後重新查詢](../../tests/server/jiraRoute.test.ts)和[限制分享](../../tests/server/openvpn.test.ts)通過。 |
 | 目錄型 Job、別稱、設定測試、G／H、K、手填與當前版號 | US-04-RGS／FR-RGS | `app/index.html`、`src/domain/uatJobs.ts`、`src/domain/gaps.ts`、`/api/last-build` | [Chrome](../../tests/browser/folder-uat-journey.cjs) 與 [API 測試](../../tests/server/uatSettingsRoute.test.ts)通過。含一般 Job 回歸、空白別稱、無前一筆和失敗保留舊值。 |
