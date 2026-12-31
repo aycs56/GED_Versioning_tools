@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { generateAllWiki, generateFarmWiki } from '../../src/domain/output.js';
+import { loadDocument, saveDocument } from '../../src/domain/schema.js';
 import type { EnvTable, ReleaseRow, SitUatRow } from '../../src/domain/types.js';
 
 const outputFixture = () => {
@@ -17,6 +18,15 @@ const panelsOf = (text: string) => [...text.matchAll(/\*\* \{panel:title=Deploym
   .map(m => ({ title: m[1], body: m[2] }));
 
 describe('generateFarmWiki', () => {
+  it('keeps both UAT numbers and only the Upload predecessor in reopened files and wiki output', () => {
+    const data = outputFixture();
+    Object.assign(data.su[0], {alias:'',uat:'A/Upload;B/Deployment',uatNo:'12;3',rollbackNo:undefined,
+      p:{uat:'12;3',rb:'9',at:'2026-12-31T00:00:00Z',result:'SUCCESS'}});
+    const reopened = loadDocument(saveDocument({...loadDocument('{"schemaVersion":1}'), ...data}));
+    expect(reopened.su[0]).toEqual(data.su[0]);
+    expect(generateFarmWiki('Farm1','V',reopened)).toContain('| 20| 9| 12;3|');
+  });
+
   it('treats missing Weblogic fields like blank fields in independent output', () => {
     const data = outputFixture();
     const env = data.envs[0];

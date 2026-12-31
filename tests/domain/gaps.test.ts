@@ -8,6 +8,15 @@ const su = (partial: Partial<SitUatRow>): SitUatRow => ({
 });
 
 describe('collectGaps', () => {
+  it('allows a blank alias only for folder jobs and rejects malformed paths', () => {
+    const g = collectGaps({
+      rt:[rt({a:'DEV',d:'SIT Orders',e:'54'})],
+      su:['A/Upload;B/Deploy','GME/Service Upload','Regular','A/B;'].map(uat => su({sit:'SIT Orders',uat})),
+      credOk:true
+    });
+    expect(g.block.map(({i,kind})=>[i,kind])).toEqual([[2,'alias'],[3,'uatjob']]);
+  });
+
   it('ignores untouched DB template rows when only Draw Center is being released', () => {
     const jobs = ['Draw Center V2 Patch DB', 'LGS Patch DB', 'LGS VN Patch DB', 'Draw Admin Patch DB', 'GRD Admin DB', 'CBS Patch MySQL DB'];
     const g = collectGaps({

@@ -8,7 +8,7 @@ import { clearJiraToken, hasJiraToken, readJiraToken, saveJiraToken } from './ji
 import { fetchReleaseTrm, jiraIssueKey, JiraError } from './jira.js';
 import { completeDeploymentLinks, createDeployment, progressDeployment, updateDeployment } from './jiraDeployment.js';
 import { HistoryError, listHistory, openHistory, saveHistory } from './versionHistory.js';
-import { fetchDeployedSitVersion, fetchLastBuild, resolveJobUrl, triggerUat, validJenkinsBase } from './jenkins.js';
+import { fetchDeployedSitVersion, fetchLastBuild, fetchUatBuilds, resolveJobUrl, triggerFolderUat, triggerUat, validJenkinsBase } from './jenkins.js';
 import { pickFile } from './pickFile.js';
 import { isLoopback, newCsrf } from './security.js';
 import { startOpenVpn } from './openvpn.js';
@@ -87,6 +87,7 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
         templateFiles: true,
         sitVersionCheck: true,
         sitVersionCheckVersion: 4,
+        folderUat: true,
         live: process.env.GED_JENKINS_LIVE !== '0',
         tplDir: tplDir(),
         historyDir: path.join(root, 'version history'),
@@ -197,8 +198,10 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       if (probe && (body.url || body.previous || !job || /^https?:\/\//i.test(job))) {
         return json(res, 400, { ok: false, msg: '請在「測試用 UAT job 名稱」填入 Job 名稱' });
       }
-      const jobUrl = body.url || resolveJobUrl(base || '', job);
-      const result = await fetchLastBuild(jobUrl, { previous: body.previous === true, credential: requestCredential(body) });
+      const options = { previous: body.previous === true, credential: requestCredential(body) };
+      const result = !body.url && job.includes('/')
+        ? await fetchUatBuilds(base || '', job, options)
+        : await fetchLastBuild(body.url || resolveJobUrl(base || '', job), options);
       if (!result.ok) return json(res, result.status || 400, result);
       return json(res, 200, result);
     }
@@ -209,10 +212,12 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
       return json(res, result.ok ? 200 : (result.status || 400), result);
     }
     if (url.pathname === '/api/push' && req.method === 'POST') {
-      const body = JSON.parse(await readBody(req)) as Parameters<typeof triggerUat>[0] & {credential?: unknown};
-      const {credential, ...input} = body;
-      const result = await triggerUat(input, requestCredential({credential}));
-      return json(res, result.ok ? 200 : result.status, result);
+      const {credential, ...input} = JSON.parse(await readBody(req));
+      const account = requestCredential({credential});
+      const result = typeof input.job === 'string' && input.job.includes('/')
+        ? await triggerFolderUat(input, account)
+        : await triggerUat(input, account);
+      return json(res, result.ok ? 200 : (result.status || 502), result);
     }
     if (url.pathname === '/api/templates' && req.method === 'POST') {
       const body = JSON.parse(await readBody(req) || '{}') as Parameters<typeof saveLibrary>[0];

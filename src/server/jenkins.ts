@@ -2,6 +2,7 @@ import http from 'node:http';
 import https from 'node:https';
 import type { JenkinsCred } from './credentials.js';
 import { parseDescriptionSitVersion } from '../domain/sitVersionGap.js';
+import { parseFolderJobs } from '../domain/uatJobs.js';
 
 export type TriggerInput = {
   url: string;
@@ -26,6 +27,7 @@ export type LastBuildResult = {
   msg: string;
   number?: number;
   previousNumber?: number;
+  deploymentNumber?: number;
   result?: string;
   url?: string;
 };
@@ -41,16 +43,30 @@ export const validJenkinsBase = (value: unknown): string => {
   }
 };
 
+const jobPrefix = (base: string): string => {
+  const b = String(base || '').trim();
+  if (!b) throw new Error('缺少 Jenkins 基底網址');
+  const url = new URL(b);
+  return url.href.replace(/\/+$/, '') + (/\/job(?:\/|$)/i.test(url.pathname) ? '/' : '/job/');
+};
+
 export const resolveJobUrl = (base: string, job: string): string => {
   const j = String(job || '').trim();
   if (/^https?:\/\//i.test(j)) return j.replace(/\/+$/, '');
-  const b = String(base || '').trim();
-  if (!b) throw new Error('缺少 Jenkins 基底網址');
   if (!j) throw new Error('缺少 job 名稱');
-  const url = new URL(b);
-  const prefix = url.href.replace(/\/+$/, '') + (/\/job(?:\/|$)/i.test(url.pathname) ? '/' : '/job/');
-  return prefix + encodeURIComponent(j);
+  return jobPrefix(base) + encodeURIComponent(j);
 };
+
+// Only the UAT folder format gives "/" and ";" structural meaning.
+const folderJobs = (base: string, job: string) => {
+  if (!validJenkinsBase(base)) return;
+  return parseFolderJobs(job)?.map(parts => ({
+    name: parts.join('/'),
+    url: jobPrefix(base) + parts.map(encodeURIComponent).join('/job/')
+  }));
+};
+
+const invalidPath = { ok:false, status:400, msg:'請填寫「目錄/Upload」或「目錄/Upload;目錄/Deployment」。' };
 
 export const lastBuildApiUrl = (jobUrl: string): string => {
   const base = String(jobUrl || '').trim().replace(/\/+$/, '');
@@ -250,6 +266,26 @@ export const fetchLastBuild = async (jobUrl: string, options: { previous?: boole
   };
 };
 
+export const fetchUatBuilds = async (base: string, job: string, options: { previous: boolean; credential?: JenkinsCred }): Promise<LastBuildResult> => {
+  const jobs = folderJobs(base, job);
+  if (!jobs) return invalidPath;
+  const [upload, deployment] = jobs;
+  const latest = await fetchLastBuild(upload.url, options);
+  // A one-entry history still supplies G. Do not read lastBuild again and mix two snapshots.
+  if (!latest.ok && !(options.previous && latest.status === 404 && latest.number)) {
+    return { ...latest, msg:'Upload：' + latest.msg };
+  }
+  const second = deployment ? await fetchLastBuild(deployment.url, { credential: options.credential }) : undefined;
+  if (second && !second.ok) return { ...second, msg:'Deployment：' + second.msg };
+  const version = second ? latest.number + ';' + second.number : String(latest.number);
+  const note = [latest,second].some(r => r?.msg.includes(TLS_NOTE)) ? TLS_NOTE : '';
+  return {
+    ...latest, ok:true, status:200, deploymentNumber:second?.number,
+    result:[latest.result,second?.result].filter(Boolean).join(' / '),
+    msg:'最新建置 #' + version + note
+  };
+};
+
 export type DeployedSitVersionResult = {
   ok: boolean;
   status: number;
@@ -282,9 +318,8 @@ export const fetchDeployedSitVersion = async (jobUrl: string, credential?: Jenki
   }
 };
 
-const fetchCrumb = async (jobUrl: string, auth: string, tlsUnverified: boolean) => {
-  const origin = new URL(jobUrl).origin;
-  const got = await jenkinsGet(origin + '/crumbIssuer/api/json', auth, {}, tlsUnverified);
+const fetchCrumb = async (root: string, auth: string, tlsUnverified: boolean) => {
+  const got = await jenkinsGet(root + '/crumbIssuer/api/json', auth, {}, tlsUnverified);
   if (!got.res.ok) return { field: 'Jenkins-Crumb', crumb: '', cookie: '', tlsUnverified: got.tlsUnverified };
   const cookie = cookieHeader(got.res);
   let crumb = '';
@@ -343,7 +378,7 @@ export const triggerUat = async (input: TriggerInput, credential?: JenkinsCred):
   const note = /未驗證憑證/.test(last.msg || '') ? TLS_NOTE : '';
   const auth = Buffer.from(`${cred.user}:${cred.token}`).toString('base64');
   let tlsUnverified = /未驗證憑證/.test(last.msg || '');
-  const crumb = await fetchCrumb(jobUrl, auth, tlsUnverified);
+  const crumb = await fetchCrumb(new URL(jobUrl).origin, auth, tlsUnverified);
   tlsUnverified = crumb.tlsUnverified || tlsUnverified;
   const extra: ExtraHeaders = {};
   if (crumb.crumb) extra[crumb.field] = crumb.crumb;
@@ -389,3 +424,107 @@ export const triggerUat = async (input: TriggerInput, credential?: JenkinsCred):
     newBuild
   };
 };
+
+type FolderTriggerInput = Pick<TriggerInput, 'buildNumber' | 'simulate'> & {
+  base: string;
+  job: string;
+  sitJob: string;
+};
+
+type BuildDetails = {
+  number: number;
+  queueId?: number;
+  building: boolean;
+  result: string | null;
+  previousBuild?: { number: number } | null;
+};
+
+const validNumber = (value: unknown): value is number => Number.isSafeInteger(value) && Number(value) > 0;
+
+// Poll only GETs. A missing queue identity must never fall back to lastBuild + 1.
+async function pollJenkins<T>(url: string, auth: string, tls: boolean, ready: (data: T) => boolean): Promise<T> {
+  const deadline = Date.now() + 10 * 60_000;
+  do {
+    const {res} = await jenkinsGet(url, auth, {}, tls);
+    if (!res.ok || !/json/i.test(res.headers.get('content-type') || '')) {
+      throw new Error('無法確認 Jenkins 建置（HTTP ' + res.status + '）');
+    }
+    const data = await res.json() as T;
+    if (ready(data)) return data;
+    await new Promise(resolve => setTimeout(resolve, 2000));
+  } while (Date.now() < deadline);
+  throw new Error('等待 Jenkins 逾時');
+}
+
+async function runFolderJob(url: string, params: Record<string,string>, auth: string) {
+  const {origin, pathname} = new URL(url);
+  const root = origin + pathname.split(/\/job\//i, 1)[0];
+  const crumb = await fetchCrumb(root, auth, false);
+  const headers: ExtraHeaders = {};
+  if (crumb.crumb) headers[crumb.field] = crumb.crumb;
+  if (crumb.cookie) headers.Cookie = crumb.cookie;
+  const {res, tlsUnverified} = await jenkinsCall(url + '/buildWithParameters', auth, {
+    method:'POST', headers, body:new URLSearchParams(params).toString()
+  }, crumb.tlsUnverified);
+  const location = res.headers.get('location');
+  if (![200,201,302,303].includes(res.status) || !location || AZURE_LOGIN.test(location)) {
+    throw new Error('未取得 Jenkins 排程（HTTP ' + res.status + '）');
+  }
+  const queue = new URL(location, url);
+  const id = queue.pathname.match(/\/queue\/item\/(\d+)\/?$/)?.[1];
+  if (!id || queue.origin !== origin || queue.username || queue.password) {
+    throw new Error('Jenkins 排程網址無效');
+  }
+  type Queue = { cancelled?: boolean; executable?: { number: number } };
+  const queued = await pollJenkins<Queue>(queue.origin + queue.pathname.replace(/\/$/, '') + '/api/json', auth, tlsUnverified, q => {
+    if (q.cancelled) throw new Error('Jenkins 已取消排程');
+    return !!q.executable;
+  });
+  const n = queued.executable?.number;
+  if (!validNumber(n)) throw new Error('排程沒有有效的建置號');
+  const fields = 'number,queueId,building,result' + ('SIT_BUILD_NUMBER' in params ? ',previousBuild[number]' : '');
+  const build = await pollJenkins<BuildDetails>(
+    url + '/' + n + '/api/json?tree=' + fields, auth, tlsUnverified, b => {
+      if (b.number !== n || (b.queueId != null && b.queueId !== Number(id))) throw new Error('建置與本次排程不符');
+      return !b.building && !!b.result;
+    });
+  if (build.result !== 'SUCCESS') throw new Error('建置 #' + n + ' 未成功（' + build.result + '）');
+  return { build, tlsUnverified };
+}
+
+export async function triggerFolderUat(input: FolderTriggerInput, cred?: JenkinsCred): Promise<TriggerResult & {deploymentNumber?:number}> {
+  if (!cred) return { ok:false, status:401, msg:'尚未設定 Jenkins 憑證' };
+  if (input.simulate !== 'live' || process.env.GED_JENKINS_LIVE === '0') {
+    return { ok:false, status:403, msg:'真實觸發已關閉' };
+  }
+  const jobs = folderJobs(input.base, input.job);
+  if (!jobs) return invalidPath;
+  const sit = typeof input.sitJob === 'string' ? input.sitJob.trim() : '';
+  if (!sit || /^https?:\/\//i.test(sit) || !/^[1-9]\d*$/.test(input.buildNumber)) {
+    return { ok:false, status:400, msg:'請確認 D 欄 SIT job 名稱及 E 欄 SIT 版號。' };
+  }
+  const auth = Buffer.from(cred.user + ':' + cred.token).toString('base64');
+  const [upload,deployment] = jobs;
+  let stage = 'Upload';
+  try {
+    const first = await runFolderJob(upload.url, { SIT_BUILD_NUMBER:input.buildNumber, SIT_JOB_NAME:sit }, auth);
+    const newBuild = first.build.number;
+    let rollback = first.build.previousBuild?.number;
+    if (first.build.previousBuild === undefined) {
+      // Some Jenkins jobs expose the predecessor only through job history.
+      const history = await fetchLastBuild(upload.url, { previous:true, credential:cred });
+      if (history.number === newBuild) rollback = history.previousNumber;
+    }
+    if (!validNumber(rollback) || rollback >= newBuild) rollback = undefined;
+    stage = 'Upload #' + newBuild + ' 已成功，Deployment';
+    const second = deployment ? await runFolderJob(deployment.url, {
+      UPLOAD_JOB_NAME:upload.name, CI_BUILD_NUMBER:String(newBuild)
+    }, auth) : undefined;
+    const note = first.tlsUnverified || second?.tlsUnverified ? TLS_NOTE : '';
+    return { ok:true, status:201, newBuild, rollback, deploymentNumber:second?.build.number,
+      msg:(second ? 'Upload 和 Deployment 已成功' : 'Upload 已成功') + note };
+  } catch (error) {
+    const reason = error instanceof SyntaxError ? 'Jenkins 回應格式錯誤' : error instanceof Error ? error.message : '無法確認建置結果';
+    return { ok:false, status:502, msg:stage + '：' + reason + '。重試前請先核對 Jenkins。' };
+  }
+}

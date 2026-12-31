@@ -83,13 +83,15 @@ const rowsOfFarm = (farm: string, rt: ReleaseRow[], su: SitUatRow[], envs: EnvTa
       const script = matched && hasScript(matched.c) ? matched.c.trim() : '';
       const st = restoreFarmScript(script, (row.scriptEnvs[farm] || '').trim());
       if (script && !st) continue;
+      const noRollback = r.noRb || /^x$/i.test(String(r.upload ?? '').trim()) ||
+        (!(row.uat || '').includes('/') && isDbSitRow(row));
       out.push({
         tab: e.name,
         includeWeblogicSteps: row.wl,
         e,
         r,
         sit: ver,
-        rb: r.noRb || /^x$/i.test(String(r.upload ?? '').trim()) || isDbSitRow(row) ? 'X' : (row.rollbackNo || (row.p ? row.p.rb : '?')),
+        rb: noRollback ? 'X' : (row.rollbackNo || row.p?.rb || '?'),
         uat: uatNoOf(row) || '?',
         comment: script ? st : r.manual,
         db: /DB/.test(r.prod) && !r.wl && !r.vn

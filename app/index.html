@@ -1136,11 +1136,14 @@ function disableHostActions(selector, root = document) {
   }
 }
 let googleSheetUrlImport = false;
+let folderUatAvailable = false;
 const api = async (path, body, retried) => {
   // Resolve by the actual request destination. A template can change while a query is pending.
   if (['/api/last-build','/api/sit-version','/api/push','/api/release-trm/sit-builds'].includes(path)) {
     const role = path==='/api/release-trm/sit-builds' ? 'sit' : 'uat';
     if (shared) throw new Error(hostOnly);
+    if (role === 'uat' && isFolderJob(body.job) && !folderUatAvailable)
+      throw new Error('本機服務尚未支援目錄型 Job。請先儲存工作檔，重啟工具後再重新整理頁面。');
     const id = accountKey(role);
     const prefix = jobBasePrefix(credentialFields[role].base.value.trim());
     if (!prefix || (body.url ? !body.url.startsWith(prefix) : jobBasePrefix(body.base || '')!==prefix))
@@ -1409,9 +1412,24 @@ function jobBasePrefix(value){
 const setJenkinsBase = b => {
   U = jobBasePrefix(String(b || '').trim());
 };
+const isFolderJob = job => (job || '').includes('/');
+function folderJobs(job){
+  const paths = job.split(';').map(path => path.split('/').map(s => s.trim()));
+  if (paths.length > 2 || paths.some(parts => parts.length < 2 ||
+      parts.some(s => !s || s === '.' || s === '..' || /[:\\\x00-\x1f]/.test(s)))) return [];
+  return paths.map(parts => ({name:parts.join('/'), url:U + parts.map(encodeURIComponent).join('/job/')}));
+}
+function folderVersion(job, upload, deployment){
+  const valid = n => Number.isSafeInteger(n) && n > 0;
+  if (!valid(upload)) throw new Error('查無有效的 Upload 版號');
+  if (!job.includes(';')) return String(upload);
+  if (!valid(deployment)) throw new Error('查無有效的 Deployment 版號');
+  return upload + ';' + deployment;
+}
 const uatJobUrl = name => {
   const job = (name || '').trim();
-  return U && job && !/^\(待填/.test(job) ? U + encodeURIComponent(job) : '';
+  if (!U || !job || /^\(待填/.test(job)) return '';
+  return isFolderJob(job) ? (folderJobs(job)[0]?.url || '') : U + encodeURIComponent(job);
 };
 const applyOfficialHosts = h => {
   if (!h) return;
@@ -1815,7 +1833,7 @@ function sitVersionInput(row){
   const i = su.indexOf(row);
   if (i < 0) return null;
   const ver = derive(i).ver, job = (row.uat || '').trim(), url = uatJobUrl(job);
-  return { i, ver, job, url, key: url + '\n' + row.sit + '\n' + ver };
+  return { i, ver, job, url, key: url + '\n' + job + '\n' + row.sit + '\n' + ver };
 }
 function paintSitVersion(row){
   const input = sitVersionInput(row);
@@ -1898,13 +1916,14 @@ function refreshSitVersionChecks(force = false){
 }
 
 const isDbName = r => [r.alias, r.sit, r.uat].some(s => /(^|[^A-Za-z])DB([^A-Za-z]|$)/i.test(s || ''));
+const noDbRollback = row => !isFolderJob(row.uat) && isDbName(row);
 const preUploadBlocked = r => /^x$/i.test(String(r.upload ?? '').trim());
-const rollbackLocked = (r,job) => preUploadBlocked(r) || !!(job && isDbName(job));
+const rollbackLocked = (r,job) => preUploadBlocked(r) || !!(job && noDbRollback(job));
 const rollbackBlocked = (r,job) => !!r.noRb || rollbackLocked(r,job);
-const rollbackNoOf = row => isDbName(row) ? 'X' : String(row.rollbackNo ?? (row.p ? row.p.rb : '') ?? '');
+const rollbackNoOf = row => noDbRollback(row) ? 'X' : String(row.rollbackNo ?? (row.p ? row.p.rb : '') ?? '');
 const manualRollbackState = new WeakMap();
 function rollbackView(row){
-  if (isDbName(row)) return { text: 'X', title: 'DB 類 Job 不需退版號，不查詢退版建置' };
+  if (noDbRollback(row)) return { text: 'X', title: 'DB 類 Job 不需退版號，不查詢退版建置' };
   const lookup = manualRollbackState.get(row);
   const state = lookup?.url === uatJobUrl(row.uat) ? lookup : undefined;
   return {
@@ -1913,7 +1932,8 @@ function rollbackView(row){
   };
 }
 function uatNoWarning(i){
-  const row = su[i], uat = uatNoOf(row), rb = rollbackNoOf(row).trim();
+  const row = su[i], value = uatNoOf(row), rb = rollbackNoOf(row).trim();
+  const uat = isFolderJob(row.uat) ? value.split(';')[0].trim() : value;
   if (derive(i).ver && !uat) return 'SIT No. 有值但 UAT No. 空白';
   if (/^\d+$/.test(uat) && /^\d+$/.test(rb) &&
       Number.isSafeInteger(Number(uat)) && Number.isSafeInteger(Number(rb)) && Number(rb) > Number(uat)) {
@@ -1942,14 +1962,14 @@ function editManualUat(row, value){
 }
 async function loadManualRollback(i, force = false){
   const row = su[i], value = String(row?.uatNo || '').trim();
-  if (!row || isDbName(row) || !value) return;
+  if (!row || noDbRollback(row) || !value) return;
   if (!U) { showUatSettingsPrompt(); return; }
   const job = (row.uat || '').trim(), url = uatJobUrl(job);
   const prior = manualRollbackState.get(row);
   if (prior && prior.value === value && prior.url === url &&
       (prior.status === 'loading' || (prior.status === 'done' && !force))) return;
   const state = { value, url, status: 'loading', message: '正在讀取最新 UAT 與上一筆建置號' };
-  const current = () => manualRollbackState.get(row) === state && su.includes(row) && !isDbName(row) &&
+  const current = () => manualRollbackState.get(row) === state && su.includes(row) && !noDbRollback(row) &&
     String(row.uatNo || '').trim() === value && (row.uat || '').trim() === job && uatJobUrl(row.uat) === url;
   row.p = null; delete row.rollbackNo; manualRollbackState.set(row, state);
   dirtyMark(); paintRollback(row);
@@ -2016,8 +2036,9 @@ function collectGaps(){
       else if (!d.script) block.push({i, kind:'dbscript', t: label + '：DB 類無腳本（阻擋）'});
     }
     if (!d.has) return;
-    if (!(row.alias || '').trim()) block.push({i, kind:'alias', t: label + '：別稱為空'});
+    if (!isFolderJob(row.uat) && !(row.alias || '').trim()) block.push({i, kind:'alias', t: label + '：別稱為空'});
     if (!(row.uat || '').trim() || /^\(待填/.test(row.uat)) block.push({i, kind:'uatjob', t: label + '：UAT job 為空'});
+    else if (isFolderJob(row.uat) && !folderJobs(row.uat).length) block.push({i, kind:'uatjob', t: label + '：請填寫「目錄/Upload」或「目錄/Upload;目錄/Deployment」。'});
     if (!uatNoOf(row) && !row.p) warn.push({i, kind:'uatno', t: label + '：尚未有 UAT No.（可推送）'});
   });
   const credOk = $('#credState') && $('#credState').classList.contains('b-ok');
@@ -2832,6 +2853,7 @@ function renderSu(){
   const b = $('#btnAddUnmatched'); if (b) b.addEventListener('click', () => { unmatched.forEach(u => su.push({alias:'(待填)',sit:u.d,uat:'(待填 UAT job)',wl:false,incl:true,p:null,scriptEnvs:{}})); last['(待填 UAT job)']={n:0,r:'SUCCESS'}; renderSu(); dirtyMark(); toast('已新增 ' + unmatched.length + ' 列，請補上別稱與 UAT job'); });
 }
 async function queryCurrentUat(url, job, db){
+  if (isFolderJob(job)) return api('/api/last-build', {base:U, job, previous:true});
   if (db) return api('/api/last-build', {url});
   const result = await queryManualRollback(url, job);
   // Jenkins can have just one build. Verify the latest on its own if the history lacks a predecessor.
@@ -2849,7 +2871,7 @@ async function fillCurrentUat(){
   if (!U) { showUatSettingsPrompt(); return; }
   const sheet = su;
   const targets = sheet.flatMap((row,i) => derive(i).has ? [{
-    row, input:sitVersionInput(row), db:isDbName(row), value:uatNoOf(row), push:row.p,
+    row, input:sitVersionInput(row), db:noDbRollback(row), value:uatNoOf(row), push:row.p,
     lookup:manualRollbackState.get(row)
   }] : []);
   if (!targets.length) { showFillStatus('目前沒有已勾選且有 SIT 版號的列。', 'info'); return; }
@@ -2861,12 +2883,12 @@ async function fillCurrentUat(){
     while (su === sheet && next < targets.length) {
       const {row, input, db, value, push, lookup} = targets[next++];
       const {url, job, key, i} = input;
-      const current = () => su === sheet && su[i] === row && row.incl !== false && isDbName(row) === db &&
+      const current = () => su === sheet && su[i] === row && row.incl !== false && noDbRollback(row) === db &&
         sitVersionInput(row)?.key === key && uatNoOf(row) === value && row.p === push && manualRollbackState.get(row) === lookup;
       try {
         if (!current()) { skipped.push(i+2); continue; }
         if (!url || !job || /^\(待填/.test(job)) throw new Error('請填寫 UAT job');
-        const requestKey = (db ? 'latest:' : 'history:') + url;
+        const requestKey = (db ? 'latest:' : 'history:') + url + '\n' + job;
         if (!requests.has(requestKey)) requests.set(requestKey, queryCurrentUat(url, job, db));
         const result = await requests.get(requestKey);
         if (!current()) { skipped.push(i+2); continue; }
@@ -2875,7 +2897,7 @@ async function fillCurrentUat(){
         }
         const previous = result.previousNumber;
         const hasPrevious = Number.isSafeInteger(previous) && previous > 0 && previous < result.number;
-        const latest = String(result.number);
+        const latest = isFolderJob(job) ? folderVersion(job, result.number, result.deploymentNumber) : String(result.number);
         if (latest !== value) editManualUat(row, latest);
         manualRollbackState.delete(row);
         if (!db) {
@@ -3027,10 +3049,39 @@ function scriptEnvDialog(i){
 /* S09 推送；D40 全部推送；D41 缺漏阻擋（無 dry-run） */
 const pushCandidates = () => su.map((row, i) => ({row, i, d: derive(i), st: rowState(i)}))
   .filter(x => x.d.has && x.row.incl !== false && x.st.k === 'pending');
+const pushingFolders = new WeakSet();
+const pushLabel = row => (row.alias || '').trim() || row.sit;
+const pushKey = (row,d) => JSON.stringify([U,row.sit,row.uat,d.ver,d.has,d.script,uatNoOf(row)]);
+async function pushFolderJobs(row,d){
+  if (pushingFolders.has(row)) return {ok:false, msg:'這一列正在推送，請等候 Jenkins 回應。'};
+  const key = pushKey(row,d);
+  const job = row.uat.trim();
+  pushingFolders.add(row);
+  try {
+    const result = await api('/api/push', {
+      base:U, job, sitJob:row.sit.trim(), buildNumber:d.ver, simulate:'live'
+    });
+    if (!result.ok) return {ok:false, msg:result.msg || '推送失敗'};
+    const version = folderVersion(job, result.newBuild, result.deploymentNumber);
+    const index = su.indexOf(row);
+    if (index < 0 || key !== pushKey(row,derive(index))) {
+      return {ok:false,msg:'Jenkins 已完成 ' + version + '，原列已變更，未回填。'};
+    }
+    const rb = result.rollback == null ? '' : String(result.rollback);
+    delete row.rollbackNo;
+    manualRollbackState.delete(row);
+    row.p = {uat:version, rb, at:new Date().toISOString(), result:result.msg};
+    row.uatNo = version;
+    return {ok:true, msg:result.msg + '　UAT No. = ' + version};
+  } finally {
+    pushingFolders.delete(row);
+  }
+}
 async function applyPushResult(i, jobUrl = uatJobUrl(su[i].uat)){
   const row = su[i], d = derive(i);
   if (!jobUrl) return {ok: false, msg: '請先設定 UAT Jenkins 基底網址並填寫這一列的 UAT job'};
   try {
+    if (isFolderJob(row.uat)) return await pushFolderJobs(row,d);
     const r = await api('/api/push', {
       url: jobUrl,
       buildNumber: d.ver,
@@ -3065,9 +3116,14 @@ async function pushDialog(i){
   const row = su[i], d = derive(i);
   const jobUrl = uatJobUrl(row.uat);
   if (!jobUrl) { toast('請先設定 UAT Jenkins 基底網址並填寫這一列的 UAT job'); return; }
-  const url = jobUrl + '/buildWithParameters';
-  const params = [`BUILD_NUMBER=${d.ver}`].concat(d.script ? [`LIST_FILE=${d.script}`] : []);
-  modal('推送到 UAT：' + row.alias, `<div data-screen="S09-push-confirm"><p>正在讀取觸發前最新建置號…</p></div>`, [{label:'取消'}]);
+  const key = pushKey(row,d);
+  const jobs = isFolderJob(row.uat) ? folderJobs(row.uat) : null;
+  const requests = (jobs || [{url:jobUrl}]).map(j => 'POST ' + j.url + '/buildWithParameters');
+  const params = jobs ? ['SIT_BUILD_NUMBER=' + d.ver, 'SIT_JOB_NAME=' + row.sit.trim()]
+    : [`BUILD_NUMBER=${d.ver}`].concat(d.script ? [`LIST_FILE=${d.script}`] : []);
+  if (jobs?.[1]) params.push('UPLOAD_JOB_NAME=' + jobs[0].name, 'CI_BUILD_NUMBER=本次成功的 Upload 建置號');
+  modal('推送到 UAT：' + pushLabel(row), `<div data-screen="S09-push-confirm"><p>正在讀取觸發前最新建置號…</p></div>`, [{label:'取消'}]);
+  const preview = $('#mBody').firstElementChild;
   let lastErr = '';
   let lb = { n: 0, r: 'UNKNOWN' };
   try {
@@ -3079,25 +3135,33 @@ async function pushDialog(i){
   } catch (e) {
     lastErr = (e && e.message) || '無法讀取最新建置號';
   }
+  if (!preview.isConnected || !$('#scrim').classList.contains('on')) return;
   const again = !!row.p || !!uatNoOf(row), bad = lb.r && lb.r !== 'SUCCESS' && lb.r !== 'UNKNOWN';
   const blockedAuth = /401|驗證失敗|尚未設定/.test(lastErr);
-  modal('推送到 UAT：' + row.alias,
+  modal('推送到 UAT：' + pushLabel(row),
    `<div data-screen="S09-push-confirm" data-requirement="US-04,US-05,D41">
     <div class="callout ${blockedAuth ? 'err' : 'warn'}"><span>⚠</span><span><b>這會對真實 UAT Jenkins 觸發建置。</b>按「確認推送」即送出，沒有模擬選項。</span></div>
     <dl class="kv">
       <dt>UAT job</dt><dd>${esc(row.uat)}</dd>
-      <dt>請求</dt><dd class="mono">POST ${esc(url)}</dd>
-      <dt>參數</dt><dd class="mono">${params.map(esc).join('<br>')}${d.script ? '' : '<br><span style="color:var(--fg2)">（腳本為 N/A，不傳 LIST_FILE）</span>'}</dd>
+      <dt>請求</dt><dd class="mono">${requests.map(esc).join('<br>')}</dd>
+      <dt>參數</dt><dd class="mono">${params.map(esc).join('<br>')}${jobs || d.script ? '' : '<br><span style="color:var(--fg2)">（腳本為 N/A，不傳 LIST_FILE）</span>'}</dd>
       <dt>觸發前最新建置</dt><dd>${lastErr ? '<span class="badge b-err">✖ ' + esc(lastErr) + '</span>' : '<b>#' + lb.n + '</b> ' + (bad ? '<span class="badge b-err">✖ ' + esc(lb.r) + '</span>' : '<span class="badge b-ok">✔ ' + esc(lb.r) + '</span>')}</dd>
-      <dt>將記錄的退版號</dt><dd><b>${isDbName(row) ? 'X' : (lb.n || 0)}</b> <span class="legend">${isDbName(row) ? '（DB 類 Job 不需退版號）' : '（環境表標示「不支援退版」的機器列，輸出時仍顯示 X）'}</span></dd>
+      <dt>將記錄的退版號</dt><dd><b>${noDbRollback(row) ? 'X' : (lb.n || (jobs ? '—' : 0))}</b> <span class="legend">${jobs ? '（以本次 Upload 的前一筆建置為準）' : noDbRollback(row) ? '（DB 類 Job 不需退版號）' : '（環境表標示「不支援退版」的機器列，輸出時仍顯示 X）'}</span></dd>
     </dl>
     ${bad ? '<div class="callout warn"><span>⚠</span><span>上一次建置不是成功狀態，退版後可能不是可用版本。仍可繼續，請確認。</span></div>' : ''}
     ${again ? '<label class="callout err" style="display:flex"><input type="checkbox" id="againOk"> <span><b>這一列已有 UAT No.（' + esc(uatNoOf(row) || (row.p && row.p.uat)) + '）。</b>確認要再次觸發，才能按下方按鈕。</span></label>' : ''}
     </div>`,
    [{label:'取消'},{label:'確認推送', cls:'primary big', id:'confirmPush', keep:true, fn: async () => {
       const b = $('#confirmPush'); if (b) b.disabled = true;
+      if (su[i] !== row || key !== pushKey(row,derive(i))) {
+        closeModal(); toast('資料已變更，請重新確認推送。'); return;
+      }
+      if (jobs) {
+        b.textContent = '推送中…';
+        if ($('#againOk')) $('#againOk').disabled = true;
+      }
       const r = await applyPushResult(i, jobUrl);
-      closeModal();
+      if (b?.isConnected) closeModal();
       toast((r.ok ? '✔ ' : '✖ ') + r.msg);
       dirtyMark(); renderSu(); }}],
    () => {
@@ -3116,9 +3180,12 @@ function pushAllDialog(){
       [{label:'關閉'},{label:'查看缺漏明細', cls:'primary', fn: showGapsDialog}]);
     return;
   }
-  const list = pushCandidates();
+  const list = pushCandidates().map(x => ({...x, key:pushKey(x.row,x.d)}));
   if (!list.length) { toast('目前沒有可批次推送的列（需有 SIT No.、勾選此次需上版、且尚未有 UAT No.）'); return; }
-  const names = list.map(x => esc(x.row.alias || x.row.sit)).join('、');
+  const names = list.map(x => {
+    const label = pushLabel(x.row);
+    return esc(isFolderJob(x.row.uat) ? label + ' → ' + x.row.uat : label);
+  }).join('、');
   modal('全部推送到 UAT', `<div data-screen="S09b-push-all" data-requirement="D40,D41">
     <div class="callout warn"><span>⚠</span><span><b>這會對真實 UAT Jenkins 逐條觸發建置。</b>缺漏檢查通過（提醒 ${gaps.warn.length} 項）。將依序推送 <b>${list.length}</b> 列；失敗略過並繼續；<b>失敗列 UAT No. 維持空白</b>。</span></div>
     <p class="legend" style="max-height:120px;overflow:auto">${names}</p>
@@ -3128,12 +3195,13 @@ function pushAllDialog(){
 function runPushAll(list){
   const btn = $('#btnStartPushAll'), live = $('#pushAllLive'), prog = $('#pushAllProg'), allBtn = $('#btnPushAll');
   if (btn) btn.disabled = true;
-  if (allBtn) allBtn.disabled = true;
+  if (allBtn) { allBtn.disabled = true; allBtn.dataset.busy = '1'; }
   if (prog) { prog.hidden = false; prog.className = 'badge b-info'; }
   let done = 0, okN = 0, failN = 0;
   const fails = [];
   const step = () => {
     if (done >= list.length) {
+      if (allBtn) delete allBtn.dataset.busy;
       dirtyMark(); renderSu();
       if (prog) { prog.className = 'badge ' + (failN ? 'b-warn' : 'b-ok'); prog.textContent = `批次完成：成功 ${okN}｜失敗 ${failN}`; }
       refreshPushAllBtn();
@@ -3147,12 +3215,16 @@ function runPushAll(list){
     const x = list[done];
     // A changed worksheet must never redirect a previously confirmed job to a different row.
     const currentIndex = su.indexOf(x.row);
-    const request = currentIndex < 0 ? Promise.resolve({ok:false, msg:'原本的 SIT_UAT 列已不存在'}) : applyPushResult(currentIndex);
+    const changed = currentIndex < 0 || x.key !== pushKey(x.row,derive(currentIndex));
+    const request = changed ? Promise.resolve({ok:false, msg:'原本的 SIT_UAT 列已變更'}) : applyPushResult(currentIndex);
     request.then(r => {
-      if (r.ok) okN++; else { failN++; fails.push(x.row.alias || x.row.sit); }
+      if (r.ok) okN++; else {
+        failN++;
+        fails.push(pushLabel(x.row) + (isFolderJob(x.row.uat) ? '（' + r.msg + '）' : ''));
+      }
       done++;
       if (prog) prog.textContent = `推送中 ${done} / ${list.length}`;
-      if (live) live.textContent = `進度 ${done} / ${list.length}｜最近：${x.row.alias || x.row.sit} → ${r.msg}`;
+      if (live) live.textContent = `進度 ${done} / ${list.length}｜最近：${pushLabel(x.row)} → ${r.msg}`;
       setTimeout(step, 400);
     });
   };
@@ -3771,9 +3843,10 @@ $('#btnProbeLast').addEventListener('click', async event => {
     const r = await api('/api/last-build', { base, job, probe: true });
     if (baseInput.value.trim() !== base || jobInput.value.trim() !== job) return;
     if (r.ok) {
+      const version = isFolderJob(job) ? folderVersion(job, r.number, r.deploymentNumber) : r.number;
       setJenkinsBase(base);
       renderSu();
-      setProbe(true, '✔ #' + r.number + (r.result ? '　' + r.result : ''));
+      setProbe(true, '✔ #' + version + (r.result ? '　' + r.result : ''));
       toast(r.msg + '。請按「儲存 Jenkins 設定至模板」保存變更。');
     } else {
       setProbe(false, '✖ ' + (r.msg || '讀取失敗'));
@@ -4623,7 +4696,7 @@ const machineWizard = (() => {
         <p>${draft.origin ? '已帶入 QA ReleaseTRM 第 '+(rt.indexOf(draft.origin)+2)+' 列的資料。請核對別稱並填寫 UAT job。' : '確認從 QA ReleaseTRM 帶入的資料，再決定是否勾選 Weblogic 並填寫 UAT job。'}</p>
         <div class="machine-summary"><span><b>A　DEV job</b>${esc(draft.a)}</span><span><b>D　SIT job</b>${esc(draft.d)}</span><span><b>J　腳本</b>${esc(scriptValue()||'待補')}</span></div>
         <div class="machine-fields">
-          ${field('alias','C　別稱',draft.alias,'DCS，可修改從 A 欄帶入的名稱。','text',true)}
+          ${field('alias','C　別稱',draft.alias,'DCS，可修改從 A 欄帶入的名稱。','text',!isFolderJob(draft.uat))}
           ${field('uat','F　UAT job',draft.uat,'UAT - 10 TCG DCS Deployment','text',true)}
           ${check('wl','B　Weblogic 停啟',draft.wl,'例如　DCS 需輸出 Weblogic 停啟列，請勾選。')}
         </div>`;
@@ -4662,8 +4735,9 @@ const machineWizard = (() => {
   }
   function validateSu(){
     draft.alias=draft.alias.trim(); draft.uat=draft.uat.trim();
-    if (!draft.alias) return fail('alias','請填寫 C 欄別稱。');
+    if (!draft.alias && !isFolderJob(draft.uat)) return fail('alias','請填寫 C 欄別稱。');
     if (!draft.uat) return fail('uat','請填寫 F 欄 UAT job。');
+    if (isFolderJob(draft.uat) && !folderJobs(draft.uat).length) return fail('uat','請填寫「目錄/Upload」或「目錄/Upload;目錄/Deployment」。');
     if (su.some(r=>r.sit.trim()===draft.d && r.uat.trim()===draft.uat))
       return fail('uat','SIT_UAT 已有這組 SIT 和 UAT job。請改填其他 UAT job，或到機器總表查看原有對應。');
     show(3);
@@ -4677,7 +4751,7 @@ const machineWizard = (() => {
   function showEnvironments(){
     if (!envs.includes(active)) { active=envs[0]; envPage=0; }
     pane.innerHTML=`<h2>填寫環境表</h2>
-      <p>選擇左側環境，填入「${esc(draft.alias)}」的機器資料。切換環境會保留輸入，空白列會略過。</p>
+      <p>選擇左側環境，填入「${esc(draft.alias || draft.d)}」的機器資料。切換環境會保留輸入，空白列會略過。</p>
       <div class="machine-split">
         <aside>
           <label>搜尋環境表<input type="search" id="machineSearch" aria-describedby="machineSearchEg" autocomplete="off">
@@ -4799,6 +4873,11 @@ const machineWizard = (() => {
       draft[key]=key==='section' ? rt[Number(value)] : value;
       if (key==='syncSu') updateNext();
       if (key==='alias') draft.renamed=true;
+      if (key==='uat') {
+        const alias = read('alias');
+        alias.required = !isFolderJob(value);
+        alias.previousElementSibling.textContent = 'C　別稱' + (alias.required ? '（必填）' : '');
+      }
       if (key==='script') toggleScript();
       if (key==='d') showMatch();
     }
@@ -4855,7 +4934,7 @@ const machineWizard = (() => {
     for (const item of additions) item.env.rows.push(...item.rows);
     $('#onlyThis').checked=false; $('#envOnlyThis').checked=false;
     dirtyMark(); setTplState(false);
-    const alias=draft.alias;
+    const alias=draft.alias || draft.d;
     draft=null; form.hidden=true; result.hidden=false;
     result.innerHTML=`<div class="machine-result" data-state="completed">
       <h2 tabindex="-1">已新增「${esc(alias)}」</h2>
@@ -4923,7 +5002,7 @@ function renderMachines(){
   const jump=(target,i,label,j='')=>`<button type="button" data-jump="${target}" data-index="${i}" data-env="${j}">${esc(label)}</button>`;
   const dash='<span class="master-blank">—</span>';
   const cell=v=>v==='' || v==null ? dash : esc(v);
-  const linkJob=(s,k)=>s ? jump('su',k,s.alias || '未填別稱')+'<small>SIT_UAT 第 '+(k+2)+' 列</small>' : '未對應 SIT_UAT';
+  const linkJob=(s,k)=>s ? jump('su',k,s.alias || (isFolderJob(s.uat) ? s.sit : '未填別稱'))+'<small>SIT_UAT 第 '+(k+2)+' 列</small>' : '未對應 SIT_UAT';
   const linkQa=r=>r ? jump('rt',rt.indexOf(r),r.a || '查看 QA') : '<small>未對應 QA</small>';
   const linkMachine=({env,j,r,i})=>jump('env',i,r.prod || r.wl || r.vn || '未填名稱（第 '+(i+1)+' 列）',j);
   function groupCell(items){
@@ -5023,6 +5102,7 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
       $('#btnSaveJiraToken').disabled = true;
     }
     googleSheetUrlImport = s.googleSheetUrlImport === true;
+    folderUatAvailable = s.folderUat === true;
     sitVersionCheck = s.sitVersionCheck === true && s.sitVersionCheckVersion >= 4;
     if(s.historyDir) historyPath=s.historyDir;
     if (s.tplDir) TPL_ROOT = s.tplDir;

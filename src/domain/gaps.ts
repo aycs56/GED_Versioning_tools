@@ -1,5 +1,6 @@
 import { hasScript, isDbSitRow, isHeaderRow, isSectionRow, lastBuildNumber } from './releaseTrm.js';
 import type { GapResult, ReleaseRow, SitUatRow } from './types.js';
+import { parseFolderJobs } from './uatJobs.js';
 
 const rtMap = (rt: ReleaseRow[]) => {
   const m = new Map<string, ReleaseRow>();
@@ -33,8 +34,10 @@ export const collectGaps = (input: {
       else if (!script) block.push({ i, kind: 'dbscript', t: label + '：DB 類無腳本（阻擋）' });
     }
     if (!has) return;
-    if (!(row.alias || '').trim()) block.push({ i, kind: 'alias', t: label + '：別稱為空' });
+    const folder = (row.uat || '').includes('/');
+    if (!folder && !(row.alias || '').trim()) block.push({ i, kind: 'alias', t: label + '：別稱為空' });
     if (!(row.uat || '').trim() || /^\(待填/.test(row.uat)) block.push({ i, kind: 'uatjob', t: label + '：UAT job 為空' });
+    else if (folder && !parseFolderJobs(row.uat)) block.push({ i, kind:'uatjob', t:label + '：請填寫「目錄/Upload」或「目錄/Upload;目錄/Deployment」。' });
     const uatNo = (row.uatNo || '').trim() || (row.p ? String(row.p.uat) : '');
     if (!uatNo && !row.p) warn.push({ i, kind: 'uatno', t: label + '：尚未有 UAT No.（可推送）' });
   });
