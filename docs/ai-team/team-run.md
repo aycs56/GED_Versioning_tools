@@ -2,6 +2,8 @@
 
 ## 2026-12-31　US-07-PROD／FR-PROD
 
+**追加 PSO 訊息**　從 7790a81 起，沿用本節角色與風險範圍。使用者指定重跑訊息帶入 Jira 部署區段，允許修訂英文文法。沿用輸出 ③ 的複製按鈕與 ⑦ 的每單一個區塊。由現有查詢解析標題，避免另發請求或用本機內容推測。依序比對互動稿、解析測試、每單及每區段剪貼簿文字，確認重查清除前次結果。開發測試使用模擬 Jira 與隔離的剪貼簿。
+
 本機 web／api，standard，中風險。從 main 88c543e 開始，保留未追蹤的上版檔。上版人員指定 Jira 當下內容為準。PM 複核 [CEO v1.1](ceo-strategy-risk-report.md) 的內部流程、減少人工作業、P3 與 L1 及分享限制。沿用 Node 代理、既有 Token、工單清單與表格解析，免維護第二套 Jira 連線或快取失效規則。快照無法反映他人在 Jira 的更新。不改授權、存檔、索引或部署。實際單號和回應只在檢查時使用。開發採模擬 Jira。
 
 單一對話。PM 評估 project-work-governance、pm-expert、requirements-format、writing-plans、brainstorming，採前三項。設計以 html-mockup-sketcher、ui-component-demo、speak-human-tw、taste-skill、impeccable 沿用 Glassmorphism。前後端評估 ponytail、ui-component-demo、test-driven-development、systematic-debugging、verification-before-completion，採前兩項。QA 評估 playwright、ui-component-demo、screenshot、playwright-interactive、verification-before-completion，採前兩項及 Vitest。無新市場、風格或發布決策。
