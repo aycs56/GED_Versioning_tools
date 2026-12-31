@@ -2,6 +2,8 @@
 
 ## S05 · ⑦ 複製 PSO 訊息 v3.20 · 2026-12-31
 
+使用者追加[待查閃爍](screenshots/trm-prod-pending.png)，沿用 ⑦ 的 #tab-prod。僅有待查工單時在頁籤上顯示張數，底色每 1.8 秒漸變一次，文字不閃動。PM 及設計核對 ready、busy、error、empty、shared、missing、ok，Chrome 驗證 0、900、1800 ms 的色彩變化和減少動態效果設定，原按鈕位置不變。同步後 HTML SHA-256 `A013B22C707D219094094E3011B61EDFB7F07F2F8986E31E20D48BDF6A4A5B26`。
+
 使用者確認[按鈕位置與分組](screenshots/trm-prod-v320.png)，要求直接完成正式頁面。PM 核對 US-07-PROD／FR-PROD 的[互動稿](release-tool-design.html#prod-missing)，標題右側藍色按鈕複製補填訊息，部署區段右側紫色按鈕複製該列 Job 的重跑訊息。目標為 app/index.html 的 #prodResults。沿用輸出 ③ 的按鈕、現有 32 px 小按鈕和複製成功提示，保留 ⑦ 捲動和單號連結。沒有新增圖像。外觀調整沿用前版累計 1／3。
 
 Chrome 在 1440、1280 px 驗證三個按鈕的英文、換行、區段替換和可見範圍，讀取失敗的單沒有複製按鈕。互動稿用測試連結，產品用原單連結。使用者追加文字規則後，沿用原版面，訊息帶入「[部署區段] Job 名稱」。找不到區段時只列 Job 名稱。HTML SHA-256 `9D34A066BDB059DE10438D669C121C89C38C0F98C5EC891B0B0793EA384B5363`。

@@ -221,6 +221,9 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);cursor:po
 #otab-qa textarea{font:14px/1.5 var(--font);border-color:#78899f}
 #otab-qa .btn.primary:hover{background:#004aab;border-color:#004aab}
 #outTabs{flex-wrap:wrap}
+#tab-prod[data-pending]{background:#ffdf96;color:#713b09;border-radius:9px 9px 0 0;animation:prod-pending 1.8s ease-in-out infinite}
+#tab-prod[data-pending]::after{content:attr(data-pending);display:inline-block;margin-left:6px;min-width:20px;padding:0 5px;border-radius:12px;background:#92400e;color:white;font-size:12px;font-weight:700;line-height:20px}
+@keyframes prod-pending{0%,100%{background-color:#ffdf96}50%{background-color:#fff9eb}}
 .prod-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .prod-head h2{margin:0 0 4px}
 .prod-head p{margin:0;color:var(--fg2)}
@@ -4116,6 +4119,18 @@ function showSitGap(){
   go('situat');
   $('[data-sit-version]').scrollIntoView({block:'nearest',inline:'center'});
 }
+function markProdPending(count){
+  const tab = $('#tab-prod');
+  if (count) {
+    tab.dataset.pending = String(count);
+    tab.title = '待檢查 ' + count + ' 張 TRM 工單';
+    tab.setAttribute('aria-description', tab.title);
+  } else {
+    delete tab.dataset.pending;
+    tab.removeAttribute('title');
+    tab.removeAttribute('aria-description');
+  }
+}
 function showProdSample(state) {
   const button = $('#prodCheck'), status = $('#prodStatus'), results = $('#prodResults');
   const states = {
@@ -4130,6 +4145,7 @@ function showProdSample(state) {
     restart:['warn','請重新啟動本機服務並重新整理頁面，再檢查 Jira 工單。']
   };
   const [tone,message] = states[state] || states.ready;
+  markProdPending(['ready','token','restart'].includes(state) ? 2 : state==='error' ? 1 : 0);
   button.disabled = ['empty','busy','shared'].includes(state);
   button.textContent = state==='busy'?'檢查中…':['ok','error','missing'].includes(state)?'重新檢查':'檢查 Jira';
   status.className = 'callout '+tone;
