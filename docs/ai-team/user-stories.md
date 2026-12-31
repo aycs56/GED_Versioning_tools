@@ -3,6 +3,19 @@
 首版 v0.1（2026-11-18），2026-12-30 補充 US-13。各 Story 的規則皆於正文寫完整，條件式需求另見 `functional-requirements.md`。
 
 ```
+h1. US-07-PROD｜檢查 TRM 版本號
+----
+h1. User Story
+* *As a* 上版人員
+* *I want* 從輸出第 ⑦ 頁籤檢查第 ② 頁籤已建立的 TRM 工單
+* *So that* 我可以直接到 Jira 補齊漏填的 PROD BUILD #，再確認最新內容
+----
+h1. Criteria
+* 逐張讀取 Jira 當下的工單描述，按單號及 SubSystem 列出所有空白 PROD BUILD #。同列 Remark # 為 skip 時略過。
+* 例如 VN02-A、VN02-B 的 LGW 部署各報一筆，兩列標 skip 的 H5 不報。重查能反映在 Jira 補填的結果。
+* 無單、讀取中、全部填妥、漏填或無法檢查都可區分。工單維持原狀。
+----
+
 h1. US-04-RGS｜SIT_UAT 目錄型 Job 與設定頁
 ----
 h1. User Story

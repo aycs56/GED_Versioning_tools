@@ -1,5 +1,15 @@
 # Team Run — GED 上版工具
 
+## 2026-12-31　US-07-PROD／FR-PROD
+
+本機 web／api，standard，中風險。從 main 88c543e 開始，保留未追蹤的上版檔。上版人員指定 Jira 當下內容為準。PM 複核 [CEO v1.1](ceo-strategy-risk-report.md) 的內部流程、減少人工作業、P3 與 L1 及分享限制。沿用 Node 代理、既有 Token、工單清單與表格解析，免維護第二套 Jira 連線或快取失效規則。快照無法反映他人在 Jira 的更新。不改授權、存檔、索引或部署。實際單號和回應只在檢查時使用。開發採模擬 Jira。
+
+單一對話。PM 評估 project-work-governance、pm-expert、requirements-format、writing-plans、brainstorming，採前三項。設計以 html-mockup-sketcher、ui-component-demo、speak-human-tw、taste-skill、impeccable 沿用 Glassmorphism。前後端評估 ponytail、ui-component-demo、test-driven-development、systematic-debugging、verification-before-completion，採前兩項。QA 評估 playwright、ui-component-demo、screenshot、playwright-interactive、verification-before-completion，採前兩項及 Vitest。無新市場、風格或發布決策。
+
+1. PM 核對故事、需求與主檔後提交。設計更新 S05 和流程圖，核對截圖案例、狀態與文案，提交預覽，交由使用者確認。
+2. 後端依 FR-PROD 測試唯讀查詢、欄位定位、例外、錯誤與分享邊界，通過後本機提交。此部分可獨立於視覺確認進行。
+3. 前端依確認版本串接 ⑦，設計回看實際畫面。QA 實測建單、檢查、Jira 補填後重查、部分失敗與切檔。核對測試、型別、操作說明與追溯後本機提交。舊產物清單已有 design-handoff.md 雜湊不符，保留歷史證據。
+
 ## 2026-12-31　US-04-RGS／FR-RGS
 
 **範圍與風險**　web／api／automation，高風險，deep。主機操作者決定是否觸發 Jenkins。需求限既有 F 的目錄型格式及設定頁同格式測試，欄位、順序和例子明確，含補充的當前版號填寫。免重複確認需求。沿用 S03、S06、S09 既有表格、輸入框、結果與確認視窗，只改資料與 API，不增元件、視覺稿或公開網頁。開發不觸發真實 Jenkins。
