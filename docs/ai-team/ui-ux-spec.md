@@ -1,5 +1,14 @@
 # UI/UX 規格（上版工具）
 
+## S05／US-07-PROD　輸出 ⑦
+
+2026-12-31 對照 [v3.18](design/design-handoff.md) 及 ui-component-demo 的目錄與 component-pattern-library.html，開啟以下 Atlas 來源並在 Chrome 操作共用範例。
+
+- [tabs](https://huangchiyu.com/Vibe-UI-Atlas/components/tabs/) 沿用 navigation-disclosure。第七個頁籤和流程圖共用入口，切換時不自動查詢。
+- [button](https://huangchiyu.com/Vibe-UI-Atlas/components/button/) 與 [link](https://huangchiyu.com/Vibe-UI-Atlas/components/link/) 沿用 action-feedback。藍色實心按鈕用來檢查，連結開啟對應單號，保留本頁結果。
+- [data-table](https://huangchiyu.com/Vibe-UI-Atlas/components/data-table/) 沿用 data-and-media。唯讀缺漏表逐列顯示單號、SubSystem、PROD BUILD #，清單可捲動，無需選取或編輯。
+- [alert](https://huangchiyu.com/Vibe-UI-Atlas/components/alert/)、[empty-state](https://huangchiyu.com/Vibe-UI-Atlas/components/empty-state/) 與 [progress-indicator](https://huangchiyu.com/Vibe-UI-Atlas/components/progress-indicator/) 沿用 feedback-and-recovery。行內提示保留目前張數、缺漏、略過或未完成原因。缺單提示回第 ② 步，執行時停用按鈕，失敗可重查，狀態不只靠顏色。
+
 ## 機器維護 v3.2
 
 2026-12-21 核對 Atlas、共用 HTML 元件庫及專案原型。沿用 Glassmorphism，畫面與渲染證據見[設計交接](design/design-handoff.md)。S13 為使用者指定的獨立引導畫面，一次只開一個步驟，返回保留草稿，取消回模板。未建立另一份對應檔。

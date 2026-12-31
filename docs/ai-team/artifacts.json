@@ -31,6 +31,16 @@
   ],
   "artifacts": [
     {
+      "id": "trm-prod-design-1",
+      "category": "design",
+      "purpose": "trm-prod",
+      "sequence": 1,
+      "files": [
+        {"path": "docs/ai-team/design/screenshots/trm-prod-v318.png", "sha256": "0b3ff06103043843dda515244da985c2acf3510e2c3efe1a4dcd4611db88372d"}
+      ],
+      "depends_on": []
+    },
+    {
       "id": "tg-farm-notices-design-1",
       "category": "design",
       "purpose": "tg-farm-notices",
