@@ -1,5 +1,19 @@
 # Team Run — GED 上版工具
 
+## 2026-12-31　US-04-RGS／FR-RGS
+
+**範圍與風險**　web／api／automation，高風險，deep。主機操作者決定是否觸發 Jenkins。需求限既有 F 的目錄型格式及設定頁同格式測試，欄位、順序和例子明確，含補充的當前版號填寫。免重複確認需求。沿用 S03、S06、S09 既有表格、輸入框、結果與確認視窗，只改資料與 API，不增元件、視覺稿或公開網頁。開發不觸發真實 Jenkins。
+
+**決策**　沿用 [CEO v1.1](ceo-strategy-risk-report.md) 的內部上版需求、既有 Node 整合及 P3、P4、L1。比較同一小組一年維護成本，沿用現有端點和憑證隔離，只需測一套排程與失敗處理。分開做 RGS 專頁和代理會重複維護授權、確認、存檔與 UI。採前者，不依模板名稱推斷。查核 [Jenkins 遠端 API](https://www.jenkins.io/doc/book/using/remote-access-api/) 的巢狀路徑。依截圖驗證參數，不把主機和密鑰寫進文件。
+
+**分工**　PM 依序評估 project-work-governance、pm-expert、requirements-format、writing-plans、brainstorming，採前三者。工程評估 ponytail、test-driven-development、systematic-debugging、executing-plans、verification-before-completion，採 ponytail。QA 評估 playwright、playwright-interactive、screenshot、security-best-practices、verification-before-completion，採 playwright 與專案 Vitest。文件用 speak-human-tw。單一對話執行，不派外部模型。
+
+**基線**　main 216f49d，PowerShell 5.1、Node 24.19.0，danger-full-access、never。讀寫限本專案，唯讀核對 AppData 模板的 F 與測試名稱。既有 artifacts.json 有 9 筆雜湊與檔案不符，保留原紀錄，不清理無關產物。
+
+1. PM 核對 US-04-RGS、FR-RGS、工作規範與功能主檔，檢查差異後本機提交。
+2. 工程依上述條件整合目錄解析、查詢與推送，QA 用模擬 Jenkins 核對兩段參數、排程、失敗及一般 Job 回歸，通過型別與測試後提交。
+3. QA 操作 Chrome 的設定、當前填寫、手填、單列、批次及重讀。文件同步結果及限制後提交。無打包或遠端交付。
+
 ## 2026-12-30　US-13／FR-VPN　啟動時顯示 OpenVPN 分享網址
 
 **入口更新**　使用者指定分享網址印在 `啟動.bat`。以 b84ef89 為基線，無參數啟動沿用現有分享服務的監聽成功訊息與權限。只需本機時使用 `啟動.bat --local` 或 `npm start`。下方原驗收表記錄更改預設入口前的結果。

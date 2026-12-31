@@ -3,6 +3,33 @@
 首版 v0.1（2026-11-18），2026-12-30 補充 US-13。各 Story 的規則皆於正文寫完整，條件式需求另見 `functional-requirements.md`。
 
 ```
+h1. US-04-RGS｜SIT_UAT 目錄型 Job 與設定頁
+----
+h1. User Story
+* *As a* 上版人員
+* *I want* 依 F 欄的 Job 路徑查詢及推送 UAT
+* *So that* 我能核對 Upload、Deployment 和退版號
+----
+h1. Criteria
+h2. 讀取
+* F 不含斜線就沿用原流程。目錄路徑以斜線分層，有分號時先讀 Upload，再讀 Deployment。
+* 設定的測試名稱和「依照當前UAT版本號填寫」使用同一格式，兩者都不觸發建置。
+h2. 推送
+* 確認單列或全部推送後，用 D 的 SIT job 和 E 的 SIT 版號觸發 Upload。需要 Deployment 時，等 Upload 成功再傳其實際建置號。
+* G 依序顯示一或兩個版號。H 只取 Upload 當前建置的前一筆。失敗不改原值。
+----
+h1. Acceptance Criteria
+*Scenario 1*　Upload 前兩筆為 12 和 9，Deployment 最新為 3。填寫後 G 為 12;3，H 為 9。
+
+*Scenario 2*　僅 Upload 的列送出 SIT 54，取得 12 後 G 為 12，H 仍為 9，沒有第二次推送。
+
+*Scenario 3*　批次推送中某列 Upload 失敗，該列不送 Deployment，下一列繼續。
+----
+h1. Questions
+* Q1（PM／BA）限定模板名稱嗎？依每列 F 的斜線判斷。
+* Q2（工程）如何避免誤用其他人的建置？追蹤本次佇列項目。
+* Q3（QA／UX）查無上一筆怎麼辦？填寫當前版號時保留 G 的最新結果，H 留白。
+----
 h1. US-13｜用 OpenVPN 分享 GED 上版工具
 ----
 h1. User Story
