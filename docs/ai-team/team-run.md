@@ -14,6 +14,17 @@
 2. 工程依上述條件整合目錄解析、查詢與推送，QA 用模擬 Jenkins 核對兩段參數、排程、失敗及一般 Job 回歸，通過型別與測試後提交。
 3. QA 操作 Chrome 的設定、當前填寫、手填、單列、批次及重讀。文件同步結果及限制後提交。無打包或遠端交付。
 
+**補充決策**　使用者以兩份 Jenkins 畫面確認 Upload 與 Deployment 的參數。目錄型 Job 的 C 可留白，用 D 辨識。新增機器的既有必填檢查與機器總表同樣套用此條件。一般 Job 的別稱與參數維持原樣。
+
+**本機驗收**　需求 a3d906f，程式及測試 4c6ca99。TypeScript 與 32 個測試檔共 272 項通過。以 auto-doc 同步 README 和追溯表。測試使用攔截的瀏覽器請求及 Vitest 的 Jenkins 替身，未讀取個人憑證，未向真實 Jenkins 推送。既有服務未重啟。測試產生的既有截圖已還原，最後一次在記憶體中檢查。原有 9 筆歷史清冊差異仍在，沒有新增快照或刪除舊檔。
+
+| Chrome 操作 | 實際結果 |
+| --- | --- |
+| folder-uat | 設定支援兩種格式。S03 顯示 G 為 12;3、H 為 9，與核准的欄位配置一致。S09 可讀到兩個 Job 網址及四個參數，取消時未送出。失敗保留原值，批次繼續。另以本機模板 15 列的 C、D、F 配合合成版號，3 列雙 Job、12 列僅 Upload 都正確填寫。 |
+| uat-settings、jenkins-template、fill-current-uat、su-excel-paste | 一般服務的連結、確認請求、欄位貼上、模板與瀏覽器憑證隔離、查詢失敗保留及重複 Job 通過。 |
+| manual-rollback、rollback-compatibility、uat-version-warning、sit-version-gap | 手動查詢、DB 免退版、舊服務提示、H 高於 G、版本差距與延遲回應通過。 |
+| machine | 原有機器新增、跨表對應和存檔通過。folder-uat 另驗證新增流程的一般 Job 阻擋空別稱、目錄型可留空。 |
+
 ## 2026-12-30　US-13／FR-VPN　啟動時顯示 OpenVPN 分享網址
 
 **入口更新**　使用者指定分享網址印在 `啟動.bat`。以 b84ef89 為基線，無參數啟動沿用現有分享服務的監聽成功訊息與權限。只需本機時使用 `啟動.bat --local` 或 `npm start`。下方原驗收表記錄更改預設入口前的結果。

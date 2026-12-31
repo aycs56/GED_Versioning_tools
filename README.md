@@ -80,10 +80,25 @@ npm start
 - 環境表的「儲存設定」會保存目前環境的 Jenkins 網址和四個 Weblogic 標籤。開啟工作檔時會還原原有 DEV、SIT 網址與環境設定。
 - 在「模板」找到「Google Sheet 整包預設」，按「從 Google Sheet 更新」可重新下載整份試算表並保存到本機。更新後可按「載入模板」套用，平時也可離線載入。環境 Jenkins 網址取自原表 `Copy Page` 的 T、X 欄，保留完整網址與原表填寫的文字。
 - 模板的「開啟資料夾」可看到該份模板的 `template.json`。初次安裝用的快照在 `app/assets/google-sheet-default.local.json`，含內部網址，只存本機。搬到新電腦時可一併複製這個檔案。
-- 推送 UAT：SIT_UAT 按「確認推送」後會向真實 Jenkins 送出 `buildWithParameters`（`BUILD_NUMBER`、有腳本才傳 `LIST_FILE`）。失敗不寫 UAT No.。緊急關閉請設 `GED_JENKINS_LIVE=0`。
+- 單列按「確認推送」或批次按「開始逐條推送」都會觸發真實 Jenkins。只想測試連線時，請在設定頁按「讀取最新建置號」。要停用真實推送，啟動前請設 `GED_JENKINS_LIVE=0`。
 - 可從本機 xlsx 或官方 Google Sheet 一次性匯入 SIT_UAT／環境表；帳號與密碼會略過。
 
 畫面沿用 Glassmorphism／DataPulse；檔案 Popup 依 v1.6 確認與 v1.7 關鍵字下拉選單修正實作。
+
+## SIT_UAT 的一般 Job 與目錄型 Job
+
+工具依每列 F 欄判斷流程。「測試用 UAT job 名稱」也接受相同格式。RGS 的 UAT Jenkins 基底網址填到 Jenkins 根目錄，資料夾放在 Job 名稱裡。
+
+| F 欄範例 | 確認推送後的順序 | G 欄範例 | H 欄 |
+| --- | --- | --- | --- |
+| `UAT Service` | 沿用原本的單 Job 流程 | `12` | 沿用原退版規則 |
+| `GME/GME Service Upload` | SIT → Upload | `12` | Upload 前一筆 |
+| `Central-Upload/RGS GAC UI Upload;Central/RGS GAC UI Deployment` | SIT → Upload 成功 → Deployment | `12;3` | Upload 前一筆 |
+
+- F 不含 `/` 時，C 欄別稱必填。推送使用 `BUILD_NUMBER`，有腳本才傳 `LIST_FILE`。
+- F 含 `/` 時，C 欄可留空，工具用 D 欄辨識該列。Upload 使用 `SIT_JOB_NAME`（D）和 `SIT_BUILD_NUMBER`（E）。有分號時，Deployment 使用 `UPLOAD_JOB_NAME`（分號前的完整路徑）及 `CI_BUILD_NUMBER`（本次成功的 Upload 建置號）。
+- 「依照當前UAT版本號填寫」會取得各 Job 的最新建置號。若 Upload 最新兩筆為 12、9，Deployment 最新為 3，G 顯示 `12;3`，H 顯示 `9`。查無上一筆時 H 留白。K 欄連結開啟 Upload。
+- 設定測試與填寫當前版號只讀取資料。推送時，工具等候每個目錄型 Job 成功，才回填整列。若失敗或逾時，保留原值並繼續下一列。**重試前請先核對 Jenkins**，先前的建置可能已經執行，重推會從 Upload 重新開始。
 
 ## 儲存與開啟上版檔
 

@@ -4,6 +4,8 @@
 
 | 產品面 | User Story／需求 | 實作位置 | 驗證狀態 |
 | --- | --- | --- | --- |
+| 目錄型 Job、別稱、設定測試、G／H、K、手填與當前版號 | US-04-RGS／FR-RGS | `app/index.html`、`src/domain/uatJobs.ts`、`src/domain/gaps.ts`、`/api/last-build` | [Chrome](../../tests/browser/folder-uat-journey.cjs) 與 [API 測試](../../tests/server/uatSettingsRoute.test.ts)通過。含一般 Job 回歸、空白別稱、無前一筆和失敗保留舊值。 |
+| 單列和批次推送、存檔及輸出 | US-04-RGS／FR-RGS | `/api/push`、`src/server/jenkins.ts`、`src/domain/output.ts` | [模擬 Jenkins](../../tests/server/folderUat.test.ts) 驗證排隊、成功後才送第二段、錯誤與逾時。[工作檔重讀及輸出](../../tests/domain/output.test.ts)保留 12;3 和退版號 9。未推送真實版本。 |
 | 啟動時印出 OpenVPN 分享網址、密碼、監聽範圍與帳號隔離 | US-13／FR-VPN | `啟動.bat`、`啟動-OpenVPN.bat`、`package.json`、`src/server/openvpn.ts`、`src/server/index.ts` | [來源、登入及 API 測試](../../tests/server/openvpn.test.ts)通過。無參數實測印出可登入的 VPN 網址，`--local` 只開本機。第二台電腦待測。 |
 | 共用開檔、儲存、模板與輸出 | US-13、US-09、US-07／FR-VPN | `app/index.html`、受限 session、history、open、save、templates 及 templates/load | [Chrome 旅程](../../tests/browser/openvpn-journey.cjs)驗證兩端共用、覆蓋備份、草稿、模板及複製文字。剪貼簿寫入由測試攔截。 |
 | 三表插列、引導新增、機器總表 | US-M1～M3 | `app/index.html` 的 rowInsert、machineWizard、renderMachines，`src/domain/output.ts` | [機器維護 v3.4 驗收](qa/machine-maintenance.md)包含 Upload 為 X 時的退版限制及 [Chrome 操作測試](../../tests/browser/machine-journey.cjs)。 |
