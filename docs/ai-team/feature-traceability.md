@@ -4,6 +4,7 @@
 
 | 產品面 | User Story／需求 | 實作位置 | 驗證狀態 |
 | --- | --- | --- | --- |
+| 讀取已建立 TRM 的最新描述，檢查 PROD BUILD # 及 skip | US-07-PROD／FR-PROD | `/api/jira/deployment/prod-builds`、`src/domain/jiraImport.ts`、`src/server/jiraDeployment.ts` | [解析](../../tests/domain/prodBuilds.test.ts)、[兩種輸出](../../tests/domain/output.test.ts)、[單號與狀態錯誤](../../tests/server/jiraDeployment.test.ts)、[補填後重新查詢](../../tests/server/jiraRoute.test.ts)和[限制分享](../../tests/server/openvpn.test.ts)通過。 |
 | 目錄型 Job、別稱、設定測試、G／H、K、手填與當前版號 | US-04-RGS／FR-RGS | `app/index.html`、`src/domain/uatJobs.ts`、`src/domain/gaps.ts`、`/api/last-build` | [Chrome](../../tests/browser/folder-uat-journey.cjs) 與 [API 測試](../../tests/server/uatSettingsRoute.test.ts)通過。含一般 Job 回歸、空白別稱、無前一筆和失敗保留舊值。 |
 | 單列和批次推送、存檔及輸出 | US-04-RGS／FR-RGS | `/api/push`、`src/server/jenkins.ts`、`src/domain/output.ts` | [模擬 Jenkins](../../tests/server/folderUat.test.ts) 驗證排隊、成功後才送第二段、錯誤與逾時。[工作檔重讀及輸出](../../tests/domain/output.test.ts)保留 12;3 和退版號 9。未推送真實版本。 |
 | 啟動時印出 OpenVPN 分享網址、密碼、監聽範圍與帳號隔離 | US-13／FR-VPN | `啟動.bat`、`啟動-OpenVPN.bat`、`package.json`、`src/server/openvpn.ts`、`src/server/index.ts` | [來源、登入及 API 測試](../../tests/server/openvpn.test.ts)通過。無參數實測印出可登入的 VPN 網址，`--local` 只開本機。第二台電腦待測。 |
